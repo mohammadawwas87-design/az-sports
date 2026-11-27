@@ -1,0 +1,231 @@
+/* AZ SPORTS — الواجهة (بيانات تجريبية للعرض فقط حتى الربط بمزوّد البيانات) */
+(function () {
+  'use strict';
+
+  // ---------- الوضع الليلي/النهاري ----------
+  var root = document.documentElement;
+  function getTheme() { try { return localStorage.getItem('az-theme') || 'dark'; } catch (e) { return 'dark'; } }
+  function setTheme(t) { root.setAttribute('data-theme', t); try { localStorage.setItem('az-theme', t); } catch (e) {} }
+  setTheme(getTheme());
+
+  // ---------- ألوان شارات الفرق (من قاموس الفرق) ----------
+  var TEAMS = {
+    'ريال مدريد': ['#FFFFFF', '#C9A227', '#1B2A4A', 'ر'], 'برشلونة': ['#A50044', '#004D98', '#FFFFFF', 'ب'],
+    'أتلتيكو مدريد': ['#CB3524', '#272E61', '#FFFFFF', 'أ'], 'إشبيلية': ['#FFFFFF', '#D71920', '#D71920', 'إ'],
+    'فالنسيا': ['#FFFFFF', '#F18E00', '#000000', 'ف'], 'أرسنال': ['#EF0107', '#FFFFFF', '#FFFFFF', 'أ'],
+    'تشيلسي': ['#034694', '#FFFFFF', '#FFFFFF', 'ت'], 'ليفربول': ['#C8102E', '#F6EB61', '#FFFFFF', 'ل'],
+    'مانشستر سيتي': ['#6CABDD', '#FFFFFF', '#1C2C5B', 'م'], 'نيوكاسل يونايتد': ['#241F20', '#FFFFFF', '#FFFFFF', 'ن'],
+    'توتنهام هوتسبير': ['#FFFFFF', '#132257', '#132257', 'ت'], 'أستون فيلا': ['#670E36', '#95BFE5', '#FFFFFF', 'أ'],
+    'برايتون': ['#0057B8', '#FFFFFF', '#FFFFFF', 'ب'], 'إيفرتون': ['#003399', '#FFFFFF', '#FFFFFF', 'إ'],
+    'بايرن ميونخ': ['#DC052D', '#0066B2', '#FFFFFF', 'ب'], 'إنتر ميلان': ['#0068A8', '#000000', '#FFFFFF', 'إ'],
+    'باريس سان جيرمان': ['#004170', '#DA291C', '#FFFFFF', 'ب'], 'بوروسيا دورتموند': ['#FDE100', '#000000', '#000000', 'د'],
+    'الهلال': ['#1E4FA0', '#FFFFFF', '#FFFFFF', 'هـ'], 'النصر': ['#FFD700', '#1C3F94', '#1C3F94', 'ن'],
+    'لوس أنجلوس ليكرز': ['#552583', '#FDB927', '#FFFFFF', 'ل'], 'بوسطن سيلتكس': ['#007A33', '#FFFFFF', '#FFFFFF', 'س']
+  };
+  var uid = 0;
+  function badge(name, size) {
+    var t = TEAMS[name] || ['#2A3A4A', '#16C6B0', '#FFFFFF', (name || '?').replace(/^ال/, '').charAt(0)];
+    var id = 'b' + (++uid), s = size || 32, sh = 'M32 3 57 11v19c0 15-11 25-25 31C18 55 7 45 7 30V11z';
+    return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64" role="img" aria-label="شارة ' + name + '" style="flex:none">' +
+      '<defs><clipPath id="' + id + '"><path d="' + sh + '"/></clipPath></defs>' +
+      '<g clip-path="url(#' + id + ')"><rect width="64" height="64" fill="' + t[0] + '"/><path d="M44 0h20v14L14 64H0V50z" fill="' + t[1] + '"/></g>' +
+      '<path d="' + sh + '" fill="none" stroke="' + t[1] + '" stroke-width="3"/>' +
+      '<circle cx="32" cy="32" r="14" fill="' + t[0] + '" stroke="' + t[1] + '" stroke-width="2.5"/>' +
+      '<text x="32" y="40" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="20" fill="' + t[2] + '">' + t[3] + '</text></svg>';
+  }
+
+  var LOGO = '<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="azg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16C6B0"/><stop offset="1" stop-color="#35A7FF"/></linearGradient></defs>' +
+    '<path d="M2 18h5M1 24h6M2 30h5" stroke="url(#azg)" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="29" cy="24" r="17" fill="url(#azg)"/>' +
+    '<path d="M18 12.5a14 14 0 0 1 11-4.5" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round" fill="none"/>' +
+    '<path d="M21 15.5h16L22 32.5h16" stroke="var(--bg2)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+
+  var ICON = {
+    search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+    sun: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    moon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+  };
+
+  // ---------- الهيدر والفوتر المشتركان ----------
+  function header(active) {
+    var links = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['index.html#comps', 'البطولات', 'comps'],
+      ['team.html', 'الفرق', 'teams'], ['index.html#arabs', 'اللاعبون', 'players'], ['index.html#news', 'الأخبار', 'news']];
+    var nav = links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' class="on" aria-current="page"' : '') + '>' + l[1] + '</a>'; }).join('') +
+      '<a href="predictions.html" class="hot' + (active === 'pred' ? ' on' : '') + '">التوقعات</a>';
+    var sports = ['الكل', 'كرة القدم', 'كرة السلة', 'التنس', 'الفورمولا 1', 'الكريكيت', 'البيسبول', 'الهوكي', 'الكرة الطائرة', 'رياضات أخرى'];
+    return '<header class="hdr"><div class="wrap hdr-top">' +
+      '<a class="logo" href="index.html" aria-label="AZ SPORTS الرئيسية">' + LOGO + '<span><span class="logo-word"><b>AZ</b><span>SPORTS</span></span><small>A Sports Platform by AZ Systems</small></span></a>' +
+      '<nav class="nav" aria-label="التنقل الرئيسي">' + nav + '</nav>' +
+      '<div class="tools"><label class="search">' + ICON.search + '<span class="sr">بحث</span><input type="search" placeholder="ابحث عن فريق، لاعب، بطولة..."></label>' +
+      '<a class="ibtn" href="#" aria-label="المفضلة">' + ICON.star + '</a>' +
+      '<button class="ibtn" type="button" id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري"></button></div></div>' +
+      (active === 'home' ? '<div class="sports"><div class="wrap" role="tablist" aria-label="الرياضات">' +
+        sports.map(function (s, i) { return '<button class="pill' + (i === 0 ? ' on' : '') + '" role="tab" aria-selected="' + (i === 0) + '">' + s + '</button>'; }).join('') +
+        '</div></div>' : '') + '</header>';
+  }
+  function footer(active) {
+    var b = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['predictions.html', 'توقعاتي', 'pred'], ['team.html', 'الفرق', 'teams'], ['#', 'المزيد', 'more']];
+    return '<footer class="ftr"><div class="wrap">' +
+      '<div class="col" style="max-width:320px"><span class="logo-word"><b>AZ</b><span>SPORTS</span></span><span style="line-height:1.8">منصة رياضية عربية تجمع النتائج المباشرة والإحصائيات والبطولات والفرق واللاعبين في واجهة واحدة.</span></div>' +
+      '<div class="col"><b>الصفحات</b><a href="index.html#today">المباريات</a><a href="index.html#comps">البطولات</a><a href="team.html">الفرق</a><a href="predictions.html">التوقعات</a></div>' +
+      '<div class="col"><b>الرياضات</b><a href="#">كرة القدم</a><a href="#">كرة السلة</a><a href="#">التنس</a><a href="#">الفورمولا 1</a></div>' +
+      '<div class="col"><b>قانوني</b><a href="#">سياسة الخصوصية</a><a href="#">شروط الاستخدام</a></div></div>' +
+      '<div class="copy">© 2026 AZ SPORTS — A Sports Platform by AZ Systems · البيانات المعروضة حالياً تجريبية</div></footer>' +
+      '<nav class="bnav" aria-label="التنقل السفلي">' + b.map(function (x) { return '<a href="' + x[0] + '"' + (x[2] === active ? ' class="on"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav>';
+  }
+
+  function mount(active) {
+    document.body.insertAdjacentHTML('afterbegin', header(active));
+    document.body.insertAdjacentHTML('beforeend', footer(active));
+    var tb = document.getElementById('themeBtn');
+    function paint() { tb.innerHTML = getTheme() === 'dark' ? ICON.sun : ICON.moon; }
+    paint();
+    tb.addEventListener('click', function () { setTheme(getTheme() === 'dark' ? 'light' : 'dark'); paint(); });
+    document.querySelectorAll('.pill').forEach(function (p) {
+      p.addEventListener('click', function () {
+        document.querySelectorAll('.pill').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+        p.classList.add('on'); p.setAttribute('aria-selected', 'true');
+      });
+    });
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function tabs(el, names, onPick) {
+    el.innerHTML = names.map(function (n, i) { return '<button class="tab' + (i === 0 ? ' on' : '') + '" role="tab" aria-selected="' + (i === 0) + '" data-i="' + i + '">' + n + '</button>'; }).join('');
+    el.addEventListener('click', function (e) {
+      var b = e.target.closest('.tab'); if (!b) return;
+      el.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+      b.classList.add('on'); b.setAttribute('aria-selected', 'true'); onPick(+b.dataset.i);
+    });
+  }
+
+  // ---------- بيانات تجريبية ----------
+  var LIVE = [
+    { c: 'الدوري الإنجليزي', t: "67'", h: 'أرسنال', a: 'تشيلسي', sh: 2, sa: 1, st: 'الشوط الثاني' },
+    { c: 'الدوري الإسباني', t: "34'", h: 'ريال مدريد', a: 'إشبيلية', sh: 1, sa: 0, st: 'الشوط الأول' },
+    { c: 'الدوري الأمريكي لكرة السلة', t: 'الربع 3', h: 'لوس أنجلوس ليكرز', a: 'بوسطن سيلتكس', sh: 78, sa: 81, st: 'الربع الثالث' },
+    { c: 'دوري روشن', t: 'استراحة', h: 'الهلال', a: 'النصر', sh: 1, sa: 1, st: 'الاستراحة' }
+  ];
+  var GROUPS = [
+    { n: 'الدوري الإنجليزي', b: 'EPL', ms: [['أرسنال', 'تشيلسي', '2 - 1', "مباشر 67'", 'live'], ['ليفربول', 'توتنهام هوتسبير', '20:00', 'لم تبدأ', 'ns'], ['مانشستر سيتي', 'نيوكاسل يونايتد', '3 - 0', 'انتهت', 'ft']] },
+    { n: 'الدوري الإسباني', b: 'LL', ms: [['ريال مدريد', 'إشبيلية', '1 - 0', "مباشر 34'", 'live'], ['برشلونة', 'فالنسيا', '22:00', 'لم تبدأ', 'ns']] },
+    { n: 'دوري أبطال أوروبا', b: 'UCL', ms: [['بايرن ميونخ', 'إنتر ميلان', '23:00', 'لم تبدأ', 'ns'], ['باريس سان جيرمان', 'بوروسيا دورتموند', '—', 'مؤجلة', 'ft']] }
+  ];
+
+  // ---------- الصفحة الرئيسية ----------
+  function home() {
+    $('live').innerHTML = LIVE.map(function (m) {
+      return '<a class="lcard" href="match.html"><div class="top"><span>' + m.c + '</span><span style="color:var(--bad);font-weight:700">● ' + m.t + '</span></div>' +
+        '<div class="tm"><span>' + badge(m.h, 32) + m.h + '</span><b class="score">' + m.sh + '</b></div>' +
+        '<div class="tm"><span>' + badge(m.a, 32) + m.a + '</span><b class="score">' + m.sa + '</b></div>' +
+        '<div class="muted" style="font-size:12px">' + m.st + '</div></a>';
+    }).join('');
+
+    $('groups').innerHTML = GROUPS.map(function (g) {
+      return '<div><div class="comp-h"><span class="tag">' + g.b + '</span>' + g.n + '</div>' + g.ms.map(function (m) {
+        return '<a class="mrow" href="match.html"><span class="st-' + m[4] + '">' + m[3] + '</span><span class="h">' + m[0] + '</span><b class="s score">' + m[2] + '</b><span class="a">' + m[1] + '</span><button class="fav" type="button" aria-label="أضف للمفضلة">★</button></a>';
+      }).join('') + '</div>';
+    }).join('');
+    $('groups').addEventListener('click', function (e) { var f = e.target.closest('.fav'); if (f) { e.preventDefault(); f.classList.toggle('on'); } });
+
+    $('myteams').innerHTML = ['ريال مدريد', 'الهلال', 'لوس أنجلوس ليكرز'].map(function (t, i) {
+      return '<span class="chip' + (i === 0 ? ' acc' : '') + '" style="gap:6px">' + badge(t, 22) + t + '</span>';
+    }).join('');
+
+    var quiz = $('quiz'), msg = $('quizMsg');
+    quiz.addEventListener('click', function (e) {
+      var b = e.target.closest('.opt'); if (!b) return;
+      quiz.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('right', 'wrong'); if (x.dataset.v === '5') x.classList.add('right'); });
+      if (b.dataset.v !== '5') b.classList.add('wrong');
+      msg.textContent = b.dataset.v === '5' ? 'إجابة صحيحة! ارجع بكرة لسؤال جديد.' : 'الإجابة الصحيحة: ٥ لاعبين. جرّب بكرة.';
+    });
+
+    $('teams').innerHTML = ['ريال مدريد', 'برشلونة', 'الهلال', 'ليفربول', 'لوس أنجلوس ليكرز', 'بايرن ميونخ'].map(function (t) {
+      return '<a class="card" href="team.html" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + badge(t, 52) + '<span style="font-size:13px;font-weight:600">' + t + '</span></a>';
+    }).join('');
+  }
+
+  // ---------- تفاصيل المباراة ----------
+  function match() {
+    $('hh').innerHTML = badge('أرسنال', 96); $('ha').innerHTML = badge('تشيلسي', 96);
+    var ev = [["12'", 'هدف', 'ok', 'أرسنال'], ["28'", 'بطاقة صفراء', 'warn', 'تشيلسي'], ["41'", 'هدف', 'ok', 'تشيلسي'], ["46'", 'تبديل', 'acc2', 'أرسنال'], ["58'", 'ركلة جزاء', 'ok', 'أرسنال'], ["63'", 'بطاقة صفراء', 'warn', 'أرسنال']];
+    var stats = [['الاستحواذ', 58, 42, 1], ['التسديدات', 14, 8], ['على المرمى', 6, 3], ['الركنيات', 7, 2], ['الأخطاء', 9, 12], ['البطاقات', 1, 1]];
+    var views = {
+      events: '<div class="box"><h2 style="font-size:18px;margin-bottom:12px">الأحداث</h2>' + ev.map(function (e) {
+        return '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><b class="ltr muted" style="width:40px;text-align:center">' + e[0] + '</b><span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--' + e[2] + ');color:var(--' + e[2] + ')">' + e[1] + '</span><span>[لاعب] <span class="muted">— ' + e[3] + '</span></span></div>';
+      }).join('') + '</div>',
+      stats: '<div class="box"><h2 style="font-size:18px;margin-bottom:6px">الإحصائيات</h2><div class="muted" style="display:flex;justify-content:space-between;font-size:13px"><span>أرسنال</span><span>تشيلسي</span></div>' + stats.map(function (s) {
+        var hv = s[3] ? s[1] : Math.round(s[1] / (s[1] + s[2]) * 100);
+        return '<div class="stat"><div class="l"><b>' + s[1] + (s[3] ? '%' : '') + '</b><span class="muted">' + s[0] + '</span><b>' + s[2] + (s[3] ? '%' : '') + '</b></div><div class="bars"><div><span style="width:' + hv + '%;background:var(--acc)"></span></div><div><span style="width:' + (100 - hv) + '%;background:var(--acc2)"></span></div></div></div>';
+      }).join('') + '</div>',
+      lineup: '<div class="box"><h2 style="font-size:18px;margin-bottom:6px">التشكيلة</h2><p class="muted">تُعرض التشكيلة الرسمية عند إعلانها، عادةً قبل المباراة بساعة.</p></div>',
+      table: '<div class="box"><h2 style="font-size:18px;margin-bottom:12px">الترتيب</h2><div class="tbl-wrap"><table><thead><tr><th>المركز</th><th style="text-align:right">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>الفارق</th><th>النقاط</th></tr></thead><tbody>' +
+        [[1, 'أرسنال', 13, 10, 2, 1, '+20', 32, 1], [2, 'مانشستر سيتي', 13, 9, 3, 1, '+18', 30], [3, 'ليفربول', 13, 8, 3, 2, '+12', 27], [4, 'تشيلسي', 13, 7, 4, 2, '+11', 25, 1]].map(function (r) {
+          return '<tr' + (r[8] ? ' class="me"' : '') + '><td><span class="pos" style="border-color:var(--acc2)">' + r[0] + '</span></td><td class="t">' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td><td class="ltr">' + r[6] + '</td><td><b>' + r[7] + '</b></td></tr>';
+        }).join('') + '</tbody></table></div></div>'
+    };
+    var area = $('tabArea');
+    function show(i) { area.innerHTML = i === 0 ? views.events + views.stats : i === 1 ? views.events : i === 2 ? views.stats : i === 3 ? views.lineup : views.table; }
+    tabs($('tabs'), ['نظرة عامة', 'الأحداث', 'الإحصائيات', 'التشكيلة', 'الترتيب'], show); show(0);
+
+    var poll = $('poll'), base = [54, 18, 28];
+    function drawPoll(v) {
+      var p = base.slice(); if (v != null) p[v]++; var sum = p[0] + p[1] + p[2];
+      poll.innerHTML = ['فوز أرسنال', 'تعادل', 'فوز تشيلسي'].map(function (n, i) {
+        var pct = Math.round(p[i] / sum * 100);
+        return '<button type="button" class="poll' + (v === i ? ' on' : '') + '" data-i="' + i + '"><i class="fill" style="width:' + (v == null ? 0 : pct) + '%"></i><span>' + n + '</span><span>' + (v == null ? '' : pct + '%') + '</span></button>';
+      }).join('');
+      $('pollMsg').textContent = v == null ? 'صوّت لترى رأي الجمهور' : 'شكراً لتصويتك';
+    }
+    poll.addEventListener('click', function (e) { var b = e.target.closest('.poll'); if (b) drawPoll(+b.dataset.i); });
+    drawPoll(null);
+  }
+
+  // ---------- ملف الفريق ----------
+  function team() {
+    $('tb').innerHTML = badge('ريال مدريد', 140);
+    $('nh').innerHTML = badge('ريال مدريد', 40); $('na').innerHTML = badge('أتلتيكو مدريد', 40);
+    $('form').innerHTML = [['W', 'ف', 'فوز'], ['W', 'ف', 'فوز'], ['D', 'ت', 'تعادل'], ['W', 'ف', 'فوز'], ['L', 'خ', 'خسارة']].map(function (f) {
+      return '<span class="frm ' + f[0] + '" title="' + f[2] + '">' + f[1] + '</span>';
+    }).join('');
+    var fav = $('favBtn');
+    fav.addEventListener('click', function () { var off = fav.classList.toggle('ghost'); fav.textContent = off ? '☆ أضف للمفضلة' : '★ في مفضلتك'; });
+    var names = ['نظرة عامة', 'المباريات', 'الترتيب', 'اللاعبون', 'الإحصائيات', 'الأخبار'];
+    tabs($('tabs'), names, function (i) {
+      $('ov').style.display = i === 0 ? '' : 'none';
+      $('other').style.display = i === 0 ? 'none' : '';
+      $('otherT').textContent = names[i];
+    });
+  }
+
+  // ---------- التوقعات ----------
+  function predictions() {
+    var ms = [['أرسنال', 'تشيلسي', 'الأحد 18:30'], ['ليفربول', 'توتنهام هوتسبير', 'الأحد 20:00'], ['مانشستر سيتي', 'نيوكاسل يونايتد', 'السبت 17:00'], ['أستون فيلا', 'برايتون', 'السبت 15:00'], ['إيفرتون', 'برايتون', 'الإثنين 22:00']];
+    var sc = ms.map(function () { return [null, null]; });
+    var box = $('preds');
+    function draw() {
+      box.innerHTML = ms.map(function (m, i) {
+        function st(k, lbl) { return '<div class="step"><button type="button" data-i="' + i + '" data-k="' + k + '" data-d="1" aria-label="زيادة أهداف ' + lbl + '">+</button><b>' + (sc[i][k] == null ? '–' : sc[i][k]) + '</b><button type="button" data-i="' + i + '" data-k="' + k + '" data-d="-1" aria-label="إنقاص أهداف ' + lbl + '">−</button></div>'; }
+        return '<div class="prow"><div style="display:flex;align-items:center;gap:10px;justify-content:flex-end"><span style="text-align:left"><b>' + m[0] + '</b><br><small class="muted">' + m[2] + '</small></span>' + badge(m[0], 36) + '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px;direction:ltr">' + st(0, m[0]) + '<span class="muted" style="font-size:20px">:</span>' + st(1, m[1]) + '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px">' + badge(m[1], 36) + '<b>' + m[1] + '</b></div></div>';
+      }).join('');
+      $('done').textContent = sc.filter(function (s) { return s[0] != null && s[1] != null; }).length + ' من ' + ms.length + ' توقعات';
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-i]'); if (!b) return;
+      var s = sc[+b.dataset.i], k = +b.dataset.k; s[k] = Math.max(0, Math.min(9, (s[k] == null ? 0 : s[k]) + +b.dataset.d));
+      $('saveMsg').textContent = 'يمكنك تعديل التوقع حتى صافرة البداية'; draw();
+    });
+    $('save').addEventListener('click', function () { $('saveMsg').textContent = '✓ تم حفظ توقعاتك'; });
+    draw();
+    function row(r, n, p, me) { return '<div class="lrow" style="padding:10px;' + (me ? 'background:var(--acc-soft);border-radius:10px' : '') + '"><b style="width:44px" class="muted">' + r + '</b><span style="flex:1;font-weight:600">' + n + '</span><b>' + p + '</b></div>'; }
+    var LB = [row(1, '[مستخدم]', 412) + row(2, '[مستخدم]', 398) + row(3, '[مستخدم]', 391) + row('1,204', 'أنت', 148, 1),
+      row(1, '[صديق]', 176) + row(2, 'أنت', 148, 1) + row(3, '[صديق]', 139) + row(4, '[صديق]', 120),
+      row(1, 'أنت', 148, 1) + row(2, '[فرد من العائلة]', 131) + row(3, '[فرد من العائلة]', 110)];
+    $('lb').innerHTML = LB[0];
+    tabs($('lbTabs'), ['العام', 'أصدقائي', 'دوري العائلة'], function (i) { $('lb').innerHTML = LB[i]; });
+  }
+
+  window.AZ = { mount: mount, home: home, match: match, team: team, predictions: predictions };
+})();

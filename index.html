@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AZ SPORTS — المنصة الرياضية العربية</title>
+<meta name="description" content="AZ SPORTS: النتائج المباشرة، مباريات اليوم، البطولات، الفرق واللاعبون في منصة عربية واحدة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="wrap">
+
+  <section class="box" aria-labelledby="liveH">
+    <div class="sec-h">
+      <div style="display:flex;align-items:center;gap:10px"><span class="live"><i></i>LIVE</span><h2 id="liveH" style="font-size:18px">مباشر الآن</h2></div>
+      <a href="#today">عرض الكل</a>
+    </div>
+    <div class="grid g-auto" id="live"></div>
+  </section>
+
+  <div class="grid g-3">
+    <section class="box" aria-labelledby="fyH" style="display:flex;flex-direction:column;gap:12px">
+      <div class="sec-h" style="margin:0"><h2 id="fyH" style="font-size:18px">فرقك</h2><a href="#">تعديل</a></div>
+      <div id="myteams" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      <a class="card" href="match.html" style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-size:12px;color:var(--bad);font-weight:700">● فريقك يلعب الآن — 34'</span>
+        <span style="display:flex;justify-content:space-between;font-weight:700"><span>ريال مدريد × إشبيلية</span><span class="score ltr">1 - 0</span></span>
+      </a>
+    </section>
+    <section class="box accent" aria-labelledby="prH" style="display:flex;flex-direction:column;gap:12px">
+      <div class="sec-h" style="margin:0"><h2 id="prH" style="font-size:18px">تحدي التوقعات</h2><span style="font-size:12px;color:var(--warn);font-weight:700">تُغلق بعد 02:14</span></div>
+      <div style="display:flex;gap:10px">
+        <div class="kpi" style="flex:1;min-width:0"><small>نقاطك</small><b style="color:var(--acc)">148</b></div>
+        <div class="kpi" style="flex:1;min-width:0"><small>بين أصحابك</small><b>#2</b></div>
+        <div class="kpi" style="flex:1;min-width:0"><small>السلسلة</small><b style="color:var(--warn)">٥</b></div>
+      </div>
+      <a class="btn" href="predictions.html">توقّع الجولة ١٣ الآن</a>
+    </section>
+    <section class="box" aria-labelledby="qzH" style="display:flex;flex-direction:column;gap:10px">
+      <div class="sec-h" style="margin:0"><h2 id="qzH" style="font-size:18px">سؤال اليوم</h2><span class="muted" style="font-size:12px">+١ نقطة</span></div>
+      <span style="font-weight:600">كم لاعباً من كل فريق يكون داخل ملعب كرة السلة؟</span>
+      <div id="quiz" style="display:flex;gap:8px"><button class="opt" type="button" data-v="4">4</button><button class="opt" type="button" data-v="5">5</button><button class="opt" type="button" data-v="6">6</button></div>
+      <span id="quizMsg" class="muted" style="font-size:13px" aria-live="polite">جاوب وارجع بكرة لسؤال جديد</span>
+    </section>
+  </div>
+
+  <div class="split" id="today">
+    <section class="main box" style="padding:0;overflow:hidden;gap:0" aria-labelledby="todayH">
+      <div class="sec-h" style="padding:16px 18px;margin:0;border-bottom:1px solid var(--line);flex-wrap:wrap">
+        <h2 id="todayH">مباريات اليوم</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="ibtn" type="button" aria-label="اليوم السابق">›</button>
+          <button class="btn ghost" type="button" style="height:44px">الجمعة، ٢٧ نوفمبر</button>
+          <button class="ibtn" type="button" aria-label="اليوم التالي">‹</button>
+        </div>
+      </div>
+      <div id="groups"></div>
+    </section>
+    <aside class="side">
+      <section class="box" id="comps" aria-labelledby="pcH">
+        <h2 id="pcH" style="font-size:18px;margin-bottom:12px">البطولات الشائعة</h2>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="tag">EPL</span><span style="flex:1;font-weight:600">الدوري الإنجليزي</span><small class="muted">إنجلترا</small></a>
+          <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="tag">LL</span><span style="flex:1;font-weight:600">الدوري الإسباني</span><small class="muted">إسبانيا</small></a>
+          <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="tag">SA</span><span style="flex:1;font-weight:600">الدوري الإيطالي</span><small class="muted">إيطاليا</small></a>
+          <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="tag">BL</span><span style="flex:1;font-weight:600">الدوري الألماني</span><small class="muted">ألمانيا</small></a>
+          <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="tag">L1</span><span style="flex:1;font-weight:600">الدوري الفرنسي</span><small class="muted">فرنسا</small></a>
+          <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="tag">UCL</span><span style="flex:1;font-weight:600">دوري أبطال أوروبا</span><small class="muted">أوروبا</small></a>
+          <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="tag">SPL</span><span style="flex:1;font-weight:600">دوري روشن السعودي</span><small class="muted">السعودية</small></a>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="box" id="arabs" aria-labelledby="arH">
+    <div class="sec-h"><div><h2 id="arH">العرب في الملاعب</h2><span class="muted" style="font-size:13px">تابع أداء اللاعبين العرب في أندية العالم</span></div><a href="#">كل اللاعبين</a></div>
+    <div class="grid g-auto">
+      <div class="card"><b>[اسم اللاعب]</b><div class="muted" style="font-size:12px">مصر · [النادي]</div></div>
+      <div class="card"><b>[اسم اللاعب]</b><div class="muted" style="font-size:12px">المغرب · [النادي]</div></div>
+      <div class="card"><b>[اسم اللاعب]</b><div class="muted" style="font-size:12px">الجزائر · [النادي]</div></div>
+      <div class="card"><b>[اسم اللاعب]</b><div class="muted" style="font-size:12px">تونس · [النادي]</div></div>
+    </div>
+  </section>
+
+  <section id="news" aria-labelledby="nwH">
+    <div class="sec-h"><h2 id="nwH">آخر الأخبار الرياضية</h2><a href="#">كل الأخبار</a></div>
+    <div class="split">
+      <a class="main box" href="#" style="padding:0;overflow:hidden;gap:0">
+        <div class="ph" style="height:260px;border-radius:0">[صورة الخبر الرئيسي]</div>
+        <div style="padding:18px;display:flex;flex-direction:column;gap:8px"><span class="tag" style="align-self:flex-start">كرة القدم</span><h3 style="font-size:22px">[عنوان الخبر الرئيسي]</h3><span class="muted">[مقتطف قصير من الخبر]</span><small class="muted">المصدر: [اسم المصدر المرخّص]</small></div>
+      </a>
+      <div class="side" style="gap:12px">
+        <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="ph" style="width:90px;height:68px;flex:none">[صورة]</span><span><span class="tag">كرة السلة</span><br><b>[عنوان الخبر]</b></span></a>
+        <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="ph" style="width:90px;height:68px;flex:none">[صورة]</span><span><span class="tag">التنس</span><br><b>[عنوان الخبر]</b></span></a>
+        <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="ph" style="width:90px;height:68px;flex:none">[صورة]</span><span><span class="tag">الفورمولا 1</span><br><b>[عنوان الخبر]</b></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="box" aria-labelledby="ftH">
+    <h2 id="ftH" style="font-size:18px;margin-bottom:12px">الفرق الأكثر متابعة</h2>
+    <div class="grid" id="teams" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"></div>
+  </section>
+
+</main>
+<script src="assets/js/app.js"></script>
+<script>AZ.mount('home'); AZ.home();</script>
+</body>
+</html>
