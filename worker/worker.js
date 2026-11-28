@@ -145,6 +145,25 @@ export default {
       const d = await cached('wdq2', id, 2592000, async () => { const e = await wdEntities([id]); return e[0] && isFootballer(e[0]) ? wdProfile(e[0]) : { error: 'غير موجود' }; }, ctx);
       return d.error ? json(d, 404) : json(d, 200, 86400);
     }
+    if (url.pathname === '/onthisday') {
+      // لاعبون وُلدوا في مثل هذا اليوم (ويكي داتا) — بتوقيت الإمارات
+      const md = url.searchParams.get('md') || new Date(Date.now() + 4 * 3600e3).toISOString().slice(5, 10);
+      if (!/^\d{2}-\d{2}$/.test(md)) return json({ error: 'تاريخ غير صحيح' }, 400);
+      const d = await cached('otd', md, 86400, () => wdBornOn(md), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 21600);
+    }
+    if (url.pathname === '/pphoto') {
+      // صورة لاعب تيفو من ويكيميديا كومنز (مطابقة بتاريخ الميلاد)
+      const id = url.searchParams.get('id') || '';
+      if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
+      const d = await cached('pph', id, 2592000, async () => {
+        const p = await cached('py', id, 21600, () => fetchPlayer(id), ctx);
+        if (!p || p.error || !p.name) return { image: null };
+        const w = await cached('wdp2', encodeURIComponent(p.name.toLowerCase() + '|' + (p.dob || '')), 2592000, () => wdPlayerByName(p.name, p.dob || ''), ctx);
+        return { image: (w && w.image) || null };
+      }, ctx);
+      return json(d, 200, 86400);
+    }
     if (url.pathname === '/psearch') {
       const qq = (url.searchParams.get('q') || '').trim().slice(0, 40);
       if (qq.length < 2) return json({ players: [] });
@@ -171,7 +190,7 @@ export default {
 
     if (url.pathname === '/extra') {
       const comp = url.searchParams.get('comp') || '', kind = url.searchParams.get('kind') || '';
-      if (!/^\d+$/.test(comp) || !['sim', 'team-of-round', 'live-table', 'records', 'facts'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
+      if (!/^\d+$/.test(comp) || !['sim', 'team-of-round', 'live-table', 'records', 'facts', 'referees', 'attendance', 'alltime'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
       const d = await cached('ex-' + kind, comp, 21600, () => tifo(`comp/${comp}/${kind}.json`), ctx);
       return d.error ? json(d, 404) : json(d, 200, 1800);
     }
@@ -448,6 +467,23 @@ async function wdPlayerByName(name, dob) {
   }
   if (!hit) return { error: 'غير موجود' };
   return wdProfile(hit);
+}
+async function wdBornOn(md) {
+  let vals = '';
+  for (let y = 1935; y <= 2009; y++) vals += `"${y}-${md}T00:00:00Z"^^xsd:dateTime `;
+  const q = `SELECT ?p ?pLabel ?img ?dob ?links ?natLabel WHERE { VALUES ?dob { ${vals} } ?p wdt:P569 ?dob; wdt:P106 wd:Q937857; wikibase:sitelinks ?links. FILTER(?links > 25) OPTIONAL{?p wdt:P18 ?img} OPTIONAL{?p wdt:P1532 ?nat} SERVICE wikibase:label{bd:serviceParam wikibase:language "ar,en".} } ORDER BY DESC(?links) LIMIT 40`;
+  const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { ...WD_UA, Accept: 'application/sparql-results+json' } });
+  if (!r.ok) return { error: 'Wikidata ' + r.status };
+  const j = await r.json(), seen = {}, out = [];
+  for (const b of j.results.bindings) {
+    const qid = b.p.value.split('/').pop();
+    if (seen[qid]) continue; seen[qid] = 1;
+    const name = b.pLabel.value;
+    if (/^Q\d+$/.test(name)) continue;
+    out.push({ qid, name, ar: /[\u0600-\u06FF]/.test(name), born: b.dob.value.slice(0, 10), nat: b.natLabel ? b.natLabel.value : null,
+      image: b.img ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(decodeURIComponent(b.img.value.split('/').pop())) + '?width=240' : null, fame: +b.links.value });
+  }
+  return { md, players: out.slice(0, 16), credit: 'Wikidata / Wikimedia Commons' };
 }
 async function wdSearch(q) {
   const lang = /[\u0600-\u06FF]/.test(q) ? 'ar' : 'en';

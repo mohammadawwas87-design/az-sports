@@ -382,3 +382,36 @@ img,svg,video,iframe,table{max-width:100%}
 .sec-h{flex-wrap:wrap;row-gap:6px}
 .sec-h h1,.sec-h h2{white-space:nowrap}
 .pphoto{border-radius:50%;object-fit:cover;object-position:top;background:var(--bg2);border:2px solid var(--gold);flex:none}
+/* صور القوائم */
+.pp{display:inline-flex;width:30px;height:30px;flex:none}
+.pp img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:top;border:1px solid var(--line)}
+.pp:empty{display:none}
+.pp.big,.pp.big img{width:84px;height:84px}
+.pp.big img{border:2px solid var(--gold)}
+/* (14) الحكام (17) الجماهير */
+.ybar,.cbar{display:inline-block;height:6px;border-radius:9px;background:var(--line);overflow:hidden;vertical-align:middle}
+.ybar{width:50px}.cbar{width:100%}
+.ybar i{display:block;height:100%;background:var(--gold)}
+.cbar i{display:block;height:100%;background:var(--grad)}
+.chips-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips-row::-webkit-scrollbar{display:none}
+.chips-row .pill{flex:none}
+/* (15) في مثل هذا اليوم */
+.borns{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.born{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 8px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.born img{width:72px;height:72px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--gold)}
+.born:hover{border-color:var(--acc)}
+.born small{font-size:12px}
+@media (max-width:420px){.borns{grid-template-columns:1fr 1fr}}
+/* (16) المقارنة */
+.cmp-heads{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp-side{display:flex;flex-direction:column;gap:8px;position:relative}
+.cmp-dd{display:flex;flex-direction:column;gap:2px;position:absolute;top:44px;inset-inline:0;z-index:5;background:var(--card);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.cmp-dd:empty{display:none}
+.cmp-dd button{display:flex;align-items:center;gap:6px;padding:9px 10px;border:0;background:none;color:var(--tx);font:inherit;text-align:right;cursor:pointer;border-bottom:1px solid var(--line)}
+.cmp-head{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:150px;justify-content:center}
+.cmp-row{display:grid;grid-template-columns:56px 1fr 56px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);text-align:center}
+.cmp-row b{font-size:18px}.cmp-row b.win{color:var(--gold)}
+.cmp-row small{display:block;color:var(--tx2);margin-bottom:6px}
+.cmp-bar{display:flex;height:8px;border-radius:9px;overflow:hidden;background:var(--line);gap:2px}
+.cmp-bar i:first-child{background:var(--acc)}.cmp-bar i:last-child{background:var(--gold);margin-inline-start:auto}
