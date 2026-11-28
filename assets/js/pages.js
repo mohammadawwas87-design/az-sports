@@ -9,7 +9,8 @@
   function $(id) { return document.getElementById(id); }
   function q(k) { return new URLSearchParams(location.search).get(k); }
   function get(path) { return fetch(U.API + path).then(function (r) { return r.json(); }).then(function (d) { if (d.error) throw new Error(d.error); return d; }); }
-  function img(src, s) { return src ? '<img src="' + esc(src) + '" alt="" width="' + s + '" height="' + s + '" loading="lazy" style="object-fit:contain;flex:none">' : ''; }
+  // شعار مفقود ← درع AZ بدلاً من صورة مكسورة
+  function img(src, s) { return src ? '<img src="' + esc(src) + '" alt="" width="' + s + '" height="' + s + '" loading="lazy" style="object-fit:contain;flex:none" onerror="this.onerror=null;this.src=\'assets/img/shield.svg\'">' : ''; }
   function teamLink(t, extra) { return '<a href="team.html?name=' + encodeURIComponent(t.name) + '"' + (extra || '') + '>' + esc(U.ar(t)) + '</a>'; }
   function box(title, body) { return '<section class="box"><h2 style="font-size:18px;margin-bottom:12px">' + title + '</h2>' + body + '</section>'; }
   function note(t) {
@@ -293,7 +294,28 @@
   }
 
   /* ================= صفحة البطولة ================= */
+  // (ص) صفحة دوري من المصدر الإضافي: الترتيب ونتائج/مباريات الجولة
+  function xCompetition(lg) {
+    var main = $('compMain'); main.innerHTML = note('جارٍ التحميل…');
+    Promise.all([get('/xleague?l=' + lg), get('/xleague?l=' + lg + '&kind=scoreboard').catch(function () { return { matches: [] }; })]).then(function (r) {
+      var d = r[0], sb = r[1]; document.title = d.name + ' — AZ SPORT';
+      $('compTitle').innerHTML = AZ.icon('cup', 40) + '<span>' + esc(d.name) + '</span>';
+      var tn = function (t) { return esc(t.name_ar || t.name); };
+      var tables = d.groups.map(function (g) {
+        return (g.name && d.groups.length > 1 ? '<h3 style="font-size:15px;margin:14px 0 8px">' + esc(g.name) + '</h3>' : '') + '<div class="tbl-wrap"><table><thead><tr><th>المركز</th><th style="text-align:right">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th></tr></thead><tbody>' +
+          g.rows.map(function (x) { return '<tr><td><span class="pos"' + (x.color ? ' style="border-color:' + esc(x.color) + '"' : '') + '>' + (x.rank || '') + '</span></td><td class="t"><span style="display:flex;align-items:center;gap:8px">' + img(x.team.logo, 22) + tn(x.team) + '</span></td><td>' + x.p + '</td><td>' + x.w + '</td><td>' + x.d + '</td><td>' + x.l + '</td><td>' + x.gf + '</td><td>' + x.ga + '</td><td class="ltr">' + (x.gd > 0 ? '+' : '') + x.gd + '</td><td><b>' + x.pts + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
+      }).join('');
+      var fx = (sb.matches || []).map(function (m) {
+        var live = m.status === 'in', done = m.status === 'post';
+        return '<div class="mrow"><span class="st-' + (live ? 'live' : done ? 'ft' : 'ns') + '">' + (live ? esc(m.clock || 'مباشر') : done ? 'انتهت' : U.hm(m.date)) + '</span><span class="tm h">' + tn(m.home) + img(m.home.logo, 22) + '</span><b class="score ltr">' + (live || done ? esc(m.home.score) + ' - ' + esc(m.away.score) : '—') + '</b><span class="tm a">' + img(m.away.logo, 22) + tn(m.away) + '</span><small class="muted">' + new Date(m.date).toLocaleDateString('ar', { weekday: 'short', day: 'numeric', month: 'short' }) + '</small></div>';
+      }).join('');
+      var views = [box('الترتيب', tables || note('لا يتوفر الترتيب.')), box('مباريات الجولة', fx || note('لا مباريات في هذه الجولة.'))];
+      AZ.tabs($('compTabs'), ['الترتيب', 'المباريات'], function (i) { main.innerHTML = views[i] + '<small class="muted">بيانات هذا الدوري عبر ESPN</small>'; });
+      main.innerHTML = views[0] + '<small class="muted">بيانات هذا الدوري عبر ESPN</small>';
+    }).catch(function () { main.innerHTML = box('الترتيب', note('تعذّر جلب بيانات هذا الدوري الآن.')); });
+  }
   function competitionPage() {
+    if (U.API && q('x')) return xCompetition(q('x'));
     if (U.API && (q('tifo') || (!q('code') && !q('league')))) return tifoCompetition(+(q('tifo') || 47));
     var league = q('league'), code = (q('code') || 'PL').toUpperCase(), main = $('compMain');
     if (!U.API) { main.innerHTML = box('الترتيب', note('تظهر البيانات بعد ربط الخزنة.')); return; }
@@ -695,7 +717,7 @@
   /* ================= اللاعبون (تيفو) ================= */
   var TIFO_COMPS = [[47, 'الدوري الإنجليزي'], [87, 'الدوري الإسباني'], [55, 'الدوري الإيطالي'], [54, 'الدوري الألماني'], [53, 'الدوري الفرنسي'],
     [42, 'دوري أبطال أوروبا'], [536, 'دوري روشن السعودي'], [519, 'الدوري المصري'], [538, 'الدوري الإماراتي'], [535, 'الدوري القطري'],
-    [530, 'الدوري المغربي'], [544, 'الدوري التونسي'], [516, 'الدوري الجزائري'], [524, 'دوري نجوم العراق'], [529, 'الدوري الكويتي'], [526, 'دوري أبطال أفريقيا'], [525, 'دوري أبطال آسيا للنخبة']];
+    [530, 'الدوري المغربي'], [544, 'الدوري التونسي'], [516, 'الدوري الجزائري'], [524, 'دوري نجوم العراق'], [529, 'الدوري الكويتي'], [268, 'الدوري البرازيلي'], [112, 'الدوري الأرجنتيني'], [130, 'الدوري الأمريكي'], [45, 'كأس ليبرتادوريس'], [526, 'دوري أبطال أفريقيا'], [525, 'دوري أبطال آسيا للنخبة']];
   var POS = { CDM: 'وسط دفاعي', CAM: 'وسط هجومي', GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
@@ -703,7 +725,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280504').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280721').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
@@ -878,6 +900,10 @@
       }).join('');
       var rest = d.comps.filter(function (c) { return !used[c.id]; });
       if (rest.length) html += '<section class="box"><h2 style="font-size:18px;margin-bottom:12px">بطولات أخرى</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">' + rest.map(card).join('') + '</div></section>';
+      // (ص) دوريات من المصدر الإضافي
+      var X = [['por.1', 'الدوري البرتغالي', 'البرتغال'], ['ned.1', 'الدوري الهولندي', 'هولندا'], ['tur.1', 'الدوري التركي', 'تركيا'], ['bel.1', 'الدوري البلجيكي', 'بلجيكا'], ['sco.1', 'الدوري الاسكتلندي', 'اسكتلندا'], ['gre.1', 'الدوري اليوناني', 'اليونان'], ['aut.1', 'الدوري النمساوي', 'النمسا'], ['sui.1', 'الدوري السويسري', 'سويسرا'], ['den.1', 'الدوري الدنماركي', 'الدنمارك'], ['mex.1', 'الدوري المكسيكي', 'المكسيك']];
+      html = html.replace('<section class="box"><h2 style="font-size:18px;margin-bottom:12px">البطولات الأوروبية', '<section class="box"><h2 style="font-size:18px;margin-bottom:12px">دوريات أوروبية وعالمية أخرى</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">' +
+        X.map(function (x) { return '<a class="card comp-card" href="competition.html?x=' + x[0] + '">' + AZ.icon('cup', 36) + '<span style="flex:1;display:flex;flex-direction:column;gap:4px"><b>' + x[1] + '</b><small class="muted">' + x[2] + '</small></span></a>'; }).join('') + '</div></section><section class="box"><h2 style="font-size:18px;margin-bottom:12px">البطولات الأوروبية');
       main.innerHTML = html + credit();
     }).catch(function () { main.innerHTML = note('تعذّر جلب البطولات الآن.'); });
   }

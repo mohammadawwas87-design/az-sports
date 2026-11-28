@@ -69,7 +69,7 @@
   }
   function crest(t) {
     if (!t.crest && t.tid != null && TIFO_TEAMS[t.tid]) t.crest = TIFO_TEAMS[t.tid].logo;
-    return t.crest ? '<img src="' + esc(t.crest) + '" alt="" width="24" height="24" loading="lazy" style="object-fit:contain;flex:none">' : '';
+    return '<img src="' + esc(t.crest || 'assets/img/shield.svg') + '" alt="" width="24" height="24" loading="lazy" style="object-fit:contain;flex:none" onerror="this.onerror=null;this.src=\'assets/img/shield.svg\'">';
   }
   function row(m) {
     var st = status(m), started = m.score.home != null;
@@ -220,7 +220,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611280504').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611280721').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};
