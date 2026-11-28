@@ -10,19 +10,24 @@
   };
   var ORDER = ['CL', 'PL', 'PD', 'SA', 'BL1', 'FL1', 'PPL', 'DED', 'ELC', 'BSA', 'CLI', 'EC', 'WC'];
   // API-Football: [رقم البطولة, الدولة كما يرسلها المزوّد, الاسم العربي] — بالترتيب الذي يظهر في الصفحة
+  // (س) ترتيب ذكي حسب قوة البطولة ومتابعتها: أبطال أوروبا ← الخمسة الكبرى ← الأوروبي والمؤتمر ← العربية الكبرى ← بقية العالم
   var AF = [
-    [39, 'England', 'الدوري الإنجليزي'], [140, 'Spain', 'الدوري الإسباني'], [135, 'Italy', 'الدوري الإيطالي'], [78, 'Germany', 'الدوري الألماني'], [61, 'France', 'الدوري الفرنسي'],
-    [2, 'World', 'دوري أبطال أوروبا'], [3, 'World', 'الدوري الأوروبي'], [848, 'World', 'دوري المؤتمر الأوروبي'],
+    [2, 'World', 'دوري أبطال أوروبا'], [39, 'England', 'الدوري الإنجليزي'], [140, 'Spain', 'الدوري الإسباني'], [135, 'Italy', 'الدوري الإيطالي'], [78, 'Germany', 'الدوري الألماني'], [61, 'France', 'الدوري الفرنسي'],
+    [1, 'World', 'كأس العالم'], [4, 'World', 'بطولة أمم أوروبا'],
+    [3, 'World', 'الدوري الأوروبي'], [848, 'World', 'دوري المؤتمر الأوروبي'],
     [307, 'Saudi-Arabia', 'دوري روشن السعودي'], [233, 'Egypt', 'الدوري المصري'], [301, 'United-Arab-Emirates', 'الدوري الإماراتي'],
-    [305, 'Qatar', 'الدوري القطري'], [200, 'Morocco', 'الدوري المغربي'], [202, 'Tunisia', 'الدوري التونسي'], [186, 'Algeria', 'الدوري الجزائري'],
-    [17, 'World', 'دوري أبطال آسيا'], [12, 'World', 'دوري أبطال أفريقيا'],
-    [1, 'World', 'كأس العالم'], [4, 'World', 'بطولة أمم أوروبا'], [6, 'World', 'كأس أمم أفريقيا'], [7, 'World', 'كأس آسيا'],
-    [45, 'England', 'كأس الاتحاد الإنجليزي'], [48, 'England', 'كأس الرابطة الإنجليزية'], [143, 'Spain', 'كأس ملك إسبانيا'],
-    [137, 'Italy', 'كأس إيطاليا'], [81, 'Germany', 'كأس ألمانيا'], [66, 'France', 'كأس فرنسا'],
+    [305, 'Qatar', 'الدوري القطري'], [200, 'Morocco', 'الدوري المغربي'], [17, 'World', 'دوري أبطال آسيا'], [12, 'World', 'دوري أبطال أفريقيا'],
+    [6, 'World', 'كأس أمم أفريقيا'], [7, 'World', 'كأس آسيا'], [202, 'Tunisia', 'الدوري التونسي'], [186, 'Algeria', 'الدوري الجزائري'],
+    [45, 'England', 'كأس الاتحاد الإنجليزي'], [143, 'Spain', 'كأس ملك إسبانيا'], [137, 'Italy', 'كأس إيطاليا'], [81, 'Germany', 'كأس ألمانيا'], [66, 'France', 'كأس فرنسا'], [48, 'England', 'كأس الرابطة الإنجليزية'],
     [94, 'Portugal', 'الدوري البرتغالي'], [88, 'Netherlands', 'الدوري الهولندي'],
     [40, 'England', 'دوري البطولة الإنجليزية'], [141, 'Spain', 'الدرجة الثانية الإسبانية'], [136, 'Italy', 'الدرجة الثانية الإيطالية'],
     [79, 'Germany', 'الدرجة الثانية الألمانية'], [62, 'France', 'الدرجة الثانية الفرنسية']
   ];
+  // بطولات خارج القائمة: ترتيب بالاسم حسب الشهرة
+  var NAME_RANK = [/البرتغالي/, /الهولندي/, /التركي/, /البرازيلي/, /الأرجنتيني/, /الأمريكي|MLS/, /البلجيكي/, /الاسكتلندي/, /المكسيكي/, /الياباني/, /الكوري/, /العراق/, /الكويتي/, /الأردني/, /البحريني/, /العماني/, /الليبي/, /السوداني/];
+  function nameRank(n) { for (var i = 0; i < NAME_RANK.length; i++) if (NAME_RANK[i].test(n || '')) return 100 + i; return 999; }
+  // أندية جماهيرية: مبارياتها أولاً داخل البطولة
+  var BIG_CLUBS = { 8633: 1, 8634: 1, 8456: 1, 9825: 1, 8650: 1, 10260: 1, 8455: 1, 8586: 1, 9823: 1, 9789: 1, 9847: 1, 9885: 1, 8636: 1, 8564: 1, 9906: 1, 2529: 1, 101918: 1, 101917: 1, 101919: 1, 101924: 1, 101941: 1 };
   var AF_MAP = {}; AF.forEach(function (x, i) { AF_MAP[x[0]] = { country: x[1], ar: x[2], rank: i }; });
   // يُعرض الاسم العربي فقط إذا تطابق رقم البطولة ودولتها معاً، احتياطاً من أي رقم خاطئ
   // تيفو: [رقم البطولة عند تيفو، رقمها عند API-Football] لنفس الترتيب والروابط
@@ -117,6 +122,16 @@
         '<span style="display:flex;justify-content:space-between;font-weight:700;gap:8px"><span>' + esc(ar(m.home)) + ' × ' + esc(ar(m.away)) + '</span><span class="score ltr">' + mid + '</span></span></a>';
     }).join('') || (Object.keys(F).length ? '<small class="muted">لا مباريات لفرقك في هذا اليوم.</small>' : '');
   }
+  // داخل البطولة: فرقي ← المباشر ← القادم الأقرب ← المنتهي الأحدث، والأندية الجماهيرية قبل غيرها
+  function smartCmp(a, b) {
+    var F = favIds();
+    var g = function (m) { var st = m.status; return (isFav(m, F) ? 0 : 10) + (st === 'IN_PLAY' || st === 'PAUSED' ? 0 : st === 'FINISHED' || st === 'AWARDED' ? 2 : 1); };
+    var big = function (m) { return (BIG_CLUBS[m.home.tid] ? 1 : 0) + (BIG_CLUBS[m.away.tid] ? 1 : 0); };
+    var d = g(a) - g(b); if (d) return d;
+    var bd = big(b) - big(a); if (bd) return bd;
+    var fin = a.status === 'FINISHED' || a.status === 'AWARDED';
+    return fin ? (a.utcDate < b.utcDate ? 1 : -1) : (a.utcDate < b.utcDate ? -1 : 1);
+  }
   function render(data) {
     state.data = data;
     var box = document.getElementById('groups');
@@ -145,7 +160,7 @@
     if (state.page === 'live') { main = main.concat(other); other = []; }
     var favRows = f === 'fav' ? [] : mine.filter(function (m) { return isFav(m, F); });
     main.sort(function (a, b) { var x = known(groups[a][0].competition), y = known(groups[b][0].competition); return (x ? x.rank : 999) - (y ? y.rank : 999); });
-    other.sort(function (a, b) { return compName(groups[a][0].competition) < compName(groups[b][0].competition) ? -1 : 1; });
+    other.sort(function (a, b) { var ca = groups[a][0].competition, cb = groups[b][0].competition, d = nameRank(ca.name) - nameRank(cb.name); return d || (compName(ca) < compName(cb) ? -1 : 1); });
     function block(k) {
       var c = groups[k][0].competition;
       var title = esc(compName(c));
@@ -155,7 +170,7 @@
       var link = tfId && known(c) ? 'competition.html?tifo=' + tfId : fdCode(c) ? 'competition.html?code=' + fdCode(c) : '';
       if (link) title = '<a href="' + link + '">' + title + ' <small class="muted">· الترتيب ‹</small></a>';
       return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" loading="lazy" style="object-fit:contain">' : '') + title + '</div>' +
-        groups[k].sort(function (a, b) { return a.utcDate < b.utcDate ? -1 : 1; }).map(row).join('') + '</div>';
+        groups[k].sort(smartCmp).map(row).join('') + '</div>';
     }
     var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
     box.innerHTML = (favRows.length ? '<div><div class="comp-h" style="color:var(--gold)">★ مباريات فرقي</div>' + favRows.map(row).join('') + '</div>' : '') + (main.length ? main.map(block).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +
@@ -205,7 +220,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611280357').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611280504').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};
