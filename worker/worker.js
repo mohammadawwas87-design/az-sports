@@ -199,7 +199,7 @@ export default {
 
 /* ---------- تيفو: الأخبار واللاعبون والأسماء العربية ---------- */
 async function tifo(path) {
-  const r = await fetch(`${TIFO}/${path}`, { headers: { 'User-Agent': 'AZ-SPORTS (+https://mohammadawwas87-design.github.io/az-sports/)' } });
+  const r = await fetch(`${TIFO}/${path}`, { headers: { 'User-Agent': 'AZ-SPORTS (+https://azsport.net/)' } });
   if (!r.ok) throw new Error('تيفو ' + r.status);
   return r.json();
 }
@@ -512,7 +512,7 @@ async function generate(env, KV, facts, kindKey) {
 const AUTO_PER_RUN = 2;                 // خبران كل ساعة
 const AUTO_DAILY = 24;                  // ويبقى 6 من الحصة المجانية للمحررين
 const AUTO_COMPS = [47, 87, 55, 54, 53, 42, 73, 10216, 536, 519, 538, 535, 530, 544, 516, 526, 525, 77, 50];
-const SITE = 'https://mohammadawwas87-design.github.io/az-sports';
+const SITE = 'https://azsport.net';
 
 async function playerNamesAr() {
   return cached('pn', 'ar', 86400, async () => { const r = await fetch(SITE + '/assets/data/players-ar.json'); return r.ok ? { map: await r.json() } : { map: {} }; }, { waitUntil: () => {} });
