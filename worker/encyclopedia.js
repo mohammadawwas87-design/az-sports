@@ -235,7 +235,9 @@ export async function importCompetition(env, c, jobId) {
     const ranked1 = [...new Set(teams.filter(x => x.rk === 1).map(x => x.w))];
     const champ = ranked1.length === 1 ? ranked1[0] : champs.length === 1 ? champs[0] : null;
     const conflict = !champ && champs.length > 1;
-    const runner = [...new Set(teams.filter(x => x.rk === 2).map(x => x.w))], third = [...new Set(teams.filter(x => x.rk === 3).map(x => x.w))];
+    // في الدوريات: مراكز الوصيف والثالث للمواسم الحديثة جداً قد تكون لقطة غير نهائية في المصدر، فلا نعتمدها حتى تمر سنتان
+    const recent = c.type === 'league' && (s.y2 || s.y1) > yr - 2;
+    const runner = recent ? [] : [...new Set(teams.filter(x => x.rk === 2).map(x => x.w))], third = recent ? [] : [...new Set(teams.filter(x => x.rk === 3).map(x => x.w))];
     const label = s.y2 && s.y2 !== s.y1 ? s.y1 + '/' + s.y2 : String(s.y1);
     const status = conflict ? 'conflict' : champ ? (runner.length === 1 ? 'complete' : 'partial') : (s.y2 >= yr ? 'in_progress' : 'unverified');
     let slug = sOwn[s.wd] || c.key + '-' + (s.y2 && s.y2 !== s.y1 ? s.y1 + '-' + s.y2 : s.y1);
