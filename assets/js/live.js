@@ -82,7 +82,8 @@
   function render(data) {
     var box = document.getElementById('groups');
     var mine = data.matches;
-    var liveOnes = mine.filter(function (m) { return m.status === 'IN_PLAY' || m.status === 'PAUSED'; });
+    var liveOnes = mine.filter(function (m) { return m.status === 'IN_PLAY' || m.status === 'PAUSED'; })
+      .sort(function (a, b) { var x = known(a.competition), y = known(b.competition); return (x ? x.rank : 999) - (y ? y.rank : 999); }).slice(0, 8);
     var liveBox = document.getElementById('live');
     if (state.date === ymd(new Date())) {
       liveBox.innerHTML = liveOnes.length ? liveOnes.map(function (m) {
