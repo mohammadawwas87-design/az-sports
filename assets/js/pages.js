@@ -604,7 +604,7 @@
   var POS = { CDM: 'وسط دفاعي', CAM: 'وسط هجومي', GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611272334').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611272336').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
@@ -1131,7 +1131,7 @@
         var tot = Math.abs(a) + Math.abs(b) || 1;
         return '<div class="cmp-row"><b class="' + (wa ? 'win' : '') + '">' + fa + '</b><span><small>' + r[0] + '</small><span class="cmp-bar"><i style="width:' + Math.round(100 * Math.abs(a) / tot) + '%"></i><i style="width:' + Math.round(100 * Math.abs(b) / tot) + '%"></i></span></span><b class="' + (wb ? 'win' : '') + '">' + fb + '</b></div>';
       }).join('');
-      var form = function (r) { return (r.form || '').split('').slice(-5).map(function (c) { return '<i class="f f' + c + '">' + ({ W: 'ف', D: 'ت', L: 'خ' }[c] || c) + '</i>'; }).join(''); };
+      var form = function (r) { return (Array.isArray(r.form) ? r.form : String(r.form || '').split('')).slice(-5).map(function (c) { return '<i class="f f' + c + '">' + ({ W: 'ف', D: 'ت', L: 'خ' }[c] || c) + '</i>'; }).join(''); };
       var meet = TC.fx.filter(function (m) { return (m.home.id === A && m.away.id === B) || (m.home.id === B && m.away.id === A); });
       var meetH = meet.length ? meet.map(function (m) {
         var done = m.status === 'finished';
