@@ -701,8 +701,8 @@ async function newsroom(request, url, env, ctx) {
     return json({ articles: list.slice(0, tag ? 40 : 60) }, 200, 60);
   }
   if (request.method === 'GET' && url.pathname === '/articles-classify') {
-    if (await KV.get('cls:done:v1')) return json({ skipped: true });
-    await KV.put('cls:done:v1', '1', { expirationTtl: 2592000 });
+    if (await KV.get('cls:done:v2')) return json({ skipped: true });
+    await KV.put('cls:done:v2', '1', { expirationTtl: 2592000 });
     const idx = JSON.parse((await KV.get('index')) || '[]'); let n = 0;
     for (const it of idx) {
       const a = JSON.parse((await KV.get('a:' + it.id)) || 'null'); if (!a) continue;
@@ -1136,6 +1136,11 @@ async function enrichTags(tags, text) {
   for (const [adj, name] of Object.entries(NAT_ADJ)) {
     const id = M.nat[name]; if (!id || has('national', id)) continue;
     if (new RegExp('منتخب\\s*(ال)?' + name.replace(/^ال/, '') + '|المنتخب\\s+' + adj).test(T)) out.push({ kind: 'national', id, name: 'منتخب ' + name });
+  }
+  // اللاعب ← ناديه الحالي
+  for (const t of out.slice()) if (t.kind === 'player') {
+    const p = await cached('py', String(t.id), 21600, () => fetchPlayer(String(t.id)), { waitUntil: () => {} }).catch(() => null);
+    if (p && p.team && !has('team', p.team)) { const nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} }).catch(() => ({})); const x = (nm.teams || {})[p.team]; out.push({ kind: 'team', id: p.team, name: x ? x[1] : '' }); }
   }
   // البطولات: من الفرق المذكورة ومن النص
   for (const t of out.slice()) if (t.kind === 'team' && M.team[t.id] && !has('comp', M.team[t.id])) out.push({ kind: 'comp', id: M.team[t.id] });
