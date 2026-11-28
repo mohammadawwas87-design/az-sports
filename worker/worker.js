@@ -186,7 +186,7 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 600);
     }
 
-    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img' || url.pathname === '/autopilot-status' || url.pathname === '/autopilot-kick') return newsroom(request, url, env);
+    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img' || url.pathname === '/autopilot-status' || url.pathname === '/autopilot-kick') return newsroom(request, url, env, ctx);
 
     if (url.pathname === '/names') {
       const d = await cached('nm', 'all', 86400, fetchNames, ctx);
@@ -418,7 +418,7 @@ async function buildSearch() {
 }
 
 /* ---------- غرفة الأخبار: مقالات AZ SPORT ---------- */
-async function newsroom(request, url, env) {
+async function newsroom(request, url, env, ctx) {
   if (!env.ARTICLES) return json({ error: 'مخزن الأخبار غير مربوط بعد', articles: [] }, url.pathname === '/articles' ? 200 : 503);
   const KV = env.ARTICLES;
   if (request.method === 'GET' && url.pathname === '/articles') {
@@ -438,8 +438,10 @@ async function newsroom(request, url, env) {
     const idx = JSON.parse((await KV.get('index')) || '[]');
     if (idx.length) return json({ skipped: 'يوجد أخبار منشورة؛ الإطلاق الأول تم سابقاً', count: idx.length }, 200);
     if (await KV.get('kick:lock')) return json({ skipped: 'جارٍ التشغيل، أعد الفحص بعد دقيقة' }, 200);
-    await KV.put('kick:lock', '1', { expirationTtl: 120 });
-    return json(await runAutopilot(env, null, true, 3));
+    await KV.put('kick:lock', '1', { expirationTtl: 300 });
+    // يعمل في الخلفية حتى لو أُغلق الطلب؛ النتيجة تظهر في /autopilot-status
+    ctx.waitUntil(runAutopilot(env, ctx, true, 3));
+    return json({ started: true, check: '/api/autopilot-status' }, 202);
   }
   if (request.method === 'GET' && url.pathname === '/img') {
     const v = await KV.get('i:' + (url.searchParams.get('id') || ''), { type: 'arrayBuffer' });
