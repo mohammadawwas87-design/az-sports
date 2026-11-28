@@ -1438,7 +1438,8 @@ const hx = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp
 async function ssr(request, env, ctx, url) {
   const res = await env.ASSETS.fetch(request);
   if (res.status !== 200 || !/text\/html/.test(res.headers.get('content-type') || '')) return res;
-  const page = url.pathname.replace(/^\/|\.html$/g, ''), canon = 'https://azsport.net' + url.pathname.replace(/\.html$/, '') + url.search;
+  const keep = new URLSearchParams(); ['az', 'id'].forEach(k => { if (url.searchParams.get(k)) keep.set(k, url.searchParams.get(k)); });
+  const page = url.pathname.replace(/^\/|\.html$/g, ''), canon = 'https://azsport.net' + url.pathname.replace(/\.html$/, '') + (keep.toString() ? '?' + keep : '');
   let meta = null, body = null, target = null;
   const sceneOf = async id => { if (!id) return null; const d = await cached('scn', String(id), 2592000, async () => { const nm = await cached('nm', 'all', 86400, fetchNames, ctx), t = (nm.teams || {})[id]; return t ? clubScene(t[0]) : { image: null }; }, ctx).catch(() => null); return d && d.image; };
   if (page === 'news' && url.searchParams.get('az') && env.ARTICLES) {
@@ -1473,7 +1474,7 @@ async function ssr(request, env, ctx, url) {
       const PN = (await playerNamesAr(env)).map || {}, n = PN[id] || p.name;
       const nm = await cached('nm', 'all', 86400, fetchNames, ctx).catch(() => ({})), tn = ((nm.teams || {})[p.team] || [])[1] || '';
       const ph = await cached('pph', id, 2592000, async () => { const w = await cached('wdp2', encodeURIComponent(p.name.toLowerCase() + '|' + (p.dob || '')), 2592000, () => wdPlayerByName(p.name, p.dob || ''), ctx); return { image: (w && w.image) || null }; }, ctx).catch(() => null);
-      meta = { title: n + (tn ? ' — ' + tn : '') + ' — AZ SPORT', desc: `${n}${tn ? ' لاعب ' + tn : ''}: ${p.goals || 0} أهداف و${p.assists || 0} صناعة في ${p.minutes || 0} دقيقة هذا الموسم، مع آخر مبارياته وأخباره.`, image: ph && ph.image };
+      meta = { title: n + (tn ? ' — ' + tn : '') + ' — AZ SPORT', desc: `${n}${tn ? ' لاعب ' + tn : ''}: ${p.goals ? nGoals(p.goals) : 'دون أهداف'} و${p.assists ? nAst(p.assists) : 'دون صناعة'} في ${p.minutes || 0} دقيقة هذا الموسم، مع آخر مبارياته وأخباره.`, image: ph && ph.image };
       body = '<div class="ssr"><h1>' + hx(n) + '</h1><p class="muted">' + hx(tn) + ' · ' + (p.goals || 0) + ' أهداف · ' + (p.assists || 0) + ' صناعة</p></div>';
       target = '#pHead';
     }
@@ -1481,13 +1482,14 @@ async function ssr(request, env, ctx, url) {
   if (!meta) return res;
   const img = meta.image || 'https://azsport.net/assets/img/og.jpg';
   const tags = `<meta property="og:title" content="${hx(meta.title)}"><meta property="og:description" content="${hx(meta.desc)}"><meta property="og:image" content="${hx(img)}"><meta property="og:url" content="${hx(canon)}"><meta property="og:type" content="${meta.type || 'website'}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${hx(meta.title)}"><meta name="twitter:description" content="${hx(meta.desc)}"><meta name="twitter:image" content="${hx(img)}">` + (meta.time ? `<meta property="article:published_time" content="${hx(meta.time)}">` : '');
+  let seenDesc = false;
   let rw = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(meta.title); } })
-    .on('meta[name="description"]', { element(e) { e.setAttribute('content', meta.desc); } })
+    .on('meta[name="description"]', { element(e) { seenDesc = true; e.setAttribute('content', meta.desc); } })
     .on('meta[property="og:image"]', { element(e) { e.remove(); } })
     .on('meta[property="og:title"], meta[property="og:description"], meta[property="og:url"], meta[property="og:type"]', { element(e) { e.remove(); } })
     .on('link[rel="canonical"]', { element(e) { e.setAttribute('href', canon); } })
-    .on('head', { element(e) { e.append(tags, { html: true }); } });
+    .on('head', { element(e) { e.append(tags, { html: true }); e.onEndTag(t => { if (!seenDesc) t.before(`<meta name="description" content="${hx(meta.desc)}">`, { html: true }); }); } });
   if (body && target) rw = rw.on(target, { element(e) { e.setInnerContent(body, { html: true }); } });
   const out = rw.transform(res);
   const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=60'); h.delete('ETag');
