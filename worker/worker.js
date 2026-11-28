@@ -1875,7 +1875,7 @@ async function gemini(env, KV, prompt, o = {}) {
 // تحويل أي قيمة (نص/قائمة/كائن) إلى نص مقروء، مع تسمية الفريقين بدل home/away
 function rpFlat(v, H, A) {
   if (v == null) return '';
-  if (typeof v === 'string' || typeof v === 'number') return String(v);
+  if (typeof v === 'string' || typeof v === 'number') return String(v).replace(/\*\*|__/g, '').replace(/^[ \t]*[*\-•][ \t]+/gm, '• ').replace(/^#+\s*/gm, '').replace(/بحسب بحث الأخبار|وفقاً لبحث الأخبار|حسب بحث الأخبار/g, 'بحسب التقارير الصحفية');
   if (Array.isArray(v)) return v.map(x => rpFlat(x, H, A)).filter(Boolean).join('\n');
   const lab = { home: H || 'الفريق الأول', away: A || 'الفريق الثاني', home_team: H, away_team: A };
   return Object.entries(v).map(([k, x]) => { const t = rpFlat(x, H, A); return t ? (lab[k] || (/[\u0600-\u06FF]/.test(k) ? k : '')) ? (lab[k] || k) + ': ' + t : t : ''; }).filter(Boolean).join('\n');
@@ -1939,6 +1939,36 @@ function rpFactsText(d) {
   if (d.winprob) L.push(`نموذج احتمالات البيانات: فوز ${d.home.name} ${d.winprob[0]}%، تعادل ${d.winprob[1]}%، فوز ${d.away.name} ${d.winprob[2]}%`);
   return L.join('\n');
 }
+// التحقق من البحث: كل لاعب مذكور يجب أن ينتمي فعلاً لقائمة فريقه في بيانات المزود
+async function rpRoster(comp) {
+  const pl = await cached('rpcp', String(comp), 21600, async () => { const d = await tifo(`comp/${comp}/players.json`); const o = {}; for (const [id, p] of Object.entries(d.players || {})) o[id] = [p.name, p.team]; return { p: o }; }, NOCTX).catch(() => ({ p: {} }));
+  return pl.p || {};
+}
+function rpMatchName(n, roster) {
+  const k = nkey(n), last = nkey(String(n).trim().split(/\s+/).pop());
+  if (k.length < 3) return null;
+  let hit = null;
+  for (const [id, [nm, team]] of Object.entries(roster)) { const rk = nkey(nm), rl = nkey(String(nm).split(/\s+/).pop()); if (rk === k || rk.includes(k) || (last.length > 3 && rl === last)) { if (hit && hit.team !== team) return { ambiguous: true }; hit = { id: +id, name: nm, team }; } }
+  return hit;
+}
+async function rpValidateResearch(text, data) {
+  const roster = await rpRoster(data.comp), out = [], line = k => ((String(text).match(new RegExp('^\\s*' + k + '\\s*:\\s*(.+)$', 'mi')) || [])[1] || '').trim();
+  const src = t => ((t.match(/\[([^\]]+)\]/) || [])[1] || '').trim();
+  for (const [k, side, other] of [['ABS_HOME', data.home, data.away], ['ABS_AWAY', data.away, data.home]]) {
+    const v = line(k); if (!v || /^NONE/i.test(v)) continue;
+    const ok = v.split(';').map(x => x.trim()).filter(Boolean).filter(x => { const nm = x.replace(/\(.*?\)|\[.*?\]/g, '').trim(), h = rpMatchName(nm, roster); return h && !h.ambiguous && h.team === side.id; });
+    if (ok.length) out.push(`غيابات ${side.name} الموثقة: ` + ok.join('؛ '));
+  }
+  for (const [k, side] of [['LINEUP_HOME', data.home], ['LINEUP_AWAY', data.away]]) {
+    const v = line(k); if (!v || /^NONE/i.test(v)) continue;
+    const names = v.replace(/\[.*?\]/g, '').split(',').map(x => x.trim()).filter(Boolean);
+    const good = names.filter(nm => { const h = rpMatchName(nm, roster); return h && !h.ambiguous && h.team === side.id; });
+    const bad = names.filter(nm => { const h = rpMatchName(nm, roster); return h && !h.ambiguous && h.team !== side.id; });
+    if (names.length >= 10 && good.length >= 9 && !bad.length) out.push(`التشكيلة المتوقعة لـ${side.name} (غير رسمية) [${src(v) || 'مصدر صحفي'}]: ` + names.join('، '));
+  }
+  const qt = line('QUOTE'); if (qt && !/^NONE/i.test(qt)) out.push('تصريح: ' + qt);
+  return out.join('\n');
+}
 async function rpImage(name, ctx) {
   const d = await cached('scn', 'rp-' + encodeURIComponent(name), 2592000, () => clubScene(name), ctx || NOCTX).catch(() => null);
   return d && d.image ? { image: d.image, credit: 'Wikimedia Commons' + (d.stadium ? ' — ' + d.stadium : '') } : { image: null, credit: '' };
@@ -1976,20 +2006,26 @@ async function rpMatchPreview(env, KV, matchId, importance, manual) {
   const facts = rpFactsText(data);
   let research = '', sources = [];
   if (cfg.grounding) {
-    const q = `ابحث في أحدث الأخبار الموثوقة عن مباراة ${data.home.en} ضد ${data.away.en} (${data.compName}) بتاريخ ${data.kickoff.slice(0, 10)}.
-اكتب بالعربية نقاطاً قصيرة فقط:
-1) الغيابات المؤكدة لكل فريق (إصابة أو إيقاف) مع اسم المصدر.
-2) التشكيلة المتوقعة لكل فريق إن نشرتها مصادر موثوقة، مع اسم المصدر.
-3) أهم تصريح للمدربين قبل المباراة إن وجد، مع المصدر.
-أي معلومة لم تجدها مؤكدة اكتب أمامها: غير متوفر. لا تخمّن ولا تستنتج.`;
-    try { const g = await gemini(env, KV, q, { search: true, temp: 0.2 }); research = g.text.slice(0, 3500); sources = g.sources.slice(0, 8); } catch (e) { await rpLog(KV, 'warn', 'بحث الأخبار: ' + e.message); }
+    const q = `Search the latest reliable football news about the match ${data.home.en} vs ${data.away.en} (${data.kickoff.slice(0, 10)}).
+Answer ONLY in this exact line format, using players' English names as written by the sources, and the source website name in brackets:
+ABS_HOME: Player (injury/suspension) [source]; Player (...) [source]   — or NONE
+ABS_AWAY: ...   — or NONE
+LINEUP_HOME: 11 player names separated by commas [source]   — or NONE
+LINEUP_AWAY: ...   — or NONE
+QUOTE: one important pre-match coach quote translated to Arabic [source]   — or NONE
+Only confirmed reports. Never guess. If unsure write NONE.`;
+    try {
+      const g = await gemini(env, KV, q, { search: true, temp: 0.1 }); sources = g.sources.slice(0, 8);
+      research = await rpValidateResearch(g.text, data);
+    } catch (e) { await rpLog(KV, 'warn', 'بحث الأخبار: ' + e.message); }
   }
   const prompt = `اكتب تقرير ما قبل المباراة (معاينة) لـ AZ SPORT.
 بيانات مؤكدة من مزود البيانات:
 ${facts}
 
 بحث الأخبار (معلومات خارجية تُنسب لمصدرها، وقد تكون غير متوفرة):
-${research || 'لا يوجد بحث متاح — اكتب في الغيابات والتشكيلة: غير متوفر حتى الآن.'}
+${research || 'لا توجد معلومات موثقة عن الغيابات أو التشكيلة — اكتب: غير متوفر حتى الآن.'}
+(اكتب أسماء اللاعبين بالعربية، وانسب كل معلومة لاسم موقع المصدر المذكور بين القوسين، ولا تضف أي غياب أو لاعب غير مذكور أعلاه.)
 
 أعد JSON بهذه الحقول بالضبط:
 {"title":"عنوان صحفي جذاب ودقيق (8-14 كلمة) يذكر الفريقين","seo_title":"عنوان لمحركات البحث أقل من 65 حرفاً","meta_description":"وصف 140-160 حرفاً","summary":"سطران يلخصان المواجهة",
