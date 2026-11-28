@@ -1872,6 +1872,15 @@ async function gemini(env, KV, prompt, o = {}) {
   }
   throw last || new Error('تعذر الاتصال بـ Gemini');
 }
+// تحويل أي قيمة (نص/قائمة/كائن) إلى نص مقروء، مع تسمية الفريقين بدل home/away
+function rpFlat(v, H, A) {
+  if (v == null) return '';
+  if (typeof v === 'string' || typeof v === 'number') return String(v);
+  if (Array.isArray(v)) return v.map(x => rpFlat(x, H, A)).filter(Boolean).join('\n');
+  const lab = { home: H || 'الفريق الأول', away: A || 'الفريق الثاني', home_team: H, away_team: A };
+  return Object.entries(v).map(([k, x]) => { const t = rpFlat(x, H, A); return t ? (lab[k] || (/[\u0600-\u06FF]/.test(k) ? k : '')) ? (lab[k] || k) + ': ' + t : t : ''; }).filter(Boolean).join('\n');
+}
+function rpDedupe(list) { const seen = new Set(); return list.filter(s => { const k = (s.title || s.url || '').toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); }
 function gjson(t) {
   t = String(t || '').replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
   try { return JSON.parse(t); } catch (e) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} } }
@@ -1940,6 +1949,7 @@ function rpVerify(r) {
   if (r.kind === 'player' && (!r.data || !r.data.player || !r.data.player.id)) issues.push('معرّف اللاعب غير مؤكد');
   if (!r.title || r.title.length < 12) issues.push('العنوان ضعيف');
   if (/الذكاء الاصطناعي|Gemini|نموذج لغوي|كنموذج/.test(txt + r.title)) issues.push('إشارة لأداة الكتابة');
+  if (/\[object Object\]|undefined|null\b/.test(txt)) issues.push('نص غير مكتمل');
   if ((r.sections || []).filter(s => s.body && s.body.length > 40).length < 4) issues.push('المحتوى قصير');
   return { ok: !issues.length, issues, at: new Date().toISOString() };
 }
@@ -1991,7 +2001,7 @@ ${research || 'لا يوجد بحث متاح — اكتب في الغيابات 
 "keys":["مفتاح فوز 1","مفتاح فوز 2","مفتاح فوز 3"],"prediction":"توقع تحليلي متزن مع نتيجة مرجحة وتبريرها، مستفيداً من نموذج الاحتمالات إن وجد"}`;
   const g = await gemini(env, KV, prompt, { sys: RP_SYS, json: true });
   const o = gjson(g.text); if (!o || !o.title) throw new Error('تعذر قراءة نص التقرير');
-  const T = v => String(v || '').trim().slice(0, 3000);
+  const T = v => rpFlat(v, data.home.name, data.away.name).trim().slice(0, 3000);
   const sections = [
     { key: 'intro', h: 'مقدمة', type: 'analysis', body: T(o.intro) },
     { key: 'importance', h: 'أهمية المواجهة', type: 'analysis', body: T(o.importance) },
@@ -2013,7 +2023,7 @@ ${research || 'لا يوجد بحث متاح — اكتب في الغيابات 
   if (prev) slug = prev.slug;
   const r = {
     slug, kind: 'match', phase: 'preview', title: T(o.title).slice(0, 160), seoTitle: T(o.seo_title).slice(0, 90), metaDesc: T(o.meta_description).slice(0, 200), summary: T(o.summary).slice(0, 400),
-    sections, data, image: img.image, imageCredit: img.credit, sources: [{ title: 'بيانات المباراة والإحصائيات: tifo.elyoxe.com', url: 'https://tifo.elyoxe.com' }].concat(sources),
+    sections, data, image: img.image, imageCredit: img.credit, sources: rpDedupe([{ title: 'بيانات المباراة والإحصائيات: tifo.elyoxe.com', url: 'https://tifo.elyoxe.com' }].concat(sources)),
     teams: [data.home.id, data.away.id], players: [].concat(data.home.keyPlayers, data.away.keyPlayers).map(p => p.id), importance: importance || 0,
     status: cfg.autoPublish || manual ? 'published' : 'review', at: prev ? prev.at : now, updated: now, checkedAt: now, model: g.model,
     history: ((prev && prev.history) || []).concat([{ at: now, what: prev ? 'إعادة توليد التقرير' : 'نشر تقرير ما قبل المباراة' }])
@@ -2038,7 +2048,7 @@ ${(r.sections.find(s => s.key === 'prediction') || {}).body || ''}
 "recap":"ملخص الأحداث بترتيبها الزمني","performance":"تحليل أداء الفريقين بالأرقام المتاحة","stars":"أبرز اللاعبين في المباراة","turning":"أهم ما حدث ونقاط التحول","prediction_check":"جملة تقارن التوقع السابق بما حدث"}`;
   const g = await gemini(env, KV, prompt, { sys: RP_SYS, json: true });
   const o = gjson(g.text); if (!o || !o.title) throw new Error('تعذر قراءة التقرير النهائي');
-  const T = v => String(v || '').trim().slice(0, 3000), now = new Date().toISOString();
+  const T = v => rpFlat(v, m.home.name_ar || m.home.name, m.away.name_ar || m.away.name).trim().slice(0, 3000), now = new Date().toISOString();
   const ev = (m.events || []).map(e => ({ min: e.minute + (e.added ? '+' + e.added : ''), type: e.type, team: e.team, player: pn(e.player), pid: e.player && e.player.id, assist: e.assist ? pn(e.assist) : '' }));
   const stats = []; const K = { BallPossesion: 'الاستحواذ %', expected_goals: 'الأهداف المتوقعة', total_shots: 'التسديدات', ShotsOnTarget: 'على المرمى', big_chance: 'فرص محققة', corners: 'الركنيات', fouls: 'الأخطاء' };
   for (const gr of m.stats || []) for (const it of gr.items || []) if (K[it.key] && !stats.some(s => s.k === K[it.key])) stats.push({ k: K[it.key], h: it.home, a: it.away });
@@ -2103,14 +2113,14 @@ ${research || 'لا يوجد'}
 "intro":"مقدمة 3 جمل","performance":"أداؤه في آخر مباراة أو الأخيرة بالأرقام المعطاة","season":"قراءة أرقام موسمه","tactical":"تأثيره التكتيكي ودوره في الفريق (تحليل)","news":"المستجدات المؤكدة منسوبة لمصادرها أو فارغ","outlook":"خلاصة وما ينتظره"}`;
   const g = await gemini(env, KV, prompt, { sys: RP_SYS, json: true });
   const o = gjson(g.text); if (!o || !o.title) throw new Error('تعذر قراءة تقرير اللاعب');
-  const T = v => String(v || '').trim().slice(0, 3000), now = new Date().toISOString();
+  const T = v => rpFlat(v).trim().slice(0, 3000), now = new Date().toISOString();
   const sections = [{ key: 'intro', h: 'مقدمة', type: 'analysis', body: T(o.intro) }, { key: 'pstats', h: 'أرقام الموسم', type: 'data', body: T(o.season) },
     { key: 'perf', h: 'الأداء الأخير', type: 'data', body: T(o.performance) }, { key: 'tactical', h: 'التأثير التكتيكي', type: 'analysis', body: T(o.tactical) }];
   if (T(o.news) && !/لا جديد/.test(o.news)) sections.push({ key: 'news', h: 'المستجدات', type: 'sourced', body: T(o.news) });
   sections.push({ key: 'outlook', h: 'الخلاصة', type: 'analysis', body: T(o.outlook) });
   const r = { slug: slugify(p.name) + '-' + slugify(o.angle ? 'report' : 'report') + '-' + uaeDay(), kind: 'player', phase: 'player', title: T(o.title).slice(0, 160), seoTitle: T(o.seo_title).slice(0, 90), metaDesc: T(o.meta_description).slice(0, 200), summary: T(o.summary).slice(0, 400),
     sections, data: { player: { id: p.id, name, en: p.name, team: p.team, teamName: team, position: p.position, age, nationality: wd && wd.nationality || '', goals: p.goals || 0, assists: p.assists || 0, minutes: p.minutes || 0, rating: p.rating || null }, match, comp: cand.comp || null },
-    image: wd && wd.image || null, imageCredit: wd && wd.image ? 'Wikimedia Commons' : '', sources: [{ title: 'إحصائيات اللاعب: tifo.elyoxe.com', url: 'https://tifo.elyoxe.com' }, { title: 'المعلومات الشخصية: Wikidata', url: 'https://www.wikidata.org' }].concat(sources),
+    image: wd && wd.image || null, imageCredit: wd && wd.image ? 'Wikimedia Commons' : '', sources: [{ title: 'إحصائيات اللاعب: tifo.elyoxe.com', url: 'https://tifo.elyoxe.com' }, { title: 'المعلومات الشخصية: Wikidata', url: 'https://www.wikidata.org' }].concat(rpDedupe(sources)),
     teams: [p.team].filter(Boolean), players: [p.id], importance: cand.score || 0, status: cfg.autoPublish || manual ? 'published' : 'review', at: now, updated: now, checkedAt: now, model: g.model, history: [{ at: now, what: 'نشر تقرير اللاعب' }] };
   if (await KV.get('rp:' + r.slug)) r.slug += '-' + Date.now().toString(36).slice(-4);
   await KV.put('rp:p:' + p.id, r.slug, { expirationTtl: 6 * 86400 });
