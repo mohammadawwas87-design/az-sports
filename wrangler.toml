@@ -1,0 +1,20 @@
+# AZ SPORT — إعداد الخزنة (Cloudflare Worker)
+# عند ربط هذا المستودع بـ Cloudflare، أي تحديث يُرفع على GitHub يُنشر تلقائياً — بدون نسخ ولصق.
+# المفاتيح السرية (API_FOOTBALL_KEY, FOOTBALL_DATA_KEY, ADMIN_PASSWORD, SCOREBAT_TOKEN) تبقى في Cloudflare ولا تُكتب هنا.
+name = "az-sports-api"
+main = "worker/worker.js"
+compatibility_date = "2026-11-01"
+keep_vars = true
+
+[ai]
+binding = "AI"
+
+[[kv_namespaces]]
+binding = "ARTICLES"
+id = "1b25b455eadb4138ada8725dd3a16489"
+
+[triggers]
+crons = ["5 * * * *"]
+
+[observability]
+enabled = true
