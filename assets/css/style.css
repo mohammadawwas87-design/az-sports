@@ -380,7 +380,7 @@ img,svg,video,iframe,table{max-width:100%}
   .az-art.big .az-mark{width:30px;height:33px}
 }
 .sec-h{flex-wrap:wrap;row-gap:6px}
-.sec-h h1,.sec-h h2{white-space:nowrap}
+.sec-h h1,.sec-h h2{white-space:normal;min-width:0;overflow-wrap:anywhere}
 .pphoto{border-radius:50%;object-fit:cover;object-position:top;background:var(--bg2);border:2px solid var(--gold);flex:none}
 /* صور القوائم */
 .pp{display:inline-flex;width:30px;height:30px;flex:none}
