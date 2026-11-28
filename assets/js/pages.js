@@ -338,13 +338,26 @@
       }
       var names = [], views = [];
       if (tables) { names.push('الترتيب'); views.push(box('الترتيب', tables)); }
+      // (ز) أخبار هذا الدوري فقط
+      names.push('الأخبار'); views.push(box('أخبار ' + esc(name), '<div id="compNews" class="grid g-auto">' + note('جارٍ التحميل…') + '</div>'));
+      var teamIds = {}; allRows.forEach(function (x) { if (x.team) teamIds[x.team.id] = 1; });
+      (d.bracket || []).forEach(function (st) { (st.ties || []).forEach(function (t) { if (t.home) teamIds[t.home.id] = 1; if (t.away) teamIds[t.away.id] = 1; }); });
+      function compNews() {
+        var el = $('compNews'); if (!el) return;
+        azStories().then(function (all) {
+          var mine = all.filter(function (n) { return (n.card && n.card.comp === name) || (n.card && n.card.comp && name.indexOf(n.card.comp) >= 0) || (n.tags || []).some(function (t) { return t.kind === 'team' && teamIds[t.id] && n.card && n.card.comp === name; }); });
+          if (!mine.length) mine = all.filter(function (n) { return !n.card && (n.tags || []).some(function (t) { return teamIds[t.id]; }); });
+          el.innerHTML = mine.length ? mine.slice(0, 24).map(newsCard).join('') : note('لا أخبار لهذا الدوري بعد. تكتب غرفة أخبار AZ SPORT تقريراً بعد كل مباراة كبيرة ومعاينة قبلها.');
+        });
+      }
       if (d.bracket && d.bracket.length) { names.push('الأدوار الإقصائية'); views.push(box('الأدوار الإقصائية', bracketView(d.bracket))); }
       if (pl && pl.lists.goals.length) { names.push('الهدافون'); views.push(box('الهدافون', list(pl.lists.goals, 'هدف'))); names.push('صنّاع الأهداف'); views.push(box('صنّاع الأهداف', list(pl.lists.assists, 'تمريرة'))); }
       if (sim && sim.teams) { names.push('فرص اللقب'); views.push(box('من سيفوز باللقب؟', simView(sim, allRows))); }
       if (tor && tor.rounds) { names.push('تشكيلة الجولة'); views.push(box('تشكيلة الجولة', torView(tor))); }
       if (!views.length) { main.innerHTML = box('البطولة', note('لا تتوفر بيانات لهذه البطولة الآن.')); return; }
-      AZ.tabs($('compTabs'), names, function (i) { main.innerHTML = views[i] + credit(); });
-      main.innerHTML = views[0] + credit();
+      AZ.tabs($('compTabs'), names, function (i) { main.innerHTML = views[i] + credit(); if (names[i] === 'الأخبار') compNews(); history.replaceState(null, '', location.pathname + location.search + (names[i] === 'الأخبار' ? '#news' : '')); });
+      main.innerHTML = views[0] + credit(); if (names[0] === 'الأخبار') compNews();
+      if (location.hash === '#news') { var nb = $('compTabs').querySelectorAll('.tab')[names.indexOf('الأخبار')]; if (nb) nb.click(); }
     }).catch(function () { main.innerHTML = box('الترتيب', note('تعذّر جلب بيانات هذه البطولة الآن.')); });
   }
 
@@ -565,7 +578,7 @@
   var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271957').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611272013').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
@@ -608,7 +621,35 @@
     Jamaica: 'جامايكا', 'New Zealand': 'نيوزيلندا', 'Cape Verde': 'الرأس الأخضر', Angola: 'أنغولا', Zambia: 'زامبيا', Kenya: 'كينيا', Uzbekistan: 'أوزبكستان' };
   var FOOT = { Right: 'اليمنى', Left: 'اليسرى', Both: 'كلتاهما' };
   function avatar(name, size) { var n = (name || '?').trim(); return '<span class="avatar" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.6) + 'px">' + esc(n.charAt(0)) + '</span>'; }
+  // صورة لاعب من ويكيميديا كومنز (رخص حرة) مع بديل الحرف الأول عند الفشل
+  function photo(src, name, size) {
+    return '<img class="pphoto" src="' + esc(src) + '" alt="' + esc(name) + '" width="' + size + '" height="' + size + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=\'<span class=&quot;avatar&quot; style=&quot;width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.6) + 'px&quot;>' + esc((name || '?').charAt(0)) + '</span>\'">';
+  }
+  function infoChips(i, withAge) {
+    var c = [];
+    if (i.nationality_ar) c.push('المنتخب: ' + esc(i.nationality_ar));
+    if (i.born) c.push('تاريخ الميلاد: <span class="ltr">' + esc(i.born) + '</span>' + (withAge ? '' : ' (' + Math.floor((Date.now() - new Date(i.born)) / 31557600000) + ' سنة)'));
+    if (i.birthplace_ar) c.push('مكان الميلاد: ' + esc(i.birthplace_ar));
+    if (i.height) c.push('الطول: <span class="ltr">' + i.height + ' سم</span>');
+    if (i.club_ar && !withAge) c.push('النادي: ' + esc(i.club_ar));
+    if (i.position_ar && !withAge) c.push('المركز: ' + esc(i.position_ar));
+    return c.map(function (x) { return '<span class="chip">' + x + '</span>'; }).join('') + (i.image ? '<small class="muted" style="width:100%">الصورة: ويكيميديا كومنز · المعلومات: ويكي داتا</small>' : '');
+  }
+  // لاعب خارج تغطية تيفو (مثل ميسي ونيمار): ملف من ويكي داتا
+  function wdPlayerPage(qid) {
+    var main = $('pMain');
+    $('pHead').innerHTML = note('جارٍ التحميل…');
+    get('/wplayer?id=' + encodeURIComponent(qid)).then(function (i) {
+      var n = i.name_ar || i.name_en || 'لاعب';
+      document.title = n + ' — AZ SPORT';
+      $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + (i.image ? photo(i.image, n, 110) : avatar(n, 96)) +
+        '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px">' + esc(n) + '</h1>' + (i.name_en && i.name_ar ? '<span class="muted ltr">' + esc(i.name_en) + '</span>' : '') + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + infoChips(i, false) + '</div></div></div>';
+      main.innerHTML = box('إحصائيات الموسم', note('هذا اللاعب يلعب في بطولة خارج تغطيتنا الحالية، لذلك نعرض ملفه الأساسي فقط.'));
+    }).catch(function () { $('pHead').innerHTML = ''; main.innerHTML = box('اللاعب', note('تعذّر جلب بيانات هذا اللاعب الآن.')); });
+  }
   function playerPage() {
+    if (q('wd')) return wdPlayerPage(q('wd'));
     var id = q('id'), main = $('pMain');
     if (!U.API || !id) { main.innerHTML = note('اختر لاعباً من صفحة اللاعبين.'); return; }
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/player?id=' + encodeURIComponent(id)); }).then(function (p) {
@@ -621,14 +662,9 @@
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (t.ar ? '<a class="chip" style="gap:6px" href="team.html?tid=' + p.team + '&name=' + encodeURIComponent(t.name || '') + '">' + img(t.logo, 18) + esc(t.ar) + '</a>' : '') +
         (p.position ? '<span class="chip">' + (POS[p.position] || esc(p.position)) + '</span>' : '') + (p.number ? '<span class="chip">رقم ' + p.number + '</span>' : '') +
         (age ? '<span class="chip">العمر ' + age + '</span>' : '') + '</div><div id="pInfo" style="display:flex;gap:8px;flex-wrap:wrap"></div></div></div>';
-      get('/pinfo?name=' + encodeURIComponent(p.name)).then(function (i) {
-        var c = [];
-        if (i.nationality) c.push('المنتخب: ' + esc(NAT[i.nationality] || i.nationality));
-        if (i.born) c.push('تاريخ الميلاد: <span class="ltr">' + esc(i.born) + '</span>');
-        if (i.birthplace) c.push('مكان الميلاد: <span class="ltr">' + esc(i.birthplace) + '</span>');
-        if (i.height) c.push('الطول: <span class="ltr">' + esc(i.height.replace(/\s*\(.*\)/, '')) + '</span>');
-        if (i.foot && FOOT[i.foot]) c.push('القدم المفضلة: ' + FOOT[i.foot]);
-        $('pInfo').innerHTML = c.map(function (x) { return '<span class="chip">' + x + '</span>'; }).join('');
+      get('/pinfo?name=' + encodeURIComponent(p.name) + (p.dob ? '&dob=' + p.dob : '')).then(function (i) {
+        if (i.image) { var av = $('pHead').querySelector('.avatar'); if (av) av.outerHTML = photo(i.image, arName || p.name, 96); }
+        $('pInfo').innerHTML = infoChips(i, true);
       }).catch(function () {});
       var kpi = function (l, v) { return '<div class="kpi"><small>' + l + '</small><b>' + (v == null ? '—' : v) + '</b></div>'; };
       var stats = '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">' +

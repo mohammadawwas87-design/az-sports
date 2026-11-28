@@ -55,8 +55,32 @@ function azSearch() {
     if (!IDX) { box.hidden = false; box.innerHTML = '<p>جارٍ تجهيز البحث…</p>'; load().then(render); return; }
     var t = rank(IDX.teams, q, 6), c = rank(IDX.comps, q, 4), p = rank(IDX.players, q, 8);
     var html = (t.length ? '<h4>الأندية والمنتخبات</h4>' + t.map(item).join('') : '') + (c.length ? '<h4>البطولات</h4>' + c.map(item).join('') : '') + (p.length ? '<h4>اللاعبون</h4>' + p.map(item).join('') : '');
-    box.innerHTML = html || '<p>لا نتائج لـ «' + esc(input.value) + '»</p>';
+    box.innerHTML = html || '<p class="nores">لا نتائج لـ «' + esc(input.value) + '»</p>';
     box.hidden = false;
+    // (ح) لاعبون خارج تغطيتنا (ميسي، نيمار…) من ويكي داتا
+    clearTimeout(wtimer);
+    var raw = input.value.trim();
+    if (raw.length >= 3 && p.length < 4) wtimer = setTimeout(function () { world(raw, p); }, 350);
+  }
+  var wtimer, WCACHE = {};
+  function world(raw, local) {
+    var go = WCACHE[raw] ? Promise.resolve(WCACHE[raw]) : fetch(API + '/psearch?q=' + encodeURIComponent(raw)).then(function (r) { return r.json(); });
+    box.insertAdjacentHTML('beforeend', '<p class="wload">نبحث عن لاعبين من حول العالم…</p>');
+    go.then(function (d) {
+      WCACHE[raw] = d;
+      if (input.value.trim() !== raw) return;
+      var w = box.querySelector('.wload'); if (w) w.remove();
+      var have = local.map(function (x) { return nz(x.en); });
+      var list = (d.players || []).filter(function (x) { return have.indexOf(nz(x.name_en)) < 0; }).slice(0, 5);
+      if (!list.length) return;
+      var nr = box.querySelector('.nores'); if (nr) nr.remove();
+      box.insertAdjacentHTML('beforeend', '<h4>لاعبون من حول العالم</h4>' + list.map(function (x) {
+        var n = x.name_ar || x.name_en;
+        var ic = x.image ? '<img src="' + esc(x.image.replace('width=330', 'width=60')) + '" alt="" width="24" height="24" loading="lazy" referrerpolicy="no-referrer" style="border-radius:50%;object-fit:cover;object-position:top">' : '<span class="avatar" style="width:24px;height:24px;font-size:11px;border-width:1px">' + esc(n.charAt(0)) + '</span>';
+        return '<a role="option" href="player.html?wd=' + x.qid + '">' + ic + '<span><b>' + esc(n) + '</b>' + (x.club_ar ? '<small> · ' + esc(x.club_ar) + '</small>' : '') + (x.nationality_ar ? '<small> · ' + esc(x.nationality_ar) + '</small>' : '') + '</span></a>';
+      }).join(''));
+      box.hidden = false;
+    }).catch(function () { var w = box.querySelector('.wload'); if (w) w.remove(); });
   }
   var timer;
   input.addEventListener('focus', function () { load(); });

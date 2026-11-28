@@ -132,10 +132,24 @@ export default {
     }
 
     if (url.pathname === '/pinfo') {
-      const name = (url.searchParams.get('name') || '').trim().slice(0, 60);
+      // معلومات اللاعب وصورته من ويكي داتا (مجاني بدون مفتاح)، مطابقة بتاريخ الميلاد لتجنب الخلط بين الأسماء
+      const name = (url.searchParams.get('name') || '').trim().slice(0, 60), dob = (url.searchParams.get('dob') || '').slice(0, 10);
       if (!name) return json({ error: 'الاسم مطلوب' }, 400);
-      const d = await cached('pi', encodeURIComponent(name.toLowerCase()), 2592000, () => fetchPlayerInfo(name), ctx);
+      if (dob && !/^\d{4}-\d{2}-\d{2}$/.test(dob)) return json({ error: 'تاريخ غير صحيح' }, 400);
+      const d = await cached('wdp', encodeURIComponent(name.toLowerCase() + '|' + dob), 2592000, () => wdPlayerByName(name, dob), ctx);
       return d.error ? json(d, 404) : json(d, 200, 86400);
+    }
+    if (url.pathname === '/wplayer') {
+      const id = url.searchParams.get('id') || '';
+      if (!/^Q\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
+      const d = await cached('wdq', id, 2592000, async () => { const e = await wdEntities([id]); return e[0] && isFootballer(e[0]) ? wdProfile(e[0]) : { error: 'غير موجود' }; }, ctx);
+      return d.error ? json(d, 404) : json(d, 200, 86400);
+    }
+    if (url.pathname === '/psearch') {
+      const qq = (url.searchParams.get('q') || '').trim().slice(0, 40);
+      if (qq.length < 2) return json({ players: [] });
+      const d = await cached('wds', encodeURIComponent(qq.toLowerCase()), 604800, () => wdSearch(qq), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 86400);
     }
 
     if (url.pathname === '/afteam') {
@@ -372,6 +386,75 @@ async function fetchPlayerInfo(name) {
   if (!p) return { error: 'غير موجود' };
   return { name: p.strPlayer, nationality: p.strNationality, born: p.dateBorn, birthplace: p.strBirthLocation, height: p.strHeight, weight: p.strWeight,
     position: p.strPosition, team: p.strTeam, number: p.strNumber, foot: p.strSide, description: p.strDescriptionAR || null };
+}
+
+/* ---------- ويكي داتا: معلومات وصور اللاعبين (بيانات CC0، الصور من ويكيميديا كومنز برخص حرة) ---------- */
+const WD_API = 'https://www.wikidata.org/w/api.php', WD_UA = { 'User-Agent': 'AZSPORT/1.0 (https://azsport.net; contact via site)' };
+async function wdApi(params) {
+  const r = await fetch(WD_API + '?format=json&' + new URLSearchParams(params), { headers: WD_UA });
+  if (!r.ok) throw new Error('Wikidata ' + r.status);
+  return r.json();
+}
+const wdVals = (e, p) => (((e && e.claims) || {})[p] || []).filter(c => c.rank !== 'deprecated').map(c => c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value).filter(v => v != null);
+const isFootballer = e => wdVals(e, 'P106').some(v => v.id === 'Q937857') || wdVals(e, 'P641').some(v => v.id === 'Q2736');
+const wdDate = e => { const v = wdVals(e, 'P569')[0]; return v && v.time ? v.time.slice(1, 11) : null; };
+async function wdEntities(ids) {
+  if (!ids.length) return [];
+  const d = await wdApi({ action: 'wbgetentities', ids: ids.slice(0, 50).join('|'), props: 'claims|labels', languages: 'ar|en' });
+  return ids.map(id => d.entities && d.entities[id]).filter(e => e && !e.missing);
+}
+async function wdFindIds(q, lang) {
+  const d = await wdApi({ action: 'wbsearchentities', search: q, language: lang, uselang: lang, type: 'item', limit: '15' });
+  return (d.search || []).map(x => x.id);
+}
+function wdCurrentClub(e) {
+  const cs = ((e.claims || {}).P54 || []).filter(c => c.mainsnak && c.mainsnak.datavalue);
+  const open = cs.filter(c => !(c.qualifiers && c.qualifiers.P582));
+  const pick = (open.length ? open : cs).map(c => ({ id: c.mainsnak.datavalue.value.id, st: ((c.qualifiers && c.qualifiers.P580 && c.qualifiers.P580[0].datavalue) || { value: { time: '' } }).value.time }));
+  pick.sort((a, b) => (b.st || '').localeCompare(a.st || ''));
+  return pick.map(x => x.id);
+}
+async function wdProfile(e, labelsCache) {
+  const nat = wdVals(e, 'P1532').concat(wdVals(e, 'P27')).map(v => v.id);
+  const born = wdVals(e, 'P19').map(v => v.id), pos = wdVals(e, 'P413').map(v => v.id), clubs = wdCurrentClub(e);
+  const need = [nat[0], born[0], pos[0]].concat(clubs.slice(0, 2)).filter(Boolean);
+  let L = labelsCache || {};
+  const miss = need.filter(id => !L[id]);
+  if (miss.length) {
+    const d = await wdApi({ action: 'wbgetentities', ids: miss.join('|'), props: 'labels', languages: 'ar|en' });
+    for (const id of miss) { const x = d.entities && d.entities[id]; if (x) L[id] = ((x.labels || {}).ar || (x.labels || {}).en || {}).value || ''; }
+  }
+  // الأندية: نتجاهل المنتخبات ونأخذ أحدث نادٍ
+  const club = clubs.map(id => L[id]).find(n => n && !/منتخب|national/i.test(n)) || '';
+  const h = wdVals(e, 'P2048')[0];
+  let height = null;
+  if (h && h.amount) { const a = parseFloat(h.amount); height = /Q174728/.test(h.unit || '') ? Math.round(a) : Math.round(a * 100); if (height < 140 || height > 215) height = null; }
+  const img = wdVals(e, 'P18')[0];
+  return {
+    qid: e.id, name_ar: ((e.labels || {}).ar || {}).value || null, name_en: ((e.labels || {}).en || {}).value || null,
+    born: wdDate(e), nationality_ar: nat[0] ? L[nat[0]] || null : null, birthplace_ar: born[0] ? L[born[0]] || null : null,
+    position_ar: pos[0] ? L[pos[0]] || null : null, club_ar: club || null, height,
+    image: img ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(img) + '?width=330' : null,
+    imageCredit: img ? 'Wikimedia Commons' : null, credit: 'Wikidata'
+  };
+}
+async function wdPlayerByName(name, dob) {
+  let ids = await wdFindIds(name, 'en');
+  let ents = (await wdEntities(ids)).filter(isFootballer);
+  let hit = dob ? ents.find(e => wdDate(e) === dob) : ents[0];
+  if (!hit && dob) { // محاولة ثانية بالاسم الأخير
+    const last = name.split(' ').pop();
+    if (last && last !== name) { ents = (await wdEntities(await wdFindIds(last, 'en'))).filter(isFootballer); hit = ents.find(e => wdDate(e) === dob); }
+  }
+  if (!hit) return { error: 'غير موجود' };
+  return wdProfile(hit);
+}
+async function wdSearch(q) {
+  const lang = /[\u0600-\u06FF]/.test(q) ? 'ar' : 'en';
+  const ents = (await wdEntities(await wdFindIds(q, lang))).filter(isFootballer).slice(0, 6);
+  const L = {}, out = [];
+  for (const e of ents) out.push(await wdProfile(e, L));
+  return { players: out };
 }
 
 /* ---------- ملف النادي للأندية غير المغطاة عند تيفو (API-Football، محفوظ طويلاً) ---------- */
