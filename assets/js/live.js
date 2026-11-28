@@ -130,14 +130,14 @@
       .sort(function (a, b) { var x = known(a.competition), y = known(b.competition); return (x ? x.rank : 999) - (y ? y.rank : 999); }).slice(0, 8);
     spotlight(data.matches, liveOnes);
     var liveBox = document.getElementById('live');
-    if (state.date === ymd(new Date())) {
+    if (liveBox && state.date === ymd(new Date())) {
       liveBox.innerHTML = liveOnes.length ? liveOnes.map(function (m) {
         return '<div class="lcard"><div class="top"><span>' + esc(compName(m.competition)) + '</span><span style="color:var(--bad);font-weight:700">● ' + status(m)[1] + '</span></div>' +
           '<div class="tm"><span>' + crest(m.home) + esc(ar(m.home)) + '</span><b class="score">' + (m.score.home ?? 0) + '</b></div>' +
           '<div class="tm"><span>' + crest(m.away) + esc(ar(m.away)) + '</span><b class="score">' + (m.score.away ?? 0) + '</b></div></div>';
       }).join('') : '<p class="muted" style="margin:0">لا توجد مباريات مباشرة حالياً</p>';
     }
-    if (!mine.length) { box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">' + (f === 'fav' ? (Object.keys(F).length ? 'لا مباريات لفرقك في هذا التاريخ.' : 'أضف فرقك المفضلة بالضغط على ★ في صفحة أي نادٍ.') : f === 'all' ? 'لا توجد مباريات في هذا التاريخ.' : 'لا مباريات بهذا التصنيف الآن.') + '</p>'; return; }
+    if (!mine.length) { box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">' + (f === 'fav' ? (Object.keys(F).length ? 'لا مباريات لفرقك في هذا التاريخ.' : 'أضف فرقك المفضلة بالضغط على ★ في صفحة أي نادٍ.') : f === 'all' ? 'لا توجد مباريات في هذا التاريخ.' : state.page === 'live' ? 'لا توجد مباريات مباشرة الآن. <a href="index.html#today">مباريات اليوم ‹</a>' : 'لا مباريات بهذا التصنيف الآن.') + '</p>'; return; }
     var groups = {};
     mine.forEach(function (m) { var c = m.competition.code || m.competition.name; (groups[c] = groups[c] || []).push(m); });
     var main = [], other = [];
@@ -204,7 +204,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611271944').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611271946').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};
@@ -219,6 +219,14 @@
   window.AZLive = {
     refresh: function () { if (state.data) render(state.data); },
     util: { rank: function (c) { var k = known(c); return k ? k.rank : 999; }, crestOf: function (t) { crest(t); return t.crest; }, API: API, tifoTeam: function (id) { return TIFO_TEAMS[id]; }, ar: ar, esc: esc, hm: hm, status: status, compName: compName, loadNames: loadNames, arDate: arDate, ymd: ymd },
+    // (13) صفحة «المباشر الآن»: المباريات الجارية فقط وتتحدث كل 30 ثانية
+    initLive: function () {
+      if (!API) return;
+      state.page = 'live'; state.filter = 'live'; state.date = ymd(new Date());
+      loadNames().then(function () { load(); state.timer = setInterval(load, 30000); });
+      var lc = document.getElementById('liveCount');
+      setInterval(function () { if (lc && state.data) lc.textContent = state.data.matches.filter(function (m) { return m.status === 'IN_PLAY' || m.status === 'PAUSED'; }).length; }, 2000);
+    },
     init: function () {
       var bar = document.getElementById('dateBar');
       bar.addEventListener('click', function (e) {

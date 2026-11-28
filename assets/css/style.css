@@ -351,3 +351,11 @@ img,svg,video,iframe,table{max-width:100%}
 .wd.on{background:var(--grad);border-color:transparent;color:#fff}
 .wd.on small{color:#fff}
 #dateBar{flex-wrap:nowrap!important}
+/* (10) زر التثبيت (11) المشاركة */
+.install-btn{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:6px}
+.install-btn[hidden],.ios-tip[hidden]{display:none}
+.ios-tip{font-size:13px;color:var(--tx2);margin:8px 4px 0;line-height:1.7}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.sh{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.sh.wa{border-color:#25D366;color:#25D366}
+.sh:hover{border-color:var(--acc)}

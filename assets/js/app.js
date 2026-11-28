@@ -102,8 +102,10 @@
       '<div class="col"><b>قانوني</b><a href="#">سياسة الخصوصية</a><a href="#">شروط الاستخدام</a></div></div>' +
       '<div class="copy">© 2026 AZ SPORT — منصة كرة القدم العربية من AZ Systems · البيانات: API-Football، football-data.org، <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a></div></footer>' +
       '<nav class="bnav" aria-label="التنقل السفلي">' + b.map(function (x) { return '<a href="' + x[0] + '"' + (x[2] === active ? ' class="on"' : '') + (x[2] === 'more' ? ' id="moreBtn"' : '') + '>' + icon(x[3], 22) + '<span>' + x[1] + '</span></a>'; }).join('') + '</nav>' +
-      '<div class="sheet" id="moreSheet" hidden><div class="sheet-in">' + [['players.html', 'اللاعبون والهدافون', 'player'], ['arabs.html', 'العرب في الملاعب', 'star'], ['transfers.html', 'سوق الانتقالات', 'sub'], ['videos.html', 'الفيديو', 'tv'], ['predictions.html', 'تحدي التوقعات', 'goal'], ['team.html', 'الأندية', 'club']].map(function (x) {
-        return '<a href="' + x[0] + '">' + icon(x[2], 22) + x[1] + '</a>'; }).join('') + '</div></div>';
+      '<div class="sheet" id="moreSheet" hidden><div class="sheet-in">' + [['live.html', 'المباشر الآن', 'ball'], ['players.html', 'اللاعبون والهدافون', 'player'], ['arabs.html', 'العرب في الملاعب', 'star'], ['transfers.html', 'سوق الانتقالات', 'sub'], ['videos.html', 'الفيديو', 'tv'], ['predictions.html', 'تحدي التوقعات', 'goal'], ['team.html', 'الأندية', 'club']].map(function (x) {
+        return '<a href="' + x[0] + '">' + icon(x[2], 22) + x[1] + '</a>'; }).join('') +
+        '<button type="button" class="install-btn" id="installBtn" hidden>' + icon('star', 22) + 'ثبّت تطبيق AZ SPORT</button>' +
+        '<p class="ios-tip" id="iosTip" hidden>لتثبيت التطبيق على آيفون: اضغط زر المشاركة في سفاري ثم «إضافة إلى الشاشة الرئيسية».</p></div></div>';
   }
 
   function mount(active) {
@@ -112,11 +114,47 @@
     var mb = document.getElementById('moreBtn'), sh = document.getElementById('moreSheet');
     if (mb) mb.addEventListener('click', function (e) { e.preventDefault(); sh.hidden = !sh.hidden; });
     if (sh) sh.addEventListener('click', function (e) { if (e.target === sh) sh.hidden = true; });
+    pwa();
     var tb = document.getElementById('themeBtn');
     function paint() { tb.innerHTML = getTheme() === 'dark' ? ICON.sun : ICON.moon; }
     paint();
     tb.addEventListener('click', function () { setTheme(getTheme() === 'dark' ? 'light' : 'dark'); paint(); });
   }
+
+  // (10) تطبيق قابل للتثبيت
+  var deferredPrompt = null;
+  function pwa() {
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(function () {});
+    var btn = document.getElementById('installBtn'), tip = document.getElementById('iosTip');
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (standalone) return;
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent) && tip) tip.hidden = false;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; if (btn) btn.hidden = false; });
+    if (btn) btn.addEventListener('click', function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(function () { deferredPrompt = null; btn.hidden = true; });
+    });
+  }
+
+  // (11) مشاركة ذكية: واتساب / إكس / نسخ الرابط / مشاركة الجهاز
+  function shareBar(title, url) {
+    url = url || location.href; title = title || document.title;
+    var t = encodeURIComponent(title + ' — AZ SPORT'), u = encodeURIComponent(url);
+    return '<div class="share" role="group" aria-label="مشاركة">' +
+      '<span class="muted">شارك:</span>' +
+      '<a class="sh wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + t + '%20' + u + '">واتساب</a>' +
+      '<a class="sh x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=' + t + '&url=' + u + '">إكس</a>' +
+      '<button type="button" class="sh cp" data-url="' + url.replace(/"/g, '&quot;') + '">نسخ الرابط</button>' +
+      (navigator.share ? '<button type="button" class="sh nat" data-title="' + title.replace(/"/g, '&quot;') + '" data-url="' + url.replace(/"/g, '&quot;') + '">مشاركة…</button>' : '') +
+      '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('.sh.cp');
+    if (c) { (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.url) : Promise.reject()).then(function () { c.textContent = 'تم النسخ ✓'; }, function () { prompt('انسخ الرابط:', c.dataset.url); }); }
+    var n = e.target.closest('.sh.nat');
+    if (n) navigator.share({ title: n.dataset.title, url: n.dataset.url }).catch(function () {});
+  });
 
   function $(id) { return document.getElementById(id); }
   function tabs(el, names, onPick) {
@@ -260,5 +298,5 @@
     tabs($('lbTabs'), ['العام', 'أصدقائي', 'دوري العائلة'], function (i) { $('lb').innerHTML = LB[i]; });
   }
 
-  window.AZ = { icon: icon, favs: favs, renderFavs: renderFavs, mount: mount, home: home, match: match, team: team, predictions: predictions, tabs: tabs, badge: badge };
+  window.AZ = { shareBar: shareBar, icon: icon, favs: favs, renderFavs: renderFavs, mount: mount, home: home, match: match, team: team, predictions: predictions, tabs: tabs, badge: badge };
 })();
