@@ -46,6 +46,8 @@ export default {
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // على azsport.net: الموقع يُقدَّم كملفات، وكل طلبات البيانات تمر عبر /api/...
+    if (url.pathname.startsWith('/api/')) url.pathname = url.pathname.slice(4);
     if (request.method === 'OPTIONS') return cors(new Response(null, { status: 204 }));
 
     if (url.pathname === '/health') {
