@@ -142,8 +142,9 @@
     mine.forEach(function (m) { var c = m.competition.code || m.competition.name; (groups[c] = groups[c] || []).push(m); });
     var main = [], other = [];
     Object.keys(groups).forEach(function (k) { (known(groups[k][0].competition) ? main : other).push(k); });
+    if (state.page === 'live') { main = main.concat(other); other = []; }
     var favRows = f === 'fav' ? [] : mine.filter(function (m) { return isFav(m, F); });
-    main.sort(function (a, b) { return known(groups[a][0].competition).rank - known(groups[b][0].competition).rank; });
+    main.sort(function (a, b) { var x = known(groups[a][0].competition), y = known(groups[b][0].competition); return (x ? x.rank : 999) - (y ? y.rank : 999); });
     other.sort(function (a, b) { return compName(groups[a][0].competition) < compName(groups[b][0].competition) ? -1 : 1; });
     function block(k) {
       var c = groups[k][0].competition;
@@ -158,7 +159,7 @@
     }
     var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
     box.innerHTML = (favRows.length ? '<div><div class="comp-h" style="color:var(--gold)">★ مباريات فرقي</div>' + favRows.map(row).join('') + '</div>' : '') + (main.length ? main.map(block).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +
-      (other.length ? '<div style="padding:12px 18px"><button class="pill" id="moreComps">بطولات أخرى حول العالم (' + otherCount + ' مباراة)</button></div><div id="moreBox"></div>' : '') +
+      (other.length ? '<div style="padding:12px 18px"><button class="pill" id="moreComps">بطولات أخرى حول العالم (' + otherCount + (otherCount >= 3 && otherCount <= 10 ? ' مباريات)' : ' مباراة)') + '</button></div><div id="moreBox"></div>' : '') +
       '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: ' + esc(data.source || '').replace('تيفو', '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>') + ' · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
     var more = document.getElementById('moreComps');
     if (more) more.onclick = function () { document.getElementById('moreBox').innerHTML = other.map(block).join(''); more.parentNode.remove(); };
@@ -204,7 +205,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611271955').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611271956').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};
