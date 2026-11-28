@@ -98,13 +98,24 @@ async function log(env, job, level, msg) { await env.DB.prepare('INSERT INTO imp
 
 // التحقق من معرّف البطولة: الاسم الإنجليزي يجب أن يطابق تماماً
 async function resolveComp(c) {
+  // نجمع كل العناصر التي يطابق اسمها الإنجليزي اسم البطولة، ثم نختار عنصر كرة القدم صاحب أكبر عدد نسخ مسجلة
+  // (أسماء مثل «Coppa Italia» تتكرر لرياضات أخرى، فلا نكتفي بأول نتيجة)
   const ok = e => e && (nkey(lab(e, 'en')) === nkey(c.en) || ((e.aliases || {}).en || []).some(a => nkey(a.value) === nkey(c.en)));
-  if (c.qid) { const d = await wdGet([c.qid], 'labels|aliases'); if (ok(d[c.qid])) return c.qid; }
-  const s = await wdApi({ action: 'wbsearchentities', search: c.en, language: 'en', uselang: 'en', type: 'item', limit: '10' });
-  const ids = (s.search || []).map(x => x.id); if (!ids.length) return null;
-  const d = await wdGet(ids, 'labels|aliases|claims');
-  const hits = ids.filter(id => ok(d[id]) && claims(d[id], 'P31').length && (!c.hint || JSON.stringify((d[id].labels || {}).en || '').includes(c.hint) || claims(d[id], 'P17').length));
-  return hits[0] || null;
+  const ids = new Set(c.qid ? [c.qid] : []);
+  for (const q of [c.en, c.en + ' football']) {
+    const s2 = await wdApi({ action: 'wbsearchentities', search: q, language: 'en', uselang: 'en', type: 'item', limit: '15' }).catch(() => ({}));
+    (s2.search || []).forEach(x => ids.add(x.id));
+  }
+  if (!ids.size) return null;
+  const d = await wdGet([...ids], 'labels|aliases|claims');
+  let cands = [...ids].filter(id => ok(d[id]));
+  if (!cands.length) return null;
+  const foot = cands.filter(id => claims(d[id], 'P641').some(v => v.id === 'Q2736'));
+  if (foot.length) cands = foot.concat(cands.filter(x => !foot.includes(x) && !claims(d[x], 'P641').length));
+  const rows = await sparql(`SELECT ?c (COUNT(DISTINCT ?s) AS ?n) WHERE { VALUES ?c { ${cands.slice(0, 12).map(x => 'wd:' + x).join(' ')} } { ?s wdt:P3450 ?c } UNION { ?s wdt:P179 ?c } } GROUP BY ?c`).catch(() => []);
+  const n = {}; rows.forEach(r => { n[qid(qv(r, 'c'))] = +qv(r, 'n'); });
+  cands.sort((x, y) => (n[y] || 0) - (n[x] || 0));
+  return cands[0];
 }
 
 // بناء أوامر الإدراج/التحديث للكيان (بدون استعلامات منفصلة لكل صف)
