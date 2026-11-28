@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحرير — AZ SPORT</title>
+<link rel="icon" href="assets/img/favicon.png">
+<meta name="theme-color" content="#4A0C1F">
+<meta property="og:image" content="assets/img/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css?v=202611271825">
+</head>
+<body>
+<main class="wrap">
+  <section class="box" id="login" style="max-width:420px;margin:40px auto;padding:28px">
+    <h1 style="font-size:26px">لوحة التحرير</h1>
+    <form id="loginForm" style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
+      <label>كلمة سر التحرير<input id="pw" type="password" required class="inp" autocomplete="current-password"></label>
+      <button class="btn" type="submit">دخول</button><small id="loginMsg" style="color:var(--bad)"></small>
+    </form>
+  </section>
+  <div id="editor" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="box" style="padding:24px"><h1 style="font-size:28px">خبر جديد</h1>
+      <p class="muted" style="margin:6px 0 0">اكتب الخبر بأسلوب AZ SPORT. الصور يجب أن تكون ملككم أو مرخّصة لكم، واذكر مصدرها.</p></section>
+    <section class="box" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <b>مسودة من مباراة:</b><select id="matchPick" class="inp" style="flex:1;min-width:240px"></select><button class="btn ghost" type="button" id="draftBtn">جهّز المسودة</button>
+    </section>
+    <form id="artForm" class="box" style="display:flex;flex-direction:column;gap:12px">
+      <label>العنوان<input id="title" required maxlength="200" class="inp"></label>
+      <label>المقدمة (سطران)<textarea id="summary" rows="2" maxlength="400" class="inp"></textarea></label>
+      <label>نص الخبر (افصل الفقرات بسطر فارغ)<textarea id="body" rows="14" required class="inp"></textarea></label>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <label style="flex:1">التصنيف<select id="category" class="inp"><option>أخبار</option><option>تقارير المباريات</option><option>انتقالات</option><option>تحليل</option><option>حوارات</option><option>الكرة العربية</option><option>المنتخبات</option></select></label>
+        <label style="flex:1">الكاتب<input id="author" class="inp" placeholder="فريق تحرير AZ SPORT"></label>
+      </div>
+      <label>صورة الخبر<input id="image" type="file" accept="image/jpeg,image/png,image/webp" class="inp"></label>
+      <div id="preview"></div>
+      <label>مصدر الصورة / المصوّر<input id="credit" class="inp" placeholder="مثال: تصوير AZ SPORT"></label>
+      <label>مصادر المعلومات (رابط في كل سطر، اختياري)<textarea id="sources" rows="2" class="inp"></textarea></label>
+      <button class="btn" type="submit">نشر الخبر</button><small id="msg"></small><div id="lastLink"></div>
+    </form>
+    <section class="box"><h2 style="font-size:18px;margin-bottom:10px">الأخبار المنشورة</h2><div id="list"></div></section>
+  </div>
+</main>
+<script src="assets/js/config.js?v=202611271825"></script><script src="assets/js/app.js?v=202611271825"></script><script src="assets/js/search.js?v=202611271825"></script><script src="assets/js/live.js?v=202611271825"></script><script src="assets/js/pages.js?v=202611271825"></script>
+<script src="assets/js/admin.js?v=202611271825"></script>
+<script>AZ.mount('news');</script>
+</body>
+</html>

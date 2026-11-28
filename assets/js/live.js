@@ -11,13 +11,12 @@
   var ORDER = ['CL', 'PL', 'PD', 'SA', 'BL1', 'FL1', 'PPL', 'DED', 'ELC', 'BSA', 'CLI', 'EC', 'WC'];
   // API-Football: [رقم البطولة, الدولة كما يرسلها المزوّد, الاسم العربي] — بالترتيب الذي يظهر في الصفحة
   var AF = [
-    [1, 'World', 'كأس العالم'], [4, 'World', 'بطولة أمم أوروبا'], [6, 'World', 'كأس أمم أفريقيا'], [7, 'World', 'كأس آسيا'],
+    [39, 'England', 'الدوري الإنجليزي'], [140, 'Spain', 'الدوري الإسباني'], [135, 'Italy', 'الدوري الإيطالي'], [78, 'Germany', 'الدوري الألماني'], [61, 'France', 'الدوري الفرنسي'],
     [2, 'World', 'دوري أبطال أوروبا'], [3, 'World', 'الدوري الأوروبي'], [848, 'World', 'دوري المؤتمر الأوروبي'],
-    [17, 'World', 'دوري أبطال آسيا'], [12, 'World', 'دوري أبطال أفريقيا'],
     [307, 'Saudi-Arabia', 'دوري روشن السعودي'], [233, 'Egypt', 'الدوري المصري'], [301, 'United-Arab-Emirates', 'الدوري الإماراتي'],
     [305, 'Qatar', 'الدوري القطري'], [200, 'Morocco', 'الدوري المغربي'], [202, 'Tunisia', 'الدوري التونسي'], [186, 'Algeria', 'الدوري الجزائري'],
-    [39, 'England', 'الدوري الإنجليزي'], [140, 'Spain', 'الدوري الإسباني'], [135, 'Italy', 'الدوري الإيطالي'],
-    [78, 'Germany', 'الدوري الألماني'], [61, 'France', 'الدوري الفرنسي'],
+    [17, 'World', 'دوري أبطال آسيا'], [12, 'World', 'دوري أبطال أفريقيا'],
+    [1, 'World', 'كأس العالم'], [4, 'World', 'بطولة أمم أوروبا'], [6, 'World', 'كأس أمم أفريقيا'], [7, 'World', 'كأس آسيا'],
     [45, 'England', 'كأس الاتحاد الإنجليزي'], [48, 'England', 'كأس الرابطة الإنجليزية'], [143, 'Spain', 'كأس ملك إسبانيا'],
     [137, 'Italy', 'كأس إيطاليا'], [81, 'Germany', 'كأس ألمانيا'], [66, 'France', 'كأس فرنسا'],
     [94, 'Portugal', 'الدوري البرتغالي'], [88, 'Netherlands', 'الدوري الهولندي'],
@@ -101,12 +100,11 @@
     other.sort(function (a, b) { return compName(groups[a][0].competition) < compName(groups[b][0].competition) ? -1 : 1; });
     function block(k) {
       var c = groups[k][0].competition;
-      var code = fdCode(c), title = esc(compName(c));
-      var afId = c.tifo != null ? (known(c) || {}).af : c.id;
-      var arab = afId != null && known(c) && [307, 233, 301, 305, 200, 202, 186].indexOf(afId) >= 0;
-      // الدوريات العربية: ترتيب تيفو (عربي ومجاني)؛ الكبرى: football-data
-      var AF2TF = { 307: 536, 233: 519, 301: 538, 305: 535, 200: 530, 202: 544, 186: 516 };
-      var link = arab ? 'competition.html?tifo=' + AF2TF[afId] : code ? 'competition.html?code=' + code : c.tifo != null && known(c) ? 'competition.html?tifo=' + c.tifo : '';
+      var title = esc(compName(c));
+      // كل جداول الترتيب من تيفو (أسماء عربية)
+      var AF2TF = { 39: 47, 140: 87, 135: 55, 78: 54, 61: 53, 2: 42, 3: 73, 848: 10216, 307: 536, 233: 519, 301: 538, 305: 535, 200: 530, 202: 544, 186: 516, 17: 525, 12: 526, 1: 77, 4: 50, 6: 289, 7: 290, 88: 57, 40: 48 };
+      var tfId = c.tifo != null ? c.tifo : c.id != null ? AF2TF[c.id] : null;
+      var link = tfId && known(c) ? 'competition.html?tifo=' + tfId : fdCode(c) ? 'competition.html?code=' + fdCode(c) : '';
       if (link) title = '<a href="' + link + '">' + title + ' <small class="muted">· الترتيب ‹</small></a>';
       return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" loading="lazy" style="object-fit:contain">' : '') + title + '</div>' +
         groups[k].sort(function (a, b) { return a.utcDate < b.utcDate ? -1 : 1; }).map(row).join('') + '</div>';
@@ -146,7 +144,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611271807').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611271825').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};

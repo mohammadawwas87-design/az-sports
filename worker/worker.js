@@ -21,6 +21,13 @@
  *   GET /tstandings?comp=536      → جدول الترتيب بأسماء عربية                    (تيفو)
  *   GET /arabs                    → اللاعبون العرب في أوروبا وأرقامهم            (تيفو)
  *   GET /transfers                → الصفقات والإشاعات                           (تيفو)
+ *   GET /watch?id=6580842         → القنوات الناقلة والمعلقون والبث الرسمي       (تيفو / كووورة)
+ *   GET /extra?comp=536&kind=sim  → محاكاة اللقب والهبوط، تشكيلة الجولة         (تيفو)
+ *   GET /comps                    → كل البطولات المتاحة                         (تيفو)
+ *   GET /search                   → فهرس البحث: أندية، لاعبون، بطولات            (تيفو)
+ *   GET /videos                   → ملخصات وأهداف المباريات                     (ScoreBat، مفتاح SCOREBAT_TOKEN)
+ *   GET /articles , /article?id=  → أخبار تحرير AZ SPORT                         (مخزن ARTICLES في Cloudflare)
+ *   POST /admin/article           → نشر خبر (كلمة سر ADMIN_PASSWORD)
  *   GET /health                   → فحص أن الخزنة تعمل والمفاتيح موجودة
  *
  * شرط تيفو: رابط ظاهر إلى tifo.elyoxe.com قرب بياناتهم، وعدم الطلب أسرع من كل 10 ثوانٍ.
@@ -133,6 +140,49 @@ export default {
       return afTeam(name, env, ctx);
     }
 
+    if (url.pathname === '/watch') {
+      const id = url.searchParams.get('id') || '';
+      if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
+      const [tv, st] = await Promise.all([cached('tv', 'all', 3600, () => tifo('tv/commentators.json'), ctx), cached('st', 'all', 300, () => tifo('streams.json'), ctx)]);
+      const out = [];
+      for (const c of Object.values((tv && tv.commentators) || {})) for (const r of (c.recent || []).concat(c.next || [])) if (String(r[0]) === id) out.push({ commentator: c.name, channel: r[1] });
+      const streams = ((st && st.matches) || {})[id] || [];
+      return json({ tv: out, streams, credit: 'tifo.elyoxe.com' }, 200, 600);
+    }
+
+    if (url.pathname === '/extra') {
+      const comp = url.searchParams.get('comp') || '', kind = url.searchParams.get('kind') || '';
+      if (!/^\d+$/.test(comp) || !['sim', 'team-of-round', 'live-table', 'records', 'facts'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
+      const d = await cached('ex-' + kind, comp, 21600, () => tifo(`comp/${comp}/${kind}.json`), ctx);
+      return d.error ? json(d, 404) : json(d, 200, 1800);
+    }
+
+    if (url.pathname === '/comps') {
+      const d = await cached('cp', 'all', 21600, async () => {
+        const i = await tifo('index.json');
+        return { comps: (i.competitions || []).map(c => ({ id: c.id, name: c.name_ar, en: c.name_en, country: c.country && c.country.name_ar, iso: c.country && c.country.iso2, kind: c.kind, scope: c.scope, season: c.season, matches: c.matches, finished: c.finished, next: c.next_kickoff, standings: !!(c.files && c.files.standings) })) };
+      }, ctx);
+      return d.error ? json(d, 502) : json(d, 200, 3600);
+    }
+
+    if (url.pathname === '/search') {
+      const d = await cached('sx', 'all', 86400, buildSearch, ctx);
+      return d.error ? json(d, 502) : json(d, 200, 21600);
+    }
+
+    if (url.pathname === '/videos') {
+      if (!env.SCOREBAT_TOKEN) return json({ error: 'no-token', videos: [] }, 200);
+      const d = await cached('vd', 'all', 900, async () => {
+        const r = await fetch('https://www.scorebat.com/video-api/v3/feed/?token=' + encodeURIComponent(env.SCOREBAT_TOKEN));
+        if (!r.ok) return { error: 'ScoreBat ' + r.status };
+        const j = await r.json();
+        return { videos: (j.response || []).slice(0, 80).map(v => ({ title: v.title, comp: v.competition, date: v.date, thumb: v.thumbnail, url: v.matchviewUrl, embed: (v.videos || [])[0] ? v.videos[0].embed : null, clips: (v.videos || []).map(x => ({ title: x.title, embed: x.embed })) })) };
+      }, ctx);
+      return d.error ? json(d, 502) : json(d, 200, 600);
+    }
+
+    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img') return newsroom(request, url, env);
+
     if (url.pathname === '/names') {
       const d = await cached('nm', 'all', 86400, fetchNames, ctx);
       return d.error ? json(d, 502) : json(d, 200, 43200);
@@ -202,7 +252,8 @@ async function tifoMatch(id, ctx) {
     referee: m.referee ? { name: m.referee.name, yellowPer: m.referee.source_stats?.yellow_per_match } : null,
     attendance: m.attendance, events: m.events || [], lineups: m.lineups, stats: m.stats || [], shots,
     h2h: m.h2h ? { summary: m.h2h.summary, matches: (m.h2h.matches || []).filter(x => x.score).slice(0, 6) } : null,
-    winprob: (m.winprob_prematch || m.winprob || {}).p || null, momentum: m.momentum || null, credit: 'tifo.elyoxe.com'
+    winprob: (m.winprob_prematch || m.winprob || {}).p || null, winprobLive: m.winprob && m.winprob.p || null, momentum: m.momentum || null,
+    firsts: m.firsts || [], highlights: m.highlights || null, refereeStats: m.referee ? m.referee.source_stats || null : null, credit: 'tifo.elyoxe.com'
   };
   const ttl = m.status === 'finished' || m.status === 'awarded' ? 604800 : m.status === 'live' ? 30 : 3600;
   const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });
@@ -251,6 +302,7 @@ async function fetchTifoStandings(comp) {
   const s = await tifo('comp/' + comp + '/standings.json');
   return {
     comp: s.comp, season: s.season,
+    bracket: (s.bracket || []).map(b => ({ stage: b.stage_ar || b.stage, ties: (b.ties || []).map(t => ({ home: t.home, away: t.away, tbd: t.tbd, agg: t.aggregate, winner: t.winner, matches: (t.matches || []).map(m => ({ id: m.id, score: m.score, kickoff: m.kickoff_utc || m.kickoff, status: m.status })) })) })),
     groups: (s.groups || []).map(g => ({ name: g.name, rows: (g.rows || []).map(r => ({ rank: r.rank, team: r.team, p: r.played, w: r.won, d: r.drawn, l: r.lost, gf: r.gf, ga: r.ga, gd: r.gd, pts: r.pts, form: r.form, zone: r.zone ? { label: r.zone.label, color: r.zone.color } : null, live: r.live })) })),
     credit: 'tifo.elyoxe.com'
   };
@@ -346,6 +398,71 @@ async function afTeam(name, env, ctx) {
     squad: ((sq.r || [])[0]?.players || []).map(p => ({ name: p.name, age: p.age, number: p.number, position: p.position })),
     next: (nx.r || []).map(fx), past: (ls.r || []).map(fx), source: 'API-Football'
   }, 200, 1800);
+}
+
+/* ---------- فهرس البحث ---------- */
+async function buildSearch() {
+  const [teams, idx] = await Promise.all([tifo('teams.json'), tifo('index.json')]);
+  const t = Object.entries(teams.teams || {}).filter(([, x]) => x.name && x.name !== 'TBC').map(([id, x]) => [+id, x.name, x.name_ar || '']);
+  const c = (idx.competitions || []).map(x => [x.id, x.name_en || '', x.name_ar || '']);
+  const lists = await Promise.all(LEAGUES.concat([42, 73])
+    .map(id => tifo(`comp/${id}/players.json`).catch(() => null)));
+  const seen = new Set(), p = [];
+  for (const l of lists) if (l && l.players) for (const [id, x] of Object.entries(l.players)) if (!seen.has(id)) { seen.add(id); p.push([+id, x.name, x.team]); }
+  return { teams: t, comps: c, players: p, credit: 'tifo.elyoxe.com' };
+}
+
+/* ---------- غرفة الأخبار: مقالات AZ SPORT ---------- */
+async function newsroom(request, url, env) {
+  if (!env.ARTICLES) return json({ error: 'مخزن الأخبار غير مربوط بعد', articles: [] }, url.pathname === '/articles' ? 200 : 503);
+  const KV = env.ARTICLES;
+  if (request.method === 'GET' && url.pathname === '/articles') {
+    const list = JSON.parse((await KV.get('index')) || '[]');
+    return json({ articles: list.slice(0, 60) }, 200, 60);
+  }
+  if (request.method === 'GET' && url.pathname === '/article') {
+    const a = await KV.get('a:' + (url.searchParams.get('id') || ''));
+    return a ? json(JSON.parse(a), 200, 60) : json({ error: 'غير موجود' }, 404);
+  }
+  if (request.method === 'GET' && url.pathname === '/img') {
+    const v = await KV.get('i:' + (url.searchParams.get('id') || ''), { type: 'arrayBuffer' });
+    const meta = await KV.get('im:' + (url.searchParams.get('id') || ''));
+    return v ? cors(new Response(v, { headers: { 'Content-Type': meta || 'image/jpeg', 'Cache-Control': 'public, max-age=31536000' } })) : json({ error: 'غير موجود' }, 404);
+  }
+  // الإدارة: كلمة السر في ترويسة X-Admin
+  if (!env.ADMIN_PASSWORD || request.headers.get('X-Admin') !== env.ADMIN_PASSWORD) return json({ error: 'غير مصرّح' }, 401);
+  if (request.method === 'POST' && url.pathname === '/admin/check') return json({ ok: true });
+  if (request.method === 'POST' && url.pathname === '/admin/article') {
+    const b = await request.json();
+    if (!b.title || !b.body) return json({ error: 'العنوان والنص مطلوبان' }, 400);
+    const id = b.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6));
+    let image = b.image || null;
+    if (b.imageData) {
+      const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(b.imageData);
+      if (!m) return json({ error: 'صيغة الصورة غير مدعومة' }, 400);
+      const bin = Uint8Array.from(atob(m[2]), ch => ch.charCodeAt(0));
+      if (bin.length > 3e6) return json({ error: 'الصورة أكبر من 3 ميغابايت' }, 400);
+      await KV.put('i:' + id, bin); await KV.put('im:' + id, m[1]);
+      image = url.origin + '/img?id=' + id;
+    }
+    const a = { id, title: String(b.title).slice(0, 200), summary: String(b.summary || '').slice(0, 400), body: String(b.body).slice(0, 30000), image,
+      imageCredit: String(b.imageCredit || '').slice(0, 120), category: String(b.category || 'أخبار').slice(0, 30), author: String(b.author || 'فريق تحرير AZ SPORT').slice(0, 60),
+      sources: Array.isArray(b.sources) ? b.sources.slice(0, 5).map(x => String(x).slice(0, 300)) : [], tags: Array.isArray(b.tags) ? b.tags.slice(0, 8) : [],
+      at: b.at || new Date().toISOString(), updated: new Date().toISOString() };
+    await KV.put('a:' + id, JSON.stringify(a));
+    const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== id);
+    list.unshift({ id, title: a.title, summary: a.summary, image: a.image, category: a.category, author: a.author, at: a.at });
+    await KV.put('index', JSON.stringify(list.slice(0, 500)));
+    return json({ ok: true, id });
+  }
+  if (request.method === 'POST' && url.pathname === '/admin/delete') {
+    const { id } = await request.json();
+    await KV.delete('a:' + id); await KV.delete('i:' + id); await KV.delete('im:' + id);
+    const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== id);
+    await KV.put('index', JSON.stringify(list));
+    return json({ ok: true });
+  }
+  return json({ error: 'غير موجود' }, 404);
 }
 
 async function fetchNames() {
@@ -600,6 +717,7 @@ function json(obj, status = 200, maxAge = 0) {
 function cors(res) {
   const r = new Response(res.body, res);
   r.headers.set('Access-Control-Allow-Origin', '*');
-  r.headers.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  r.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  r.headers.set('Access-Control-Allow-Headers', 'Content-Type, X-Admin');
   return r;
 }
