@@ -1,0 +1,463 @@
+/* =====================================================================
+   موسوعة AZ SPORT — قاعدة بيانات تاريخية مترابطة (Cloudflare D1)
+   المصدر الأول: Wikidata (رخصة CC0 تسمح بالاستخدام التجاري) + ربط الكيانات بمعرّفات Tifo الحالية.
+   كل إنجاز يُخزَّن مرة واحدة ويظهر في صفحات البطولة والموسم والنادي/المنتخب تلقائياً.
+   ===================================================================== */
+let sparql, wdApi, tifo, cached, json, hx, nkey, arN;
+export function encInit(h) { ({ sparql, wdApi, tifo, cached, json, hx, nkey, arN } = h); }
+
+const NOCTX = { waitUntil: () => {} };
+const SITE = 'https://azsport.net';
+const now = () => new Date().toISOString();
+
+// البطولات (المرحلة الأولى ثم الثانية). qid يُتحقق منه قبل الاستخدام؛ وإن لم يطابق يُبحث بالاسم الإنجليزي الدقيق.
+export const ENC_COMPS = [
+  { key: 'fifa-world-cup', en: 'FIFA World Cup', ar: 'كأس العالم', qid: 'Q19317', type: 'world_nt', scope: 'العالم', org: 'FIFA', tifo: 77, pr: 1 },
+  { key: 'uefa-champions-league', en: 'UEFA Champions League', ar: 'دوري أبطال أوروبا', qid: 'Q18756', type: 'continental_club', scope: 'أوروبا', org: 'UEFA', tifo: 42, pr: 1 },
+  { key: 'premier-league', en: 'Premier League', ar: 'الدوري الإنجليزي الممتاز', qid: 'Q9448', type: 'league', scope: 'إنجلترا', org: 'The Football Association', tifo: 47, pr: 1 },
+  { key: 'la-liga', en: 'La Liga', ar: 'الدوري الإسباني', qid: 'Q324867', type: 'league', scope: 'إسبانيا', org: 'RFEF', tifo: 87, pr: 1 },
+  { key: 'serie-a', en: 'Serie A', ar: 'الدوري الإيطالي', qid: 'Q15804', type: 'league', scope: 'إيطاليا', org: 'FIGC', tifo: 55, pr: 1 },
+  { key: 'bundesliga', en: 'Bundesliga', ar: 'الدوري الألماني', qid: 'Q82595', type: 'league', scope: 'ألمانيا', org: 'DFL', tifo: 54, pr: 1 },
+  { key: 'ligue-1', en: 'Ligue 1', ar: 'الدوري الفرنسي', qid: 'Q13394', type: 'league', scope: 'فرنسا', org: 'LFP', tifo: 53, pr: 1 },
+  { key: 'uefa-euro', en: 'UEFA European Championship', ar: 'كأس أمم أوروبا', qid: 'Q260858', type: 'continental_nt', scope: 'أوروبا', org: 'UEFA', tifo: 50, pr: 1 },
+  { key: 'africa-cup-of-nations', en: 'Africa Cup of Nations', ar: 'كأس أمم أفريقيا', qid: 'Q132387', type: 'continental_nt', scope: 'أفريقيا', org: 'CAF', pr: 1 },
+  { key: 'afc-asian-cup', en: 'AFC Asian Cup', ar: 'كأس آسيا', type: 'continental_nt', scope: 'آسيا', org: 'AFC', pr: 1 },
+  { key: 'copa-america', en: 'Copa América', ar: 'كوبا أمريكا', type: 'continental_nt', scope: 'أمريكا الجنوبية', org: 'CONMEBOL', pr: 1 },
+  { key: 'saudi-pro-league', en: 'Saudi Pro League', ar: 'الدوري السعودي للمحترفين', type: 'league', scope: 'السعودية', org: 'SAFF', tifo: 536, pr: 1 },
+  { key: 'egyptian-premier-league', en: 'Egyptian Premier League', ar: 'الدوري المصري الممتاز', type: 'league', scope: 'مصر', org: 'EFA', tifo: 519, pr: 1 },
+  { key: 'caf-champions-league', en: 'CAF Champions League', ar: 'دوري أبطال أفريقيا', type: 'continental_club', scope: 'أفريقيا', org: 'CAF', pr: 2 },
+  { key: 'afc-champions-league', en: 'AFC Champions League', ar: 'دوري أبطال آسيا', type: 'continental_club', scope: 'آسيا', org: 'AFC', pr: 2 },
+  { key: 'arab-cup', en: 'FIFA Arab Cup', ar: 'كأس العرب', type: 'regional_nt', scope: 'الوطن العربي', org: 'FIFA / UAFA', pr: 2 },
+  { key: 'gulf-cup', en: "Arabian Gulf Cup", ar: 'كأس الخليج العربي', type: 'regional_nt', scope: 'الخليج العربي', org: 'AGCFF', pr: 2 },
+  { key: 'uefa-europa-league', en: 'UEFA Europa League', ar: 'الدوري الأوروبي', type: 'continental_club', scope: 'أوروبا', org: 'UEFA', tifo: 73, pr: 2 },
+  { key: 'fa-cup', en: 'FA Cup', ar: 'كأس الاتحاد الإنجليزي', type: 'cup', scope: 'إنجلترا', org: 'The Football Association', pr: 2 },
+  { key: 'copa-del-rey', en: 'Copa del Rey', ar: 'كأس ملك إسبانيا', type: 'cup', scope: 'إسبانيا', org: 'RFEF', pr: 2 },
+  { key: 'coppa-italia', en: 'Coppa Italia', ar: 'كأس إيطاليا', type: 'cup', scope: 'إيطاليا', org: 'FIGC', pr: 2 },
+  { key: 'dfb-pokal', en: 'DFB-Pokal', ar: 'كأس ألمانيا', type: 'cup', scope: 'ألمانيا', org: 'DFB', pr: 2 },
+  { key: 'coupe-de-france', en: 'Coupe de France', ar: 'كأس فرنسا', type: 'cup', scope: 'فرنسا', org: 'FFF', pr: 2 },
+  { key: 'king-cup-saudi', en: "King's Cup", ar: 'كأس خادم الحرمين الشريفين', type: 'cup', scope: 'السعودية', org: 'SAFF', pr: 2, hint: 'Saudi' },
+  { key: 'fifa-club-world-cup', en: 'FIFA Club World Cup', ar: 'كأس العالم للأندية', type: 'world_club', scope: 'العالم', org: 'FIFA', pr: 2 }
+];
+const TYPE_AR = { league: 'دوري محلي', cup: 'كأس محلية', continental_club: 'بطولة قارية للأندية', continental_nt: 'بطولة قارية للمنتخبات', world_nt: 'بطولة عالمية للمنتخبات', world_club: 'بطولة عالمية للأندية', regional_nt: 'بطولة إقليمية للمنتخبات' };
+const KIND_AR = { champion: 'البطل', runner_up: 'الوصيف', third: 'المركز الثالث' };
+const ST_AR = { complete: 'مكتمل وفق المصادر المتاحة', partial: 'بيانات جزئية', in_progress: 'جارٍ', conflict: 'متعارض — قيد المراجعة', unverified: 'متعذر التحقق' };
+const TRUST_AR = { confirmed: 'مؤكد', reliable: 'موثوق', review: 'بحاجة إلى مراجعة', conflict: 'متعارض', unverified: 'غير موثق' };
+const NT_TYPES = new Set(['Q6979593', 'Q1194951', 'Q2736']); // منتخب وطني لكرة القدم
+const CLUB_TYPES = new Set(['Q476028', 'Q103229495', 'Q15944511', 'Q847017', 'Q4498974', 'Q28140340', 'Q1478437']);
+
+/* ---------- المخطط (آمن: IF NOT EXISTS فقط، لا حذف) ---------- */
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS data_sources (id TEXT PRIMARY KEY, name TEXT NOT NULL, type TEXT, url TEXT, provides TEXT, method TEXT, license TEXT, terms TEXT, rate_limit TEXT, status TEXT DEFAULT 'active', last_fetch TEXT, last_status TEXT, notes TEXT)`,
+  `CREATE TABLE IF NOT EXISTS entities (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, wd TEXT UNIQUE, name_ar TEXT, name_en TEXT, data TEXT DEFAULT '{}', status TEXT DEFAULT 'published', trust TEXT DEFAULT 'reliable', created_at TEXT, updated_at TEXT, deleted_at TEXT)`,
+  `CREATE INDEX IF NOT EXISTS ix_entities_kind ON entities(kind)`,
+  `CREATE TABLE IF NOT EXISTS external_ids (entity_id INTEGER NOT NULL REFERENCES entities(id), source TEXT NOT NULL, ext_id TEXT NOT NULL, created_at TEXT, UNIQUE(source, ext_id))`,
+  `CREATE INDEX IF NOT EXISTS ix_ext_entity ON external_ids(entity_id)`,
+  `CREATE TABLE IF NOT EXISTS aliases (entity_id INTEGER NOT NULL REFERENCES entities(id), name TEXT NOT NULL, norm TEXT NOT NULL, lang TEXT, UNIQUE(entity_id, norm))`,
+  `CREATE INDEX IF NOT EXISTS ix_alias_norm ON aliases(norm)`,
+  `CREATE TABLE IF NOT EXISTS seasons (id INTEGER PRIMARY KEY AUTOINCREMENT, competition_id INTEGER NOT NULL REFERENCES entities(id), label TEXT NOT NULL, y1 INTEGER, y2 INTEGER, slug TEXT NOT NULL UNIQUE, wd TEXT UNIQUE, status TEXT, data TEXT DEFAULT '{}', sources TEXT DEFAULT '[]', checked_at TEXT, created_at TEXT, updated_at TEXT)`,
+  `CREATE INDEX IF NOT EXISTS ix_seasons_comp ON seasons(competition_id, y1)`,
+  `CREATE TABLE IF NOT EXISTS achievements (id INTEGER PRIMARY KEY AUTOINCREMENT, season_id INTEGER NOT NULL REFERENCES seasons(id), competition_id INTEGER NOT NULL REFERENCES entities(id), entity_id INTEGER NOT NULL REFERENCES entities(id), kind TEXT NOT NULL, position INTEGER, category TEXT DEFAULT 'official', trust TEXT DEFAULT 'reliable', source TEXT NOT NULL, sources TEXT DEFAULT '[]', checked_at TEXT, created_at TEXT, UNIQUE(season_id, kind, entity_id))`,
+  `CREATE INDEX IF NOT EXISTS ix_ach_entity ON achievements(entity_id, kind)`,
+  `CREATE INDEX IF NOT EXISTS ix_ach_comp ON achievements(competition_id, kind)`,
+  `CREATE TABLE IF NOT EXISTS import_jobs (id TEXT PRIMARY KEY, source TEXT NOT NULL, scope TEXT NOT NULL, priority INTEGER DEFAULT 5, status TEXT DEFAULT 'pending', cursor TEXT, attempts INTEGER DEFAULT 0, received INTEGER DEFAULT 0, accepted INTEGER DEFAULT 0, rejected INTEGER DEFAULT 0, review INTEGER DEFAULT 0, errors INTEGER DEFAULT 0, started_at TEXT, finished_at TEXT, next_run TEXT, last_error TEXT)`,
+  `CREATE TABLE IF NOT EXISTS import_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT, at TEXT, level TEXT, msg TEXT)`,
+  `CREATE TABLE IF NOT EXISTS data_conflicts (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, ref TEXT, detail TEXT, status TEXT DEFAULT 'open', note TEXT, created_at TEXT, resolved_at TEXT, UNIQUE(kind, ref))`,
+  `CREATE TABLE IF NOT EXISTS data_review_queue (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, ref TEXT, detail TEXT, status TEXT DEFAULT 'open', note TEXT, created_at TEXT, resolved_at TEXT, UNIQUE(kind, ref))`
+];
+let schemaReady = false;
+export async function encSchema(env) {
+  if (schemaReady || !env.DB) return !!env.DB;
+  if (env.ARTICLES && (await env.ARTICLES.get('enc:schema')) === 'v1') { schemaReady = true; return true; }
+  await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
+  const t = now();
+  await env.DB.batch([
+    env.DB.prepare(`INSERT OR IGNORE INTO data_sources (id,name,type,url,provides,method,license,terms,rate_limit,status) VALUES (?,?,?,?,?,?,?,?,?,?)`).bind('wikidata', 'Wikidata', 'knowledge-base', 'https://www.wikidata.org', 'البطولات، المواسم، الأبطال والوصفاء، الأندية، المنتخبات، تواريخ التأسيس، الدول', 'SPARQL + API', 'CC0 1.0', 'استخدام حر بما فيه التجاري، دون إسناد إلزامي (نذكره دائماً)', 'دفعة واحدة كل ساعة كحد أقصى', 'active'),
+    env.DB.prepare(`INSERT OR IGNORE INTO data_sources (id,name,type,url,provides,method,license,terms,rate_limit,status) VALUES (?,?,?,?,?,?,?,?,?,?)`).bind('tifo', 'Tifo (مزود البيانات الحالي)', 'sports-data', 'https://tifo.elyoxe.com', 'المواسم الحالية، معرّفات الأندية والشعارات والأسماء العربية', 'ملفات JSON', 'بحسب شروط المزود مع الإسناد', 'رابط ظاهر للمصدر قرب البيانات', 'لا أسرع من مرة كل 10 ثوانٍ لكل ملف', 'active'),
+    env.DB.prepare(`INSERT OR IGNORE INTO data_sources (id,name,type,url,provides,method,license,terms,rate_limit,status,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind('openfootball', 'OpenFootball', 'open-data', 'https://github.com/openfootball', 'نتائج تاريخية', 'ملفات', 'CC0 لمعظم المستودعات (يُتحقق لكل مجموعة)', '—', '—', 'planned', 'مرحلة لاحقة: نتائج المباريات التاريخية')
+  ]);
+  await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
+  if (env.ARTICLES) await env.ARTICLES.put('enc:schema', 'v1');
+  schemaReady = true; return true;
+}
+
+/* ---------- أدوات ---------- */
+const slugify = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
+const qv = (b, k) => b[k] && b[k].value;
+const qid = u => String(u || '').split('/').pop();
+const claims = (e, p) => (((e && e.claims) || {})[p] || []).filter(c => c.rank !== 'deprecated' && c.mainsnak && c.mainsnak.datavalue).map(c => c.mainsnak.datavalue.value);
+const lab = (e, l) => (((e && e.labels) || {})[l] || {}).value || '';
+async function wdGet(ids, props) {
+  const out = {};
+  for (let i = 0; i < ids.length; i += 50) {
+    const d = await wdApi({ action: 'wbgetentities', ids: ids.slice(i, i + 50).join('|'), props: props || 'claims|labels|aliases', languages: 'ar|en' });
+    Object.assign(out, d.entities || {});
+  }
+  return out;
+}
+async function log(env, job, level, msg) { await env.DB.prepare('INSERT INTO import_logs (job_id,at,level,msg) VALUES (?,?,?,?)').bind(job, now(), level, String(msg).slice(0, 400)).run(); }
+
+// التحقق من معرّف البطولة: الاسم الإنجليزي يجب أن يطابق تماماً
+async function resolveComp(c) {
+  const ok = e => e && (nkey(lab(e, 'en')) === nkey(c.en) || ((e.aliases || {}).en || []).some(a => nkey(a.value) === nkey(c.en)));
+  if (c.qid) { const d = await wdGet([c.qid], 'labels|aliases'); if (ok(d[c.qid])) return c.qid; }
+  const s = await wdApi({ action: 'wbsearchentities', search: c.en, language: 'en', uselang: 'en', type: 'item', limit: '10' });
+  const ids = (s.search || []).map(x => x.id); if (!ids.length) return null;
+  const d = await wdGet(ids, 'labels|aliases|claims');
+  const hits = ids.filter(id => ok(d[id]) && claims(d[id], 'P31').length && (!c.hint || JSON.stringify((d[id].labels || {}).en || '').includes(c.hint) || claims(d[id], 'P17').length));
+  return hits[0] || null;
+}
+
+// بناء أوامر الإدراج/التحديث للكيان (بدون استعلامات منفصلة لكل صف)
+function entityStmts(env, kind, wd, e, extra, slug) {
+  const en = lab(e, 'en') || extra.name_en || wd, ar = extra.name_ar || lab(e, 'ar') || null, t = now();
+  const st = [env.DB.prepare(`INSERT INTO entities (kind,slug,wd,name_ar,name_en,data,status,trust,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(wd) DO UPDATE SET name_ar=COALESCE(excluded.name_ar, entities.name_ar), name_en=excluded.name_en, data=excluded.data, updated_at=excluded.updated_at`).bind(kind, slug, wd, ar, en, JSON.stringify(extra.data || {}), 'published', 'reliable', t, t),
+    env.DB.prepare('INSERT OR IGNORE INTO external_ids (entity_id,source,ext_id,created_at) SELECT id,?,?,? FROM entities WHERE wd=?').bind('wikidata', wd, t, wd)];
+  const names = new Set([en, ar, ...((e && e.aliases || {}).en || []).map(a => a.value), ...((e && e.aliases || {}).ar || []).map(a => a.value)].filter(Boolean));
+  for (const n of [...names].slice(0, 10)) st.push(env.DB.prepare('INSERT OR IGNORE INTO aliases (entity_id,name,norm,lang) SELECT id,?,?,? FROM entities WHERE wd=?').bind(n, normName(n), /[\u0600-\u06FF]/.test(n) ? 'ar' : 'en', wd));
+  return st;
+}
+async function freeSlugs(env, want) {
+  // want: [[wd, slug]] → يعيد slug فريداً لكل wd (يحترم الموجود في القاعدة)
+  const r = await env.DB.prepare('SELECT wd, slug FROM entities WHERE slug IN (SELECT value FROM json_each(?)) OR wd IN (SELECT value FROM json_each(?))').bind(JSON.stringify(want.map(x => x[1])), JSON.stringify(want.map(x => x[0]))).all();
+  const own = {}, taken = new Set(); for (const x of r.results) { taken.add(x.slug); if (x.wd) own[x.wd] = x.slug; }
+  const out = {};
+  for (const [wd, sl] of want) { if (own[wd]) { out[wd] = own[wd]; continue; } let s2 = sl || wd.toLowerCase(); if (taken.has(s2)) s2 = s2 + '-' + wd.toLowerCase(); taken.add(s2); out[wd] = s2; }
+  return out;
+}
+function normName(n) { return /[؀-ۿ]/.test(n) ? arN(n).toLowerCase() : nkey(n); }
+
+// ربط النادي/المنتخب بمعرّف Tifo الحالي (اسم إنجليزي مطابق تماماً + بلد عند التعدد)
+async function tifoIndex() {
+  return cached('enc-tfteams', 'v1', 86400, async () => {
+    const d = await tifo('teams.json'), idx = {};
+    for (const [id, t] of Object.entries(d.teams || {})) { if (!t.name || t.name === 'TBC') continue; const k = nkey(t.name); (idx[k] = idx[k] || []).push([+id, t.name_ar || '', t.cc || t.country || '']); }
+    return { idx };
+  }, NOCTX);
+}
+
+/* ---------- محرك الاستيراد: بطولة واحدة في كل دفعة ---------- */
+export async function importCompetition(env, c, jobId) {
+  const t0 = now(), counts = { received: 0, accepted: 0, rejected: 0, review: 0, errors: 0 };
+  const Q = await resolveComp(c);
+  if (!Q) { await log(env, jobId, 'error', 'لم يُعثر على معرّف موثوق للبطولة: ' + c.en); throw new Error('تعذر التحقق من هوية البطولة'); }
+  const compE = (await wdGet([Q], 'claims|labels|aliases'))[Q];
+  const inception = (claims(compE, 'P571')[0] || {}).time || null;
+  const cs = await freeSlugs(env, [[Q, c.key]]);
+  const cst = entityStmts(env, 'competition', Q, compE, { name_ar: c.ar, data: { key: c.key, type: c.type, scope: c.scope, org: c.org, tifo: c.tifo || null, inception: inception ? inception.slice(1, 5) : null } }, cs[Q]);
+  if (c.tifo) cst.push(env.DB.prepare('INSERT OR IGNORE INTO external_ids (entity_id,source,ext_id,created_at) SELECT id,?,?,? FROM entities WHERE wd=?').bind('tifo-comp', String(c.tifo), now(), Q));
+  await env.DB.batch(cst);
+
+  const rows = await sparql(`SELECT ?s ?sl ?start ?end ?pit ?w ?rank WHERE {
+    { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} }
+    OPTIONAL { ?s rdfs:label ?sl FILTER(lang(?sl)='en') }
+    OPTIONAL { ?s wdt:P580 ?start } OPTIONAL { ?s wdt:P582 ?end } OPTIONAL { ?s wdt:P585 ?pit }
+    OPTIONAL { ?s p:P1346 ?st . ?st ps:P1346 ?w . OPTIONAL { ?st pq:P1352 ?rank } }
+  } LIMIT 3000`);
+  const S = {};
+  for (const b of rows) {
+    const id = qid(qv(b, 's')); const s = S[id] = S[id] || { wd: id, label: qv(b, 'sl') || '', start: qv(b, 'start') || qv(b, 'pit') || '', end: qv(b, 'end') || '', winners: [] };
+    if (qv(b, 'w')) { const w = qid(qv(b, 'w')), rk = qv(b, 'rank') ? parseInt(qv(b, 'rank')) : null; if (!s.winners.some(x => x.w === w && x.rk === rk)) s.winners.push({ w, rk }); }
+  }
+  const seasons = Object.values(S).map(s => {
+    const m = String(s.label).match(/(\d{4})\s*[–\-\/]\s*(\d{2,4})/) || String(s.label).match(/(\d{4})/);
+    let y1 = m ? +m[1] : (s.start ? +s.start.slice(0, 4) : null), y2 = m && m[2] ? (m[2].length === 2 ? Math.floor(y1 / 100) * 100 + +m[2] : +m[2]) : (s.end ? +s.end.slice(0, 4) : y1);
+    if (y2 && y1 && y2 < y1) y2 += 100;
+    return { ...s, y1, y2 };
+  }).filter(s => s.y1 && s.y1 > 1850 && s.y1 <= new Date().getUTCFullYear() + 1 && /\d{4}/.test(s.label));
+  counts.received = seasons.length;
+
+  // أنواع الفائزين (نادٍ/منتخب) — نرفض اللاعبين والجوائز الفردية
+  const wIds = [...new Set(seasons.flatMap(s => s.winners.map(x => x.w)))];
+  const W = wIds.length ? await wdGet(wIds, 'claims|labels|aliases') : {};
+  const kindOf = e => { const t = claims(e, 'P31').map(v => v.id); if (t.some(x => NT_TYPES.has(x)) || /national .*team/i.test(lab(e, 'en'))) return 'national_team'; if (t.some(x => CLUB_TYPES.has(x)) || /\b(F\.?C|C\.?F|club|S\.?C|A\.?C|calcio|united|city|athletic|real|sporting)\b/i.test(lab(e, 'en'))) return 'club'; return null; };
+  const ctry = [...new Set(wIds.flatMap(id => claims(W[id], 'P17').map(v => v.id).slice(0, 1)))];
+  const C = ctry.length ? await wdGet(ctry, 'labels') : {};
+  const TI = (await tifoIndex().catch(() => ({ idx: {} }))).idx || {};
+  const entityOf = {}, plan = [], revq = [];
+  for (const id of wIds) {
+    const e = W[id], k = kindOf(e); if (!e || !k) { counts.rejected++; continue; }
+    const cands = TI[nkey(lab(e, 'en'))] || [];
+    let tifoId = null, nameAr = lab(e, 'ar') || null;
+    if (cands.length === 1) { tifoId = cands[0][0]; if (cands[0][1]) nameAr = cands[0][1]; }
+    else if (cands.length > 1) { counts.review++; revq.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('tifo-match', id, JSON.stringify({ name: lab(e, 'en'), candidates: cands.map(x => x[0]) }), now())); }
+    const inc = (claims(e, 'P571')[0] || {}).time, cq = (claims(e, 'P17')[0] || {}).id;
+    plan.push({ id, k, e, tifoId, extra: { name_ar: nameAr, data: { founded: inc ? inc.slice(1, 5) : null, country: cq ? (lab(C[cq], 'ar') || lab(C[cq], 'en')) : null, tifo: tifoId } } });
+    entityOf[id] = true;
+  }
+  const sl = await freeSlugs(env, plan.map(x => [x.id, slugify(lab(x.e, 'en'))]));
+  let st = revq;
+  for (const x of plan) {
+    st = st.concat(entityStmts(env, x.k, x.id, x.e, x.extra, sl[x.id]));
+    if (x.tifoId) st.push(env.DB.prepare('INSERT OR IGNORE INTO external_ids (entity_id,source,ext_id,created_at) SELECT id,?,?,? FROM entities WHERE wd=?').bind('tifo', String(x.tifoId), now(), x.id));
+  }
+  for (let i = 0; i < st.length; i += 400) await env.DB.batch(st.slice(i, i + 400));
+
+  // المواسم والإنجازات (استبدال آمن لسجلات المصدر نفسه فقط، كلها بأوامر مجمّعة)
+  const yr = new Date().getUTCFullYear(), stS = [], stA = [], usedSlug = new Set();
+  const exS = await env.DB.prepare('SELECT wd, slug FROM seasons WHERE competition_id=(SELECT id FROM entities WHERE wd=?)').bind(Q).all();
+  const sOwn = {}; exS.results.forEach(x => { sOwn[x.wd] = x.slug; usedSlug.add(x.slug); });
+  for (const s of seasons) {
+    const teams = s.winners.filter(x => entityOf[x.w]);
+    const champs = [...new Set(teams.filter(x => x.rk === 1 || x.rk == null).map(x => x.w))];
+    const ranked1 = [...new Set(teams.filter(x => x.rk === 1).map(x => x.w))];
+    const champ = ranked1.length === 1 ? ranked1[0] : champs.length === 1 ? champs[0] : null;
+    const conflict = !champ && champs.length > 1;
+    const runner = [...new Set(teams.filter(x => x.rk === 2).map(x => x.w))], third = [...new Set(teams.filter(x => x.rk === 3).map(x => x.w))];
+    const label = s.y2 && s.y2 !== s.y1 ? s.y1 + '/' + s.y2 : String(s.y1);
+    const status = conflict ? 'conflict' : champ ? (runner.length === 1 ? 'complete' : 'partial') : (s.y2 >= yr ? 'in_progress' : 'unverified');
+    let slug = sOwn[s.wd] || c.key + '-' + (s.y2 && s.y2 !== s.y1 ? s.y1 + '-' + s.y2 : s.y1);
+    if (!sOwn[s.wd] && usedSlug.has(slug)) { slug += '-' + s.wd.toLowerCase(); counts.review++; stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('season-dup', s.wd, JSON.stringify({ slug, label: s.label }), now())); }
+    usedSlug.add(slug);
+    const srcs = JSON.stringify([{ title: 'Wikidata ' + s.wd, url: 'https://www.wikidata.org/wiki/' + s.wd }]), t = now();
+    stS.push(env.DB.prepare(`INSERT INTO seasons (competition_id,label,y1,y2,slug,wd,status,sources,checked_at,created_at,updated_at) SELECT id,?,?,?,?,?,?,?,?,?,? FROM entities WHERE wd=?
+      ON CONFLICT(wd) DO UPDATE SET label=excluded.label, y1=excluded.y1, y2=excluded.y2, status=excluded.status, sources=excluded.sources, checked_at=excluded.checked_at, updated_at=excluded.updated_at`).bind(label, s.y1, s.y2, slug, s.wd, status, srcs, t, t, t, Q));
+    stA.push(env.DB.prepare("DELETE FROM achievements WHERE source='wikidata' AND season_id=(SELECT id FROM seasons WHERE wd=?)").bind(s.wd));
+    const add = (w, kind, pos, trust) => stA.push(env.DB.prepare(`INSERT OR IGNORE INTO achievements (season_id,competition_id,entity_id,kind,position,category,trust,source,sources,checked_at,created_at)
+      SELECT (SELECT id FROM seasons WHERE wd=?), (SELECT id FROM entities WHERE wd=?), (SELECT id FROM entities WHERE wd=?), ?,?,?,?,?,?,?,?`).bind(s.wd, Q, w, kind, pos, 'official', trust, 'wikidata', srcs, t, t));
+    if (conflict) { counts.review++; champs.forEach(w => add(w, 'champion', 1, 'conflict')); stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_conflicts (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('season-champion', s.wd, JSON.stringify({ season: c.ar + ' ' + label, candidates: champs }), t)); }
+    else if (champ) { add(champ, 'champion', 1, 'reliable'); counts.accepted++; }
+    if (runner.length === 1) add(runner[0], 'runner_up', 2, 'reliable');
+    if (third.length === 1) add(third[0], 'third', 3, 'reliable');
+  }
+  for (let i = 0; i < stS.length; i += 400) await env.DB.batch(stS.slice(i, i + 400));
+  for (let i = 0; i < stA.length; i += 400) await env.DB.batch(stA.slice(i, i + 400));
+  await log(env, jobId, 'info', `${c.ar}: ${counts.received} موسماً، ${counts.accepted} بطلاً معتمداً، ${counts.review} للمراجعة، ${counts.rejected} مرفوضاً`);
+  await env.DB.prepare("UPDATE data_sources SET last_fetch=?, last_status='ok' WHERE id='wikidata'").bind(now()).run();
+  return { ...counts, started: t0 };
+}
+
+// دورة مجدولة: دفعة واحدة آمنة (قفل + نقطة استكمال + إعادة محاولة متدرجة)
+export async function encCron(env, force, onlyKey) {
+  if (!env.DB) return { skipped: 'قاعدة الموسوعة غير مربوطة' };
+  await encSchema(env);
+  const KV = env.ARTICLES;
+  if (KV && await KV.get('enc:lock')) return { skipped: 'دفعة أخرى قيد التشغيل' };
+  if (KV) await KV.put('enc:lock', '1', { expirationTtl: 300 });
+  try {
+    const t = now();
+    const job = onlyKey ? await env.DB.prepare('SELECT * FROM import_jobs WHERE scope=?').bind(onlyKey).first()
+      : await env.DB.prepare(`SELECT * FROM import_jobs WHERE (status IN ('pending','failed') AND attempts < 6 AND (next_run IS NULL OR next_run <= ?)) OR (status='done' AND next_run <= ?) ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'failed' THEN 1 ELSE 2 END, priority, next_run LIMIT 1`).bind(t, t).first();
+    if (!job) return { idle: true };
+    const c = ENC_COMPS.find(x => x.key === job.scope); if (!c) return { error: 'بطولة غير معروفة' };
+    await env.DB.prepare("UPDATE import_jobs SET status='running', started_at=?, attempts=attempts+1 WHERE id=?").bind(t, job.id).run();
+    try {
+      const r = await importCompetition(env, c, job.id);
+      await env.DB.prepare("UPDATE import_jobs SET status='done', finished_at=?, next_run=?, received=?, accepted=?, rejected=?, review=?, errors=0, attempts=0, last_error=NULL, cursor=? WHERE id=?")
+        .bind(now(), new Date(Date.now() + 7 * 864e5).toISOString(), r.received, r.accepted, r.rejected, r.review, 'all-seasons', job.id).run();
+      return { ok: true, job: job.id, ...r };
+    } catch (e) {
+      const back = Math.min(48, Math.pow(2, (job.attempts || 0) + 1));
+      await env.DB.prepare("UPDATE import_jobs SET status='failed', errors=errors+1, last_error=?, finished_at=?, next_run=? WHERE id=?").bind(String(e.message).slice(0, 300), now(), new Date(Date.now() + back * 3600e3).toISOString(), job.id).run();
+      await log(env, job.id, 'error', e.message);
+      return { error: e.message, job: job.id };
+    }
+  } finally { if (KV) await KV.delete('enc:lock'); }
+}
+
+/* ---------- قراءات مشتركة ---------- */
+async function entityBySlug(env, kinds, slug) { return env.DB.prepare(`SELECT * FROM entities WHERE slug=? AND kind IN (${kinds.map(() => '?').join(',')}) AND deleted_at IS NULL`).bind(slug, ...kinds).first(); }
+const nm = e => (e && (e.name_ar || e.name_en)) || '';
+const D = e => { try { return JSON.parse(e.data || '{}'); } catch (x) { return {}; } };
+const logo = tid => tid ? `https://images.fotmob.com/image_resources/logo/teamlogo/${tid}.png` : null;
+function entUrl(e) { return '/encyclopedia/' + (e.kind === 'national_team' ? 'national-team' : e.kind) + '/' + encodeURIComponent(e.slug); }
+
+/* ---------- واجهات JSON ---------- */
+export async function encApi(url, env) {
+  if (!env.DB) return json({ error: 'غير متاح' }, 503);
+  await encSchema(env);
+  const p = url.pathname.replace('/enc/', ''), q = k => url.searchParams.get(k) || '';
+  if (p === 'search') {
+    const s = q('q').trim().slice(0, 60); if (s.length < 2) return json({ results: [] });
+    const n = normName(s);
+    const r = await env.DB.prepare(`SELECT DISTINCT e.id,e.kind,e.slug,e.name_ar,e.name_en,e.data FROM aliases a JOIN entities e ON e.id=a.entity_id WHERE a.norm LIKE ? AND e.deleted_at IS NULL LIMIT 20`).bind('%' + n + '%').all();
+    const se = await env.DB.prepare(`SELECT s.slug,s.label,e.name_ar FROM seasons s JOIN entities e ON e.id=s.competition_id WHERE (e.name_ar LIKE ? OR e.name_en LIKE ?) AND s.label LIKE ? LIMIT 6`).bind('%' + s.replace(/\d.*/, '').trim() + '%', '%' + s.replace(/\d.*/, '').trim() + '%', '%' + ((s.match(/\d{4}/) || [''])[0]) + '%').all();
+    return json({ results: r.results.map(e => ({ kind: e.kind, name: nm(e), url: entUrl(e), logo: logo(D(e).tifo) })).concat(/\d{4}/.test(s) ? se.results.map(x => ({ kind: 'season', name: x.name_ar + ' ' + x.label, url: '/encyclopedia/season/' + x.slug })) : []) }, 200, 300);
+  }
+  if (p === 'team') {
+    const tid = q('tid'); if (!/^\d+$/.test(tid)) return json({ error: 'رقم غير صحيح' }, 400);
+    const e = await env.DB.prepare(`SELECT e.* FROM external_ids x JOIN entities e ON e.id=x.entity_id WHERE x.source='tifo' AND x.ext_id=?`).bind(tid).first();
+    if (!e) return json({ found: false }, 200, 3600);
+    return json({ found: true, url: entUrl(e), name: nm(e), founded: D(e).founded, titles: await titlesOf(env, e.id) }, 200, 3600);
+  }
+  if (p === 'comp') {
+    const e = await env.DB.prepare(`SELECT e.slug FROM external_ids x JOIN entities e ON e.id=x.entity_id WHERE x.source='tifo-comp' AND x.ext_id=?`).bind(q('tifo')).first();
+    return json(e ? { url: '/encyclopedia/competition/' + e.slug } : { url: null }, 200, 3600);
+  }
+  return json({ error: 'غير معروف' }, 404);
+}
+async function titlesOf(env, entityId) {
+  const r = await env.DB.prepare(`SELECT a.kind, s.label, s.slug AS sslug, s.y1, c.name_ar AS cname, c.slug AS cslug FROM achievements a JOIN seasons s ON s.id=a.season_id JOIN entities c ON c.id=a.competition_id WHERE a.entity_id=? AND a.trust IN ('confirmed','reliable') ORDER BY c.name_ar, s.y1`).bind(entityId).all();
+  const by = {};
+  for (const x of r.results) { const g = by[x.cslug] = by[x.cslug] || { comp: x.cname, slug: x.cslug, champion: [], runner_up: [], third: [] }; (g[x.kind] || []).push({ label: x.label, slug: x.sslug }); }
+  return Object.values(by).sort((a, b) => b.champion.length - a.champion.length);
+}
+
+/* ---------- الصفحات (تُبنى من الخادم كاملة لمحركات البحث) ---------- */
+const crumbs = L => '<nav class="enc-crumbs" aria-label="مسار التنقل"><a href="/">الرئيسية</a>' + L.map(x => x[1] ? '<span>/</span><a href="' + x[1] + '">' + hx(x[0]) + '</a>' : '<span>/</span><b>' + hx(x[0]) + '</b>').join('') + '</nav>';
+const badge = (k, map) => '<span class="enc-st st-' + hx(k) + '">' + hx((map || ST_AR)[k] || k) + '</span>';
+const srcNote = extra => '<section class="enc-src"><h2>المصادر والترخيص</h2><p>البيانات التاريخية من <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (رخصة CC0)، وأسماء الأندية العربية وشعاراتها من مزود البيانات <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">tifo.elyoxe.com</a>. ' + (extra || '') + '</p><p class="muted">لا تعني «مكتمل وفق المصادر المتاحة» أن كل معلومة تاريخية معروفة، بل أن البيانات المتاحة من المصادر المعتمدة عولجت وتحقق منها النظام.</p></section>';
+function teamChip(row) {
+  if (!row) return '<span class="muted">—</span>';
+  const d = D(row), lg = logo(d.tifo);
+  return '<a class="enc-team" href="' + entUrl(row) + '">' + (lg ? '<img src="' + lg + '" alt="" width="22" height="22" loading="lazy">' : '<i class="enc-dot"></i>') + '<span>' + hx(nm(row)) + '</span></a>';
+}
+
+async function pageHub(env) {
+  const [cnt, comps, top, latest] = await Promise.all([
+    env.DB.prepare(`SELECT (SELECT COUNT(*) FROM entities WHERE kind='competition') c, (SELECT COUNT(*) FROM seasons) s, (SELECT COUNT(*) FROM entities WHERE kind='club') k, (SELECT COUNT(*) FROM entities WHERE kind='national_team') n, (SELECT COUNT(*) FROM achievements WHERE trust IN ('confirmed','reliable')) a`).first(),
+    env.DB.prepare(`SELECT e.*, (SELECT COUNT(*) FROM seasons s WHERE s.competition_id=e.id) ns FROM entities e WHERE kind='competition' ORDER BY ns DESC`).all(),
+    env.DB.prepare(`SELECT e.*, COUNT(*) t FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.kind='champion' AND a.trust IN ('confirmed','reliable') GROUP BY e.id ORDER BY t DESC LIMIT 12`).all(),
+    env.DB.prepare(`SELECT s.slug,s.label,s.updated_at,c.name_ar FROM seasons s JOIN entities c ON c.id=s.competition_id WHERE s.status IN ('complete','partial') ORDER BY s.updated_at DESC, s.y1 DESC LIMIT 8`).all()
+  ]);
+  const cards = comps.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '"><b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة/موسم</span></a>'; }).join('');
+  const sections = [['البطولات', '/encyclopedia/competitions'], ['الأندية', '/encyclopedia/clubs'], ['المنتخبات', '/encyclopedia/national-teams'], ['سجل الإنجازات والأرقام القياسية', '/encyclopedia/records'], ['المواسم والأرشيف', '/encyclopedia/competitions']];
+  const html = crumbs([['موسوعة AZ SPORT']]) +
+    '<header class="enc-hero"><h1>موسوعة AZ SPORT</h1><p>مرجع عربي موثّق لتاريخ كرة القدم: البطولات ونسخها، الأبطال والوصفاء، وسجل إنجازات الأندية والمنتخبات — كل معلومة مسجلة مرة واحدة، مرتبطة بمصدرها، وتظهر في كل صفحة تخصها.</p>' +
+    '<form class="enc-search" action="/encyclopedia/search" role="search" onsubmit="return false"><input class="inp" id="encQ" type="search" placeholder="ابحث عن بطولة أو نادٍ أو منتخب أو موسم (مثال: دوري أبطال أوروبا 2005)" aria-label="بحث في الموسوعة" autocomplete="off"><div id="encRes" class="enc-res" role="listbox"></div></form>' +
+    '<div class="enc-kpis"><span><b>' + cnt.c + '</b>بطولة</span><span><b>' + cnt.s + '</b>نسخة وموسماً</span><span><b>' + cnt.k + '</b>نادياً</span><span><b>' + cnt.n + '</b>منتخباً</span><span><b>' + cnt.a + '</b>إنجازاً موثقاً</span></div></header>' +
+    '<nav class="enc-secs" aria-label="أقسام الموسوعة">' + sections.map(s => '<a href="' + s[1] + '">' + s[0] + '</a>').join('') + '</nav>' +
+    '<section><div class="sec-h"><h2>البطولات</h2><a href="/encyclopedia/competitions">الكل</a></div><div class="enc-grid">' + (cards || '<p class="muted">جارٍ بناء الأرشيف — تُضاف البطولات تباعاً.</p>') + '</div></section>' +
+    (top.results.length ? '<section><div class="sec-h"><h2>الأكثر تتويجاً في الموسوعة</h2><a href="/encyclopedia/records">السجلات</a></div><div class="enc-rank">' + top.results.map((e, i) => '<div><b class="n">' + (i + 1) + '</b>' + teamChip(e) + '<b class="enc-num">' + e.t + '</b><small class="muted">لقباً</small></div>').join('') + '</div></section>' : '') +
+    (latest.results.length ? '<section><div class="sec-h"><h2>أحدث ما أضيف للأرشيف</h2></div><div class="enc-chips">' + latest.results.map(x => '<a href="/encyclopedia/season/' + hx(x.slug) + '">' + hx(x.name_ar) + ' ' + hx(x.label) + '</a>').join('') + '</div></section>' : '') + srcNote();
+  return { title: 'موسوعة AZ SPORT — تاريخ كرة القدم بالعربية', desc: 'موسوعة عربية موثقة لتاريخ كرة القدم: البطولات والمواسم والأبطال وسجل إنجازات الأندية والمنتخبات مع مصادر كل معلومة.', html, index: cnt.s > 0 };
+}
+async function pageCompList(env) {
+  const r = await env.DB.prepare(`SELECT e.*, (SELECT COUNT(*) FROM seasons s WHERE s.competition_id=e.id) ns, (SELECT MIN(y1) FROM seasons s WHERE s.competition_id=e.id) first FROM entities e WHERE kind='competition' ORDER BY ns DESC`).all();
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات']]) + '<h1 class="enc-h1">البطولات</h1><div class="enc-grid">' + r.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '"><b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة' + (c.first ? ' منذ ' + c.first : '') + '</span></a>'; }).join('') + '</div>' + srcNote();
+  return { title: 'البطولات — موسوعة AZ SPORT', desc: 'كل البطولات في موسوعة AZ SPORT مع تاريخها ونسخها وأبطالها.', html, index: r.results.length > 0 };
+}
+async function pageComp(env, slug) {
+  const c = await entityBySlug(env, ['competition'], slug); if (!c) return null;
+  const d = D(c);
+  const [ss, top] = await Promise.all([
+    env.DB.prepare(`SELECT s.*, (SELECT json_group_array(json_object('k',a.kind,'e',a.entity_id,'t',a.trust)) FROM achievements a WHERE a.season_id=s.id) ach FROM seasons s WHERE s.competition_id=? ORDER BY s.y1 DESC`).bind(c.id).all(),
+    env.DB.prepare(`SELECT e.*, COUNT(*) t FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.competition_id=? AND a.kind='champion' AND a.trust IN ('confirmed','reliable') GROUP BY e.id ORDER BY t DESC, e.name_ar LIMIT 15`).bind(c.id).all()
+  ]);
+  const ids = [...new Set(ss.results.flatMap(s => JSON.parse(s.ach || '[]').map(a => a.e)))];
+  const E = {}; if (ids.length) (await env.DB.prepare('SELECT * FROM entities WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(ids)).all()).results.forEach(e => { E[e.id] = e; });
+  const pick = (s, k) => { const a = JSON.parse(s.ach || '[]').filter(x => x.k === k && x.t !== 'conflict'); return a.length === 1 ? E[a[0].e] : null; };
+  const hasThird = ss.results.some(s => pick(s, 'third'));
+  const done = ss.results.filter(s => s.status === 'complete' || s.status === 'partial').length;
+  const first = ss.results.length ? ss.results[ss.results.length - 1] : null;
+  const facts = [['النوع', TYPE_AR[d.type]], ['النطاق', d.scope], ['الجهة المنظمة', d.org], ['تاريخ التأسيس', d.inception], ['أول نسخة في الأرشيف', first && first.label], ['عدد النسخ المسجلة', ss.results.length], ['حالة الأرشيف', done + ' من ' + ss.results.length + ' نسخة موثقة الأبطال']].filter(x => x[1]);
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات', '/encyclopedia/competitions'], [nm(c)]]) +
+    '<header class="enc-head"><h1 class="enc-h1">' + hx(nm(c)) + '</h1>' + (c.name_en ? '<p class="muted ltr">' + hx(c.name_en) + '</p>' : '') + (d.tifo ? '<a class="btn ghost" href="/competition.html?tifo=' + d.tifo + '">الموسم الحالي: الترتيب والنتائج</a>' : '') + '</header>' +
+    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + hx(f[1]) + '</dd></div>').join('') + '</dl>' +
+    (top.results.length ? '<section><h2>الأكثر تتويجاً</h2><div class="enc-rank">' + top.results.map((e, i) => '<div><b class="n">' + (i + 1) + '</b>' + teamChip(e) + '<b class="enc-num">' + e.t + '</b><small class="muted">لقباً</small></div>').join('') + '</div></section>' : '') +
+    '<section><h2>سجل الأبطال والنسخ</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الموسم</th><th>البطل</th><th>الوصيف</th>' + (hasThird ? '<th>الثالث</th>' : '') + '<th>الحالة</th></tr></thead><tbody>' +
+    ss.results.map(s => '<tr><td><a href="/encyclopedia/season/' + hx(s.slug) + '">' + hx(s.label) + '</a></td><td>' + teamChip(pick(s, 'champion')) + '</td><td>' + teamChip(pick(s, 'runner_up')) + '</td>' + (hasThird ? '<td>' + teamChip(pick(s, 'third')) + '</td>' : '') + '<td>' + badge(s.status) + '</td></tr>').join('') +
+    '</tbody></table></div></section>' + srcNote('معرّف البطولة في Wikidata موثّق في صفحات المواسم.');
+  const desc = `تاريخ ${nm(c)}: ${ss.results.length} نسخة مسجلة${top.results[0] ? '، والأكثر تتويجاً ' + nm(top.results[0]) + ' بـ' + top.results[0].t + ' لقباً' : ''}. سجل الأبطال والوصفاء لكل موسم مع المصادر.`;
+  return { title: 'تاريخ ' + nm(c) + ': الأبطال وكل النسخ — موسوعة AZ SPORT', desc, html, index: done > 0, ld: { '@type': 'SportsOrganization', name: nm(c), alternateName: c.name_en, sport: 'كرة القدم' } };
+}
+async function pageSeason(env, slug) {
+  const s = await env.DB.prepare('SELECT s.*, c.slug cslug, c.name_ar cname, c.name_en cen FROM seasons s JOIN entities c ON c.id=s.competition_id WHERE s.slug=?').bind(slug).first(); if (!s) return null;
+  const [ach, nb] = await Promise.all([
+    env.DB.prepare(`SELECT a.kind,a.trust,e.* FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.season_id=? ORDER BY a.position`).bind(s.id).all(),
+    env.DB.prepare(`SELECT slug,label,y1 FROM seasons WHERE competition_id=? AND (y1=(SELECT MAX(y1) FROM seasons WHERE competition_id=? AND y1<?) OR y1=(SELECT MIN(y1) FROM seasons WHERE competition_id=? AND y1>?))`).bind(s.competition_id, s.competition_id, s.y1, s.competition_id, s.y1).all()
+  ]);
+  const ok = ach.results.filter(a => a.trust !== 'conflict'), pos = k => ok.filter(a => a.kind === k);
+  const prev = nb.results.find(x => x.y1 < s.y1), next = nb.results.find(x => x.y1 > s.y1);
+  const podium = ['champion', 'runner_up', 'third'].filter(k => pos(k).length === 1).map(k => '<div class="enc-pod p-' + k + '"><small>' + KIND_AR[k] + '</small>' + teamChip(pos(k)[0]) + '<span class="enc-tr">' + TRUST_AR[pos(k)[0].trust] + '</span></div>').join('');
+  const srcs = JSON.parse(s.sources || '[]');
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [s.cname, '/encyclopedia/competition/' + s.cslug], [s.label]]) +
+    '<header class="enc-head"><h1 class="enc-h1">' + hx(s.cname) + ' ' + hx(s.label) + '</h1>' + badge(s.status) + '</header>' +
+    (podium ? '<div class="enc-podium">' + podium + '</div>' : '<p class="muted enc-empty">' + (s.status === 'in_progress' ? 'هذا الموسم لم يُحسم بعد.' : s.status === 'conflict' ? 'المصادر المتاحة متعارضة حول بطل هذا الموسم، والسجل قيد المراجعة ولا يُعرض كحقيقة مؤكدة.' : 'لا تتوفر بيانات موثقة كافية عن نتيجة هذا الموسم بعد.') + '</p>') +
+    '<nav class="enc-pn">' + (prev ? '<a href="/encyclopedia/season/' + hx(prev.slug) + '">→ ' + hx(prev.label) + '</a>' : '<span></span>') + '<a href="/encyclopedia/competition/' + hx(s.cslug) + '">كل نسخ ' + hx(s.cname) + '</a>' + (next ? '<a href="/encyclopedia/season/' + hx(next.slug) + '">' + hx(next.label) + ' ←</a>' : '<span></span>') + '</nav>' +
+    srcNote('مرجع هذا الموسم: ' + srcs.map(x => '<a href="' + hx(x.url) + '" target="_blank" rel="noopener">' + hx(x.title) + '</a>').join('، ') + ' · آخر تحقق: ' + hx((s.checked_at || '').slice(0, 10)) + '.');
+  const ch = pos('champion')[0];
+  return { title: s.cname + ' ' + s.label + (ch ? ': ' + nm(ch) + ' بطلاً' : '') + ' — موسوعة AZ SPORT', desc: `${s.cname} موسم ${s.label}${ch ? ': البطل ' + nm(ch) : ''}${pos('runner_up')[0] ? '، والوصيف ' + nm(pos('runner_up')[0]) : ''}. التفاصيل والمصادر في موسوعة AZ SPORT.`, html, index: !!ch && s.status !== 'conflict' };
+}
+async function pageTeam(env, kind, slug) {
+  const e = await entityBySlug(env, [kind], slug); if (!e) return null;
+  const d = D(e), T = await titlesOf(env, e.id);
+  const total = T.reduce((a, g) => a + g.champion.length, 0);
+  const facts = [['الاسم بالإنجليزية', e.name_en], ['سنة التأسيس', d.founded], ['الدولة', d.country], ['إجمالي الألقاب في الموسوعة', total]].filter(x => x[1]);
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [kind === 'club' ? 'الأندية' : 'المنتخبات', kind === 'club' ? '/encyclopedia/clubs' : '/encyclopedia/national-teams'], [nm(e)]]) +
+    '<header class="enc-head">' + (d.tifo ? '<img src="' + logo(d.tifo) + '" alt="" width="64" height="64">' : '') + '<h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (d.tifo ? '<a class="btn ghost" href="/team.html?tid=' + d.tifo + '&name=' + encodeURIComponent(e.name_en || '') + '">صفحة ' + (kind === 'club' ? 'النادي' : 'المنتخب') + ' الحالية</a>' : '') + '</header>' +
+    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + hx(f[1]) + '</dd></div>').join('') + '</dl>' +
+    '<section><h2>سجل الإنجازات</h2>' + (T.length ? T.map(g => '<div class="enc-tg"><h3><a href="/encyclopedia/competition/' + hx(g.slug) + '">' + hx(g.comp) + '</a></h3>' +
+      ['champion', 'runner_up', 'third'].filter(k => g[k].length).map(k => '<div class="enc-tr-row"><b>' + KIND_AR[k] + ' (' + g[k].length + ')</b><div class="enc-chips">' + g[k].map(x => '<a href="/encyclopedia/season/' + hx(x.slug) + '">' + hx(x.label) + '</a>').join('') + '</div></div>').join('') + '</div>').join('') : '<p class="muted">لا توجد إنجازات موثقة في البطولات المؤرشفة حالياً.</p>') + '</section>' + srcNote();
+  return { title: 'تاريخ ' + nm(e) + ' وسجل ألقابه — موسوعة AZ SPORT', desc: `${nm(e)}${d.founded ? ' (تأسس ' + d.founded + ')' : ''}: ${total} لقباً موثقاً في البطولات المؤرشفة، مع كل المواسم والمصادر.`, html, index: T.length > 0, ld: { '@type': 'SportsTeam', name: nm(e), alternateName: e.name_en, foundingDate: d.founded || undefined, sport: 'كرة القدم' } };
+}
+async function pageTeamList(env, kind) {
+  const r = await env.DB.prepare(`SELECT e.*, SUM(a.kind='champion') t, COUNT(*) n FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE e.kind=? AND a.trust IN ('confirmed','reliable') GROUP BY e.id ORDER BY t DESC, n DESC LIMIT 400`).bind(kind).all();
+  const ttl = kind === 'club' ? 'الأندية' : 'المنتخبات';
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [ttl]]) + '<h1 class="enc-h1">' + ttl + '</h1><div class="enc-rank">' + r.results.map((e, i) => '<div><b class="n">' + (i + 1) + '</b>' + teamChip(e) + '<b class="enc-num">' + e.t + '</b><small class="muted">لقباً</small></div>').join('') + '</div>' + srcNote();
+  return { title: ttl + ' وسجل ألقابها — موسوعة AZ SPORT', desc: ttl + ' في موسوعة AZ SPORT مرتبة حسب عدد الألقاب الموثقة.', html, index: r.results.length > 0 };
+}
+async function pageRecords(env) {
+  const r = await env.DB.prepare(`SELECT c.slug cslug, c.name_ar cname, e.*, COUNT(*) t FROM achievements a JOIN entities e ON e.id=a.entity_id JOIN entities c ON c.id=a.competition_id WHERE a.kind='champion' AND a.trust IN ('confirmed','reliable') GROUP BY a.competition_id, e.id ORDER BY a.competition_id, t DESC`).all();
+  const best = {}; for (const x of r.results) { if (!best[x.cslug] || x.t > best[x.cslug][0].t) best[x.cslug] = [x]; else if (x.t === best[x.cslug][0].t) best[x.cslug].push(x); }
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['السجلات والأرقام القياسية']]) + '<h1 class="enc-h1">السجلات والأرقام القياسية</h1><section><h2>صاحب الرقم القياسي في الألقاب لكل بطولة</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>البطولة</th><th>الأكثر تتويجاً</th><th>الألقاب</th></tr></thead><tbody>' +
+    Object.entries(best).map(([k, L]) => '<tr><td><a href="/encyclopedia/competition/' + hx(k) + '">' + hx(L[0].cname) + '</a></td><td>' + L.map(teamChip).join(' ') + '</td><td><b>' + L[0].t + '</b></td></tr>').join('') + '</tbody></table></div><p class="muted">الأرقام محسوبة من النسخ المؤرشفة والموثقة فقط في الموسوعة، وتتحدث تلقائياً مع كل استيراد.</p></section>' + srcNote();
+  return { title: 'الأرقام القياسية في البطولات — موسوعة AZ SPORT', desc: 'الأكثر تتويجاً في كل بطولة وفق الأرشيف الموثق لموسوعة AZ SPORT.', html, index: Object.keys(best).length > 0 };
+}
+
+export async function encSSR(request, env, url) {
+  const parts = url.pathname.replace(/^\/encyclopedia\/?/, '').replace(/\/$/, '').split('/').map(decodeURIComponent);
+  const tpl = await env.ASSETS.fetch(new Request(url.origin + '/encyclopedia', request));
+  if (!env.DB || tpl.status !== 200) return tpl;
+  await encSchema(env);
+  let P = null;
+  const [a, b] = parts;
+  if (!a) P = await pageHub(env);
+  else if (a === 'competitions') P = await pageCompList(env);
+  else if (a === 'competition' && b) P = await pageComp(env, b);
+  else if (a === 'season' && b) P = await pageSeason(env, b);
+  else if (a === 'club' && b) P = await pageTeam(env, 'club', b);
+  else if (a === 'national-team' && b) P = await pageTeam(env, 'national_team', b);
+  else if (a === 'clubs') P = await pageTeamList(env, 'club');
+  else if (a === 'national-teams') P = await pageTeamList(env, 'national_team');
+  else if (a === 'records') P = await pageRecords(env);
+  const canon = SITE + url.pathname.replace(/\/$/, '');
+  if (!P) P = { title: 'الصفحة غير موجودة — موسوعة AZ SPORT', desc: '', html: crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['غير موجود']]) + '<div class="box" style="padding:28px;text-align:center"><h1 style="font-size:22px">الصفحة غير موجودة في الموسوعة</h1><a class="btn" href="/encyclopedia">العودة للموسوعة</a></div>', index: false, status: 404 };
+  const ld = P.ld ? JSON.stringify({ '@context': 'https://schema.org', ...P.ld, url: canon }).replace(/</g, '\\u003c') : '';
+  const crumbLd = JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'موسوعة AZ SPORT', item: SITE + '/encyclopedia' }, { '@type': 'ListItem', position: 2, name: P.title.split(' — ')[0], item: canon }] }).replace(/</g, '\\u003c');
+  const tags = `<meta name="description" content="${hx(P.desc)}"><link rel="canonical" href="${hx(canon)}">${P.index ? '' : '<meta name="robots" content="noindex, follow">'}<meta property="og:title" content="${hx(P.title)}"><meta property="og:description" content="${hx(P.desc)}"><meta property="og:url" content="${hx(canon)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">${ld ? '<script type="application/ld+json">' + ld + '</script>' : ''}<script type="application/ld+json">${crumbLd}</script>`;
+  const out = new HTMLRewriter().on('title', { element(e) { e.setInnerContent(P.title); } }).on('head', { element(e) { e.append(tags, { html: true }); } }).on('#encMain', { element(e) { e.setInnerContent(P.html, { html: true }); } }).transform(tpl);
+  const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=300'); h.delete('ETag');
+  return new Response(out.body, { status: P.status || 200, headers: h });
+}
+
+/* ---------- خريطة الموقع ---------- */
+export async function encSitemap(env) {
+  if (!env.DB) return '';
+  try {
+    await encSchema(env);
+    const U = (p, pr) => `<url><loc>${SITE}/encyclopedia${p}</loc><changefreq>weekly</changefreq><priority>${pr}</priority></url>`;
+    const [c, s, t] = await Promise.all([
+      env.DB.prepare(`SELECT slug FROM entities e WHERE kind='competition' AND EXISTS (SELECT 1 FROM seasons s WHERE s.competition_id=e.id AND s.status IN ('complete','partial'))`).all(),
+      env.DB.prepare(`SELECT slug FROM seasons WHERE status IN ('complete','partial') LIMIT 3000`).all(),
+      env.DB.prepare(`SELECT DISTINCT e.slug, e.kind FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.trust IN ('confirmed','reliable') LIMIT 3000`).all()]);
+    return U('', '0.8') + U('/competitions', '0.6') + U('/clubs', '0.6') + U('/national-teams', '0.6') + U('/records', '0.6') + c.results.map(x => U('/competition/' + encodeURIComponent(x.slug), '0.7')).join('') +
+      s.results.map(x => U('/season/' + encodeURIComponent(x.slug), '0.5')).join('') + t.results.map(x => U('/' + (x.kind === 'national_team' ? 'national-team' : 'club') + '/' + encodeURIComponent(x.slug), '0.6')).join('');
+  } catch (e) { return ''; }
+}
+
+/* ---------- لوحة إدارة الموسوعة ---------- */
+export async function encAdmin(request, url, env) {
+  if (!env.DB) return json({ error: 'قاعدة الموسوعة غير مربوطة' }, 503);
+  await encSchema(env);
+  const p = url.pathname.replace('/admin/enc/', ''), b = await request.json().catch(() => ({}));
+  if (p === 'status') {
+    const [k, jobs, logs, conf, rev, src] = await Promise.all([
+      env.DB.prepare(`SELECT (SELECT COUNT(*) FROM entities WHERE kind='competition') competitions, (SELECT COUNT(*) FROM seasons) seasons, (SELECT COUNT(*) FROM entities WHERE kind='club') clubs, (SELECT COUNT(*) FROM entities WHERE kind='national_team') national_teams, (SELECT COUNT(*) FROM achievements) achievements, (SELECT COUNT(*) FROM achievements WHERE trust IN ('confirmed','reliable')) verified, (SELECT COUNT(*) FROM data_review_queue WHERE status='open') review, (SELECT COUNT(*) FROM data_conflicts WHERE status='open') conflicts, (SELECT COUNT(*) FROM data_sources WHERE status='active') sources, (SELECT MAX(finished_at) FROM import_jobs) last_sync`).first(),
+      env.DB.prepare('SELECT * FROM import_jobs ORDER BY priority, id').all(),
+      env.DB.prepare('SELECT * FROM import_logs ORDER BY id DESC LIMIT 25').all(),
+      env.DB.prepare("SELECT * FROM data_conflicts WHERE status='open' ORDER BY id DESC LIMIT 30").all(),
+      env.DB.prepare("SELECT * FROM data_review_queue WHERE status='open' ORDER BY id DESC LIMIT 30").all(),
+      env.DB.prepare('SELECT * FROM data_sources').all()]);
+    return json({ stats: k, jobs: jobs.results.map(j => ({ ...j, name: (ENC_COMPS.find(c => c.key === j.scope) || {}).ar })), logs: logs.results, conflicts: conf.results, review: rev.results, sources: src.results });
+  }
+  if (p === 'run') return json(await encCron(env, true, b.scope || null));
+  if (p === 'retry') { await env.DB.prepare("UPDATE import_jobs SET status='pending', attempts=0, next_run=? WHERE status='failed'").bind(now()).run(); return json({ ok: true }); }
+  if (p === 'resolve') {
+    const tbl = b.table === 'conflict' ? 'data_conflicts' : 'data_review_queue';
+    if (!['approved', 'rejected'].includes(b.status) || !/^\d+$/.test(String(b.id))) return json({ error: 'طلب غير صحيح' }, 400);
+    await env.DB.prepare(`UPDATE ${tbl} SET status=?, note=?, resolved_at=? WHERE id=?`).bind(b.status, String(b.note || '').slice(0, 300), now(), +b.id).run();
+    return json({ ok: true });
+  }
+  return json({ error: 'غير معروف' }, 404);
+}

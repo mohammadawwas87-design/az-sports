@@ -1,3 +1,4 @@
+import { encInit, encCron, encSSR, encApi, encAdmin, encSitemap } from './encyclopedia.js';
 /**
  * AZ SPORTS — الخزنة الوسيطة (Cloudflare Worker)
  *
@@ -43,13 +44,20 @@ const TZ_OFFSET_H = 3;
 export default {
   // يُشغَّل كل ساعة من إعداد Cron في Cloudflare
   async scheduled(event, env, ctx) {
+    encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
-    else { ctx.waitUntil(runAutopilot(env, ctx, false)); ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null)); }
+    else { ctx.waitUntil(runAutopilot(env, ctx, false)); ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null)); ctx.waitUntil(encCron(env, false).catch(() => null)); }
   },
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
+    // موسوعة AZ SPORT (صفحات مبنية من الخادم)
+    if (env.ASSETS && request.method === 'GET' && /^\/encyclopedia(\.html)?(\/.*)?$/.test(url.pathname)) {
+      if (url.pathname === '/encyclopedia.html') return Response.redirect(url.origin + '/encyclopedia', 301);
+      try { return await encSSR(request, env, url); } catch (e) { return env.ASSETS.fetch(new Request(url.origin + '/encyclopedia', request)); }
+    }
     // (ن) صفحات تُجهَّز من الخادم لمحركات البحث ومعاينة الروابط (واتساب/إكس)، ثم يكمل JavaScript كالمعتاد
     if (env.ASSETS && request.method === 'GET' && /^\/(news|match|live|player)(\.html)?$/.test(url.pathname)) {
       try { return await ssr(request, env, ctx, url); } catch (e) { return env.ASSETS.fetch(request); }
@@ -71,6 +79,7 @@ export default {
     // (28) خريطة الموقع لمحركات البحث
     if (url.pathname === '/sitemap.xml') return sitemap(env);
     if (url.pathname === '/reports' || url.pathname === '/report') return reportsPublic(url, env);
+    if (url.pathname.startsWith('/enc/')) return encApi(url, env);
 
     if (url.pathname === '/health') {
       return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY), writer: Boolean(gemKey(env)) });
@@ -708,6 +717,7 @@ async function sitemap(env) {
     const rps = JSON.parse((await env.ARTICLES.get('rp:index')) || '[]').filter(r => r.status === 'published');
     x += U('reports', '0.9', 'hourly') + rps.slice(0, 400).map(r => `<url><loc>https://azsport.net/reports/${encodeURIComponent(r.slug)}</loc><lastmod>${(r.updated || r.at || '').slice(0, 10)}</lastmod><priority>0.8</priority></url>`).join('');
   }
+  x += await encSitemap(env);
   return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + x.replace(/&/g, '&amp;') + '</urlset>', { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }
 async function wdSearch(q) {
@@ -834,6 +844,7 @@ async function newsroom(request, url, env, ctx) {
   // الإدارة: كلمة السر في ترويسة X-Admin
   if (!env.ADMIN_PASSWORD || request.headers.get('X-Admin') !== env.ADMIN_PASSWORD) return json({ error: 'غير مصرّح' }, 401);
   if (request.method === 'POST' && url.pathname.startsWith('/admin/rp/')) return reportsAdmin(request, url, env, ctx);
+  if (request.method === 'POST' && url.pathname.startsWith('/admin/enc/')) return encAdmin(request, url, env);
   if (request.method === 'POST' && url.pathname === '/admin/check') return json({ ok: true, ai: !!env.AI });
   if (request.method === 'POST' && url.pathname === '/admin/ai') return aiWrite(request, env, KV);
   if (request.method === 'POST' && url.pathname === '/admin/autopilot') return json(await runAutopilot(env, null, true));

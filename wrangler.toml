@@ -13,6 +13,12 @@ binding = "AI"
 binding = "ARTICLES"
 id = "1b25b455eadb4138ada8725dd3a16489"
 
+# موسوعة AZ SPORT — قاعدة بيانات تاريخية (D1)
+[[d1_databases]]
+binding = "DB"
+database_name = "az-encyclopedia"
+database_id = "92ee3169-9ecd-4117-a3cf-c21107fbe7a1"
+
 [triggers]
 crons = ["5 * * * *", "* * * * *"]
 
@@ -24,4 +30,4 @@ enabled = true
 directory = "./"
 binding = "ASSETS"
 # صفحات تُجهَّز من الخادم (عنوان ووصف ومعاينة الروابط ونص أولي) قبل أن تصل للزائر
-run_worker_first = ["/news", "/news.html", "/match", "/match.html", "/live", "/live.html", "/player", "/player.html", "/reports", "/reports.html", "/reports/*"]
+run_worker_first = ["/news", "/news.html", "/match", "/match.html", "/live", "/live.html", "/player", "/player.html", "/reports", "/reports.html", "/reports/*", "/encyclopedia", "/encyclopedia.html", "/encyclopedia/*"]
