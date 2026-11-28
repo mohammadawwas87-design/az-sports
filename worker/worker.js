@@ -42,7 +42,11 @@ const TZ_OFFSET_H = 3;
 
 export default {
   // يُشغَّل كل ساعة من إعداد Cron في Cloudflare
-  async scheduled(event, env, ctx) { ctx.waitUntil(runAutopilot(env, ctx, false)); },
+  async scheduled(event, env, ctx) {
+    // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
+    if (event.cron === '* * * * *') ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
+    else ctx.waitUntil(runAutopilot(env, ctx, false));
+  },
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -54,6 +58,11 @@ export default {
     if (url.pathname.startsWith('/api/')) url.pathname = url.pathname.slice(4);
     if (request.method === 'OPTIONS') return cors(new Response(null, { status: 204 }));
 
+    // (ق) الحسابات والإشعارات
+    if (url.pathname.startsWith('/auth/') || url.pathname.startsWith('/me') || url.pathname.startsWith('/push/')) {
+      if (!env.ARTICLES) return json({ error: 'غير متاح' }, 503);
+      return accounts(request, url, env, ctx);
+    }
     // (28) خريطة الموقع لمحركات البحث
     if (url.pathname === '/sitemap.xml') return sitemap(env);
 
@@ -1612,6 +1621,114 @@ function word(s) {
 function today() { return localDay(new Date().toISOString()); }
 function localDay(iso) { return new Date(new Date(iso).getTime() + TZ_OFFSET_H * 3600e3).toISOString().slice(0, 10); }
 function shift(d, days) { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + days); return x.toISOString().slice(0, 10); }
+/* ---------- (ق) حسابات المستخدمين (بريد + كلمة مرور مشفّرة) ومزامنة المفضلة والتوقعات + إشعارات Web Push ---------- */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ub64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function pwHash(pw, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return b64u(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: ub64u(salt), iterations: 60000 }, k, 256));
+}
+async function sha(s) { return b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))).slice(0, 32); }
+async function authUser(request, KV) {
+  const t = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
+  if (!/^[\w-]{20,}$/.test(t)) return null;
+  const email = await KV.get('s:' + t); if (!email) return null;
+  const u = JSON.parse((await KV.get('u:' + email)) || 'null');
+  return u ? { u, email, token: t } : null;
+}
+async function vapidKeys(KV) {
+  let v = JSON.parse((await KV.get('vapid')) || 'null');
+  if (!v) {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    v = { priv: await crypto.subtle.exportKey('jwk', kp.privateKey), pub: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)) };
+    await KV.put('vapid', JSON.stringify(v));
+  }
+  return v;
+}
+async function sendPush(sub, v) {
+  const aud = new URL(sub.endpoint).origin, now = Math.floor(Date.now() / 1000);
+  const enc = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const unsigned = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud, exp: now + 12 * 3600, sub: 'mailto:news@azsport.net' });
+  const key = await crypto.subtle.importKey('jwk', v.priv, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(unsigned));
+  const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: `vapid t=${unsigned}.${b64u(sig)}, k=${v.pub}`, TTL: '300', Urgency: 'high', 'Content-Length': '0' } });
+  return r.status;
+}
+async function accounts(request, url, env, ctx) {
+  const KV = env.ARTICLES, p = url.pathname, body = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
+  const clean = x => String(x || '').trim().toLowerCase().slice(0, 120);
+  if (p === '/auth/register' && request.method === 'POST') {
+    const email = clean(body.email), pw = String(body.password || ''), name = String(body.name || '').trim().slice(0, 40);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'البريد الإلكتروني غير صحيح' }, 400);
+    if (pw.length < 6) return json({ error: 'كلمة المرور 6 أحرف على الأقل' }, 400);
+    if (await KV.get('u:' + email)) return json({ error: 'هذا البريد مسجّل مسبقاً، سجّل الدخول' }, 409);
+    const salt = b64u(crypto.getRandomValues(new Uint8Array(16)));
+    const u = { name: name || email.split('@')[0], salt, hash: await pwHash(pw, salt), favs: Array.isArray(body.favs) ? body.favs.slice(0, 20) : [], preds: body.preds && typeof body.preds === 'object' ? body.preds : {}, at: new Date().toISOString() };
+    await KV.put('u:' + email, JSON.stringify(u));
+    const token = b64u(crypto.getRandomValues(new Uint8Array(24)));
+    await KV.put('s:' + token, email, { expirationTtl: 7776000 });
+    return json({ token, name: u.name, email, favs: u.favs, preds: u.preds });
+  }
+  if (p === '/auth/login' && request.method === 'POST') {
+    const email = clean(body.email), u = JSON.parse((await KV.get('u:' + email)) || 'null');
+    if (!u || (await pwHash(String(body.password || ''), u.salt)) !== u.hash) return json({ error: 'البريد أو كلمة المرور غير صحيحة' }, 401);
+    const token = b64u(crypto.getRandomValues(new Uint8Array(24)));
+    await KV.put('s:' + token, email, { expirationTtl: 7776000 });
+    return json({ token, name: u.name, email, favs: u.favs || [], preds: u.preds || {} });
+  }
+  if (p === '/auth/logout' && request.method === 'POST') {
+    const a = await authUser(request, KV); if (a) await KV.delete('s:' + a.token);
+    return json({ ok: true });
+  }
+  if (p === '/me' && request.method === 'GET') {
+    const a = await authUser(request, KV); if (!a) return json({ error: 'سجّل الدخول' }, 401);
+    return json({ name: a.u.name, email: a.email, favs: a.u.favs || [], preds: a.u.preds || {} });
+  }
+  if (p === '/me/sync' && request.method === 'POST') {
+    const a = await authUser(request, KV); if (!a) return json({ error: 'سجّل الدخول' }, 401);
+    if (Array.isArray(body.favs)) a.u.favs = body.favs.slice(0, 20).map(t => ({ id: +t.id, name: String(t.name || '').slice(0, 60), ar: String(t.ar || '').slice(0, 60), logo: String(t.logo || '').slice(0, 200) })).filter(t => t.id);
+    if (body.preds && typeof body.preds === 'object') { const k = Object.keys(body.preds).slice(-300); a.u.preds = {}; k.forEach(x => { a.u.preds[x] = body.preds[x]; }); }
+    await KV.put('u:' + a.email, JSON.stringify(a.u));
+    return json({ ok: true });
+  }
+  if (p === '/push/key') return json({ key: (await vapidKeys(KV)).pub }, 200, 3600);
+  if (p === '/push/recent') return json({ events: JSON.parse((await (await caches.default.match(new Request('https://az-sports-cache/push-recent')))?.text().catch(() => '[]')) || '[]') }, 200, 0);
+  if (p === '/push/sub' && request.method === 'POST') {
+    const sub = body.subscription, teams = (Array.isArray(body.teams) ? body.teams : []).map(Number).filter(Boolean).slice(0, 20);
+    if (!sub || !/^https:\/\//.test(sub.endpoint || '')) return json({ error: 'اشتراك غير صالح' }, 400);
+    const sid = await sha(sub.endpoint), old = JSON.parse((await KV.get('psub:' + sid)) || '[]');
+    const lite = { endpoint: sub.endpoint };
+    const add = teams.filter(t => !old.includes(t)), rem = old.filter(t => !teams.includes(t));
+    for (const t of add) { const L = JSON.parse((await KV.get('ps:t:' + t)) || '[]').filter(x => x.endpoint !== sub.endpoint); L.push(lite); await KV.put('ps:t:' + t, JSON.stringify(L.slice(-2000))); }
+    for (const t of rem) { const L = JSON.parse((await KV.get('ps:t:' + t)) || '[]').filter(x => x.endpoint !== sub.endpoint); await KV.put('ps:t:' + t, JSON.stringify(L)); }
+    if (add.length || rem.length) await KV.put('psub:' + sid, JSON.stringify(teams));
+    return json({ ok: true, teams: teams.length });
+  }
+  return json({ error: 'غير موجود' }, 404);
+}
+// كل دقيقة: نقارن نتائج المباريات الحية بآخر لقطة (في ذاكرة Cloudflare المؤقتة، بلا كتابات KV) ونرسل إشعاراً لمتابعي الفريقين عند كل هدف
+async function goalWatch(env, ctx) {
+  if (!env.ARTICLES) return;
+  const lv = await tifo('all/live.json').catch(() => null); if (!lv || !lv.matches) return;
+  const cache = caches.default, snapKey = new Request('https://az-sports-cache/goal-snap'), recKey = new Request('https://az-sports-cache/push-recent');
+  const prev = JSON.parse((await (await cache.match(snapKey))?.text().catch(() => '{}')) || '{}'), snap = {}, events = [];
+  for (const m of lv.matches) {
+    if (!m.home || m.home[2] == null) continue;
+    const sc = m.home[2] + '-' + (m.away[2] ?? 0); snap[m.id] = sc;
+    if (prev[m.id] != null && prev[m.id] !== sc && (+m.home[2] + +(m.away[2] || 0)) > prev[m.id].split('-').reduce((a, b) => a + +b, 0))
+      events.push({ id: m.id, teams: [m.home[0], m.away[0]], text: `هدف! ${m.home[1]} ${m.home[2]} - ${m.away[2] ?? 0} ${m.away[1]}`, url: '/match?id=tf' + m.id, at: Date.now() });
+  }
+  ctx.waitUntil(cache.put(snapKey, new Response(JSON.stringify(snap), { headers: { 'Cache-Control': 'public, max-age=3600' } })));
+  if (!events.length) return;
+  const rec = JSON.parse((await (await cache.match(recKey))?.text().catch(() => '[]')) || '[]');
+  await cache.put(recKey, new Response(JSON.stringify(events.concat(rec).slice(0, 30)), { headers: { 'Cache-Control': 'public, max-age=86400' } }));
+  const v = await vapidKeys(env.ARTICLES), sent = new Set();
+  for (const ev of events) for (const t of ev.teams) {
+    const L = JSON.parse((await env.ARTICLES.get('ps:t:' + t)) || '[]');
+    for (const s of L) { if (sent.has(s.endpoint)) continue; sent.add(s.endpoint); await sendPush(s, v).catch(() => 0); }
+  }
+}
+
 /* ---------- (ن) تجهيز الصفحات من الخادم ---------- */
 const hx = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 async function ssr(request, env, ctx, url) {

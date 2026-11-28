@@ -61,7 +61,7 @@
       '<a class="logo" href="index.html" aria-label="AZ SPORT الرئيسية"><img src="assets/img/logo-128.jpg" alt="AZ SPORT" width="56" height="62" class="logo-img"><span><span class="logo-word"><b>AZ</b><span>SPORT</span></span><small>منصة كرة القدم العربية</small></span></a>' +
       '<nav class="nav" aria-label="التنقل الرئيسي">' + nav + '</nav>' +
       '<div class="tools"><label class="search">' + ICON.search + '<span class="sr">بحث</span><input type="search" placeholder="ابحث عن فريق، لاعب، بطولة..."></label>' +
-      '<a class="ibtn" href="#" aria-label="المفضلة">' + ICON.star + '</a>' +
+      '<button class="ibtn" type="button" id="accBtn" aria-label="حسابي">' + icon('player', 20) + '</button>' +
       '<button class="ibtn" type="button" id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري"></button></div></div>' +
       (active === 'home' ? '<div class="sports"><div class="wrap" aria-label="بطولات سريعة"><a class="pill on" href="index.html#today">كل المباريات</a>' +
         quick.map(function (q) { return '<a class="pill" href="' + q[0] + '">' + q[1] + '</a>'; }).join('') +
@@ -88,7 +88,7 @@
   // (6) فرقي المفضلة: محفوظة في هذا الجهاز فقط
   var favs = {
     all: function () { try { return JSON.parse(localStorage.getItem('az-favs') || '[]'); } catch (e) { return []; } },
-    save: function (l) { try { localStorage.setItem('az-favs', JSON.stringify(l.slice(0, 20))); } catch (e) {} },
+    save: function (l) { try { localStorage.setItem('az-favs', JSON.stringify(l.slice(0, 20))); } catch (e) {} if (window.AZAcc) AZAcc.changed(); },
     has: function (id) { return favs.all().some(function (t) { return String(t.id) === String(id); }); },
     toggle: function (t) { var l = favs.all(), i = l.findIndex(function (x) { return String(x.id) === String(t.id); }); if (i >= 0) l.splice(i, 1); else l.push(t); favs.save(l); return i < 0; }
   };
@@ -114,7 +114,7 @@
     var mb = document.getElementById('moreBtn'), sh = document.getElementById('moreSheet');
     if (mb) mb.addEventListener('click', function (e) { e.preventDefault(); sh.hidden = !sh.hidden; });
     if (sh) sh.addEventListener('click', function (e) { if (e.target === sh) sh.hidden = true; });
-    pwa(); setTimeout(goalAlerts, 4000);
+    pwa(); setTimeout(goalAlerts, 4000); account();
     var tb = document.getElementById('themeBtn');
     function paint() { tb.innerHTML = getTheme() === 'dark' ? ICON.sun : ICON.moon; }
     paint();
@@ -220,11 +220,74 @@
       el.insertAdjacentHTML('beforeend', '<button type="button" class="chip" id="alertBtn" style="gap:6px;border-color:var(--gold)">' + (on ? '🔔 تنبيهات الأهداف مفعّلة' : '🔕 فعّل تنبيهات أهداف فرقي') + '</button>');
       $('alertBtn').onclick = function () {
         if (alertsOn()) { try { localStorage.removeItem('az-alerts'); } catch (e) {} renderFavs(); return; }
-        var done = function () { try { localStorage.setItem('az-alerts', '1'); } catch (e) {} renderFavs(); goalAlerts(); };
+        var done = function () { try { localStorage.setItem('az-alerts', '1'); } catch (e) {} renderFavs(); goalAlerts(); pushSync(); };
         if (window.Notification && Notification.permission === 'default') Notification.requestPermission().then(done, done); else done();
       };
     }
   }
+  // (ق) إشعارات حقيقية حتى والتطبيق مغلق: اشتراك Web Push مرتبط بفرقي المفضلة
+  function pushSync() {
+    var API = window.AZ_CONFIG && AZ_CONFIG.API_BASE;
+    if (!API || !alertsOn() || !('serviceWorker' in navigator) || !('PushManager' in window) || !window.Notification || Notification.permission !== 'granted') return;
+    var F = favs.all();
+    navigator.serviceWorker.ready.then(function (reg) {
+      caches.open('az-meta').then(function (c) { c.put('/favs', new Response(JSON.stringify(F))); }).catch(function () {});
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub) return sub;
+        return fetch(API + '/push/key').then(function (r) { return r.json(); }).then(function (k) {
+          var raw = atob(k.key.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.key.length + 3) % 4)), arr = new Uint8Array(raw.length);
+          for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: arr });
+        });
+      });
+    }).then(function (sub) {
+      return fetch(API + '/push/sub', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON(), teams: F.map(function (t) { return t.id; }) }) });
+    }).catch(function () {});
+  }
+
+  // (ق) الحساب: تسجيل/دخول بالبريد وكلمة المرور، ومزامنة المفضلة والتوقعات بين الأجهزة
+  function account() {
+    var API = window.AZ_CONFIG && AZ_CONFIG.API_BASE, btn = $('accBtn'); if (!API || !btn) return;
+    var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+    var tok = function () { return get('az-token'); }, last = null, timer = null;
+    function state() { var p = {}; try { p = JSON.parse(get('az-preds') || '{}'); } catch (e) {} return { favs: favs.all(), preds: p }; }
+    function call(path, data) { return fetch(API + path, { method: data ? 'POST' : 'GET', headers: Object.assign({ 'Content-Type': 'application/json' }, tok() ? { Authorization: 'Bearer ' + tok() } : {}), body: data ? JSON.stringify(data) : undefined, keepalive: true }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'خطأ'); return j; }); }); }
+    function sync() { if (!tok()) return; var st = JSON.stringify(state()); if (st === last) return; last = st; call('/me/sync', JSON.parse(st)).catch(function () {}); }
+    function merge(srv) {
+      var F = favs.all(), ids = F.map(function (t) { return String(t.id); });
+      (srv.favs || []).forEach(function (t) { if (ids.indexOf(String(t.id)) < 0) F.push(t); });
+      try { localStorage.setItem('az-favs', JSON.stringify(F.slice(0, 20))); } catch (e) {}
+      var P = state().preds; Object.keys(srv.preds || {}).forEach(function (k) { if (!P[k]) P[k] = srv.preds[k]; }); set('az-preds', JSON.stringify(P));
+      sync(); renderFavs(); pushSync();
+    }
+    window.AZAcc = { changed: function () { clearTimeout(timer); timer = setTimeout(function () { sync(); pushSync(); }, 1500); }, sync: sync };
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') sync(); });
+    setInterval(sync, 60000);
+    function paint() { btn.classList.toggle('on', !!tok()); btn.title = tok() ? 'حسابي: ' + (get('az-name') || '') : 'تسجيل الدخول'; }
+    paint();
+    if (tok()) call('/me').then(function (u) { set('az-name', u.name); merge(u); paint(); }).catch(function (e) { if (/سجّل/.test(e.message)) { set('az-token', null); paint(); } });
+    btn.onclick = function () {
+      var sh = $('accSheet'); if (sh) { sh.remove(); return; }
+      var inner = tok() ? '<h2 style="font-size:20px">أهلاً ' + esc(get('az-name') || '') + '</h2><p class="muted" style="margin:0">فرقك المفضلة وتوقعاتك ونقاطك محفوظة في حسابك وتظهر على أي جهاز تسجّل منه.</p>' +
+        '<a class="btn" href="index.html#favs">فرقي المفضلة (' + favs.all().length + ')</a><a class="btn ghost" href="predictions.html">توقعاتي ونقاطي</a><button class="btn ghost" type="button" id="accOut">تسجيل الخروج</button>'
+        : '<h2 style="font-size:20px" id="accTitle">تسجيل الدخول</h2><p class="muted" style="margin:0">احفظ فرقك وتوقعاتك ونقاطك على كل أجهزتك، وفعّل إشعارات أهداف فرقك.</p>' +
+        '<input class="inp" id="accName" placeholder="اسمك" autocomplete="name" hidden><input class="inp" id="accEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" dir="ltr"><input class="inp" id="accPw" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password" dir="ltr">' +
+        '<button class="btn" type="button" id="accGo">دخول</button><small class="muted" id="accMsg"></small><button class="link" type="button" id="accSwitch">ليس لديك حساب؟ أنشئ حساباً جديداً</button>';
+      document.body.insertAdjacentHTML('beforeend', '<div class="sheet acc" id="accSheet"><div class="sheet-in" style="display:flex;flex-direction:column;gap:10px">' + inner + '</div></div>');
+      var S = $('accSheet'); S.onclick = function (e) { if (e.target === S) S.remove(); };
+      if (tok()) { $('accOut').onclick = function () { call('/auth/logout', {}).catch(function () {}); set('az-token', null); set('az-name', null); S.remove(); paint(); }; return; }
+      var reg = false;
+      $('accSwitch').onclick = function () { reg = !reg; $('accName').hidden = !reg; $('accTitle').textContent = reg ? 'حساب جديد' : 'تسجيل الدخول'; $('accGo').textContent = reg ? 'إنشاء الحساب' : 'دخول'; this.textContent = reg ? 'لديك حساب؟ سجّل الدخول' : 'ليس لديك حساب؟ أنشئ حساباً جديداً'; };
+      $('accGo').onclick = function () {
+        var m = $('accMsg'), st = state(); m.textContent = '…';
+        call(reg ? '/auth/register' : '/auth/login', { name: $('accName').value, email: $('accEmail').value, password: $('accPw').value, favs: st.favs, preds: st.preds }).then(function (u) {
+          set('az-token', u.token); set('az-name', u.name); merge(u); paint(); m.textContent = 'تم ✓'; setTimeout(function () { S.remove(); }, 700);
+        }).catch(function (e) { m.textContent = e.message; });
+      };
+    };
+  }
+
   // (32) تنبيهات الأهداف لفرقي أثناء فتح الموقع: إشعار المتصفح + شريط داخل الصفحة
   function alertsOn() { try { return localStorage.getItem('az-alerts') === '1'; } catch (e) { return false; } }
   var GA = null;

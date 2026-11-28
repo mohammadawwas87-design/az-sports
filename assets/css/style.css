@@ -494,3 +494,8 @@ select.inp{appearance:auto}
 /* العناوين الفرعية داخل الخبر وتوقيع الفريق */
 .article-body h3.art-h{font-family:'Cairo';font-size:20px;margin:22px 0 6px;padding-inline-start:10px;border-inline-start:4px solid var(--gold)}
 .article-body p.sign{color:var(--gold);font-weight:700;font-size:14px;margin-top:18px}
+/* (ق) الحساب */
+.ibtn.on{border-color:var(--gold);color:var(--gold)}
+.sheet.acc{display:flex;align-items:flex-end;justify-content:center}
+.sheet.acc .sheet-in{max-width:440px;width:100%}
+button.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:4px}

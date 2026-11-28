@@ -14,7 +14,7 @@ binding = "ARTICLES"
 id = "1b25b455eadb4138ada8725dd3a16489"
 
 [triggers]
-crons = ["5 * * * *"]
+crons = ["5 * * * *", "* * * * *"]
 
 [observability]
 enabled = true
