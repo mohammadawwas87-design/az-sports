@@ -153,6 +153,10 @@
     [42, 'دوري أبطال أوروبا'], [536, 'دوري روشن السعودي'], [519, 'الدوري المصري'], [538, 'الدوري الإماراتي'], [535, 'الدوري القطري'],
     [530, 'الدوري المغربي'], [544, 'الدوري التونسي'], [516, 'الدوري الجزائري'], [526, 'دوري أبطال أفريقيا'], [525, 'دوري أبطال آسيا للنخبة']];
   var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
+  // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
+  var PNAMES = null;
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
     return { name: t.name || k.name, ar: t.name_ar || k.name_ar || U.ar({ name: t.name || k.name || '' }), logo: t.logo || k.logo };
@@ -162,14 +166,14 @@
     $('compPick').innerHTML = TIFO_COMPS.map(function (c) { return '<a class="pill' + (c[0] === comp ? ' on' : '') + '" href="players.html?comp=' + c[0] + '">' + c[1] + '</a>'; }).join('');
     if (!U.API) { main.innerHTML = note('تظهر البيانات بعد ربط الخزنة.'); return; }
     main.innerHTML = note('جارٍ التحميل…');
-    U.loadNames().then(function () { return get('/players?comp=' + comp); }).then(function (d) {
+    Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/players?comp=' + comp); }).then(function (d) {
       var title = (TIFO_COMPS.find(function (c) { return c[0] === comp; }) || [0, ''])[1];
       document.title = 'اللاعبون — ' + title + ' — AZ SPORTS';
       function list(rows, unit) {
         return rows.length ? rows.map(function (r, i) {
           var t = tteam(r.team);
           return '<a class="lrow" href="player.html?id=' + r.id + '"><b class="muted" style="width:28px">' + (i + 1) + '</b>' + img(t.logo, 24) +
-            '<span style="flex:1"><span class="ltr">' + esc(r.name) + '</span> <small class="muted">— ' + esc(t.ar) + '</small></span><b>' + esc(r.value) + '</b><small class="muted">' + unit + '</small></a>';
+            '<span style="flex:1">' + pname(r.id, r.name) + ' <small class="muted">— ' + esc(t.ar) + '</small></span><b>' + esc(r.value) + '</b><small class="muted">' + unit + '</small></a>';
         }).join('') : note('لا تتوفر هذه القائمة لهذه البطولة.');
       }
       var views = [box('الهدافون', list(d.lists.goals, 'هدف')), box('صنّاع الأهداف', list(d.lists.assists, 'تمريرة')),
@@ -184,12 +188,13 @@
   function playerPage() {
     var id = q('id'), main = $('pMain');
     if (!U.API || !id) { main.innerHTML = note('اختر لاعباً من صفحة اللاعبين.'); return; }
-    U.loadNames().then(function () { return get('/player?id=' + encodeURIComponent(id)); }).then(function (p) {
+    Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/player?id=' + encodeURIComponent(id)); }).then(function (p) {
       var t = tteam({ id: p.team });
-      document.title = p.name + ' — AZ SPORTS';
+      var arName = PNAMES[p.id];
+      document.title = (arName || p.name) + ' — AZ SPORTS';
       var age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
       $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + img(t.logo, 72) +
-        '<div style="display:flex;flex-direction:column;gap:8px"><h1 class="ltr" style="font-size:34px;text-align:right">' + esc(p.name) + '</h1>' +
+        '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px">' + esc(arName || p.name) + '</h1>' + (arName ? '<span class="muted ltr">' + esc(p.name) + '</span>' : '') + '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (t.ar ? '<span class="chip">' + esc(t.ar) + '</span>' : '') +
         (p.position ? '<span class="chip">' + (POS[p.position] || esc(p.position)) + '</span>' : '') + (p.number ? '<span class="chip">رقم ' + p.number + '</span>' : '') +
         (age ? '<span class="chip">العمر ' + age + '</span>' : '') + '</div></div></div>';
