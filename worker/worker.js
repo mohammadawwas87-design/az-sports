@@ -703,6 +703,16 @@ async function newsroom(request, url, env, ctx) {
     return json({ last: JSON.parse((await KV.get('auto:last')) || 'null'), today: +((await KV.get('auto:' + day)) || 0), aiUsedToday: +((await KV.get('ai:' + day)) || 0), aiBound: !!env.AI }, 200);
   }
   // إطلاق أول دفعة: حتى 3 أخبار، خبر واحد في كل طلب (لا يعمل بعد وجود 3 أخبار)
+  if (request.method === 'GET' && url.pathname === '/autopilot-kick' && url.searchParams.get('mix') === '1') {
+    // دفعة أخبار متنوعة: خبر واحد لكل طلب، 6 كحد أقصى يومياً، ضمن حصة الذكاء الاصطناعي
+    const dk = 'mixk:' + new Date().toISOString().slice(0, 10), n = +((await KV.get(dk)) || 0);
+    if (n >= 6) return json({ skipped: 'الحد اليومي للدفعة' });
+    if (await KV.get('kick:lock')) return json({ skipped: 'جارٍ التشغيل' });
+    await KV.put('kick:lock', '1', { expirationTtl: 90 }); await KV.put(dk, String(n + 1), { expirationTtl: 172800 });
+    const r = await runAutopilot(env, ctx, true, 1, { mode: 'news' });
+    await KV.delete('kick:lock');
+    return json(r);
+  }
   if (request.method === 'GET' && url.pathname === '/autopilot-kick') {
     const idx = JSON.parse((await KV.get('index')) || '[]');
     if (idx.length >= 3) return json({ skipped: 'الإطلاق الأول اكتمل', count: idx.length }, 200);
@@ -794,10 +804,10 @@ async function generate(env, KV, facts, kindKey) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
   const used = +((await KV.get(day)) || 0);
   if (used >= AI_DAILY_CAP) return { error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.', status: 429 };
-  const kind = kindKey === 'report' ? 'تقرير مباراة' : kindKey === 'preview' ? 'معاينة مباراة' : kindKey === 'analysis' ? 'تحليل' : kindKey === 'digest' ? 'ملخصاً أسبوعياً لنتائج الدوري وترتيبه' : kindKey === 'bulletin' ? 'نشرة أسبوعية عن أداء اللاعبين العرب في الدوريات الأوروبية' : 'خبر';
+  const kind = kindKey === 'report' ? 'تقرير مباراة' : kindKey === 'preview' ? 'معاينة مباراة' : kindKey === 'analysis' ? 'تحليل' : kindKey === 'digest' ? 'ملخصاً أسبوعياً لنتائج الدوري وترتيبه' : kindKey === 'bulletin' ? 'نشرة أسبوعية عن أداء اللاعبين العرب في الدوريات الأوروبية' : kindKey === 'press' ? 'خبراً صحفياً قصيراً منسوباً إلى مصدره' : kindKey === 'story' ? 'قصة صحفية تحليلية قصيرة' : 'خبر';
   const system = 'أنت محرر رياضي في موقع AZ SPORT العربي لكرة القدم. اكتب ' + kind + ' بالعربية الفصحى بأسلوب صحفي احترافي وجذاب. ' +
     'قواعد صارمة: استخدم فقط الوقائع والأرقام المعطاة لك، ولا تخترع أي معلومة أو رقم أو تصريح أو اقتباس. انسخ أسماء اللاعبين والأندية والملاعب حرفياً كما وردت في الوقائع دون أي تعديل في الإملاء. لا تذكر أنك ذكاء اصطناعي. ' +
-    'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان قصير جذاب","summary":"مقدمة من جملتين","body":"النص في 3 إلى 6 فقرات تفصل بينها سطر فارغ"}';
+    'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان قصير جذاب","summary":"مقدمة من جملتين","body":"' + (kindKey === 'press' ? 'النص في فقرتين أو ثلاث قصيرة' : 'النص في 3 إلى 6 فقرات') + ' تفصل بينها سطر فارغ"}' + (kindKey === 'press' ? ' انسب المعلومة إلى مصدرها بعبارة مثل «بحسب» أو «ذكرت»، ولا تضف أي تفصيل أو رقم أو اسم أو تصريح غير موجود في الوقائع، واذكر إن كانت المعلومة شائعة غير مؤكدة. لا تحشُ النص بكلام عام.' : '');
   let out = null, lastErr = '';
   for (const model of AI_MODELS) {
     try {
@@ -859,13 +869,13 @@ function factsFromMatch(m, PN) {
   return L.join('\n');
 }
 // تشغيل مع تسجيل النتيجة (تظهر في /autopilot-status)
-async function runAutopilot(env, ctx, force, limit) {
+async function runAutopilot(env, ctx, force, limit, opts) {
   let r;
-  try { r = await autopilot(env, ctx, force, limit); } catch (e) { r = { error: String(e && e.stack || e).slice(0, 400) }; }
+  try { r = await autopilot(env, ctx, force, limit, opts); } catch (e) { r = { error: String(e && e.stack || e).slice(0, 400) }; }
   if (env.ARTICLES) await env.ARTICLES.put('auto:last', JSON.stringify({ at: new Date().toISOString(), force: !!force, ...r }));
   return r;
 }
-async function autopilot(env, ctx, force, limit) {
+async function autopilot(env, ctx, force, limit, opts) {
   const PER = limit || AUTO_PER_RUN, errs = [];
   if (!env.AI || !env.ARTICLES) return { skipped: 'AI أو المخزن غير مربوط' };
   const KV = env.ARTICLES, day = new Date().toISOString().slice(0, 10), key = 'auto:' + day;
@@ -883,8 +893,19 @@ async function autopilot(env, ctx, force, limit) {
   cand.sort((a, b) => a.p - b.p);
   const PN = (await playerNamesAr(env)).map || {};
   const published = await weekly(env, KV, PN, force ? 0 : Math.min(2, AUTO_DAILY - done));
+  // تنويع: معظم الخانات لأخبار غير المباريات (انتقالات، إصابات، تصريحات، منتخبات، قصص)، ومباراة كبيرة واحدة على الأكثر
+  const hour = uaeNow().getUTCHours(), mode = (opts && opts.mode) || '';
+  const newsSlots = mode === 'news' ? PER : mode === 'match' ? 0 : (hour % 2 === 0 ? PER : Math.max(1, PER - 1));
+  for (let i = 0; published.length < PER && i < newsSlots; i++) {
+    const r = (hour + i) % 3 === 2 ? (await storyArticle(env, KV, PN).catch(e => ({ error: String(e) }))) || (await pressArticle(env, KV, PN).catch(e => ({ error: String(e) })))
+                                   : (await pressArticle(env, KV, PN).catch(e => ({ error: String(e) }))) || (await storyArticle(env, KV, PN).catch(e => ({ error: String(e) })));
+    if (!r) break;
+    if (r.error) { errs.push(String(r.error).slice(0, 160)); if (r.status === 429 || errs.length >= 2) break; continue; }
+    published.push(r.id);
+  }
   for (const c of cand) {
-    if (published.length >= PER) break;
+    if (published.length >= PER || mode === 'news') break;
+    if (c.p >= 6 && mode !== 'match') continue;   // المباريات: الدوريات الكبرى وأبطال أوروبا فقط
     if (await KV.get('pub:' + c.kind + ':' + c.id)) continue;
     let m; try { m = await tifo('match/' + c.id + '.json'); } catch (e) { continue; }
     const g = await generate(env, KV, factsFromMatch(m, PN), c.kind);
@@ -904,6 +925,95 @@ async function autopilot(env, ctx, force, limit) {
   }
   if (published.length) await KV.put(key, String(done + published.length), { expirationTtl: 172800 });
   return { published, candidates: cand.length, errors: errs };
+}
+
+/* ---------- مكتب الأخبار المتنوعة: انتقالات، إصابات، تصريحات، منتخبات، أخبار الأندية + قصص اللاعبين والفرق ---------- */
+const PRESS_BAN = /WWE|مصارع|كرة السلة|كرة اليد|التنس|فورمولا|الكرة الطائرة|سباق|الملاكمة|جودو|كاراتيه|السباحة/;
+function pressCat(s) {
+  const t = s.title || '';
+  if (s.kind === 'transfer' || /انتقال|يستهدف|التعاقد|صفقة|يرحل|ينضم|عرض|تجديد|الميركاتو|الشتوية/.test(t)) return 'انتقالات';
+  if (s.kind === 'injury' || /إصاب|مصاب|يغيب|غياب|جراحة|تأهيل/.test(t)) return 'إصابات';
+  if (/منتخب|المنتخبات|تصفيات|كأس العرب|كأس العالم|كأس آسيا|أمم أفريقيا/.test(t)) return 'منتخبات';
+  if (s.kind === 'statement' || /ينتقد|يرد|تصريح|يعترف|يكشف|يؤكد|يهاجم|يشيد|رسالة|يتحدث/.test(t)) return 'تصريحات وآراء';
+  if (s.kind === 'official' || /رسمي|رسميا|بيان|يعلن/.test(t)) return 'رسمي';
+  return 'أخبار الأندية';
+}
+async function pressPick(KV) {
+  const n = await tifo('news/latest.json');
+  const list = [];
+  for (const s of n.stories || []) {
+    if (s.title_lang !== 'ar' || !s.title || PRESS_BAN.test(s.title) || s.kind === 'match') continue;
+    const ents = (s.entities || []).filter(e => e.kind === 'team' || e.kind === 'player');
+    if (!ents.length) continue;
+    const cat = pressCat(s);
+    const pri = ({ 'انتقالات': 0, 'إصابات': 0, 'منتخبات': 0.5, 'تصريحات وآراء': 1, 'رسمي': 1, 'أخبار الأندية': 2 })[cat] - Math.min(2, (s.sources || []).length - 1) * 0.6;
+    list.push({ s, cat, ents, pri });
+  }
+  list.sort((a, b) => a.pri - b.pri);
+  for (const c of list.slice(0, 40)) if (!(await KV.get('pub:press:' + c.s.id))) return c;
+  return null;
+}
+async function pressArticle(env, KV, PN) {
+  const c = await pressPick(KV); if (!c) return null;
+  await KV.put('pub:press:' + c.s.id, '1', { expirationTtl: 1209600 });
+  const s = c.s, srcs = (s.sources || []).slice(0, 4);
+  const L = ['التصنيف: ' + c.cat, 'المعلومة كما نشرتها وسائل الإعلام:'];
+  srcs.forEach(x => L.push(`- «${x.title || s.title}» (المصدر: ${x.name})`));
+  if (s.summary) L.push('ملخص: ' + s.summary);
+  L.push('الجهات المذكورة: ' + c.ents.map(e => (e.kind === 'player' ? 'اللاعب ' : 'نادي/منتخب ') + e.name).join('، '));
+  if (s.kind === 'transfer' || c.cat === 'انتقالات') L.push('مرحلة الخبر: ' + ({ rumour: 'شائعة غير مؤكدة', talks: 'مفاوضات', agreed: 'اتفاق مبدئي', official: 'رسمي' }[s.stage] || 'غير مؤكد'));
+  const g = await generate(env, KV, L.join('\n'), 'press');
+  if (g.error) return { error: g.error, status: g.status };
+  const team = c.ents.find(e => e.kind === 'team'), player = c.ents.find(e => e.kind === 'player');
+  const now = new Date().toISOString(), id = 'n' + s.id;
+  const card = { kind: 'press', label: c.cat, source: srcs.map(x => x.name).slice(0, 2).join(' · '), team: team ? { id: team.id, name: team.name } : null, player: player ? { id: player.id, name: player.name } : null };
+  await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.cat, author: 'غرفة أخبار AZ SPORT', auto: true,
+    sources: srcs.map(x => x.url).filter(Boolean), tags: c.ents.map(e => ({ kind: e.kind, id: e.id, name: e.name })), at: now, updated: now });
+  return { id };
+}
+// قصص من بياناتنا: سباق الهدافين في دوري، أو سلسلة/رقم قياسي لفريق
+async function storyArticle(env, KV, PN) {
+  const u = uaeNow(), day = u.toISOString().slice(0, 10), LG = [[47, 'الدوري الإنجليزي'], [87, 'الدوري الإسباني'], [55, 'الدوري الإيطالي'], [54, 'الدوري الألماني'], [53, 'الدوري الفرنسي'], [536, 'دوري روشن السعودي']];
+  for (let k = 0; k < LG.length; k++) {
+    const [comp, lname] = LG[(u.getUTCHours() + k) % LG.length];
+    // (أ) سلسلة أو رقم قياسي مهدد لفريق قبل مباراته
+    const fk = 'pub:streak:' + comp + ':' + day;
+    if (!(await KV.get(fk))) {
+      const fx = await tifo(`comp/${comp}/facts.json`).catch(() => null);
+      const all = fx && fx.matches ? Object.values(fx.matches).flat().filter(f => f.text_ar && f.team && (f.record_at_stake || (f.kind === 'unbeaten' && f.current >= 6) || (f.kind === 'scoring' && f.current >= 6) || (f.kind === 'winning' && f.current >= 3))) : [];
+      if (all.length) {
+        await KV.put(fk, '1', { expirationTtl: 172800 });
+        const f = all.sort((a, b) => (b.record_at_stake ? 100 : 0) + b.current - ((a.record_at_stake ? 100 : 0) + a.current))[0];
+        const same = all.filter(x => x.team === f.team).slice(0, 4);
+        const nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} }), tn = ((nm.teams || {})[f.team] || [])[1] || '';
+        const facts = [`الدوري: ${lname}`, `الفريق: ${tn}`, 'أرقام وسلاسل الفريق الحالية قبل مباراته القادمة:'].concat(same.map(x => '- ' + x.text_ar + (x.record_at_stake ? ' (الرقم القياسي مهدد)' : ''))).join('\n');
+        const g = await generate(env, KV, facts, 'story');
+        if (g.error) return { error: g.error, status: g.status };
+        const now = new Date().toISOString(), id = 's' + comp + '-' + f.team + '-' + day;
+        await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'story', label: 'أرقام وسلاسل · ' + lname, team: { id: f.team, name: tn } }, imageCredit: '', category: 'أرقام وتحليلات',
+          author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: f.team, name: tn }], at: now, updated: now });
+        return { id };
+      }
+    }
+    // (ب) سباق الهدافين
+    const rk = 'pub:race:' + comp + ':' + day.slice(0, 8) + Math.floor(+day.slice(8) / 4);   // مرة كل 4 أيام لكل دوري
+    if (!(await KV.get(rk))) {
+      const pl = await fetchPlayers(comp).catch(() => null), gl = pl && pl.lists && pl.lists.goals;
+      if (gl && gl.length >= 5) {
+        await KV.put(rk, '1', { expirationTtl: 864000 });
+        const nmP = r => PN[r.id] || r.name, tnm = r => (r.team && (r.team.name_ar || r.team.name)) || '';
+        const facts = [`الدوري: ${lname}`, 'ترتيب الهدافين الآن:'].concat(gl.slice(0, 6).map((r, i) => `${i + 1}. ${nmP(r)} (${tnm(r)}): ${nGoals(r.value)}${r.matches ? ' في ' + r.matches + ' مباراة' : ''}`))
+          .concat(['أكثر الصانعين:'], ((pl.lists.assists || []).slice(0, 3)).map(r => `- ${nmP(r)} (${tnm(r)}): ${nAst(r.value)}`)).join('\n');
+        const g = await generate(env, KV, facts, 'story');
+        if (g.error) return { error: g.error, status: g.status };
+        const now = new Date().toISOString(), id = 'r' + comp + '-' + day, top = gl[0];
+        await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'story', label: 'سباق الهدافين · ' + lname, team: top.team && top.team.id ? { id: top.team.id, name: tnm(top) } : null, player: { id: top.id, name: nmP(top) } },
+          imageCredit: '', category: 'أرقام وتحليلات', author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [{ kind: 'player', id: top.id, name: nmP(top) }], at: now, updated: now });
+        return { id };
+      }
+    }
+  }
+  return null;
 }
 
 /* ---------- (19) ملخص الأسبوع لكل دوري كبير و(20) نشرة العرب في أوروبا — كل يوم إثنين ---------- */
