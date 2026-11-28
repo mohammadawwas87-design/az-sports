@@ -784,6 +784,12 @@ function rawAI(r) {
   const c = r.response ?? r.result?.response ?? r.choices?.[0]?.message?.content ?? r.output_text ?? '';
   return typeof c === 'string' ? c : JSON.stringify(c);
 }
+function extractFields(t) {
+  // يقرأ الحقول حتى لو كان الرد مقطوعاً (بلا قوس إغلاق)
+  const f = k => { const x = new RegExp('"' + k + '"\\s*:\\s*"([\\s\\S]*?)(?:"\\s*,\\s*"(?:title|summary|body)"|"\\s*\\}|$)').exec(t); return x ? x[1].replace(/\\n/g, '\n').replace(/\\"/g, '"').replace(/"\s*$/, '').trim() : ''; };
+  const o = { title: f('title'), summary: f('summary'), body: f('body') };
+  return o.title && o.body && o.body.length > 80 ? o : null;
+}
 function parseAI(r) {
   const c = r && (r.response ?? r.result?.response ?? r.choices?.[0]?.message?.content);
   if (c && typeof c === 'object' && c.body) return c;
@@ -792,13 +798,26 @@ function parseAI(r) {
   if (m) {
     try { return JSON.parse(m[0]); } catch (e) {}
     try { return JSON.parse(m[0].replace(/\n/g, '\\n')); } catch (e) {}
-    const f = k => { const x = new RegExp('"' + k + '"\\s*:\\s*"([\\s\\S]*?)"\\s*(,\\s*"|\\})').exec(m[0]); return x ? x[1].replace(/\\n/g, '\n').replace(/\\"/g, '"') : ''; };
-    const o = { title: f('title'), summary: f('summary'), body: f('body') };
-    if (o.title && o.body) return o;
   }
-  const lines = t.split('\n').map(x => x.replace(/^[#*\s]+|[*\s]+$/g, '')).filter(Boolean);
+  if (/"title"\s*:/.test(t)) return extractFields(t);
+  const lines = t.split('\n').map(x => x.replace(/^[#*\s]+|[*\s]+$/g, '')).filter(x => x && !/^[{}\[\]",:]+$/.test(x));
   if (lines.length >= 3 && t.length > 300) return { title: lines[0].slice(0, 160), summary: lines[1].slice(0, 300), body: lines.slice(2).join('\n\n') };
   return null;
+}
+// إصلاح أي خبر خرج عنوانه تالفاً من رد مقطوع
+async function repairArticles(KV) {
+  const idx = JSON.parse((await KV.get('index')) || '[]'); let fixed = 0;
+  for (const it of idx.filter(x => !x.title || x.title.length < 4 || /^[{"]/.test(x.title)).slice(0, 5)) {
+    const a = JSON.parse((await KV.get('a:' + it.id)) || 'null'); if (!a) continue;
+    const o = extractFields('{"title": "' + [a.title, a.summary, a.body].join('\n').replace(/^\{\s*/, '').replace(/^"title"\s*:\s*"/, ''));
+    const raw = [a.title, a.summary, a.body].join('\n');
+    const p = extractFields(raw) || o;
+    if (!p) continue;
+    a.title = p.title.slice(0, 200); a.summary = (p.summary || '').slice(0, 400); a.body = p.body.replace(/\s*AZ ?SPORT.*azsport\.net\s*$/i, '').trim() + '\n\nAZ SPORT — azsport.net';
+    await KV.put('a:' + a.id, JSON.stringify(a)); it.title = a.title; it.summary = a.summary; fixed++;
+  }
+  if (fixed) await KV.put('index', JSON.stringify(idx));
+  return fixed;
 }
 async function generate(env, KV, facts, kindKey) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
@@ -871,6 +890,7 @@ function factsFromMatch(m, PN) {
 // تشغيل مع تسجيل النتيجة (تظهر في /autopilot-status)
 async function runAutopilot(env, ctx, force, limit, opts) {
   let r;
+  if (env.ARTICLES) await repairArticles(env.ARTICLES).catch(() => 0);
   try { r = await autopilot(env, ctx, force, limit, opts); } catch (e) { r = { error: String(e && e.stack || e).slice(0, 400) }; }
   if (env.ARTICLES) await env.ARTICLES.put('auto:last', JSON.stringify({ at: new Date().toISOString(), force: !!force, ...r }));
   return r;
