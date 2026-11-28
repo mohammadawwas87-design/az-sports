@@ -41,7 +41,7 @@
       function fill(id, o) { var s = $(id); Object.keys(o).sort(function (a, b) { return o[a].localeCompare(o[b], 'ar'); }).forEach(function (k) { s.insertAdjacentHTML('beforeend', '<option value="' + esc(k) + '">' + esc(o[k]) + '</option>'); }); }
       fill('rpComp', comps); fill('rpTeam', teams); fill('rpPlayer', players);
       var top = ALL.slice(0, 40).slice().sort(function (a, b) { return (b.importance || 0) - (a.importance || 0); }).slice(0, 3);
-      if (top.length >= 3) { $('rpTopBox').hidden = false; $('rpTop').innerHTML = top.map(function (x, i) { return card(x, i === 0); }).join(''); }
+      if (top.length >= 3) { $('rpTopBox').hidden = false; $('rpTop').innerHTML = top.map(function (x) { return card(x); }).join(''); }
       var Q = new URLSearchParams(location.search); ['comp', 'team', 'player', 'kind'].forEach(function (k) { var el = $('rp' + k[0].toUpperCase() + k.slice(1)); if (Q.get(k) && el) el.value = Q.get(k); });
       draw();
     }).catch(function () { $('rpGrid').innerHTML = empty('تعذر تحميل التقارير الآن، حاول بعد قليل.'); });
@@ -152,7 +152,7 @@
   /* ---------- مقاطع للصفحات الأخرى ---------- */
   function home(id) {
     var el = $(id); if (!el) return;
-    get('/reports?limit=3').then(function (d) { var L = d.reports || []; if (!L.length) return; el.hidden = false; el.querySelector('.rp-grid').innerHTML = L.map(function (x, i) { return card(x, i === 0); }).join(''); }).catch(function () {});
+    get('/reports?limit=3').then(function (d) { var L = d.reports || []; if (!L.length) return; el.hidden = false; el.querySelector('.rp-grid').innerHTML = L.map(function (x) { return card(x); }).join(''); }).catch(function () {});
   }
   function player(id, pid) {
     var el = $(id); if (!el || !pid) return;

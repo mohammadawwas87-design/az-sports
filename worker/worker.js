@@ -377,7 +377,7 @@ async function tifoMatch(id, ctx) {
   for (const [pid, p] of Object.entries(m.shotmap || {})) for (const x of p.shots || [])
     shots.push({ pid: +pid, name: p.name, team: p.team, min: x.minute, xg: x.xg, x: x.x, y: x.y, res: x.result, sit: x.situation, body: x.body });
   const data = {
-    id: m.id, comp: m.comp, compName: m.comp_name_ar, round: m.round_ar, kickoff: m.kickoff_utc, status: m.status, detail: m.status_detail, minute: m.minute,
+    id: m.id, comp: m.comp, compName: arComp(m.comp_name_ar, m.comp_name || m.comp_name_en, m.ccode), round: m.round_ar, kickoff: m.kickoff_utc, status: m.status, detail: m.status_detail, minute: m.minute,
     score: m.score, ht: m.halftime_score, pens: m.penalties, home: m.home, away: m.away, xg: m.xg,
     venue: m.venue ? { name: m.venue.name_ar || m.venue.name_en, city: m.venue.city } : null,
     referee: m.referee ? { name: m.referee.name, yellowPer: m.referee.source_stats?.yellow_per_match } : null,
@@ -1533,6 +1533,37 @@ async function cachedAF(date, t, env, ctx) {
 
 /* ---------- تيفو: كل مباريات اليوم (FotMob + 365Scores للدوريات العربية) ---------- */
 const TF_STATUS = { scheduled: 'SCHEDULED', live: 'IN_PLAY', ht: 'PAUSED', finished: 'FINISHED', awarded: 'AWARDED', postponed: 'POSTPONED', cancelled: 'CANCELLED', canceled: 'CANCELLED', abandoned: 'CANCELLED', suspended: 'SUSPENDED' };
+/* ---------- تعريب أسماء البطولات والفرق التي لا يوفّر المصدر اسمها العربي ---------- */
+const CC3 = { ENG: 'GB', SCO: 'GB', WAL: 'GB', NIR: 'GB', ESP: 'ES', ITA: 'IT', GER: 'DE', FRA: 'FR', POR: 'PT', NED: 'NL', BEL: 'BE', TUR: 'TR', GRE: 'GR', SUI: 'CH', AUT: 'AT', DEN: 'DK', SWE: 'SE', NOR: 'NO', FIN: 'FI', POL: 'PL', CZE: 'CZ', CRO: 'HR', SRB: 'RS', ROU: 'RO', UKR: 'UA', RUS: 'RU', USA: 'US', MEX: 'MX', CAN: 'CA', BRA: 'BR', ARG: 'AR', CHI: 'CL', COL: 'CO', URU: 'UY', PAR: 'PY', PER: 'PE', ECU: 'EC', BOL: 'BO', VEN: 'VE', CRC: 'CR', HON: 'HN', SLV: 'SV', GUA: 'GT', PAN: 'PA', JPN: 'JP', KOR: 'KR', CHN: 'CN', AUS: 'AU', IND: 'IN', IRN: 'IR', KSA: 'SA', UAE: 'AE', QAT: 'QA', EGY: 'EG', MAR: 'MA', ALG: 'DZ', TUN: 'TN', JOR: 'JO', IRQ: 'IQ', KUW: 'KW', BHR: 'BH', OMA: 'OM', LBN: 'LB', SYR: 'SY', LBY: 'LY', SUD: 'SD', RSA: 'ZA', NGA: 'NG', GHA: 'GH', SEN: 'SN', CIV: 'CI', CMR: 'CM', IRL: 'IE', HUN: 'HU', BUL: 'BG', SVK: 'SK', SVN: 'SI', ISR: 'IL', CYP: 'CY', ISL: 'IS', THA: 'TH', VIE: 'VN', IDN: 'ID', MAS: 'MY', UZB: 'UZ', KAZ: 'KZ' };
+const PHR = [[/women'?s world cup qualification/i, 'تصفيات كأس العالم للسيدات'], [/world cup qualification/i, 'تصفيات كأس العالم'], [/olympic.*women/i, 'أولمبياد السيدات'], [/club friendlies/i, 'مباريات ودية للأندية'], [/friendlies|friendly/i, 'مباريات ودية'],
+  [/nations league/i, 'دوري الأمم'], [/champions league/i, 'دوري الأبطال'], [/europa league/i, 'الدوري الأوروبي'], [/conference league/i, 'دوري المؤتمر'], [/super ?cup/i, 'كأس السوبر'], [/league cup/i, 'كأس الرابطة'], [/premier league/i, 'الدوري الممتاز'], [/super league|superliga/i, 'الدوري الممتاز'],
+  [/first division|primera divisi[oó]n|1\. ?liga|division 1/i, 'الدرجة الأولى'], [/second division|segunda divisi[oó]n|2\. ?liga|division 2|championship/i, 'الدرجة الثانية'], [/third division|3\. ?liga/i, 'الدرجة الثالثة'], [/playoffs?/i, 'الملحق'], [/qualification|qualifiers?/i, 'التصفيات'],
+  [/concacaf/i, 'الكونكاكاف'], [/conmebol/i, 'أمريكا الجنوبية'], [/\buefa\b/i, 'أوروبا'], [/\bafc\b/i, 'آسيا'], [/\bcaf\b/i, 'أفريقيا'], [/\bofc\b/i, 'أوقيانوسيا']];
+function countryAr(cc) { const c2 = cc && (cc.length === 2 ? cc : CC3[String(cc).toUpperCase()]); if (!c2) return ''; try { return new Intl.DisplayNames(['ar'], { type: 'region' }).of(c2) || ''; } catch (e) { return ''; } }
+function arComp(ar, en, cc) {
+  if (ar && !/[A-Za-z]/.test(ar)) return ar;
+  const src = ar || en || ''; if (!src) return '';
+  let t = src; const out = [];
+  for (const [re, w] of PHR) if (re.test(t)) { out.push(w); t = t.replace(re, ' '); }
+  const women = /women|\(w\)|feminin|femenin|frauen/i.test(src), age = (src.match(/u-?(\d{2})\b/i) || [])[1];
+  const rest = t.replace(/women'?s?|\(w\)|u-?\d{2}|\bcup\b|copa|pokal|coupe|coppa|ta[cç]a|liga|league|serie|ligue|division|primera|segunda|pro\b|\b[0-9ab]\b|[\-–,]/gi, ' ').trim();
+  const ca = countryAr(cc), regional = out.some(w => /كأس العالم|الكونكاكاف|أوروبا|آسيا|أفريقيا|أمريكا الجنوبية|أوقيانوسيا|ودية/.test(w));
+  const level = out.filter(w => /الدرجة|الممتاز/.test(w)).map(w => w.replace(/^الدوري\s*/, '')).join(' ');
+  const other = out.filter(w => !/الدرجة|الممتاز/.test(w));
+  let name;
+  if (regional) name = other.join(' — ');
+  else {
+    if (!ca && (/[A-Za-z]{3,}/.test(rest) || !out.length)) return src;
+    const isCup = /\bcup\b|copa|pokal|coupe|coppa|ta[cç]a/i.test(src) || other.some(w => /كأس/.test(w));
+    const base = other.length ? other.join(' ') + (ca ? ' ' + ca : '') : (isCup ? 'كأس ' : 'دوري ') + ca;
+    const lv = level || (/(^|\s)(2|ii|b)(\s|$)|segunda|second/i.test(src) ? 'الدرجة الثانية' : '');
+    name = base + (lv ? ' ' + lv : '');
+  }
+  if (age) name += ' تحت ' + age + ' عاماً';
+  if (women && !/سيدات/.test(name)) name += ' للسيدات';
+  return name.replace(/\s+/g, ' ').trim();
+}
+function arTeam(n) { return String(n || '').replace(/\s*\(W\)\s*$/, ' (سيدات)').replace(/\s*U-?(\d{2})\s*$/i, ' تحت $1'); }
 async function fetchTifoDay(date) {
   const d = await tifo('all/' + date.replace(/-/g, '') + '.json');
   const matches = [];
@@ -1540,8 +1571,8 @@ async function fetchTifoDay(date) {
     const st = TF_STATUS[m.status] || 'SCHEDULED', started = st !== 'SCHEDULED' && st !== 'POSTPONED' && st !== 'CANCELLED';
     matches.push({
       id: 'tf' + m.id, utcDate: m.utc, status: st, minute: m.minute && m.minute !== 'HT' ? m.minute : null,
-      competition: { code: 'TF' + l.id, tifo: l.id, name: l.name_ar || l.name, country: l.cc },
-      home: { name: m.home[1], tid: m.home[0] }, away: { name: m.away[1], tid: m.away[0] },
+      competition: { code: 'TF' + l.id, tifo: l.id, name: arComp(l.name_ar, l.name, l.cc), country: l.cc },
+      home: { name: arTeam(m.home[1]), tid: m.home[0] }, away: { name: arTeam(m.away[1]), tid: m.away[0] },
       score: { home: started ? m.home[2] ?? null : null, away: started ? m.away[2] ?? null : null }
     });
   }

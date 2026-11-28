@@ -169,7 +169,8 @@
       var tfId = c.tifo != null ? c.tifo : c.id != null ? AF2TF[c.id] : null;
       var link = tfId && known(c) ? 'competition.html?tifo=' + tfId : fdCode(c) ? 'competition.html?code=' + fdCode(c) : '';
       if (link) title = '<a href="' + link + '">' + title + ' <small class="muted">· الترتيب ‹</small></a>';
-      return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" loading="lazy" style="object-fit:contain">' : '') + title + '</div>' +
+      var em = c.emblem || (tfId ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + tfId + '.png' : (c.tifo ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + c.tifo + '.png' : ''));
+      return '<div><div class="comp-h">' + (em ? '<img class="comp-logo" src="' + esc(em) + '" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">' : '') + title + '</div>' +
         groups[k].sort(smartCmp).map(row).join('') + '</div>';
     }
     var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
@@ -220,7 +221,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611281508').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611281513').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};

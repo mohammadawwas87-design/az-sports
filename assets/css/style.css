@@ -739,3 +739,7 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 @media (prefers-reduced-motion:reduce){.tk-zone,.tk-arrow,.tk-shot.new circle,.tk-ev li.top{animation:none}}
 @media (max-width:560px){.tk{padding:12px}.tk-t{font-size:13px}.tk-ev li{grid-template-columns:40px 22px 1fr;font-size:13px}.tk-ev li small.muted{display:none}}
 .tk-mini{width:100%;height:34px;display:block;direction:ltr}.tk-mini line{stroke:var(--line2);stroke-width:.3;stroke-dasharray:1 1}.tk-mini .h{fill:var(--acc)}.tk-mini .a{fill:var(--gold)}
+.comp-logo{width:22px;height:22px;object-fit:contain;flex:none;background:#fff;border-radius:5px;padding:2px;box-sizing:border-box}
+.rp-top{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.rp-top{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.rp-top{grid-template-columns:1fr}}
