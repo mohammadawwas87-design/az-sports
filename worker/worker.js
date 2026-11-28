@@ -288,7 +288,7 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 600);
     }
 
-    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img' || url.pathname === '/autopilot-status' || url.pathname === '/autopilot-kick' || url.pathname === '/articles-classify') return newsroom(request, url, env, ctx);
+    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img' || url.pathname === '/autopilot-status' || url.pathname === '/autopilot-kick' || url.pathname === '/articles-classify' || url.pathname === '/editor') return newsroom(request, url, env, ctx);
 
     if (url.pathname === '/names') {
       const d = await cached('nm', 'all', 86400, fetchNames, ctx);
@@ -778,6 +778,9 @@ async function newsroom(request, url, env, ctx) {
     await KV.put('index', JSON.stringify(idx));
     return json({ classified: n });
   }
+  if (request.method === 'GET' && url.pathname === '/editor') {
+    return json({ current: JSON.parse((await KV.get('ed:notes')) || 'null'), log: JSON.parse((await KV.get('ed:log')) || '[]').slice(0, 10) }, 200, 60);
+  }
   if (request.method === 'GET' && url.pathname === '/article') {
     const a = await KV.get('a:' + (url.searchParams.get('id') || ''));
     return a ? json(JSON.parse(a), 200, 60) : json({ error: 'غير موجود' }, 404);
@@ -907,11 +910,14 @@ async function generate(env, KV, facts, kindKey) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
   const used = +((await KV.get(day)) || 0);
   if (used >= AI_DAILY_CAP) return { error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.', status: 429 };
+  const ed = JSON.parse((await KV.get('ed:notes')) || 'null'), edNotes = ed && ed.notes ? ed.notes.map((n, i) => (i + 1) + ') ' + n).join(' ') : '';
   const kind = kindKey === 'report' ? 'تقرير مباراة' : kindKey === 'preview' ? 'معاينة مباراة' : kindKey === 'analysis' ? 'تحليل' : kindKey === 'digest' ? 'ملخصاً أسبوعياً لنتائج الدوري وترتيبه' : kindKey === 'bulletin' ? 'نشرة أسبوعية عن أداء اللاعبين العرب في الدوريات الأوروبية' : kindKey === 'press' ? 'خبراً صحفياً قصيراً منسوباً إلى مصدره' : kindKey === 'story' ? 'قصة صحفية تحليلية قصيرة' : 'خبر';
   const system = 'أنت محرر رياضي في موقع AZ SPORT العربي لكرة القدم. اكتب ' + kind + ' بالعربية الفصحى بأسلوب صحفي احترافي وجذاب. ' +
     'البنية: فقرة مقدمة قوية، ثم تفاصيل الخبر' + (kindKey === 'press' ? ' منسوبة إلى مصدرها' : '') + '، ثم فقرة خلفية وسياق تستخدم الأرقام الواردة في «سياق من بيانات AZ SPORT» إن وُجدت (أرقام اللاعب هذا الموسم، ترتيب فريقه، آخر نتائجه، مباراته القادمة)، ثم خاتمة قصيرة تتطلع لما هو قادم. ' +
     'قواعد صارمة: استخدم فقط الوقائع والأرقام المعطاة لك، ولا تخترع أي معلومة أو رقم أو تصريح أو اقتباس. انسخ أسماء اللاعبين والأندية والملاعب حرفياً كما وردت في الوقائع دون أي تعديل في الإملاء. لا تذكر أنك ذكاء اصطناعي. ' +
-    'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان قصير جذاب","summary":"مقدمة من جملتين","body":"' + (kindKey === 'press' ? 'النص في 4 إلى 6 فقرات (8 إلى 12 سطراً)، وفقرتان أو ثلاث فقط إن كانت المعلومات قليلة' : 'النص في 4 إلى 6 فقرات (8 إلى 12 سطراً)') + ' تفصل بينها سطر فارغ"}' + (kindKey === 'press' ? ' انسب المعلومة إلى مصدرها بعبارة مثل «بحسب» أو «ذكرت»، ولا تضف أي تفصيل أو رقم أو اسم أو تصريح غير موجود في الوقائع، واذكر إن كانت المعلومة شائعة غير مؤكدة. لا تحشُ النص بكلام عام.' : '');
+    'قسّم النص بعناوين فرعية قصيرة جذابة، كل عنوان في سطر مستقل يبدأ بـ «## » (مثل: ## التفاصيل، ## بالأرقام، ## ماذا بعد؟)، إلا في الأخبار العاجلة القصيرة. ' +
+    (edNotes ? 'ملاحظات المشرف التحريري على الأخبار السابقة — طبّقها كلها في هذا الخبر: ' + edNotes + ' ' : '') +
+    'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان رئيسي قصير جذاب","summary":"عنوان فرعي/مقدمة من جملتين","body":"' + (kindKey === 'press' ? 'النص في 4 إلى 6 فقرات (8 إلى 12 سطراً)، وفقرتان أو ثلاث فقط إن كانت المعلومات قليلة' : 'النص في 4 إلى 6 فقرات (8 إلى 12 سطراً)') + ' تفصل بينها سطر فارغ"}' + (kindKey === 'press' ? ' انسب المعلومة إلى مصدرها بعبارة مثل «بحسب» أو «ذكرت»، ولا تضف أي تفصيل أو رقم أو اسم أو تصريح غير موجود في الوقائع، واذكر إن كانت المعلومة شائعة غير مؤكدة. لا تحشُ النص بكلام عام.' : '');
   let out = null, lastErr = '';
   for (const model of AI_MODELS) {
     try {
@@ -1029,10 +1035,39 @@ async function autopilot(env, ctx, force, limit, opts) {
     list.unshift({ id, title: a.title, summary: a.summary, image: null, card, category: a.category, author: a.author, at: a.at, tags: a.tags });
     await KV.put('index', JSON.stringify(list.slice(0, 500)));
     await KV.put('pub:' + c.kind + ':' + c.id, '1', { expirationTtl: 1209600 });
+    await editorReview(env, KV, a).catch(() => null);
     published.push(id);
   }
   if (published.length) await KV.put(key, String(done + published.length), { expirationTtl: 172800 });
   return { published, candidates: cand.length, errors: errs };
+}
+
+/* ---------- المشرف التحريري: يراجع كل خبر بعد نشره ويعطي فريق الكتابة 10 انتقادات بنّاءة تُطبَّق في الخبر التالي ---------- */
+const ED_DAILY = 40;
+async function editorReview(env, KV, a) {
+  if (!env.AI || !a || !a.body) return null;
+  const day = 'edc:' + new Date().toISOString().slice(0, 10), used = +((await KV.get(day)) || 0);
+  if (used >= ED_DAILY) return null;
+  const prev = JSON.parse((await KV.get('ed:notes')) || 'null');
+  const sys = 'أنت رئيس تحرير صارم في موقع AZ SPORT لكرة القدم، مسؤول عن فريق الكتابة. راجع الخبر التالي وقدّم بالضبط 10 انتقادات بنّاءة محددة وقابلة للتطبيق في الأخبار القادمة، تغطي: العنوان الرئيسي، العنوان الفرعي، الافتتاحية، تقسيم المقال والعناوين الفرعية، نسبة المعلومة للمصدر، استخدام الأرقام والسياق، اللغة والأسلوب، الطول والإيقاع، الخاتمة، الجاذبية للقارئ العربي. ' +
+    'كل انتقاد جملة واحدة قصيرة تبدأ بفعل أمر (مثل: «اجعل»، «ابدأ»، «أضف»). لا تكرر ملاحظات سابقة إن طُبّقت جيداً، وقدّم ملاحظات جديدة ترفع المستوى. أعد JSON فقط: {"score": رقم من 1 إلى 10, "critiques": ["...", "... (10 عناصر)"]}';
+  const txt = `العنوان: ${a.title}\nالعنوان الفرعي: ${a.summary || ''}\nالتصنيف: ${a.category || ''}\nالنص:\n${String(a.body).slice(0, 3500)}` + (prev && prev.notes ? '\n\nالملاحظات السابقة: ' + prev.notes.join(' | ') : '');
+  for (const model of AI_MODELS) {
+    try {
+      const r = await Promise.race([env.AI.run(model, { messages: [{ role: 'system', content: sys }, { role: 'user', content: txt }], max_tokens: 1200, temperature: 0.5 }), new Promise((_, rej) => setTimeout(() => rej(new Error('مهلة')), 60000))]);
+      let o = r && r.response && typeof r.response === 'object' ? r.response : null;
+      if (!o) { const t = rawAI(r).replace(/<think>[\s\S]*?<\/think>/g, '').replace(/```(?:json)?/g, ''); const m = /\{[\s\S]*\}/.exec(t); try { o = m && JSON.parse(m[0]); } catch (e) { o = null; } }
+      const list = o && Array.isArray(o.critiques) ? o.critiques.map(x => String(x).trim()).filter(x => x.length > 8).slice(0, 10) : [];
+      if (list.length < 5) continue;
+      await KV.put(day, String(used + 1), { expirationTtl: 172800 });
+      const notes = { notes: list, score: +o.score || null, article: a.id, title: a.title, at: new Date().toISOString(), reviews: ((prev && prev.reviews) || 0) + 1 };
+      await KV.put('ed:notes', JSON.stringify(notes));
+      const log = JSON.parse((await KV.get('ed:log')) || '[]'); log.unshift({ id: a.id, title: a.title, score: notes.score, at: notes.at, notes: list });
+      await KV.put('ed:log', JSON.stringify(log.slice(0, 30)));
+      return notes;
+    } catch (e) {}
+  }
+  return null;
 }
 
 /* ---------- مكتب الأخبار المتنوعة: انتقالات، إصابات، تصريحات، منتخبات، أخبار الأندية + قصص اللاعبين والفرق ---------- */
@@ -1103,7 +1138,7 @@ async function pressArticle(env, KV, PN) {
   const now = new Date().toISOString(), id = 'n' + s.id;
   const card = { kind: 'press', label: c.cat, source: srcs.map(x => x.name).slice(0, 2).join(' · '), team: team ? { id: team.id, name: team.name } : null, player: player ? { id: player.id, name: player.name } : null };
   await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.cat, author: 'صحفيو AZ SPORT', auto: true, heads: srcs.map(x => x.title || ''),
-    sources: srcs.map(x => x.url).filter(Boolean), tags: c.ents.map(e => ({ kind: e.kind, id: e.id, name: e.name })), at: now, updated: now });
+    sources: srcs.map(x => x.url).filter(Boolean), tags: c.ents.map(e => ({ kind: e.kind, id: e.id, name: e.name })), at: now, updated: now }, env);
   return { id };
 }
 // قصص من بياناتنا: سباق الهدافين في دوري، أو سلسلة/رقم قياسي لفريق
@@ -1126,7 +1161,7 @@ async function storyArticle(env, KV, PN) {
         if (g.error) return { error: g.error, status: g.status };
         const now = new Date().toISOString(), id = 's' + comp + '-' + f.team + '-' + day;
         await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'story', label: 'أرقام وسلاسل · ' + lname, team: { id: f.team, name: tn } }, imageCredit: '', category: 'أرقام وتحليلات',
-          author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: f.team, name: tn }], at: now, updated: now });
+          author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: f.team, name: tn }], at: now, updated: now }, env);
         return { id };
       }
     }
@@ -1143,7 +1178,7 @@ async function storyArticle(env, KV, PN) {
         if (g.error) return { error: g.error, status: g.status };
         const now = new Date().toISOString(), id = 'r' + comp + '-' + day, top = gl[0];
         await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'story', label: 'سباق الهدافين · ' + lname, team: top.team && top.team.id ? { id: top.team.id, name: tnm(top) } : null, player: { id: top.id, name: nmP(top) } },
-          imageCredit: '', category: 'أرقام وتحليلات', author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [{ kind: 'player', id: top.id, name: nmP(top) }], at: now, updated: now });
+          imageCredit: '', category: 'أرقام وتحليلات', author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [{ kind: 'player', id: top.id, name: nmP(top) }], at: now, updated: now }, env);
         return { id };
       }
     }
@@ -1293,13 +1328,14 @@ async function enrichTags(tags, text, heads, env) {
   for (const [id, full, alias] of M.comp) if (!has('comp', id) && (T.includes(full) || T.includes(alias))) out.push({ kind: 'comp', id, name: full });
   return out.slice(0, 20);
 }
-async function saveArticle(KV, a) {
+async function saveArticle(KV, a, env) {
   a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' '), a.heads, { ARTICLES: KV }).catch(() => a.tags);
   delete a.heads;
   await KV.put('a:' + a.id, JSON.stringify(a));
   const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== a.id);
   list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags });
   await KV.put('index', JSON.stringify(list.slice(0, 500)));
+  if (env && a.auto) await editorReview(env, KV, a).catch(() => null);
 }
 async function weekly(env, KV, PN, budget) {
   const out = [], u = uaeNow();
@@ -1313,7 +1349,7 @@ async function weekly(env, KV, PN, budget) {
     const g = await generate(env, KV, f.facts, 'digest'); if (g.error) continue;
     const id = 'w' + comp + '-' + wk;
     await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'digest', comp: f.name, label: 'ملخص الأسبوع', lead: f.teams[0] && f.teams[0].id }, imageCredit: '', category: 'ملخص الجولة',
-      author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: f.teams, at: now, updated: now });
+      author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: f.teams, at: now, updated: now }, env);
     out.push(id);
   }
   if (out.length < budget && !(await KV.get('wk:' + wk + ':arabs'))) {
@@ -1324,7 +1360,7 @@ async function weekly(env, KV, PN, budget) {
       if (!g.error) {
         const id = 'arabs-' + wk;
         await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'digest', comp: 'العرب في أوروبا', label: 'النشرة الأسبوعية' }, imageCredit: '', category: 'العرب في أوروبا',
-          author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [], at: now, updated: now });
+          author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [], at: now, updated: now }, env);
         out.push(id);
       }
     }
@@ -1591,7 +1627,7 @@ async function ssr(request, env, ctx, url) {
       const c = a.card || {}, img = a.image || await sceneOf((c.home && c.home.id) || (c.team && c.team.id) || c.lead);
       meta = { title: a.title + ' — AZ SPORT', desc: a.summary || a.title, image: img, type: 'article', time: a.at };
       body = '<article class="article ssr"><span class="tag">' + hx(a.category) + '</span><h1>' + hx(a.title) + '</h1>' + (a.summary ? '<p class="lede">' + hx(a.summary) + '</p>' : '') +
-        '<div class="article-body">' + String(a.body || '').split(/\n{2,}/).map(p => '<p>' + hx(p) + '</p>').join('') + '</div></article>';
+        '<div class="article-body">' + String(a.body || '').split(/\n{2,}/).map(p => /^##\s*/.test(p.trim()) ? '<h3>' + hx(p.trim().split('\n')[0].replace(/^##\s*/, '')) + '</h3>' + hx(p.trim().split('\n').slice(1).join(' ')) : '<p>' + hx(p) + '</p>').join('') + '</div></article>';
       target = '#newsAll';
     }
   } else if (page === 'match' && /^tf\d+$/.test(url.searchParams.get('id') || '')) {

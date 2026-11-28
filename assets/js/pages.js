@@ -660,7 +660,7 @@
         image: a.image ? [a.image] : ['https://azsport.net/assets/img/og.jpg'], author: { '@type': 'Organization', name: 'AZ SPORT', url: 'https://azsport.net' },
         publisher: { '@type': 'Organization', name: 'AZ SPORT', logo: { '@type': 'ImageObject', url: 'https://azsport.net/assets/img/icon-512.png' } }, mainEntityOfPage: 'https://azsport.net/news.html?az=' + encodeURIComponent(a.id) });
       var m = document.querySelector('meta[name="description"]'); if (m) m.content = a.summary || a.title;
-      var body = a.body.split(/\n{2,}/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
+      var body = a.body.split(/\n{2,}/).map(function (p) { p = p.trim(); if (/^##\s*/.test(p)) { var parts = p.split('\n'); return '<h3 class="art-h">' + esc(parts[0].replace(/^##\s*/, '')) + '</h3>' + (parts.length > 1 ? '<p>' + esc(parts.slice(1).join('\n')).replace(/\n/g, '<br>') + '</p>' : ''); } return /^حرّره صحفيو/.test(p) ? '<p class="sign">' + esc(p) + '</p>' : '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
       main.innerHTML = '<nav class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><a href="news.html">الأخبار</a></nav>' +
         '<span style="display:flex;gap:8px;align-items:center"><span class="tag excl">حصري AZ SPORT</span><span class="tag">' + esc(a.category) + '</span><small class="muted">' + new Date(a.at).toLocaleString('ar', { dateStyle: 'long', timeStyle: 'short' }) + '</small></span>' +
         '<h1>' + esc(a.title) + '</h1>' + (a.summary ? '<p class="lede">' + esc(a.summary) + '</p>' : '') +
@@ -725,7 +725,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280805').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280846').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));

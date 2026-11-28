@@ -114,3 +114,16 @@
     }).catch(function (e) { $('aiMsg').textContent = e.message; }).then(function () { btn.disabled = false; });
   });
 })();
+
+// المشرف التحريري: ملاحظاته الحالية وسجل تقييماته
+(function () {
+  var API = (window.AZ_CONFIG && window.AZ_CONFIG.API_BASE) || '';
+  var el = document.getElementById('edNotes'); if (!el || !API) return;
+  fetch(API + '/editor').then(function (r) { return r.json(); }).then(function (d) {
+    var c = d.current;
+    if (!c) { el.textContent = 'تبدأ المراجعة مع أول خبر جديد.'; return; }
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]; }); };
+    el.innerHTML = '<p style="margin:0 0 8px">آخر خبر رُوجع: <b>' + esc(c.title) + '</b>' + (c.score ? ' — التقييم ' + c.score + '/10' : '') + ' · عدد المراجعات ' + c.reviews + '</p><ol style="margin:0;padding-inline-start:20px;line-height:1.9;color:var(--tx)">' + c.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ol>' +
+      (d.log && d.log.length > 1 ? '<p style="margin:10px 0 0">تطور التقييم: ' + d.log.slice(0, 10).reverse().map(function (x) { return x.score || '–'; }).join(' ← ') + '</p>' : '');
+  }).catch(function () { el.textContent = 'تعذّر الجلب.'; });
+})();
