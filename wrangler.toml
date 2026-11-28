@@ -22,3 +22,6 @@ enabled = true
 # الموقع نفسه يُقدَّم من Cloudflare مع الخزنة (azsport.net)
 [assets]
 directory = "./"
+binding = "ASSETS"
+# صفحات تُجهَّز من الخادم (عنوان ووصف ومعاينة الروابط ونص أولي) قبل أن تصل للزائر
+run_worker_first = ["/news", "/news.html", "/match", "/match.html", "/live", "/live.html", "/player", "/player.html"]

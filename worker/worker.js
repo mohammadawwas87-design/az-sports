@@ -46,6 +46,10 @@ export default {
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // (ن) صفحات تُجهَّز من الخادم لمحركات البحث ومعاينة الروابط (واتساب/إكس)، ثم يكمل JavaScript كالمعتاد
+    if (env.ASSETS && request.method === 'GET' && /^\/(news|match|live|player)(\.html)?$/.test(url.pathname)) {
+      try { return await ssr(request, env, ctx, url); } catch (e) { return env.ASSETS.fetch(request); }
+    }
     // على azsport.net: الموقع يُقدَّم كملفات، وكل طلبات البيانات تمر عبر /api/...
     if (url.pathname.startsWith('/api/')) url.pathname = url.pathname.slice(4);
     if (request.method === 'OPTIONS') return cors(new Response(null, { status: 204 }));
@@ -1429,6 +1433,67 @@ function word(s) {
 function today() { return localDay(new Date().toISOString()); }
 function localDay(iso) { return new Date(new Date(iso).getTime() + TZ_OFFSET_H * 3600e3).toISOString().slice(0, 10); }
 function shift(d, days) { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + days); return x.toISOString().slice(0, 10); }
+/* ---------- (ن) تجهيز الصفحات من الخادم ---------- */
+const hx = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function ssr(request, env, ctx, url) {
+  const res = await env.ASSETS.fetch(request);
+  if (res.status !== 200 || !/text\/html/.test(res.headers.get('content-type') || '')) return res;
+  const page = url.pathname.replace(/^\/|\.html$/g, ''), canon = 'https://azsport.net' + url.pathname.replace(/\.html$/, '') + url.search;
+  let meta = null, body = null, target = null;
+  const sceneOf = async id => { if (!id) return null; const d = await cached('scn', String(id), 2592000, async () => { const nm = await cached('nm', 'all', 86400, fetchNames, ctx), t = (nm.teams || {})[id]; return t ? clubScene(t[0]) : { image: null }; }, ctx).catch(() => null); return d && d.image; };
+  if (page === 'news' && url.searchParams.get('az') && env.ARTICLES) {
+    const a = JSON.parse((await env.ARTICLES.get('a:' + url.searchParams.get('az'))) || 'null');
+    if (a) {
+      const c = a.card || {}, img = a.image || await sceneOf((c.home && c.home.id) || (c.team && c.team.id) || c.lead);
+      meta = { title: a.title + ' — AZ SPORT', desc: a.summary || a.title, image: img, type: 'article', time: a.at };
+      body = '<article class="article ssr"><span class="tag">' + hx(a.category) + '</span><h1>' + hx(a.title) + '</h1>' + (a.summary ? '<p class="lede">' + hx(a.summary) + '</p>' : '') +
+        '<div class="article-body">' + String(a.body || '').split(/\n{2,}/).map(p => '<p>' + hx(p) + '</p>').join('') + '</div></article>';
+      target = '#newsAll';
+    }
+  } else if (page === 'match' && /^tf\d+$/.test(url.searchParams.get('id') || '')) {
+    const m = await (await tifoMatch(url.searchParams.get('id').slice(2), ctx)).json().catch(() => null);
+    if (m && m.home) {
+      const H = m.home.name_ar || m.home.name, A = m.away.name_ar || m.away.name, sc = m.score && m.score.home != null ? m.score.home + ' - ' + m.score.away : '';
+      const st = m.status === 'live' ? 'مباشر' : m.status === 'finished' ? 'انتهت' : 'لم تبدأ';
+      meta = { title: H + (sc ? ' ' + sc + ' ' : ' × ') + A + ' — AZ SPORT', desc: (m.compName || '') + ' · ' + st + (sc ? ' · النتيجة ' + sc : '') + ' · الأحداث والإحصائيات والتشكيلة والتعليق دقيقة بدقيقة', image: await sceneOf(m.home.id) };
+      body = '<div class="ssr"><h1 style="font-size:22px;text-align:center">' + hx(H) + ' <span class="ltr">' + hx(sc || '×') + '</span> ' + hx(A) + '</h1><p class="muted" style="text-align:center">' + hx(m.compName || '') + ' · ' + st + '</p>' +
+        ((m.events || []).filter(e => /goal/.test(e.type)).map(e => '<p>⚽ ' + hx(e.minute) + "' " + hx((e.player && e.player.name) || '') + '</p>').join('')) + '</div>';
+      target = '.hero';
+    }
+  } else if (page === 'live') {
+    const d = await (await matches(today(), env, ctx)).json().catch(() => null);
+    const L = ((d && d.matches) || []).filter(m => m.status === 'IN_PLAY' || m.status === 'PAUSED');
+    meta = { title: 'المباشر الآن' + (L.length ? ' (' + L.length + ' مباراة)' : '') + ' — AZ SPORT', desc: L.length ? L.slice(0, 6).map(m => m.home.name + ' ' + m.score.home + '-' + m.score.away + ' ' + m.away.name).join(' · ') : 'كل مباريات كرة القدم الجارية الآن بالنتائج المباشرة' };
+    body = L.length ? L.map(m => '<div class="mrow"><span>' + hx(m.minute ? m.minute + "'" : 'مباشر') + '</span><span>' + hx(m.home.name) + '</span><b class="ltr">' + hx(m.score.home) + ' - ' + hx(m.score.away) + '</b><span>' + hx(m.away.name) + '</span><small class="muted">' + hx(m.competition.name || '') + '</small></div>').join('') : '<p class="muted" style="padding:18px">لا توجد مباريات مباشرة الآن.</p>';
+    target = '#groups';
+  } else if (page === 'player' && /^\d+$/.test(url.searchParams.get('id') || '')) {
+    const id = url.searchParams.get('id');
+    const p = await cached('py', id, 21600, () => fetchPlayer(id), ctx).catch(() => null);
+    if (p && p.name) {
+      const PN = (await playerNamesAr(env)).map || {}, n = PN[id] || p.name;
+      const nm = await cached('nm', 'all', 86400, fetchNames, ctx).catch(() => ({})), tn = ((nm.teams || {})[p.team] || [])[1] || '';
+      const ph = await cached('pph', id, 2592000, async () => { const w = await cached('wdp2', encodeURIComponent(p.name.toLowerCase() + '|' + (p.dob || '')), 2592000, () => wdPlayerByName(p.name, p.dob || ''), ctx); return { image: (w && w.image) || null }; }, ctx).catch(() => null);
+      meta = { title: n + (tn ? ' — ' + tn : '') + ' — AZ SPORT', desc: `${n}${tn ? ' لاعب ' + tn : ''}: ${p.goals || 0} أهداف و${p.assists || 0} صناعة في ${p.minutes || 0} دقيقة هذا الموسم، مع آخر مبارياته وأخباره.`, image: ph && ph.image };
+      body = '<div class="ssr"><h1>' + hx(n) + '</h1><p class="muted">' + hx(tn) + ' · ' + (p.goals || 0) + ' أهداف · ' + (p.assists || 0) + ' صناعة</p></div>';
+      target = '#pHead';
+    }
+  }
+  if (!meta) return res;
+  const img = meta.image || 'https://azsport.net/assets/img/og.jpg';
+  const tags = `<meta property="og:title" content="${hx(meta.title)}"><meta property="og:description" content="${hx(meta.desc)}"><meta property="og:image" content="${hx(img)}"><meta property="og:url" content="${hx(canon)}"><meta property="og:type" content="${meta.type || 'website'}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${hx(meta.title)}"><meta name="twitter:description" content="${hx(meta.desc)}"><meta name="twitter:image" content="${hx(img)}">` + (meta.time ? `<meta property="article:published_time" content="${hx(meta.time)}">` : '');
+  let rw = new HTMLRewriter()
+    .on('title', { element(e) { e.setInnerContent(meta.title); } })
+    .on('meta[name="description"]', { element(e) { e.setAttribute('content', meta.desc); } })
+    .on('meta[property="og:image"]', { element(e) { e.remove(); } })
+    .on('meta[property="og:title"], meta[property="og:description"], meta[property="og:url"], meta[property="og:type"]', { element(e) { e.remove(); } })
+    .on('link[rel="canonical"]', { element(e) { e.setAttribute('href', canon); } })
+    .on('head', { element(e) { e.append(tags, { html: true }); } });
+  if (body && target) rw = rw.on(target, { element(e) { e.setInnerContent(body, { html: true }); } });
+  const out = rw.transform(res);
+  const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=60'); h.delete('ETag');
+  return new Response(out.body, { status: 200, headers: h });
+}
+
 function json(obj, status = 200, maxAge = 0) {
   const h = { 'Content-Type': 'application/json; charset=utf-8' };
   if (maxAge) h['Cache-Control'] = `public, max-age=${maxAge}`;
