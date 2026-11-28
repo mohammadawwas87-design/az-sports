@@ -335,7 +335,7 @@
       var ref = m.referee ? '<div class="card" style="display:flex;flex-direction:column;gap:4px"><b>الحكم: <span class="ltr">' + esc(m.referee.name) + '</span></b>' +
         (m.refereeStats ? '<small class="muted">هذا الموسم: ' + m.refereeStats.matches + ' مباراة · ' + m.refereeStats.yellow_per_match + ' بطاقة صفراء للمباراة (معدل الدوري ' + m.refereeStats.yellow_league_avg_per_match + ') · ' + m.refereeStats.red + ' حمراء · ' + m.refereeStats.penalties + ' ركلة جزاء</small>' : '') + '</div>' : '';
       var mom = momentumView(m);
-      var over = trackerView(m) + (mom ? box('زخم المباراة', mom) : '') + box('الأحداث', events) + box('الإحصائيات', stats) + (ref ? box('طاقم التحكيم', ref) : '');
+      var over = (window.AZ_TRACKER ? trackerView(m) : '') + (mom ? box('زخم المباراة', mom) : '') + box('الأحداث', events) + box('الإحصائيات', stats) + (ref ? box('طاقم التحكيم', ref) : '');
       var views = [over + motmBox(m, H, A, id, fin), box('تقرير AZ SPORT', matchReport(m)), box('الدقيقة بالدقيقة', commentary(m, H, A, live, fin)), box('الأحداث', events), box('الإحصائيات', stats), box('التشكيلة', lu), box('خريطة التسديد', shotMap(m)), box('المواجهات السابقة', h2h)];
       var names = ['نظرة عامة', 'التقرير', 'الدقيقة بالدقيقة', 'الأحداث', 'الإحصائيات', 'التشكيلة', 'خريطة التسديد', 'المواجهات'];
       var area = $('tabArea'), tabsEl = $('tabs'), fresh = tabsEl.cloneNode(false); tabsEl.parentNode.replaceChild(fresh, tabsEl);
@@ -786,7 +786,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281505').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281508').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
