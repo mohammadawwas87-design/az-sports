@@ -152,6 +152,13 @@ export default {
       const d = await cached('wdq2', id, 2592000, async () => { const e = await wdEntities([id]); return e[0] && isFootballer(e[0]) ? wdProfile(e[0]) : { error: 'غير موجود' }; }, ctx);
       return d.error ? json(d, 404) : json(d, 200, 86400);
     }
+    if (url.pathname === '/press-preview' && env.ARTICLES) {
+      // للفحص: الوقائع والسياق التي سيُكتب منها الخبر التالي (بلا ذكاء اصطناعي وبلا نشر)
+      const t0 = Date.now(), c = await pressPick(env.ARTICLES); if (!c) return json({ none: true });
+      const PN = (await playerNamesAr(env)).map || {}, ctxF = await contextFacts(env, c.ents, PN).catch(e => ['ERR ' + e.message]);
+      const t1 = Date.now(), tags = await enrichTags(c.ents.map(e => ({ kind: e.kind, id: e.id, name: e.name })), c.s.title, (c.s.sources || []).map(x => x.title), env).catch(e => ['ERR ' + e.message]);
+      return json({ title: c.s.title, cat: c.cat, context: ctxF, tags, ms: { context: t1 - t0, tags: Date.now() - t1 } });
+    }
     if (url.pathname === '/digest-facts') {
       const kind = url.searchParams.get('kind'), comp = +(url.searchParams.get('comp') || 47);
       if (kind === 'round' && WEEKLY_COMPS.includes(comp)) return json((await roundFacts(comp, Math.min(10, +(url.searchParams.get('back') || 0)))) || { error: 'لا نتائج كافية' });
