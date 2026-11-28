@@ -10,7 +10,7 @@
 <meta property="og:image" content="assets/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202611271918">
+<link rel="stylesheet" href="assets/css/style.css?v=202611271921">
 </head>
 <body>
 <main class="wrap">
@@ -36,13 +36,12 @@
       <div id="favNow"></div>
     </section>
     <section class="box accent" aria-labelledby="prH" style="display:flex;flex-direction:column;gap:12px">
-      <div class="sec-h" style="margin:0"><h2 id="prH" style="font-size:18px">تحدي التوقعات</h2><span style="font-size:12px;color:var(--warn);font-weight:700">تُغلق بعد 02:14</span></div>
+      <div class="sec-h" style="margin:0"><h2 id="prH" style="font-size:18px">تحدي التوقعات</h2></div>
       <div style="display:flex;gap:10px">
-        <div class="kpi" style="flex:1;min-width:0"><small>نقاطك</small><b style="color:var(--acc)">148</b></div>
-        <div class="kpi" style="flex:1;min-width:0"><small>بين أصحابك</small><b>#2</b></div>
-        <div class="kpi" style="flex:1;min-width:0"><small>السلسلة</small><b style="color:var(--warn)">٥</b></div>
+        <div class="kpi" style="flex:1;min-width:0"><small>نقاطك</small><b style="color:var(--acc)" id="myPts">0</b></div>
+        <div class="kpi" style="flex:1;min-width:0"><small>توقعاتك</small><b id="myPreds">0</b></div>
       </div>
-      <a class="btn" href="predictions.html">توقّع الجولة ١٣ الآن</a>
+      <a class="btn" href="predictions.html">توقّع مباريات اليوم وبكرة</a>
     </section>
     <section class="box" aria-labelledby="qzH" style="display:flex;flex-direction:column;gap:10px">
       <div class="sec-h" style="margin:0"><h2 id="qzH" style="font-size:18px">سؤال اليوم</h2><span class="muted" style="font-size:12px">+١ نقطة</span></div>
@@ -98,10 +97,10 @@
   </section>
 
 </main>
-<script src="assets/js/config.js?v=202611271918"></script>
-<script src="assets/js/app.js?v=202611271918"></script><script src="assets/js/search.js?v=202611271918"></script>
-<script src="assets/js/live.js?v=202611271918"></script>
-<script src="assets/js/pages.js?v=202611271918"></script>
-<script>AZ.mount('home'); AZ.home(AZLive.init()); AZPages.news('newsBox', 9, null, 'hero'); AZPages.arabs('arabsHome', 6);</script>
+<script src="assets/js/config.js?v=202611271921"></script>
+<script src="assets/js/app.js?v=202611271921"></script><script src="assets/js/search.js?v=202611271921"></script>
+<script src="assets/js/live.js?v=202611271921"></script>
+<script src="assets/js/pages.js?v=202611271921"></script>
+<script>AZ.mount('home'); AZ.home(AZLive.init()); AZPages.news('newsBox', 9, null, 'hero'); AZPages.arabs('arabsHome', 6); AZPages.homePred();</script>
 </body>
 </html>

@@ -70,9 +70,8 @@
       AZ.tabs(fresh, ['نظرة عامة', 'الأحداث', 'الإحصائيات', 'التشكيلة'], function (i) { area.innerHTML = views[i]; });
       area.innerHTML = views[0];
       // الجانب: يعرض باقي الأسماء العربية في الاستطلاع
-      var labels = document.querySelectorAll('#poll .poll span:first-of-type');
-      if (labels.length === 3) { labels[0].textContent = 'فوز ' + U.ar(H); labels[2].textContent = 'فوز ' + U.ar(A); }
-      var rl = $('rlH'); if (rl) rl.parentNode.style.display = 'none';
+      if (window.AZPoll) AZPoll(U.ar(H), U.ar(A));
+      var wt = $('wtH'); if (wt) wt.parentNode.querySelector('p').textContent = 'لا تتوفر معلومات القنوات لهذه المباراة بعد.';
     }).catch(function () {
       $('tabArea').insertAdjacentHTML('afterbegin', '<p class="muted">تعذّر جلب تفاصيل هذه المباراة الآن، المعروض تصميم تجريبي.</p>');
     });
@@ -229,9 +228,7 @@
       AZ.tabs(fresh, names, function (i) { window.__azTab = i; area.innerHTML = views[i] + credit(); });
       if (cur) { var b = fresh.querySelectorAll('.tab')[cur]; if (b) b.click(); } else area.innerHTML = views[0] + credit();
       if (!window.__azWatch) { window.__azWatch = 1; watchBox(id); }
-      var labels = document.querySelectorAll('#poll .poll span:first-of-type');
-      if (labels.length === 3) { labels[0].textContent = 'فوز ' + (H.name_ar || H.name); labels[2].textContent = 'فوز ' + (A.name_ar || A.name); }
-      var rl = $('rlH'); if (rl) rl.parentNode.style.display = 'none';
+      if (window.AZPoll) AZPoll(H.name_ar || H.name, A.name_ar || A.name);
       // مجريات حية: تحديث كل 30 ثانية بدون إعادة تحميل الصفحة
       if (live) setTimeout(function () { tifoMatchPage(id); }, 30000);
     }).catch(function () { $('tabArea').insertAdjacentHTML('afterbegin', '<p class="muted">تعذّر جلب تفاصيل هذه المباراة الآن.</p>'); });
@@ -452,6 +449,7 @@
   }
   function remember(list) { try { sessionStorage.setItem('az-news', JSON.stringify(list.slice(0, 60))); } catch (e) {} }
   function recall() { try { return JSON.parse(sessionStorage.getItem('az-news') || '[]'); } catch (e) { return []; } }
+  var CREDIT_ON = true;
   function nhref(n) { return n.az ? 'news.html?az=' + encodeURIComponent(n.az) : 'news.html?id=' + encodeURIComponent(n.id); }
   function azBadge(n) { return n.az ? '<span class="tag excl">حصري AZ SPORT</span>' : ''; }
   // صورة الخبر الخاصة بـ AZ SPORT: بطاقة عنابية فيها شعارا الفريقين والنتيجة
@@ -464,7 +462,7 @@
   }
   function azStories() {
     return get('/articles').then(function (d) {
-      return (d.articles || []).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, at: a.at, source: { name: 'AZ SPORT', url: 'news.html?az=' + a.id }, category: a.category }; });
+      return (d.articles || []).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, tags: a.tags || [], at: a.at, source: { name: 'AZ SPORT', url: 'news.html?az=' + a.id }, category: a.category }; });
     }).catch(function () { return []; });
   }
   function newsCard(n) {
@@ -486,13 +484,18 @@
   function news(boxId, limit, team, mode) {
     var box_ = $(boxId); if (!box_) return;
     if (!U.API) { box_.innerHTML = note('تظهر الأخبار بعد ربط الخزنة.'); return; }
-    Promise.all([get('/news' + (team ? '?team=' + team : '')), team ? [] : azStories()]).then(function (r) {
-      var d = r[0], list = r[1].slice(0, 6).concat(d.stories).slice(0, limit || 40);
+    // بمجرد وجود أخبار AZ SPORT نعرضها وحدها (محتوانا فقط)؛ قبلها تظهر العناوين الخارجية مؤقتاً
+    Promise.all([azStories(), get('/news' + (team ? '?team=' + team : '')).catch(function () { return { stories: [] }; })]).then(function (r) {
+      var az = r[0], d = r[1];
+      if (team) az = az.filter(function (n) { return (n.tags || []).some(function (t) { return String(t.id) === String(team); }); });
+      var ownMode = r[0].length > 0;
+      var list = (ownMode ? az : d.stories).slice(0, limit || 40);
+      CREDIT_ON = !ownMode;
       remember(d.stories.concat(recall()));
-      if (!list.length) { box_.innerHTML = note('لا أخبار من مصادر موثوقة الآن.'); return; }
-      if (mode === 'hero') { box_.innerHTML = newsHero(list) + '<small class="muted" style="display:block;margin-top:8px">العناوين عبر ' + CREDIT + '</small>'; return; }
+      if (!list.length) { box_.innerHTML = note(ownMode ? 'لا أخبار لهذا النادي بعد.' : 'لا أخبار الآن.'); return; }
+      if (mode === 'hero') { box_.innerHTML = newsHero(list) + (CREDIT_ON ? '<small class="muted" style="display:block;margin-top:8px">العناوين عبر ' + CREDIT + '</small>' : ''); return; }
       if (box_.className.indexOf('grid') < 0) { box_.className = 'grid'; box_.style.cssText = 'grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px'; }
-      box_.innerHTML = list.map(newsCard).join('') + '<small class="muted" style="grid-column:1/-1">العناوين عبر ' + CREDIT + '</small>';
+      box_.innerHTML = list.map(newsCard).join('') + (CREDIT_ON ? '<small class="muted" style="grid-column:1/-1">العناوين عبر ' + CREDIT + '</small>' : '');
     }).catch(function () { box_.innerHTML = note('تعذّر جلب الأخبار الآن.'); });
   }
 
@@ -562,7 +565,7 @@
   var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271918').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271921').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
@@ -759,5 +762,62 @@
     });
   }
 
-  window.AZPages = { reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
+  /* ================= تحدي التوقعات (مباريات حقيقية، محفوظة في الجهاز) ================= */
+  var PK = 'az-preds';
+  function preds() { try { return JSON.parse(localStorage.getItem(PK) || '{}'); } catch (e) { return {}; } }
+  function savePreds(p) { try { localStorage.setItem(PK, JSON.stringify(p)); } catch (e) {} }
+  function scoreOf(p) { if (!p.res) return null; var a = p.h, b = p.a, x = p.res.h, y = p.res.a; if (a === x && b === y) return 5; return Math.sign(a - b) === Math.sign(x - y) ? 2 : 0; }
+  function predStats() {
+    var P = preds(), pts = 0, done = 0, exact = 0, wait = 0;
+    Object.keys(P).forEach(function (k) { var sc = scoreOf(P[k]); if (sc === null) wait++; else { done++; pts += sc; if (sc === 5) exact++; } });
+    return { pts: pts, done: done, exact: exact, wait: wait, n: Object.keys(P).length };
+  }
+  // تحديث نتائج التوقعات المنتهية من مصدر المباريات
+  function settlePreds() {
+    var P = preds(), days = {};
+    Object.keys(P).forEach(function (k) { if (!P[k].res && P[k].d) days[P[k].d] = 1; });
+    return Promise.all(Object.keys(days).map(function (d) { return get('/matches?date=' + d).catch(function () { return { matches: [] }; }); })).then(function (r) {
+      r.forEach(function (x) { x.matches.forEach(function (m) { var p = P[m.id]; if (p && !p.res && m.status === 'FINISHED' && m.score.home != null) p.res = { h: m.score.home, a: m.score.away }; }); });
+      savePreds(P); return P;
+    });
+  }
+  function predictPage() {
+    var box = $('preds');
+    function paintStats() { var s_ = predStats(); $('pPts').textContent = s_.pts; $('pDone').textContent = s_.done; $('pExact').textContent = s_.exact; $('pWait').textContent = s_.wait; }
+    function today_() { return U.ymd(new Date()); }
+    function plus(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return U.ymd(x); }
+    box.innerHTML = note('جارٍ التحميل…');
+    Promise.all([U.loadNames(), settlePreds()]).then(function () { return Promise.all([today_(), plus(today_(), 1)].map(function (d) { return get('/matches?date=' + d).then(function (x) { x.matches.forEach(function (m) { m._d = d; }); return x.matches; }).catch(function () { return []; }); })); }).then(function (r) {
+      var all = r[0].concat(r[1]).filter(function (m) { return m.status === 'SCHEDULED' && new Date(m.utcDate) > Date.now() && U.rank(m.competition) < 17; })
+        .sort(function (a, b) { return U.rank(a.competition) - U.rank(b.competition) || (a.utcDate < b.utcDate ? -1 : 1); }).slice(0, 16)
+        .sort(function (a, b) { return a.utcDate < b.utcDate ? -1 : 1; });
+      var P = preds();
+      function draw() {
+        box.innerHTML = all.length ? all.map(function (m) {
+          var p = P[m.id] || {}, H = U.ar(m.home), A = U.ar(m.away);
+          function st(k) { return '<div class="step"><button type="button" data-id="' + m.id + '" data-k="' + k + '" data-d="1" aria-label="زيادة">+</button><b>' + (p[k] == null ? '–' : p[k]) + '</b><button type="button" data-id="' + m.id + '" data-k="' + k + '" data-d="-1" aria-label="إنقاص">−</button></div>'; }
+          return '<div class="prow"><div style="display:flex;align-items:center;gap:10px;justify-content:flex-end"><span style="text-align:left"><b>' + esc(H) + '</b><br><small class="muted">' + esc(U.compName(m.competition)) + ' · ' + new Date(m.utcDate).toLocaleString('ar', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + '</small></span>' + img(m.home.crest, 36) + '</div>' +
+            '<div style="display:flex;align-items:center;gap:10px;direction:ltr">' + st('h') + '<span class="muted" style="font-size:20px">:</span>' + st('a') + '</div>' +
+            '<div style="display:flex;align-items:center;gap:10px">' + img(m.away.crest, 36) + '<b>' + esc(A) + '</b></div></div>';
+        }).join('') : note('لا مباريات كبيرة متاحة للتوقع اليوم وبكرة.');
+        box.querySelectorAll('img').forEach(function () {});
+        paintStats();
+        var hist = Object.keys(P).filter(function (k) { return P[k].res; }).slice(-10).reverse();
+        $('pHist').innerHTML = hist.length ? hist.map(function (k) { var x = P[k], sc = scoreOf(x); return '<div class="lrow"><span style="flex:1">' + esc(x.t) + '</span><small class="muted ltr">' + x.h + '-' + x.a + ' / ' + x.res.h + '-' + x.res.a + '</small><b style="color:var(--' + (sc ? 'ok' : 'bad') + ')">+' + sc + '</b></div>'; }).join('') : note('تظهر هنا توقعاتك بعد انتهاء مبارياتها.');
+      }
+      all.forEach(function (m) { U.crestOf && U.crestOf(m.home); U.crestOf && U.crestOf(m.away); });
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-id]'); if (!b) return;
+        var m = all.find(function (x) { return String(x.id) === b.dataset.id; }); if (!m || new Date(m.utcDate) <= Date.now()) return;
+        var p = P[m.id] || { t: U.ar(m.home) + ' × ' + U.ar(m.away), d: m._d, h: null, a: null };
+        p[b.dataset.k] = Math.max(0, Math.min(9, (p[b.dataset.k] == null ? 0 : p[b.dataset.k]) + +b.dataset.d));
+        if (p.h == null) p.h = 0; if (p.a == null) p.a = 0;
+        P[m.id] = p; savePreds(P); draw();
+      });
+      draw();
+    }).catch(function () { box.innerHTML = note('تعذّر جلب المباريات الآن.'); });
+  }
+  function homePredBox() { var e = $('myPts'); if (!e) return; settlePreds().then(function () { var s_ = predStats(); e.textContent = s_.pts; $('myPreds').textContent = s_.n; }); }
+
+  window.AZPages = { predict: predictPage, homePred: homePredBox, reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
 })();

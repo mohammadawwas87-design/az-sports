@@ -462,7 +462,7 @@ async function newsroom(request, url, env) {
       at: b.at || new Date().toISOString(), updated: new Date().toISOString() };
     await KV.put('a:' + id, JSON.stringify(a));
     const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== id);
-    list.unshift({ id, title: a.title, summary: a.summary, image: a.image, category: a.category, author: a.author, at: a.at });
+    list.unshift({ id, title: a.title, summary: a.summary, image: a.image, category: a.category, author: a.author, at: a.at, tags: a.tags });
     await KV.put('index', JSON.stringify(list.slice(0, 500)));
     return json({ ok: true, id });
   }
@@ -509,7 +509,9 @@ async function generate(env, KV, facts, kindKey) {
   }
   if (!out || !out.body) return { error: 'تعذّر على المساعد الكتابة الآن: ' + lastErr };
   await KV.put(day, String(used + 1), { expirationTtl: 172800 });
-  return { title: String(out.title || '').slice(0, 200), summary: String(out.summary || '').slice(0, 400), body: String(out.body).slice(0, 12000), left: AI_DAILY_CAP - used - 1 };
+  // توقيع AZ SPORT في نهاية كل تقرير
+  const body = String(out.body).replace(/\s*AZ ?SPORT.*azsport\.net\s*$/i, '').trim() + '\n\nAZ SPORT — azsport.net';
+  return { title: String(out.title || '').slice(0, 200), summary: String(out.summary || '').slice(0, 400), body: body.slice(0, 12000), left: AI_DAILY_CAP - used - 1 };
 }
 
 /* ---------- الطيار الآلي: كل ساعة يكتب وينشر تقارير ومعاينات أصلية من بيانات المباريات ---------- */
@@ -591,7 +593,7 @@ async function autopilot(env, ctx, force) {
       at: new Date().toISOString(), updated: new Date().toISOString() };
     await KV.put('a:' + id, JSON.stringify(a));
     const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== id);
-    list.unshift({ id, title: a.title, summary: a.summary, image: null, card, category: a.category, author: a.author, at: a.at });
+    list.unshift({ id, title: a.title, summary: a.summary, image: null, card, category: a.category, author: a.author, at: a.at, tags: a.tags });
     await KV.put('index', JSON.stringify(list.slice(0, 500)));
     await KV.put('pub:' + c.kind + ':' + c.id, '1', { expirationTtl: 1209600 });
     published.push(id);

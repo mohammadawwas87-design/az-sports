@@ -177,6 +177,7 @@
       if (window.AZLive && AZLive.refresh) AZLive.refresh();
     };
   }
+  var POPULAR = null;
   function homeRest() {
 
     renderFavs();
@@ -189,62 +190,45 @@
       msg.textContent = b.dataset.v === '11' ? 'إجابة صحيحة! ارجع بكرة لسؤال جديد.' : 'الإجابة الصحيحة: ١١ لاعباً. جرّب بكرة.';
     });
 
-    $('teams').innerHTML = ['ريال مدريد', 'برشلونة', 'الهلال', 'ليفربول', 'النصر', 'بايرن ميونخ'].map(function (t) {
-      return '<a class="card" href="team.html" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + badge(t, 52) + '<span style="font-size:13px;font-weight:600">' + t + '</span></a>';
+    // أندية حقيقية بشعاراتها الرسمية (أرقامها عند تيفو)
+    var POP = [[8633, 'Real Madrid', 'ريال مدريد'], [8634, 'Barcelona', 'برشلونة'], [2529, 'Al Hilal', 'الهلال'], [8650, 'Liverpool', 'ليفربول'], [101918, 'Al Nassr FC', 'النصر'], [9823, 'Bayern München', 'بايرن ميونخ'],
+      [101745, 'Al Ahly SC', 'الأهلي المصري'], [8456, 'Manchester City', 'مانشستر سيتي'], [80591, 'Zamalek SC', 'الزمالك'], [8577, 'Al Ittihad', 'الاتحاد'], [9825, 'Arsenal', 'أرسنال'], [9847, 'Paris Saint-Germain', 'باريس سان جيرمان']];
+    $('teams').innerHTML = POP.map(function (t) {
+      return '<a class="card" href="team.html?tid=' + t[0] + '&name=' + encodeURIComponent(t[1]) + '" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><img src="https://images.fotmob.com/image_resources/logo/teamlogo/' + t[0] + '.png" alt="" width="52" height="52" loading="lazy" style="object-fit:contain"><span style="font-size:13px;font-weight:600">' + t[2] + '</span></a>';
     }).join('');
   }
 
-  // ---------- تفاصيل المباراة ----------
+  // ---------- تفاصيل المباراة (هيكل فقط؛ البيانات الحقيقية من pages.js) ----------
   function match() {
-    $('hh').innerHTML = badge('أرسنال', 96); $('ha').innerHTML = badge('تشيلسي', 96);
-    var ev = [["12'", 'هدف', 'ok', 'أرسنال'], ["28'", 'بطاقة صفراء', 'warn', 'تشيلسي'], ["41'", 'هدف', 'ok', 'تشيلسي'], ["46'", 'تبديل', 'acc2', 'أرسنال'], ["58'", 'ركلة جزاء', 'ok', 'أرسنال'], ["63'", 'بطاقة صفراء', 'warn', 'أرسنال']];
-    var stats = [['الاستحواذ', 58, 42, 1], ['التسديدات', 14, 8], ['على المرمى', 6, 3], ['الركنيات', 7, 2], ['الأخطاء', 9, 12], ['البطاقات', 1, 1]];
-    var views = {
-      events: '<div class="box"><h2 style="font-size:18px;margin-bottom:12px">الأحداث</h2>' + ev.map(function (e) {
-        return '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><b class="ltr muted" style="width:40px;text-align:center">' + e[0] + '</b><span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--' + e[2] + ');color:var(--' + e[2] + ')">' + e[1] + '</span><span>[لاعب] <span class="muted">— ' + e[3] + '</span></span></div>';
-      }).join('') + '</div>',
-      stats: '<div class="box"><h2 style="font-size:18px;margin-bottom:6px">الإحصائيات</h2><div class="muted" style="display:flex;justify-content:space-between;font-size:13px"><span>أرسنال</span><span>تشيلسي</span></div>' + stats.map(function (s) {
-        var hv = s[3] ? s[1] : Math.round(s[1] / (s[1] + s[2]) * 100);
-        return '<div class="stat"><div class="l"><b>' + s[1] + (s[3] ? '%' : '') + '</b><span class="muted">' + s[0] + '</span><b>' + s[2] + (s[3] ? '%' : '') + '</b></div><div class="bars"><div><span style="width:' + hv + '%;background:var(--acc)"></span></div><div><span style="width:' + (100 - hv) + '%;background:var(--acc2)"></span></div></div></div>';
-      }).join('') + '</div>',
-      lineup: '<div class="box"><h2 style="font-size:18px;margin-bottom:6px">التشكيلة</h2><p class="muted">تُعرض التشكيلة الرسمية عند إعلانها، عادةً قبل المباراة بساعة.</p></div>',
-      table: '<div class="box"><h2 style="font-size:18px;margin-bottom:12px">الترتيب</h2><div class="tbl-wrap"><table><thead><tr><th>المركز</th><th style="text-align:right">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>الفارق</th><th>النقاط</th></tr></thead><tbody>' +
-        [[1, 'أرسنال', 13, 10, 2, 1, '+20', 32, 1], [2, 'مانشستر سيتي', 13, 9, 3, 1, '+18', 30], [3, 'ليفربول', 13, 8, 3, 2, '+12', 27], [4, 'تشيلسي', 13, 7, 4, 2, '+11', 25, 1]].map(function (r) {
-          return '<tr' + (r[8] ? ' class="me"' : '') + '><td><span class="pos" style="border-color:var(--acc2)">' + r[0] + '</span></td><td class="t">' + r[1] + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] + '</td><td class="ltr">' + r[6] + '</td><td><b>' + r[7] + '</b></td></tr>';
-        }).join('') + '</tbody></table></div></div>'
-    };
-    var area = $('tabArea');
-    function show(i) { area.innerHTML = i === 0 ? views.events + views.stats : i === 1 ? views.events : i === 2 ? views.stats : i === 3 ? views.lineup : views.table; }
-    tabs($('tabs'), ['نظرة عامة', 'الأحداث', 'الإحصائيات', 'التشكيلة', 'الترتيب'], show); show(0);
-
-    var poll = $('poll'), base = [54, 18, 28];
-    function drawPoll(v) {
-      var p = base.slice(); if (v != null) p[v]++; var sum = p[0] + p[1] + p[2];
-      poll.innerHTML = ['فوز أرسنال', 'تعادل', 'فوز تشيلسي'].map(function (n, i) {
-        var pct = Math.round(p[i] / sum * 100);
-        return '<button type="button" class="poll' + (v === i ? ' on' : '') + '" data-i="' + i + '"><i class="fill" style="width:' + (v == null ? 0 : pct) + '%"></i><span>' + n + '</span><span>' + (v == null ? '' : pct + '%') + '</span></button>';
-      }).join('');
-      $('pollMsg').textContent = v == null ? 'صوّت لترى رأي الجمهور' : 'شكراً لتصويتك';
+    var id = new URLSearchParams(location.search).get('id');
+    if (!id) { location.replace('index.html#today'); return; }
+    $('tabArea').innerHTML = '<div class="box"><div class="skel-box"><i class="skel" style="width:40%"></i><i class="skel"></i><i class="skel" style="width:80%"></i></div></div>';
+    var poll = $('poll'), KEY = 'az-vote-' + id, v = null;
+    try { v = localStorage.getItem(KEY); v = v == null ? null : +v; } catch (e) {}
+    function drawPoll() {
+      var names = (poll.dataset.names || 'فوز صاحب الأرض|تعادل|فوز الضيف').split('|');
+      poll.innerHTML = names.map(function (n, i) { return '<button type="button" class="poll' + (v === i ? ' on' : '') + '" data-i="' + i + '"><span>' + n + '</span><span>' + (v === i ? '✓' : '') + '</span></button>'; }).join('');
+      $('pollMsg').textContent = v == null ? 'اختر توقعك' : 'تم حفظ توقعك';
     }
-    poll.addEventListener('click', function (e) { var b = e.target.closest('.poll'); if (b) drawPoll(+b.dataset.i); });
-    drawPoll(null);
+    poll.addEventListener('click', function (e) { var b = e.target.closest('.poll'); if (!b) return; v = +b.dataset.i; try { localStorage.setItem(KEY, v); } catch (er) {} drawPoll(); });
+    window.AZPoll = function (h, a) { poll.dataset.names = 'فوز ' + h + '|تعادل|فوز ' + a; drawPoll(); };
+    drawPoll();
   }
 
-  // ---------- ملف الفريق ----------
+  // ---------- ملف الفريق: بدون نادٍ محدد تظهر قائمة الأندية (حقيقية) ----------
   function team() {
-    $('tb').innerHTML = badge('ريال مدريد', 140);
-    $('nh').innerHTML = badge('ريال مدريد', 40); $('na').innerHTML = badge('أتلتيكو مدريد', 40);
-    $('form').innerHTML = [['W', 'ف', 'فوز'], ['W', 'ف', 'فوز'], ['D', 'ت', 'تعادل'], ['W', 'ف', 'فوز'], ['L', 'خ', 'خسارة']].map(function (f) {
-      return '<span class="frm ' + f[0] + '" title="' + f[2] + '">' + f[1] + '</span>';
-    }).join('');
-    var fav = $('favBtn');
-    fav.addEventListener('click', function () { var off = fav.classList.toggle('ghost'); fav.textContent = off ? '☆ أضف للمفضلة' : '★ في مفضلتك'; });
-    var names = ['نظرة عامة', 'المباريات', 'الترتيب', 'اللاعبون', 'الإحصائيات', 'الأخبار'];
-    tabs($('tabs'), names, function (i) {
-      $('ov').style.display = i === 0 ? '' : 'none';
-      $('other').style.display = i === 0 ? 'none' : '';
-      $('otherT').textContent = names[i];
-    });
+    var q = new URLSearchParams(location.search);
+    if (q.get('tid') || q.get('name')) return;
+    var CL = [['الدوري الإنجليزي', [[9825, 'Arsenal', 'أرسنال'], [8456, 'Manchester City', 'مانشستر سيتي'], [8650, 'Liverpool', 'ليفربول'], [8455, 'Chelsea', 'تشيلسي'], [10260, 'Manchester United', 'مانشستر يونايتد'], [8586, 'Tottenham Hotspur', 'توتنهام']]],
+      ['الدوري الإسباني', [[8633, 'Real Madrid', 'ريال مدريد'], [8634, 'Barcelona', 'برشلونة'], [9906, 'Atletico Madrid', 'أتلتيكو مدريد']]],
+      ['أوروبا', [[9823, 'Bayern München', 'بايرن ميونخ'], [9847, 'Paris Saint-Germain', 'باريس سان جيرمان'], [9885, 'Juventus', 'يوفنتوس'], [8636, 'Inter', 'إنتر ميلان'], [8564, 'AC Milan', 'ميلان'], [9789, 'Borussia Dortmund', 'بوروسيا دورتموند']]],
+      ['الأندية العربية', [[2529, 'Al Hilal', 'الهلال'], [101918, 'Al Nassr FC', 'النصر'], [8577, 'Al Ittihad', 'الاتحاد'], [2530, 'Al Ahli', 'الأهلي السعودي'], [101745, 'Al Ahly SC', 'الأهلي المصري'], [80591, 'Zamalek SC', 'الزمالك'], [101895, 'Al-Sadd', 'السد'], [102117, 'Al-Ain', 'العين']]]];
+    document.querySelector('main').innerHTML = '<section class="box" style="padding:24px"><h1 style="font-size:32px">الأندية</h1><p class="muted" style="margin:6px 0 0">ابحث عن أي نادٍ من مربع البحث في الأعلى، أو اختر من الأندية الأكثر متابعة.</p></section>' +
+      CL.map(function (g) {
+        return '<section class="box"><h2 style="font-size:18px;margin-bottom:12px">' + g[0] + '</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">' + g[1].map(function (t) {
+          return '<a class="card" href="team.html?tid=' + t[0] + '&name=' + encodeURIComponent(t[1]) + '" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><img src="https://images.fotmob.com/image_resources/logo/teamlogo/' + t[0] + '.png" alt="" width="52" height="52" loading="lazy" style="object-fit:contain"><span style="font-size:13px;font-weight:600">' + t[2] + '</span></a>';
+        }).join('') + '</div></section>';
+      }).join('');
   }
 
   // ---------- التوقعات ----------

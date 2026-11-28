@@ -3,69 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ريال مدريد — ملف الفريق — AZ SPORT</title>
+<title>الأندية — AZ SPORT</title>
 <link rel="icon" href="assets/img/favicon.png">
 <meta name="theme-color" content="#4A0C1F">
 <meta property="og:image" content="assets/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202611271918">
+<link rel="stylesheet" href="assets/css/style.css?v=202611271921">
 </head>
 <body>
 <main class="wrap">
-  <nav aria-label="مسار التنقل" class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><a href="#">الفرق</a><span>/</span><span style="color:var(--tx)">ريال مدريد</span></nav>
+  <nav aria-label="مسار التنقل" class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><a href="team.html">الأندية</a><span>/</span><span style="color:var(--tx)">النادي</span></nav>
 
   <section class="box" style="display:flex;flex-wrap:wrap;gap:28px;align-items:center;padding:28px" aria-label="بطاقة الفريق">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span id="tb"></span><small class="muted">شارة AZ مؤقتة</small></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><span id="tb"><span class="skel" style="width:120px;height:120px;border-radius:50%"></span></span><small class="muted"></small></div>
     <div style="flex:1 1 360px;display:flex;flex-direction:column;gap:10px">
-      <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:40px">ريال مدريد</h1><span class="muted ltr">Real Madrid</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px">
-        <span class="chip">الدولة: إسبانيا</span><span class="chip">البطولة: الدوري الإسباني</span><span class="chip">الملعب: سانتياغو برنابيو</span><span class="chip">التأسيس: 1902</span><span class="chip">المدرب: [من مزوّد البيانات]</span>
-      </div>
+      <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:40px"><span class="skel" style="width:220px;height:34px"></span></h1><span class="muted ltr"></span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"></div>
       <div style="display:flex;align-items:center;gap:8px"><small class="muted">آخر ٥ مباريات:</small><span id="form" style="display:flex;gap:6px"></span></div>
     </div>
-    <button class="btn" id="favBtn" type="button">★ في مفضلتك</button>
+    <button class="btn ghost" id="favBtn" type="button" style="display:none">أضف إلى فرقي</button>
   </section>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="أقسام الفريق"></div>
-
-  <div class="split" id="ov">
-    <div class="main">
-      <section class="box accent" aria-labelledby="nxH">
-        <h2 id="nxH" style="font-size:18px;margin-bottom:14px">المباراة القادمة</h2>
-        <a href="match.html" style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center">
-          <span style="display:flex;align-items:center;gap:10px;justify-content:flex-end"><b class="h" style="font-size:19px">ريال مدريد</b><span id="nh"></span></span>
-          <span style="text-align:center"><b class="score" style="font-size:22px;color:var(--acc2)">22:00</b><br><small class="muted">السبت · الدوري الإسباني</small></span>
-          <span style="display:flex;align-items:center;gap:10px"><span id="na"></span><b class="h" style="font-size:19px">أتلتيكو مدريد</b></span>
-        </a>
-      </section>
-      <section class="box" aria-labelledby="lrH">
-        <h2 id="lrH" style="font-size:18px;margin-bottom:6px">آخر النتائج</h2>
-        <div class="lrow"><small class="muted" style="width:110px">الدوري الإسباني</small><span style="flex:1">ريال مدريد × إشبيلية</span><b class="score ltr">1 - 0</b><span class="frm W">ف</span></div>
-        <div class="lrow"><small class="muted" style="width:110px">دوري الأبطال</small><span style="flex:1">ليفربول × ريال مدريد</span><b class="score ltr">1 - 3</b><span class="frm W">ف</span></div>
-        <div class="lrow"><small class="muted" style="width:110px">الدوري الإسباني</small><span style="flex:1">ريال سوسيداد × ريال مدريد</span><b class="score ltr">2 - 2</b><span class="frm D">ت</span></div>
-        <div class="lrow"><small class="muted" style="width:110px">الدوري الإسباني</small><span style="flex:1">ريال مدريد × فالنسيا</span><b class="score ltr">4 - 1</b><span class="frm W">ف</span></div>
-        <div class="lrow"><small class="muted" style="width:110px">كأس الملك</small><span style="flex:1">أتلتيك بلباو × ريال مدريد</span><b class="score ltr">1 - 0</b><span class="frm L">خ</span></div>
-      </section>
-    </div>
-    <aside class="side">
-      <section class="box" aria-labelledby="ssH">
-        <h2 id="ssH" style="font-size:18px;margin-bottom:12px">إحصائيات الموسم</h2>
-        <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-          <div class="kpi"><small>المباريات</small><b>18</b></div><div class="kpi"><small>الأهداف المسجلة</small><b>41</b></div>
-          <div class="kpi"><small>الأهداف المستقبلة</small><b>14</b></div><div class="kpi"><small>شباك نظيفة</small><b>8</b></div>
-        </div>
-        <small class="muted" style="display:block;margin-top:10px">أرقام تجريبية حتى الربط بمزوّد البيانات</small>
-      </section>
-    </aside>
-  </div>
-
-  <section class="box" id="other" style="display:none;text-align:center;padding:48px">
-    <h2 id="otherT" style="font-size:18px;margin-bottom:6px"></h2>
-    <p class="muted" style="margin:0">يُعرض هذا القسم عند توفر بياناته من المصدر، ولا يظهر إذا لم تتوفر.</p>
-  </section>
+  <div id="ov" style="display:flex;flex-direction:column;gap:16px"><div class="box"><div class="skel-box"><i class="skel" style="width:40%"></i><i class="skel"></i><i class="skel" style="width:80%"></i></div></div></div>
+  <section class="box" id="other" style="display:none"></section>
 </main>
-<script src="assets/js/config.js?v=202611271918"></script><script src="assets/js/app.js?v=202611271918"></script><script src="assets/js/search.js?v=202611271918"></script><script src="assets/js/live.js?v=202611271918"></script><script src="assets/js/pages.js?v=202611271918"></script>
+<script src="assets/js/config.js?v=202611271921"></script><script src="assets/js/app.js?v=202611271921"></script><script src="assets/js/search.js?v=202611271921"></script><script src="assets/js/live.js?v=202611271921"></script><script src="assets/js/pages.js?v=202611271921"></script>
 <script>AZ.mount('teams'); AZ.team(); AZPages.team();</script>
 </body>
 </html>

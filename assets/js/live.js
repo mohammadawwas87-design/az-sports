@@ -193,7 +193,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611271918').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611271921').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};
@@ -207,7 +207,7 @@
 
   window.AZLive = {
     refresh: function () { if (state.data) render(state.data); },
-    util: { API: API, tifoTeam: function (id) { return TIFO_TEAMS[id]; }, ar: ar, esc: esc, hm: hm, status: status, compName: compName, loadNames: loadNames, arDate: arDate, ymd: ymd },
+    util: { rank: function (c) { var k = known(c); return k ? k.rank : 999; }, crestOf: function (t) { crest(t); return t.crest; }, API: API, tifoTeam: function (id) { return TIFO_TEAMS[id]; }, ar: ar, esc: esc, hm: hm, status: status, compName: compName, loadNames: loadNames, arDate: arDate, ymd: ymd },
     init: function () {
       var bar = document.getElementById('dateBar');
       bar.addEventListener('click', function (e) {

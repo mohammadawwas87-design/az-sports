@@ -9,50 +9,30 @@
 <meta property="og:image" content="assets/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202611271918">
+<link rel="stylesheet" href="assets/css/style.css?v=202611271921">
 </head>
 <body>
 <main class="wrap">
-  <section class="box" style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:space-between;padding:24px">
-    <div><h1 style="font-size:30px">تحدي التوقعات</h1><p class="muted" style="margin:6px 0 0">توقّع نتائج الجولة، اجمع النقاط، وتصدّر ترتيب أصحابك.</p></div>
-    <div style="display:flex;flex-wrap:wrap;gap:12px">
-      <div class="kpi"><small>نقاطك</small><b style="color:var(--acc)">148</b></div>
-      <div class="kpi"><small>ترتيبك العام</small><b>1,204</b></div>
-      <div class="kpi"><small>سلسلة صحيحة</small><b style="color:var(--warn)">٥ متتالية</b></div>
-      <div class="kpi"><small>تُغلق الجولة بعد</small><b class="ltr">02:14:30</b></div>
+  <nav aria-label="مسار التنقل" class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><span style="color:var(--tx)">تحدي التوقعات</span></nav>
+  <section class="box" style="padding:24px;display:flex;flex-direction:column;gap:14px">
+    <h1 style="font-size:32px">تحدي التوقعات</h1>
+    <p class="muted" style="margin:0">توقّع نتائج أبرز مباريات اليوم وبكرة. تُحسب نقاطك تلقائياً بعد نهاية كل مباراة. التوقعات محفوظة في جهازك.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px">
+      <div class="kpi"><small>نقاطك</small><b style="color:var(--acc)" id="pPts">0</b></div>
+      <div class="kpi"><small>توقعات محسوبة</small><b id="pDone">0</b></div>
+      <div class="kpi"><small>نتيجة دقيقة</small><b id="pExact">0</b></div>
+      <div class="kpi"><small>توقعات بانتظار النتيجة</small><b id="pWait">0</b></div>
     </div>
   </section>
-
   <div class="split">
-    <section class="main box" style="padding:0;overflow:hidden;gap:0" aria-labelledby="rdH">
-      <div class="sec-h" style="padding:16px 18px;margin:0"><h2 id="rdH" style="font-size:20px">الجولة ١٣ — الدوري الإنجليزي</h2><small class="muted" id="done"></small></div>
-      <div id="preds"></div>
-      <div style="padding:16px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <small class="muted" id="saveMsg" aria-live="polite">يمكنك تعديل التوقع حتى صافرة البداية</small>
-        <button class="btn" type="button" id="save">حفظ توقعاتي</button>
-      </div>
-    </section>
-    <aside class="side">
-      <section class="box" aria-labelledby="lbH">
-        <h2 id="lbH" style="font-size:18px;margin-bottom:12px">الترتيب</h2>
-        <div class="tabs" id="lbTabs" role="tablist" aria-label="نوع الترتيب" style="margin-bottom:10px"></div>
-        <div id="lb"></div>
-      </section>
-      <section class="box" aria-labelledby="plH" style="display:flex;flex-direction:column;gap:10px">
-        <h2 id="plH" style="font-size:18px">دوري خاص مع أصحابك</h2>
-        <span class="muted">أنشئ دوري، شارك الرمز في الواتساب، وتنافسوا كل جولة.</span>
-        <div style="display:flex;gap:8px"><span class="chip ltr" style="flex:1;justify-content:center;border:1px dashed var(--acc);letter-spacing:3px;height:44px">AZ-7K2Q</span><button class="btn" type="button" style="background:var(--acc2);color:#fff">مشاركة الرمز</button></div>
-      </section>
-      <section class="box" aria-labelledby="ruH">
-        <h2 id="ruH" style="font-size:18px;margin-bottom:10px">نظام النقاط</h2>
-        <div class="lrow"><span>النتيجة الدقيقة</span><b style="color:var(--acc)">٥ نقاط</b></div>
-        <div class="lrow"><span>الفائز أو التعادل الصحيح</span><b style="color:var(--acc)">٢ نقطة</b></div>
-        <div class="lrow"><span>مكافأة سلسلة ٥ صحيحة</span><b style="color:var(--warn)">+٣ نقاط</b></div>
-      </section>
-    </aside>
+    <section class="main box" aria-labelledby="pmH"><h2 id="pmH" style="font-size:18px;margin-bottom:12px">المباريات</h2><div id="preds"></div></section>
+    <aside class="side"><section class="box"><h2 style="font-size:18px;margin-bottom:10px">نظام النقاط</h2>
+      <div class="lrow"><span>النتيجة الدقيقة</span><b>٥ نقاط</b></div><div class="lrow"><span>الفائز أو التعادل الصحيح</span><b>٢ نقطة</b></div>
+      <div class="lrow"><span>توقع خاطئ</span><b>٠</b></div><small class="muted">يُغلق التوقع عند صافرة البداية.</small></section>
+      <section class="box"><h2 style="font-size:18px;margin-bottom:10px">سجل توقعاتك</h2><div id="pHist"></div></section></aside>
   </div>
 </main>
-<script src="assets/js/config.js?v=202611271918"></script><script src="assets/js/app.js?v=202611271918"></script><script src="assets/js/search.js?v=202611271918"></script>
-<script>AZ.mount('pred'); AZ.predictions();</script>
+<script src="assets/js/config.js?v=202611271921"></script><script src="assets/js/app.js?v=202611271921"></script><script src="assets/js/search.js?v=202611271921"></script><script src="assets/js/live.js?v=202611271921"></script><script src="assets/js/pages.js?v=202611271921"></script>
+<script>AZ.mount('pred'); AZPages.predict();</script>
 </body>
 </html>
