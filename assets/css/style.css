@@ -642,3 +642,6 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .rpa-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .rpa-st{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid currentColor}.s-ok{color:var(--ok)}.s-warn{color:var(--warn)}.s-mut{color:var(--tx2)}
 .rpa-act{display:flex;gap:6px;flex-wrap:wrap}.btn.sm{padding:5px 10px;font-size:12.5px;min-height:0}
+.rp-recent{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:6px}
+.rp-recent a{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--tx)}
+.rp-recent a span{flex:1}.rp-recent i{font-style:normal;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}

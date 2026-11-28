@@ -2129,8 +2129,17 @@ async function rpPlayerReport(env, KV, cand, manual) {
     if (m) match = { id: m.id, home: m.home.name_ar || m.home.name, away: m.away.name_ar || m.away.name, score: m.score ? m.score.home + '-' + m.score.away : '', comp: m.comp_name_ar || '', rating: cand.rating || null, goals: cand.goals || 0, assists: cand.assists || 0, date: m.kickoff_utc };
   }
   const age = p.dob ? Math.floor((Date.now() - Date.parse(p.dob)) / 31557600000) : null;
+  // الأرقام من سجل مبارياته الفعلي (كل البطولات) + أرقامه في الدوري من قوائم البطولة
+  const log = (p.matches || []).filter(x => x.minutes > 0), rated = log.filter(x => x.rating);
+  const agg = { n: log.length, goals: log.reduce((a, x) => a + (x.goals || 0), 0), assists: log.reduce((a, x) => a + (x.assists || 0), 0), minutes: log.reduce((a, x) => a + (x.minutes || 0), 0), rating: rated.length ? +(rated.reduce((a, x) => a + x.rating, 0) / rated.length).toFixed(2) : null };
+  const CM = await classMaps().catch(() => ({ team: {} })), lc = CM.team && CM.team[p.team];
+  let league = null;
+  if (lc) { const pl = await cached('pl', String(lc), 21600, () => fetchPlayers(String(lc)), NOCTX).catch(() => null); const f = k => ((((pl && pl.lists) || {})[k]) || []).find(r => r.id === p.id); const g = f('goals'), a = f('assists'); if (g || a) league = { comp: lc, goals: g ? g.value : null, assists: a ? a.value : null, matches: (g || a).matches, minutes: (g || a).minutes }; }
+  const recent = log.slice(0, 5).map(x => ({ id: x.match, date: x.date, opp: tn(x.opp) || '', res: x.for > x.against ? 'W' : x.for < x.against ? 'L' : 'D', score: x.for + '-' + x.against, goals: x.goals || 0, assists: x.assists || 0, rating: x.rating || null, minutes: x.minutes }));
   const L = [`اللاعب: ${name}${team ? ' — لاعب ' + team : ''}${age ? '، ' + age + ' عاماً' : ''}${wd && wd.nationality ? '، الجنسية: ' + wd.nationality : ''}${p.position ? '، المركز: ' + p.position : ''}`,
-    `أرقام الموسم: ${p.goals || 0} أهداف، ${p.assists || 0} تمريرات حاسمة، ${p.minutes || 0} دقيقة${p.rating ? '، متوسط التقييم ' + p.rating : ''}${p.shots ? '، ' + p.shots + ' تسديدة' : ''}${p.chances ? '، ' + p.chances + ' فرصة مصنوعة' : ''}`];
+    `آخر ${agg.n} مباريات في كل البطولات: ${agg.goals} أهداف، ${agg.assists} تمريرات حاسمة، ${agg.minutes} دقيقة${agg.rating ? '، متوسط التقييم ' + agg.rating : ''}`];
+  if (league) L.push(`في الدوري هذا الموسم: ${league.goals != null ? league.goals + ' أهداف' : ''}${league.assists != null ? '، ' + league.assists + ' تمريرات حاسمة' : ''} في ${league.matches} مباراة (${league.minutes} دقيقة)`);
+  L.push('آخر مبارياته: ' + recent.map(x => `ضد ${x.opp} (${x.res === 'W' ? 'فوز' : x.res === 'L' ? 'خسارة' : 'تعادل'} ${x.score})${x.goals ? ' سجل ' + x.goals : ''}${x.assists ? ' وصنع ' + x.assists : ''}${x.rating ? ' تقييم ' + x.rating : ''}`).join('، '));
   if (match) L.push(`آخر مباراة: ${match.home} ${match.score} ${match.away} (${match.comp}) — سجل ${match.goals} وصنع ${match.assists}${match.rating ? ' وتقييمه ' + match.rating : ''}`);
   const ctxF = await contextFacts(env, [{ kind: 'team', id: p.team }], PN).catch(() => []);
   let research = '', sources = [];
@@ -2146,16 +2155,16 @@ ${ctxF.join('\n')}
 ${research || 'لا يوجد'}
 
 أعد JSON: {"title":"عنوان جذاب دقيق","seo_title":"أقل من 65 حرفاً","meta_description":"140-160 حرفاً","summary":"سطران","angle":"زاوية التقرير بكلمتين",
-"intro":"مقدمة 3 جمل","performance":"أداؤه في آخر مباراة أو الأخيرة بالأرقام المعطاة","season":"قراءة أرقام موسمه","tactical":"تأثيره التكتيكي ودوره في الفريق (تحليل)","news":"المستجدات المؤكدة منسوبة لمصادرها أو فارغ","outlook":"خلاصة وما ينتظره"}`;
+"intro":"مقدمة 3 جمل","performance":"أداؤه في آخر مباراة أو الأخيرة بالأرقام المعطاة","season":"قراءة أرقامه في آخر مبارياته وفي الدوري (استخدم الأرقام كما هي ونسبتها الصحيحة)","tactical":"تأثيره التكتيكي ودوره في الفريق (تحليل)","news":"المستجدات المؤكدة منسوبة لمصادرها أو فارغ","outlook":"خلاصة وما ينتظره"}`;
   const g = await gemini(env, KV, prompt, { sys: RP_SYS, json: true });
   const o = gjson(g.text); if (!o || !o.title) throw new Error('تعذر قراءة تقرير اللاعب');
   const T = v => rpFlat(v).trim().slice(0, 3000), now = new Date().toISOString();
-  const sections = [{ key: 'intro', h: 'مقدمة', type: 'analysis', body: T(o.intro) }, { key: 'pstats', h: 'أرقام الموسم', type: 'data', body: T(o.season) },
+  const sections = [{ key: 'intro', h: 'مقدمة', type: 'analysis', body: T(o.intro) }, { key: 'pstats', h: 'لغة الأرقام', type: 'data', body: T(o.season) },
     { key: 'perf', h: 'الأداء الأخير', type: 'data', body: T(o.performance) }, { key: 'tactical', h: 'التأثير التكتيكي', type: 'analysis', body: T(o.tactical) }];
   if (T(o.news) && !/لا جديد/.test(o.news)) sections.push({ key: 'news', h: 'المستجدات', type: 'sourced', body: T(o.news) });
   sections.push({ key: 'outlook', h: 'الخلاصة', type: 'analysis', body: T(o.outlook) });
   const r = { slug: slugify(p.name) + '-' + slugify(o.angle ? 'report' : 'report') + '-' + uaeDay(), kind: 'player', phase: 'player', title: T(o.title).slice(0, 160), seoTitle: T(o.seo_title).slice(0, 90), metaDesc: T(o.meta_description).slice(0, 200), summary: T(o.summary).slice(0, 400),
-    sections, data: { player: { id: p.id, name, en: p.name, team: p.team, teamName: team, position: p.position, age, nationality: wd && wd.nationality || '', goals: p.goals || 0, assists: p.assists || 0, minutes: p.minutes || 0, rating: p.rating || null }, match, comp: cand.comp || null },
+    sections, data: { player: { id: p.id, name, en: p.name, team: p.team, teamName: team, position: p.position, age, nationality: wd && wd.nationality || '', agg, league, recent }, match, comp: cand.comp || lc || null },
     image: wd && wd.image || null, imageCredit: wd && wd.image ? 'Wikimedia Commons' : '', sources: [{ title: 'إحصائيات اللاعب: tifo.elyoxe.com', url: 'https://tifo.elyoxe.com' }, { title: 'المعلومات الشخصية: Wikidata', url: 'https://www.wikidata.org' }].concat(rpDedupe(sources)),
     teams: [p.team].filter(Boolean), players: [p.id], importance: cand.score || 0, status: cfg.autoPublish || manual ? 'published' : 'review', at: now, updated: now, checkedAt: now, model: g.model, history: [{ at: now, what: 'نشر تقرير اللاعب' }] };
   if (await KV.get('rp:' + r.slug)) r.slug += '-' + Date.now().toString(36).slice(-4);
