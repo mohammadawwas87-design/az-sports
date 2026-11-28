@@ -196,7 +196,7 @@ export default {
 
     if (url.pathname === '/extra') {
       const comp = url.searchParams.get('comp') || '', kind = url.searchParams.get('kind') || '';
-      if (!/^\d+$/.test(comp) || !['sim', 'team-of-round', 'live-table', 'records', 'facts', 'referees', 'attendance', 'alltime'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
+      if (!/^\d+$/.test(comp) || !['sim', 'team-of-round', 'live-table', 'records', 'facts', 'referees', 'attendance', 'alltime', 'xg', 'bump', 'cards', 'shots', 'fixtures'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
       const d = await cached('ex-' + kind, comp, 21600, () => tifo(`comp/${comp}/${kind}.json`), ctx);
       return d.error ? json(d, 404) : json(d, 200, 1800);
     }
@@ -677,7 +677,7 @@ async function generate(env, KV, facts, kindKey) {
 /* ---------- الطيار الآلي: كل ساعة يكتب وينشر تقارير ومعاينات أصلية من بيانات المباريات ---------- */
 const AUTO_PER_RUN = 2;                 // خبران كل ساعة
 const AUTO_DAILY = 24;                  // ويبقى 6 من الحصة المجانية للمحررين
-const AUTO_COMPS = [47, 87, 55, 54, 53, 42, 73, 10216, 536, 519, 538, 535, 530, 544, 516, 526, 525, 77, 50];
+const AUTO_COMPS = [47, 87, 55, 54, 53, 42, 73, 10216, 536, 519, 538, 535, 530, 544, 516, 526, 525, 77, 50, 524, 529];
 const SITE = 'https://azsport.net';
 
 async function playerNamesAr() {

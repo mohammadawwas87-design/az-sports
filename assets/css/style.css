@@ -421,3 +421,13 @@ img,svg,video,iframe,table{max-width:100%}
 .az-art .az-dig{position:relative;font-family:'Cairo';font-size:24px;font-weight:800;color:#fff;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .az-art.big .az-dig{font-size:40px}
 @media (max-width:760px){.az-art.big .az-dig{font-size:28px}}
+/* (25) مسار الترتيب */
+.bump{overflow-x:auto}
+.bump svg{width:100%;min-width:520px;height:auto;color:var(--tx)}
+.bump-legend{display:flex;flex-wrap:wrap;gap:6px}
+.bump-legend .pill{display:inline-flex;align-items:center;gap:4px;font-size:12px}
+/* (24) شكل النتائج الأخيرة */
+.form{display:inline-flex;gap:4px}
+.form .f{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--line2)}
+.form .fW{background:#2E9E5B}.form .fL{background:#C23B4E}.form .fD{background:#8A8086}
+select.inp{appearance:auto}
