@@ -48,7 +48,7 @@
 
   // ---------- الهيدر والفوتر المشتركان ----------
   function header(active) {
-    var links = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['index.html#comps', 'البطولات', 'comps'],
+    var links = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['competition.html?code=PL', 'البطولات', 'comps'],
       ['team.html', 'الفرق', 'teams'], ['index.html#arabs', 'اللاعبون', 'players'], ['index.html#news', 'الأخبار', 'news']];
     var nav = links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' class="on" aria-current="page"' : '') + '>' + l[1] + '</a>'; }).join('') +
       '<a href="predictions.html" class="hot' + (active === 'pred' ? ' on' : '') + '">التوقعات</a>';
@@ -67,7 +67,7 @@
     var b = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['predictions.html', 'توقعاتي', 'pred'], ['team.html', 'الفرق', 'teams'], ['#', 'المزيد', 'more']];
     return '<footer class="ftr"><div class="wrap">' +
       '<div class="col" style="max-width:320px"><span class="logo-word"><b>AZ</b><span>SPORTS</span></span><span style="line-height:1.8">منصة رياضية عربية تجمع النتائج المباشرة والإحصائيات والبطولات والفرق واللاعبين في واجهة واحدة.</span></div>' +
-      '<div class="col"><b>الصفحات</b><a href="index.html#today">المباريات</a><a href="index.html#comps">البطولات</a><a href="team.html">الفرق</a><a href="predictions.html">التوقعات</a></div>' +
+      '<div class="col"><b>الصفحات</b><a href="index.html#today">المباريات</a><a href="competition.html?code=PL">البطولات</a><a href="team.html">الفرق</a><a href="predictions.html">التوقعات</a></div>' +
       '<div class="col"><b>الرياضات</b><a href="#">كرة القدم</a><a href="#">كرة السلة</a><a href="#">التنس</a><a href="#">الفورمولا 1</a></div>' +
       '<div class="col"><b>قانوني</b><a href="#">سياسة الخصوصية</a><a href="#">شروط الاستخدام</a></div></div>' +
       '<div class="copy">© 2026 AZ SPORTS — A Sports Platform by AZ Systems · البيانات المعروضة حالياً تجريبية</div></footer>' +
@@ -233,5 +233,5 @@
     tabs($('lbTabs'), ['العام', 'أصدقائي', 'دوري العائلة'], function (i) { $('lb').innerHTML = LB[i]; });
   }
 
-  window.AZ = { mount: mount, home: home, match: match, team: team, predictions: predictions };
+  window.AZ = { mount: mount, home: home, match: match, team: team, predictions: predictions, tabs: tabs, badge: badge };
 })();

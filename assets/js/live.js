@@ -30,6 +30,9 @@
     if (c.id != null) { var k = AF_MAP[c.id]; return k && k.country === c.country ? k : null; }
     var i = ORDER.indexOf(c.code); return i < 0 ? null : { ar: COMP_AR[c.code], rank: i };
   }
+  // ربط بطولات API-Football بصفحة البطولة (الترتيب والهدافون من football-data.org)
+  var FD_CODE = { 39: 'PL', 140: 'PD', 135: 'SA', 78: 'BL1', 61: 'FL1', 2: 'CL', 94: 'PPL', 88: 'DED', 40: 'ELC', 1: 'WC', 4: 'EC' };
+  function fdCode(c) { if (c.id == null) return COMP_AR[c.code] ? c.code : null; var k = known(c); return k ? FD_CODE[c.id] || null : null; }
   function compName(c) { var k = known(c); return k ? k.ar : (c.name + (c.country && c.country !== 'World' ? ' · ' + c.country : '')); }
   var NAMES = {};
 
@@ -62,10 +65,11 @@
   function row(m) {
     var st = status(m), started = m.score.home != null;
     var mid = started ? (m.score.home + ' - ' + m.score.away) : hm(m.utcDate);
-    return '<div class="mrow"><span class="st-' + st[0] + '">' + st[1] + '</span>' +
+    var href = String(m.id).indexOf('af') === 0 ? 'match.html?id=' + m.id : '#';
+    return '<a class="mrow" href="' + href + '"><span class="st-' + st[0] + '">' + st[1] + '</span>' +
       '<span class="h" style="display:flex;align-items:center;gap:8px;justify-content:flex-end">' + esc(ar(m.home)) + crest(m.home) + '</span>' +
       '<b class="s score">' + mid + '</b>' +
-      '<span class="a" style="display:flex;align-items:center;gap:8px">' + crest(m.away) + esc(ar(m.away)) + '</span><span></span></div>';
+      '<span class="a" style="display:flex;align-items:center;gap:8px">' + crest(m.away) + esc(ar(m.away)) + '</span><span></span></a>';
   }
 
   var state = { date: ymd(new Date()), timer: null };
@@ -91,7 +95,11 @@
     other.sort(function (a, b) { return compName(groups[a][0].competition) < compName(groups[b][0].competition) ? -1 : 1; });
     function block(k) {
       var c = groups[k][0].competition;
-      return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" loading="lazy" style="object-fit:contain">' : '') + esc(compName(c)) + '</div>' +
+      var code = fdCode(c), title = esc(compName(c));
+      var arab = c.id != null && known(c) && [307, 233, 301, 305, 200, 202, 186].indexOf(c.id) >= 0;
+      var link = code ? 'competition.html?code=' + code : arab ? 'competition.html?league=' + c.id : '';
+      if (link) title = '<a href="' + link + '">' + title + ' <small class="muted">· الترتيب ‹</small></a>';
+      return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" loading="lazy" style="object-fit:contain">' : '') + title + '</div>' +
         groups[k].sort(function (a, b) { return a.utcDate < b.utcDate ? -1 : 1; }).map(row).join('') + '</div>';
     }
     var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
@@ -125,7 +133,10 @@
     if (API) { load(); if (d === t) state.timer = setInterval(load, 60000); }
   }
 
+  function loadNames() { return fetch('assets/data/teams-ar.json').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {}); }
+
   window.AZLive = {
+    util: { API: API, ar: ar, esc: esc, hm: hm, status: status, compName: compName, loadNames: loadNames, arDate: arDate, ymd: ymd },
     init: function () {
       var bar = document.getElementById('dateBar');
       bar.addEventListener('click', function (e) {
@@ -135,7 +146,7 @@
       });
       document.getElementById('datePick').addEventListener('change', function (e) { if (e.target.value) setDate(e.target.value); });
       if (!API) { setDate(state.date); return false; }
-      fetch('assets/data/teams-ar.json').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {}).then(function () { setDate(state.date); });
+      loadNames().then(function () { setDate(state.date); });
       return true;
     }
   };

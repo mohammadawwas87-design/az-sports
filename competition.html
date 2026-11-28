@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>البطولة — AZ SPORTS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main class="wrap">
+  <nav aria-label="مسار التنقل" class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><a href="index.html#comps">البطولات</a></nav>
+  <section class="box" style="padding:24px">
+    <h1 id="compTitle" style="font-size:32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">البطولة</h1>
+  </section>
+  <div class="tabs" id="compTabs" role="tablist" aria-label="أقسام البطولة"></div>
+  <div id="compMain" style="display:flex;flex-direction:column;gap:16px"></div>
+</main>
+<script src="assets/js/config.js"></script><script src="assets/js/app.js"></script><script src="assets/js/live.js"></script><script src="assets/js/pages.js"></script>
+<script>AZ.mount('comps'); AZPages.competition();</script>
+</body>
+</html>

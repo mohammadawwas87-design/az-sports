@@ -6,12 +6,18 @@
  *   API_FOOTBALL_KEY   ← المصدر الرئيسي (كل دوريات العالم، 100 طلب يومياً)
  *   FOOTBALL_DATA_KEY  ← اختياري: احتياطي + تحديث كل دقيقة للدوريات الكبرى
  *
- *   GET /matches?date=2026-11-28   → مباريات ذلك اليوم (بتوقيت مكة)
- *   GET /health                    → فحص أن الخزنة تعمل والمفاتيح موجودة
+ * توزيع الأدوار:
+ *   GET /matches?date=2026-11-28  → الرئيسية: جدول اليوم لكل الدوريات         (API-Football + نتائج football-data كل دقيقة)
+ *   GET /match?id=af123           → صفحة المباراة: الأحداث والتشكيلة والإحصائيات (API-Football، طلب واحد ومحفوظ)
+ *   GET /standings?code=PL        → صفحة البطولة: الترتيب والهدافون           (football-data.org)
+ *   GET /standings?league=307     → ترتيب الدوريات العربية                      (API-Football، يُحفظ 6 ساعات)
+ *   GET /team?name=Arsenal        → ملف الفريق: الملعب والتأسيس والشعار        (TheSportsDB، مجاني بلا مفتاح)
+ *   GET /health                   → فحص أن الخزنة تعمل والمفاتيح موجودة
  */
 
 const AF_BASE = 'https://v3.football.api-sports.io';
 const FD_BASE = 'https://api.football-data.org/v4';
+const TSDB_BASE = 'https://www.thesportsdb.com/api/v1/json/123';  // المفتاح العام المجاني
 const TZ = 'Asia/Riyadh';          // اليوم يُحسب بتوقيت مكة (UTC+3)
 const TZ_OFFSET_H = 3;
 
@@ -31,9 +37,117 @@ export default {
       return matches(date, env, ctx);
     }
 
+    if (url.pathname === '/match') {
+      const id = (url.searchParams.get('id') || '').replace(/^af/, '');
+      if (!/^\d+$/.test(id)) return json({ error: 'رقم المباراة غير صحيح' }, 400);
+      if (!env.API_FOOTBALL_KEY) return json({ error: 'مفتاح API-Football غير مضاف' }, 500);
+      return matchDetails(id, env, ctx);
+    }
+
+    if (url.pathname === '/standings' && url.searchParams.get('league')) {
+      const league = url.searchParams.get('league');
+      if (!/^\d+$/.test(league)) return json({ error: 'رقم البطولة غير صحيح' }, 400);
+      if (!env.API_FOOTBALL_KEY) return json({ error: 'مفتاح API-Football غير مضاف' }, 500);
+      const d = await cached('ast', league, 21600, () => fetchAFStandings(league, env), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 1800);
+    }
+
+    if (url.pathname === '/standings') {
+      const code = (url.searchParams.get('code') || '').toUpperCase();
+      if (!/^[A-Z0-9]{2,4}$/.test(code)) return json({ error: 'رمز البطولة غير صحيح' }, 400);
+      if (!env.FOOTBALL_DATA_KEY) return json({ error: 'مفتاح football-data غير مضاف' }, 500);
+      const d = await cached('st', code, 1800, () => fetchStandings(code, env), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 600);
+    }
+
+    if (url.pathname === '/team') {
+      const name = (url.searchParams.get('name') || '').trim().slice(0, 60);
+      if (!name) return json({ error: 'اسم الفريق مطلوب' }, 400);
+      const d = await cached('tm', encodeURIComponent(name.toLowerCase()), 604800, () => fetchTeam(name), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 3600);
+    }
+
     return json({ error: 'غير موجود' }, 404);
   }
 };
+
+/* ---------- صفحة المباراة (API-Football) ---------- */
+async function matchDetails(id, env, ctx) {
+  const cache = caches.default;
+  const key = new Request('https://az-sports-cache/m/' + id);
+  const hit = await cache.match(key);
+  if (hit) return cors(new Response(hit.body, hit));
+  const res = await fetch(`${AF_BASE}/fixtures?id=${id}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+  if (!res.ok) return json({ error: 'API-Football ' + res.status }, 502);
+  const raw = await res.json();
+  const x = (raw.response || [])[0];
+  if (!x) return json({ error: 'المباراة غير موجودة', detail: JSON.stringify(raw.errors || '').slice(0, 200) }, 404);
+  const status = AF_STATUS[x.fixture.status?.short] || 'SCHEDULED';
+  const data = {
+    id: 'af' + x.fixture.id, utcDate: new Date(x.fixture.timestamp * 1000).toISOString(), status,
+    minute: x.fixture.status?.elapsed ?? null, referee: x.fixture.referee, venue: x.fixture.venue,
+    competition: { id: x.league.id, name: x.league.name, country: x.league.country, emblem: x.league.logo, round: x.league.round, season: x.league.season },
+    home: { id: x.teams.home.id, name: x.teams.home.name, crest: x.teams.home.logo },
+    away: { id: x.teams.away.id, name: x.teams.away.name, crest: x.teams.away.logo },
+    score: { home: x.goals.home, away: x.goals.away, ht: x.score?.halftime },
+    events: (x.events || []).map(e => ({ min: e.time?.elapsed, extra: e.time?.extra, team: e.team?.id, player: e.player?.name, assist: e.assist?.name, type: e.type, detail: e.detail })),
+    lineups: (x.lineups || []).map(l => ({ team: l.team?.id, formation: l.formation, coach: l.coach?.name, start: (l.startXI || []).map(p => ({ n: p.player.number, name: p.player.name, pos: p.player.pos })), subs: (l.substitutes || []).map(p => ({ n: p.player.number, name: p.player.name })) })),
+    stats: (x.statistics || []).map(t => ({ team: t.team?.id, items: Object.fromEntries((t.statistics || []).map(s => [s.type, s.value])) })),
+    fetchedAt: new Date().toISOString()
+  };
+  // المنتهية تُحفظ أسبوعاً، الجارية 10 دقائق، القادمة 6 ساعات — حتى لا تُستنزف الـ100 طلب
+  const ttl = status === 'FINISHED' || status === 'AWARDED' ? 604800 : status === 'IN_PLAY' || status === 'PAUSED' ? 600 : 21600;
+  const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return cors(out);
+}
+
+/* ---------- صفحة البطولة (football-data.org) ---------- */
+async function fetchStandings(code, env) {
+  const h = { headers: { 'X-Auth-Token': env.FOOTBALL_DATA_KEY } };
+  const [a, b] = await Promise.all([fetch(`${FD_BASE}/competitions/${code}/standings`, h), fetch(`${FD_BASE}/competitions/${code}/scorers?limit=15`, h)]);
+  if (!a.ok) return { error: 'football-data ' + a.status };
+  const st = await a.json(), sc = b.ok ? await b.json() : { scorers: [] };
+  return {
+    competition: { code, name: st.competition?.name, emblem: st.competition?.emblem }, season: st.season?.startDate?.slice(0, 4),
+    tables: (st.standings || []).filter(t => t.type === 'TOTAL').map(t => ({
+      group: t.group, rows: t.table.map(r => ({ pos: r.position, team: { name: r.team.name, short: r.team.shortName, crest: r.team.crest }, p: r.playedGames, w: r.won, d: r.draw, l: r.lost, gd: r.goalDifference, pts: r.points, form: r.form }))
+    })),
+    scorers: (sc.scorers || []).map(s => ({ name: s.player?.name, team: { name: s.team?.name, short: s.team?.shortName, crest: s.team?.crest }, goals: s.goals, assists: s.assists, played: s.playedMatches }))
+  };
+}
+
+async function fetchAFStandings(league, env) {
+  const now = new Date(), season = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+  const res = await fetch(`${AF_BASE}/standings?league=${league}&season=${season}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+  if (!res.ok) return { error: 'API-Football ' + res.status };
+  const d = await res.json();
+  const L = (d.response || [])[0]?.league;
+  if (!L) return { error: 'لا يوجد ترتيب', detail: JSON.stringify(d.errors || '').slice(0, 200) };
+  return {
+    competition: { id: L.id, name: L.name, country: L.country, emblem: L.logo }, season: String(L.season),
+    tables: (L.standings || []).map(g => ({
+      group: g.length && g[0].group !== L.name ? g[0].group : null,
+      rows: g.map(r => ({ pos: r.rank, team: { name: r.team.name, crest: r.team.logo }, p: r.all.played, w: r.all.win, d: r.all.draw, l: r.all.lose, gd: r.goalsDiff, pts: r.points, form: r.form }))
+    })),
+    scorers: []
+  };
+}
+
+/* ---------- ملف الفريق (TheSportsDB) ---------- */
+async function fetchTeam(name) {
+  const res = await fetch(`${TSDB_BASE}/searchteams.php?t=${encodeURIComponent(name)}`);
+  if (!res.ok) return { error: 'TheSportsDB ' + res.status };
+  const d = await res.json();
+  const t = (d.teams || []).find(x => x.strSport === 'Soccer') || (d.teams || [])[0];
+  if (!t) return { error: 'الفريق غير موجود' };
+  return {
+    name: t.strTeam, founded: t.intFormedYear, stadium: t.strStadium, capacity: t.intStadiumCapacity, location: t.strLocation,
+    country: t.strCountry, league: t.strLeague, badge: t.strBadge || t.strTeamBadge, banner: t.strBanner, kit: t.strEquipment,
+    stadiumImg: t.strStadiumThumb || t.strFanart1, website: t.strWebsite, colours: [t.strColour1, t.strColour2].filter(Boolean),
+    description: t.strDescriptionAR || null
+  };
+}
 
 /* ---------- التجميع ---------- */
 async function matches(date, env, ctx) {
