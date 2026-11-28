@@ -163,6 +163,37 @@
       sec.innerHTML = '<h2 id="wtH" style="font-size:18px">أين تشاهد المباراة؟</h2>' + (rows || st ? rows + st : '<p class="muted" style="margin:0">لا تتوفر معلومات القنوات لهذه المباراة بعد.</p>') + '<small class="muted">القنوات والمعلقون عبر ' + CREDIT + '</small>';
     }).catch(function () {});
   }
+  // (31) الدقيقة بالدقيقة: تعليق نصي آلي من أحداث المباراة (قوالب عربية، بدون ذكاء اصطناعي)
+  function commentary(m, H, A, live, fin) {
+    var hn = tname(H), an = tname(A), L = [];
+    var pick = function (arr, seed) { return arr[Math.abs(seed) % arr.length]; };
+    var P = function (p) { return p ? pname(p.id, p.name) : 'لاعب'; };
+    if (m.kickoff && (live || fin)) L.push([0, 'start', 'انطلقت المباراة بين ' + hn + ' و' + an + (m.venue && m.venue.name ? ' على ' + lbl('venue', m.venue.name) : '') + '.']);
+    (m.events || []).forEach(function (e, i) {
+      var who = e.team === 'home' ? hn : an, opp = e.team === 'home' ? an : hn, min = e.minute + (e.added ? '+' + e.added : ''), sc = e.score ? ' <b class="ltr score">' + e.score.home + '-' + e.score.away + '</b>' : '', seed = (e.minute || 0) + i;
+      var t = e.type, txt;
+      if (/own_goal/.test(t)) txt = pick(['يا للحظ العاثر! ' + P(e.player) + ' يسجل بالخطأ في مرماه، والهدف يُحتسب لـ' + who + '.', 'هدف عكسي! الكرة ترتد من ' + P(e.player) + ' وتدخل الشباك لمصلحة ' + who + '.'], seed) + sc;
+      else if (/penalty_goal/.test(t)) txt = pick(['ركلة جزاء ناجحة! ' + P(e.player) + ' يسددها بثقة ويسجل لـ' + who + '.', P(e.player) + ' لا يخطئ من نقطة الجزاء، هدف لـ' + who + '.'], seed) + sc;
+      else if (/goal/.test(t)) txt = pick(['هدف! ' + P(e.player) + ' يهز شباك ' + opp, 'جووول! ' + P(e.player) + ' يسجل لـ' + who, 'الكرة في الشباك! ' + P(e.player) + ' يضع ' + who + ' في الصورة'], seed) + (e.how && e.how.ar ? ' (' + esc(e.how.ar) + ')' : '') + (e.assist ? '، بتمريرة من ' + P(e.assist) : '') + '.' + sc;
+      else if (/missed_penalty/.test(t)) txt = 'ركلة جزاء ضائعة! ' + P(e.player) + ' يهدر فرصة التسجيل لـ' + who + '.';
+      else if (/second_yellow/.test(t)) txt = 'إنذار ثانٍ لـ' + P(e.player) + ' وطرد! ' + who + ' يكمل بعشرة لاعبين.';
+      else if (/red/.test(t)) txt = 'بطاقة حمراء مباشرة لـ' + P(e.player) + '، ' + who + ' منقوص عددياً.';
+      else if (/yellow/.test(t)) txt = pick(['بطاقة صفراء لـ' + P(e.player) + ' من ' + who + '.', 'الحكم يُنذر ' + P(e.player) + ' (' + who + ').'], seed);
+      else if (/sub/.test(t)) txt = 'تبديل في ' + who + ': يدخل ' + P(e.player) + (e.player_out ? ' بدلاً من ' + P(e.player_out) : '') + '.';
+      else if (/var/.test(t)) txt = 'تقنية الفيديو تتدخل لمراجعة لقطة' + (e.player ? ' تخص ' + P(e.player) : '') + '.';
+      if (txt) L.push([e.minute || 0, t, txt, min]);
+    });
+    if (m.ht && (live && (m.minute || 0) > 45 || fin)) L.push([45.5, 'ht', 'نهاية الشوط الأول: ' + hn + ' <b class="ltr score">' + m.ht.home + ' - ' + m.ht.away + '</b> ' + an + '.']);
+    if (fin && m.score) L.push([999, 'ft', 'صافرة النهاية! ' + hn + ' <b class="ltr score">' + m.score.home + ' - ' + m.score.away + '</b> ' + an + (m.score.home === m.score.away ? '، والتعادل يحسم اللقاء.' : '، والفوز لـ' + (m.score.home > m.score.away ? hn : an) + '.')]);
+    if (!L.length) return note('يبدأ التعليق النصي مع صافرة البداية.');
+    L.sort(function (a, b) { return a[0] - b[0]; });
+    if (live) L.reverse();
+    return (live ? '<p class="muted" style="margin:0 0 8px">● تعليق مباشر يتحدث كل 30 ثانية</p>' : '') + '<div class="cmt">' + L.map(function (x) {
+      var cls = /goal/.test(x[1]) && !/missed/.test(x[1]) ? ' goal' : /red|second/.test(x[1]) ? ' red' : /ht|ft|start/.test(x[1]) ? ' key' : '';
+      return '<div class="cmt-row' + cls + '"><b class="ltr">' + (x[3] ? x[3] + "'" : x[1] === 'ft' ? 'النهاية' : x[1] === 'ht' ? 'استراحة' : 'البداية') + '</b><p>' + x[2] + '</p></div>';
+    }).join('') + '</div>';
+  }
+
   function tifoMatchPage(id) {
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tmatch?id=' + id); }).then(function (m) {
       var H = m.home, A = m.away, live = m.status === 'live', fin = m.status === 'finished' || m.status === 'awarded';
@@ -225,8 +256,8 @@
         (m.refereeStats ? '<small class="muted">هذا الموسم: ' + m.refereeStats.matches + ' مباراة · ' + m.refereeStats.yellow_per_match + ' بطاقة صفراء للمباراة (معدل الدوري ' + m.refereeStats.yellow_league_avg_per_match + ') · ' + m.refereeStats.red + ' حمراء · ' + m.refereeStats.penalties + ' ركلة جزاء</small>' : '') + '</div>' : '';
       var mom = momentumView(m);
       var over = (mom ? box('زخم المباراة', mom) : '') + box('الأحداث', events) + box('الإحصائيات', stats) + (ref ? box('طاقم التحكيم', ref) : '');
-      var views = [over, box('تقرير AZ SPORT', matchReport(m)), box('الأحداث', events), box('الإحصائيات', stats), box('التشكيلة', lu), box('خريطة التسديد', shotMap(m)), box('المواجهات السابقة', h2h)];
-      var names = ['نظرة عامة', 'التقرير', 'الأحداث', 'الإحصائيات', 'التشكيلة', 'خريطة التسديد', 'المواجهات'];
+      var views = [over, box('تقرير AZ SPORT', matchReport(m)), box('الدقيقة بالدقيقة', commentary(m, H, A, live, fin)), box('الأحداث', events), box('الإحصائيات', stats), box('التشكيلة', lu), box('خريطة التسديد', shotMap(m)), box('المواجهات السابقة', h2h)];
+      var names = ['نظرة عامة', 'التقرير', 'الدقيقة بالدقيقة', 'الأحداث', 'الإحصائيات', 'التشكيلة', 'خريطة التسديد', 'المواجهات'];
       var area = $('tabArea'), tabsEl = $('tabs'), fresh = tabsEl.cloneNode(false); tabsEl.parentNode.replaceChild(fresh, tabsEl);
       var cur = window.__azTab || 0;
       AZ.tabs(fresh, names, function (i) { window.__azTab = i; area.innerHTML = views[i] + credit(); });
@@ -619,7 +650,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280040').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280149').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));

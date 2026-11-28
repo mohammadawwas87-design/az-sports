@@ -114,7 +114,7 @@
     var mb = document.getElementById('moreBtn'), sh = document.getElementById('moreSheet');
     if (mb) mb.addEventListener('click', function (e) { e.preventDefault(); sh.hidden = !sh.hidden; });
     if (sh) sh.addEventListener('click', function (e) { if (e.target === sh) sh.hidden = true; });
-    pwa();
+    pwa(); setTimeout(goalAlerts, 4000);
     var tb = document.getElementById('themeBtn');
     function paint() { tb.innerHTML = getTheme() === 'dark' ? ICON.sun : ICON.moon; }
     paint();
@@ -214,18 +214,74 @@
       favs.toggle({ id: +b.dataset.id, name: b.dataset.name, ar: b.dataset.ar, logo: logo(b.dataset.id) }); renderFavs();
       if (window.AZLive && AZLive.refresh) AZLive.refresh();
     };
+    // (32) زر تفعيل تنبيهات الأهداف
+    if (l.length) {
+      var on = alertsOn();
+      el.insertAdjacentHTML('beforeend', '<button type="button" class="chip" id="alertBtn" style="gap:6px;border-color:var(--gold)">' + (on ? '🔔 تنبيهات الأهداف مفعّلة' : '🔕 فعّل تنبيهات أهداف فرقي') + '</button>');
+      $('alertBtn').onclick = function () {
+        if (alertsOn()) { try { localStorage.removeItem('az-alerts'); } catch (e) {} renderFavs(); return; }
+        var done = function () { try { localStorage.setItem('az-alerts', '1'); } catch (e) {} renderFavs(); goalAlerts(); };
+        if (window.Notification && Notification.permission === 'default') Notification.requestPermission().then(done, done); else done();
+      };
+    }
+  }
+  // (32) تنبيهات الأهداف لفرقي أثناء فتح الموقع: إشعار المتصفح + شريط داخل الصفحة
+  function alertsOn() { try { return localStorage.getItem('az-alerts') === '1'; } catch (e) { return false; } }
+  var GA = null;
+  function toast(msg, href) {
+    var t = document.createElement('a'); t.className = 'toast'; t.href = href || '#'; t.innerHTML = icon('goal', 22) + '<span>' + msg + '</span>';
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 9000);
+  }
+  function goalAlerts() {
+    var API = window.AZ_CONFIG && AZ_CONFIG.API_BASE; if (!API || GA || !alertsOn()) return;
+    var seen = {}; try { seen = JSON.parse(sessionStorage.getItem('az-goals') || '{}'); } catch (e) {}
+    function tick() {
+      var F = {}; favs.all().forEach(function (t) { F[t.id] = t; }); if (!Object.keys(F).length || !alertsOn()) return;
+      var d = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+      fetch(API + '/matches?date=' + d).then(function (r) { return r.json(); }).then(function (data) {
+        (data.matches || []).forEach(function (m) {
+          if (!(F[m.home.tid] || F[m.away.tid]) || !m.score || m.score.home == null) return;
+          var key = m.id, now = m.score.home + '-' + m.score.away, prev = seen[key];
+          seen[key] = now;
+          if (prev && prev !== now && (m.status === 'IN_PLAY' || m.status === 'PAUSED')) {
+            var hn = m.home.name_ar || m.home.name, an = m.away.name_ar || m.away.name, msg = 'هدف! ' + hn + ' ' + m.score.home + ' - ' + m.score.away + ' ' + an;
+            var href = 'match.html?id=' + m.id;
+            toast(msg, href);
+            try { if (window.Notification && Notification.permission === 'granted') { var n = new Notification('AZ SPORT', { body: msg, icon: '/assets/img/icon-192.png', tag: 'goal-' + key }); n.onclick = function () { window.focus(); location.href = href; }; } } catch (e) {}
+          }
+        });
+        try { sessionStorage.setItem('az-goals', JSON.stringify(seen)); } catch (e) {}
+      }).catch(function () {});
+    }
+    tick(); GA = setInterval(tick, 60000);
   }
   var POPULAR = null;
   function homeRest() {
 
     renderFavs();
 
-    var quiz = $('quiz'), msg = $('quizMsg');
+    // (34) سؤال اليوم من بيانات حقيقية (يتغير يومياً)، والسؤال الثابت احتياط
+    var quiz = $('quiz'), msg = $('quizMsg'), QZ = { answer: '11', explain: 'الإجابة الصحيحة: ١١ لاعباً.' };
+    var API0 = window.AZ_CONFIG && AZ_CONFIG.API_BASE;
+    function answered() { try { return JSON.parse(localStorage.getItem('az-quiz') || 'null'); } catch (e) { return null; } }
+    function reveal(v) {
+      quiz.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('right', 'wrong'); if (x.dataset.v === QZ.answer) x.classList.add('right'); });
+      var b = quiz.querySelector('.opt[data-v="' + v + '"]'); if (b && v !== QZ.answer) b.classList.add('wrong');
+      msg.innerHTML = (v === QZ.answer ? 'إجابة صحيحة! ' : 'ليست هذه. ') + QZ.explain + (QZ.link ? ' <a href="' + QZ.link + '">الترتيب ‹</a>' : '') + ' عُد غداً لسؤال جديد.';
+    }
+    if (API0) fetch(API0 + '/quiz').then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.options || d.answer < 0) return;
+      QZ = { answer: String(d.answer), explain: d.explain, link: d.link, day: d.day };
+      quiz.previousElementSibling.textContent = d.q;
+      quiz.style.flexWrap = 'wrap';
+      quiz.innerHTML = d.options.map(function (o, i) { return '<button class="opt" type="button" data-v="' + i + '" style="flex:1 1 40%">' + o + '</button>'; }).join('');
+      var a = answered(); if (a && a.day === d.day) reveal(a.v);
+    }).catch(function () {});
     quiz.addEventListener('click', function (e) {
       var b = e.target.closest('.opt'); if (!b) return;
-      quiz.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('right', 'wrong'); if (x.dataset.v === '11') x.classList.add('right'); });
-      if (b.dataset.v !== '11') b.classList.add('wrong');
-      msg.textContent = b.dataset.v === '11' ? 'إجابة صحيحة! عُد غداً لسؤال جديد.' : 'الإجابة الصحيحة: ١١ لاعباً. جرّب غداً.';
+      var a = answered(); if (QZ.day && a && a.day === QZ.day) return reveal(a.v);
+      try { if (QZ.day) localStorage.setItem('az-quiz', JSON.stringify({ day: QZ.day, v: b.dataset.v })); } catch (er) {}
+      reveal(b.dataset.v);
     });
 
     // أندية حقيقية بشعاراتها الرسمية (أرقامها عند تيفو)

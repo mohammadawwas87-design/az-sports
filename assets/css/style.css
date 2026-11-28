@@ -431,3 +431,15 @@ img,svg,video,iframe,table{max-width:100%}
 .form .f{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--line2)}
 .form .fW{background:#2E9E5B}.form .fL{background:#C23B4E}.form .fD{background:#8A8086}
 select.inp{appearance:auto}
+/* (31) الدقيقة بالدقيقة */
+.cmt{display:flex;flex-direction:column}
+.cmt-row{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:start}
+.cmt-row b{color:var(--tx2);font-size:14px;text-align:center}
+.cmt-row p{margin:0;line-height:1.8}
+.cmt-row.goal{background:linear-gradient(90deg,transparent,rgba(224,176,79,.10));border-inline-start:3px solid var(--gold)}
+.cmt-row.goal b{color:var(--gold)}
+.cmt-row.red{border-inline-start:3px solid var(--bad)}
+.cmt-row.key p{font-weight:700}
+/* (32) تنبيه الأهداف */
+.toast{position:fixed;inset-inline:12px;bottom:84px;z-index:50;max-width:420px;margin-inline:auto;background:var(--grad);color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);font-weight:700;display:flex;gap:10px;align-items:center;animation:tin .3s ease}
+@keyframes tin{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}

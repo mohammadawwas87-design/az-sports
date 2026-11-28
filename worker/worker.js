@@ -174,6 +174,12 @@ export default {
       const d = await cached('lb2-' + kind, encodeURIComponent(name.toLowerCase()), 2592000, () => wdLabel(kind, name), ctx);
       return json(d, 200, 86400);
     }
+    // (34) سؤال اليوم من بيانات حقيقية
+    if (url.pathname === '/quiz') {
+      const day = uaeNow().toISOString().slice(0, 10);
+      const d = await cached('qz', day, 86400, () => dailyQuiz(day, env), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 1800);
+    }
     if (url.pathname === '/onthisday') {
       // لاعبون وُلدوا في مثل هذا اليوم (ويكي داتا) — بتوقيت الإمارات
       const md = url.searchParams.get('md') || new Date(Date.now() + 4 * 3600e3).toISOString().slice(5, 10);
@@ -514,6 +520,29 @@ async function wdBornOn(md) {
   }
   out.sort((a, b) => (b.image ? 15 : 0) + b.fame - ((a.image ? 15 : 0) + a.fame));
   return { md, players: out.slice(0, 16), credit: 'Wikidata / Wikimedia Commons' };
+}
+async function dailyQuiz(day, env) {
+  const LG = [[47, 'الدوري الإنجليزي'], [87, 'الدوري الإسباني'], [55, 'الدوري الإيطالي'], [54, 'الدوري الألماني'], [53, 'الدوري الفرنسي'], [536, 'دوري روشن السعودي']];
+  const n = Math.floor(Date.parse(day) / 864e5), [comp, lname] = LG[n % LG.length], kind = Math.floor(n / LG.length) % 3;
+  const shuffle = (a, k) => a.map((x, i) => [x, (i * 7919 + k * 104729) % 101]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
+  const st = await fetchTifoStandings(comp), rows = ((st.groups || [])[0] || {}).rows || [];
+  if (rows.length < 4) return { error: 'لا بيانات' };
+  const tn = r => r.team.name_ar || r.team.name;
+  if (kind === 1) {
+    const pl = await fetchPlayers(comp).catch(() => null), g = pl && pl.lists && pl.lists.goals;
+    if (g && g.length >= 4) {
+      const PN = (await playerNamesAr(env)).map || {}, nm = r => PN[r.id] || r.name;
+      const opts = shuffle(g.slice(0, 4).map(nm), n);
+      return { day, q: `من هدّاف ${lname} حتى الآن هذا الموسم؟`, options: opts, answer: opts.indexOf(nm(g[0])), explain: `${nm(g[0])} يتصدر قائمة الهدافين برصيد ${nGoals(g[0].value)}.`, link: 'competition.html?tifo=' + comp };
+    }
+  }
+  if (kind === 2) {
+    const top = rows[0], vals = [top.pts, top.pts - 2, top.pts + 3, top.pts - 4].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
+    const opts = shuffle(vals.map(String), n);
+    return { day, q: `كم نقطة يملك ${tn(top)} متصدر ${lname} الآن؟`, options: opts, answer: opts.indexOf(String(top.pts)), explain: `${tn(top)} يتصدر برصيد ${nPts(top.pts)} بعد ${top.p} مباراة.`, link: 'competition.html?tifo=' + comp };
+  }
+  const opts = shuffle(rows.slice(0, 4).map(tn), n);
+  return { day, q: `من يتصدر ترتيب ${lname} الآن؟`, options: opts, answer: opts.indexOf(tn(rows[0])), explain: `${tn(rows[0])} في الصدارة برصيد ${nPts(rows[0].pts)}.`, link: 'competition.html?tifo=' + comp };
 }
 async function sparql(q) {
   const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { ...WD_UA, Accept: 'application/sparql-results+json' } });
