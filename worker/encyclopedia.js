@@ -154,6 +154,12 @@ export async function importCompetition(env, c, jobId) {
   if (!Q) { await log(env, jobId, 'error', 'لم يُعثر على معرّف موثوق للبطولة: ' + c.en); throw new Error('تعذر التحقق من هوية البطولة'); }
   const compE = (await wdGet([Q], 'claims|labels|aliases'))[Q];
   const inception = (claims(compE, 'P571')[0] || {}).time || null;
+  // إن كانت البطولة مسجلة سابقاً بمعرّف خاطئ (رياضة أخرى بالاسم نفسه) نصحّح المعرّف في السجل نفسه بدل إنشاء نسخة ثانية
+  const old = await env.DB.prepare("SELECT id, wd FROM entities WHERE kind='competition' AND json_extract(data,'$.key')=?").bind(c.key).first();
+  if (old && old.wd !== Q) {
+    await env.DB.batch([env.DB.prepare('UPDATE entities SET wd=?, updated_at=? WHERE id=?').bind(Q, now(), old.id), env.DB.prepare("DELETE FROM external_ids WHERE entity_id=? AND source='wikidata'").bind(old.id)]);
+    await log(env, jobId, 'info', `${c.ar}: تصحيح معرّف البطولة من ${old.wd} إلى ${Q}`);
+  }
   const cs = await freeSlugs(env, [[Q, c.key]]);
   const cst = entityStmts(env, 'competition', Q, compE, { name_ar: c.ar, data: { key: c.key, type: c.type, scope: c.scope, org: c.org, tifo: c.tifo || null, inception: inception ? inception.slice(1, 5) : null } }, cs[Q]);
   if (c.tifo) cst.push(env.DB.prepare('INSERT OR IGNORE INTO external_ids (entity_id,source,ext_id,created_at) SELECT id,?,?,? FROM entities WHERE wd=?').bind('tifo-comp', String(c.tifo), now(), Q));
