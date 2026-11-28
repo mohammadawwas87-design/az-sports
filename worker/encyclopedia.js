@@ -28,7 +28,7 @@ export const ENC_COMPS = [
   { key: 'caf-champions-league', en: 'CAF Champions League', ar: 'دوري أبطال أفريقيا', type: 'continental_club', scope: 'أفريقيا', org: 'CAF', pr: 2 },
   { key: 'afc-champions-league', en: 'AFC Champions League', ar: 'دوري أبطال آسيا', type: 'continental_club', scope: 'آسيا', org: 'AFC', pr: 2 },
   { key: 'arab-cup', en: 'FIFA Arab Cup', ar: 'كأس العرب', type: 'regional_nt', scope: 'الوطن العربي', org: 'FIFA / UAFA', pr: 2 },
-  { key: 'gulf-cup', en: "Arabian Gulf Cup", ar: 'كأس الخليج العربي', type: 'regional_nt', scope: 'الخليج العربي', org: 'AGCFF', pr: 2 },
+  { key: 'gulf-cup', en: 'Gulf Cup', qid: 'Q874564', ar: 'كأس الخليج العربي', type: 'regional_nt', scope: 'الخليج العربي', org: 'AGCFF', pr: 2 },
   { key: 'uefa-europa-league', en: 'UEFA Europa League', ar: 'الدوري الأوروبي', type: 'continental_club', scope: 'أوروبا', org: 'UEFA', tifo: 73, pr: 2 },
   { key: 'fa-cup', en: 'FA Cup', ar: 'كأس الاتحاد الإنجليزي', type: 'cup', scope: 'إنجلترا', org: 'The Football Association', pr: 2 },
   { key: 'copa-del-rey', en: 'Copa del Rey', ar: 'كأس ملك إسبانيا', type: 'cup', scope: 'إسبانيا', org: 'RFEF', pr: 2 },
@@ -195,7 +195,7 @@ export async function importCompetition(env, c, jobId) {
     let y1 = m ? +m[1] : (s.start ? +s.start.slice(0, 4) : null), y2 = m && m[2] ? (m[2].length === 2 ? Math.floor(y1 / 100) * 100 + +m[2] : +m[2]) : (s.end ? +s.end.slice(0, 4) : y1);
     if (y2 && y1 && y2 < y1) y2 += 100;
     return { ...s, y1, y2 };
-  }).filter(s => s.y1 && s.y1 > 1850 && s.y1 <= new Date().getUTCFullYear() && /\d{4}/.test(s.label));
+  }).filter(s => s.y1 && s.y1 > 1850 && s.y1 <= new Date().getUTCFullYear() && (/\d{4}/.test(s.label) || s.start));
   // استكمال من النهائي (سنة النهائي = سنة نهاية الموسم) ومنع ازدواج النسخة نفسها
   for (const s of seasons) { const f = finals[s.y2 || s.y1]; if (!f) continue; const hasCh = s.winners.some(x => x.rk == null || x.rk === 1); if (!hasCh) s.winners.push({ w: f.w, rk: 1, viaFinal: f.wd }); if (f.ru && !s.winners.some(x => x.rk === 2)) s.winners.push({ w: f.ru, rk: 2, viaFinal: f.wd }); s.final = f.wd; }
   const byYear = {}; for (const s of seasons) { const k = s.y1 + '-' + s.y2; if (!byYear[k] || s.winners.length > byYear[k].winners.length) byYear[k] = s; }
