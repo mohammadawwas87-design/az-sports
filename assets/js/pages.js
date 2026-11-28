@@ -109,7 +109,7 @@
     var live = m.status === 'live' || m.status === 'ht', done = m.status === 'finished' || m.status === 'awarded';
     if (!(live || done) || !((m.shots || []).length || (m.momentum || []).length > 4)) return '';
     var W = 105, Hh = 68, mo = m.momentum || [], last = mo.slice(-6), avg = last.length ? last.reduce(function (a, p) { return a + (p.value || 0); }, 0) / last.length : 0;
-    var side = avg > 12 ? 'home' : avg < -12 ? 'away' : null, inten = Math.min(1, Math.abs(avg) / 70);
+    var side = !live ? null : avg > 12 ? 'home' : avg < -12 ? 'away' : null, inten = Math.min(1, Math.abs(avg) / 70);
     var seen = window.__azSeen || {}, fresh = {};
     var shots = (m.shots || []).map(function (x) {
       var home = x.team === 'home', px = home ? x.x : W - x.x, py = home ? x.y : Hh - x.y, goal = x.res === 'Goal', r = 1 + (x.xg || 0) * 3.4;
@@ -119,7 +119,7 @@
     }).join('');
     window.__azSeen = fresh; window.__azSeenInit = true;
     var zone = side ? '<rect class="tk-zone ' + side + '" x="' + (side === 'home' ? 70 : 0) + '" y="0" width="35" height="68" style="opacity:' + (0.12 + inten * 0.33).toFixed(2) + '"/>' : '';
-    var arrow = side ? '<g transform="translate(' + (side === 'home' ? 58 : 47) + ',34)' + (side === 'away' ? ' scale(-1,1)' : '') + '"><g class="tk-arrow"><path d="M-6,-4 L0,0 L-6,4" /><path d="M-11,-4 L-5,0 L-11,4" /></g></g>' : '';
+    var arrow = side ? '<g transform="translate(' + (side === 'home' ? 58 : 47) + ',34)' + (side === 'away' ? ' scale(-0.6,0.6)' : ' scale(0.6,0.6)') + '"><g class="tk-arrow"><path d="M-6,-4 L0,0 L-6,4" /><path d="M-11,-4 L-5,0 L-11,4" /></g></g>' : '';
     var pitch = '<svg class="tk-pitch" viewBox="-2 -2 109 72" role="img" aria-label="ملعب متتبّع المباراة">' +
       '<defs><pattern id="tkGrass" width="10.5" height="68" patternUnits="userSpaceOnUse"><rect width="5.25" height="68" class="g1"/><rect x="5.25" width="5.25" height="68" class="g2"/></pattern></defs>' +
       '<rect x="0" y="0" width="105" height="68" rx="1" fill="url(#tkGrass)"/>' + zone +
@@ -134,7 +134,7 @@
       var extra = e.type === 'sub' && e.player_out ? ' <small class="muted">بدلاً من ' + pname(e.player_out.id, e.player_out.name) + '</small>' : e.assist ? ' <small class="muted">صناعة ' + pname(e.assist.id, e.assist.name) + '</small>' : '';
       return '<li class="' + (e.team === 'away' ? 'a' : 'h') + (i === 0 ? ' top' : '') + '"><b class="ltr">' + esc(e.minute) + (e.added ? '+' + esc(e.added) : '') + "'</b><span class=\"ic\">" + EV[e.type] + '</span><span class="tx">' + nmP + extra + '</span><small class="muted">' + tname(who) + '</small></li>';
     }).join('');
-    var recent = mo.slice(-15), mini = recent.length ? '<div class="tk-mini" aria-hidden="true">' + recent.map(function (p) { var v = Math.max(-100, Math.min(100, p.value || 0)); return '<i class="' + (v >= 0 ? 'h' : 'a') + '" style="height:' + Math.max(6, Math.abs(v)) / 2 + '%"></i>'; }).join('') + '</div>' : '';
+    var recent = live ? mo.slice(-15) : mo, nB = recent.length, mini = nB ? '<svg class="tk-mini" viewBox="0 0 ' + (nB * 4) + ' 30" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="15" x2="' + (nB * 4) + '" y2="15"/>' + recent.map(function (p, i) { var v = Math.max(-100, Math.min(100, p.value || 0)), bh = Math.max(0.6, Math.abs(v) / 100 * 14); return '<rect x="' + (i * 4 + 0.5) + '" y="' + (v >= 0 ? 15 - bh : 15) + '" width="3" height="' + bh.toFixed(1) + '" class="' + (v >= 0 ? 'h' : 'a') + '"/>'; }).join('') + '</svg>' : '';
     var xg = m.xg ? '<span class="tk-xg">xG <b class="ltr">' + esc(m.xg.home) + '</b> : <b class="ltr">' + esc(m.xg.away) + '</b></span>' : '';
     var state = live ? '<span class="live"><i></i>' + (m.status === 'ht' ? 'استراحة' : 'مباشر ' + (m.minute ? esc(m.minute) + "'" : '')) + '</span>' : '<span class="chip">انتهت</span>';
     var press = side ? '<b class="tk-press ' + side + '">ضغط ' + tname(side === 'home' ? m.home : m.away) + '</b>' : '<b class="tk-press">لعب متوازن</b>';
@@ -767,7 +767,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281437').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281439').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
