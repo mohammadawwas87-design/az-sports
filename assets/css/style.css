@@ -415,3 +415,4 @@ img,svg,video,iframe,table{max-width:100%}
 .cmp-row small{display:block;color:var(--tx2);margin-bottom:6px}
 .cmp-bar{display:flex;height:8px;border-radius:9px;overflow:hidden;background:var(--line);gap:2px}
 .cmp-bar i:first-child{background:var(--acc)}.cmp-bar i:last-child{background:var(--gold);margin-inline-start:auto}
+@media (max-width:760px){.ybar{display:none}}
