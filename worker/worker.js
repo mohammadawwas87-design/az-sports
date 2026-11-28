@@ -163,7 +163,7 @@ export default {
     if (url.pathname === '/xleague') {
       const lg = url.searchParams.get('l') || '', kind = url.searchParams.get('kind') || 'standings';
       if (!XLEAGUES[lg] || !['standings', 'scoreboard'].includes(kind)) return json({ error: 'دوري غير مدعوم' }, 400);
-      const d = await cached('xl-' + kind, lg, kind === 'standings' ? 3600 : 120, () => xLeague(lg, kind, ctx), ctx);
+      const d = await cached('xl2-' + kind, lg, kind === 'standings' ? 3600 : 120, () => xLeague(lg, kind, ctx), ctx);
       return d.error ? json(d, 502) : json(d, 200, kind === 'standings' ? 1800 : 60);
     }
     if (url.pathname === '/digest-facts') {
