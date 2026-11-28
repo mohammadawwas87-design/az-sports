@@ -859,7 +859,7 @@ async function generate(env, KV, facts, kindKey) {
   if (!out || !out.body) return { error: 'تعذّر على المساعد الكتابة الآن: ' + lastErr };
   await KV.put(day, String(used + 1), { expirationTtl: 172800 });
   // توقيع AZ SPORT في نهاية كل تقرير
-  const body = String(out.body).replace(/\s*AZ ?SPORT.*azsport\.net\s*$/i, '').trim() + '\n\nAZ SPORT — azsport.net';
+  const body = String(out.body).replace(/\s*(حرّره صحفيو )?AZ ?SPORT.*azsport\.net\s*$/i, '').trim() + '\n\nحرّره صحفيو AZ SPORT — azsport.net';
   return { title: String(out.title || '').slice(0, 200), summary: String(out.summary || '').slice(0, 400), body: body.slice(0, 12000), left: AI_DAILY_CAP - used - 1 };
 }
 
@@ -953,7 +953,7 @@ async function autopilot(env, ctx, force, limit, opts) {
     const card = { kind: c.kind, comp: m.comp_name_ar || '', home: { id: m.home.id, name: m.home.name_ar || m.home.name, logo: m.home.logo }, away: { id: m.away.id, name: m.away.name_ar || m.away.name, logo: m.away.logo },
       score: c.kind === 'report' ? m.score : null, kickoff: m.kickoff_utc, match: m.id };
     const a = { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.kind === 'report' ? 'تقارير المباريات' : 'معاينات',
-      author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: m.home.id, name: card.home.name }, { kind: 'team', id: m.away.id, name: card.away.name }].concat(m.comp ? [{ kind: 'comp', id: m.comp, name: m.comp_name_ar || '' }] : []),
+      author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: m.home.id, name: card.home.name }, { kind: 'team', id: m.away.id, name: card.away.name }].concat(m.comp ? [{ kind: 'comp', id: m.comp, name: m.comp_name_ar || '' }] : []),
       at: new Date().toISOString(), updated: new Date().toISOString() };
     a.tags = await enrichTags(a.tags, [a.title, a.summary].join(' ')).catch(() => a.tags);
     await KV.put('a:' + id, JSON.stringify(a));
@@ -1007,7 +1007,7 @@ async function pressArticle(env, KV, PN) {
   const team = c.ents.find(e => e.kind === 'team'), player = c.ents.find(e => e.kind === 'player');
   const now = new Date().toISOString(), id = 'n' + s.id;
   const card = { kind: 'press', label: c.cat, source: srcs.map(x => x.name).slice(0, 2).join(' · '), team: team ? { id: team.id, name: team.name } : null, player: player ? { id: player.id, name: player.name } : null };
-  await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.cat, author: 'غرفة أخبار AZ SPORT', auto: true,
+  await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.cat, author: 'صحفيو AZ SPORT', auto: true,
     sources: srcs.map(x => x.url).filter(Boolean), tags: c.ents.map(e => ({ kind: e.kind, id: e.id, name: e.name })), at: now, updated: now });
   return { id };
 }
@@ -1031,7 +1031,7 @@ async function storyArticle(env, KV, PN) {
         if (g.error) return { error: g.error, status: g.status };
         const now = new Date().toISOString(), id = 's' + comp + '-' + f.team + '-' + day;
         await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'story', label: 'أرقام وسلاسل · ' + lname, team: { id: f.team, name: tn } }, imageCredit: '', category: 'أرقام وتحليلات',
-          author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: f.team, name: tn }], at: now, updated: now });
+          author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: f.team, name: tn }], at: now, updated: now });
         return { id };
       }
     }
@@ -1048,7 +1048,7 @@ async function storyArticle(env, KV, PN) {
         if (g.error) return { error: g.error, status: g.status };
         const now = new Date().toISOString(), id = 'r' + comp + '-' + day, top = gl[0];
         await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'story', label: 'سباق الهدافين · ' + lname, team: top.team && top.team.id ? { id: top.team.id, name: tnm(top) } : null, player: { id: top.id, name: nmP(top) } },
-          imageCredit: '', category: 'أرقام وتحليلات', author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [{ kind: 'player', id: top.id, name: nmP(top) }], at: now, updated: now });
+          imageCredit: '', category: 'أرقام وتحليلات', author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [{ kind: 'player', id: top.id, name: nmP(top) }], at: now, updated: now });
         return { id };
       }
     }
@@ -1166,7 +1166,7 @@ async function weekly(env, KV, PN, budget) {
     const g = await generate(env, KV, f.facts, 'digest'); if (g.error) continue;
     const id = 'w' + comp + '-' + wk;
     await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'digest', comp: f.name, label: 'ملخص الأسبوع', lead: f.teams[0] && f.teams[0].id }, imageCredit: '', category: 'ملخص الجولة',
-      author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: f.teams, at: now, updated: now });
+      author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: f.teams, at: now, updated: now });
     out.push(id);
   }
   if (out.length < budget && !(await KV.get('wk:' + wk + ':arabs'))) {
@@ -1177,7 +1177,7 @@ async function weekly(env, KV, PN, budget) {
       if (!g.error) {
         const id = 'arabs-' + wk;
         await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'digest', comp: 'العرب في أوروبا', label: 'النشرة الأسبوعية' }, imageCredit: '', category: 'العرب في أوروبا',
-          author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [], at: now, updated: now });
+          author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [], at: now, updated: now });
         out.push(id);
       }
     }
