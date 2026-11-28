@@ -729,7 +729,8 @@
         (a.image ? '<figure style="margin:0"><img class="cover" src="' + esc(a.image) + '" alt="">' + (a.imageCredit ? '<figcaption class="muted" style="font-size:12px;margin-top:6px">الصورة: ' + esc(a.imageCredit) + '</figcaption>' : '') + '</figure>' : '') +
         '<div class="article-body">' + body + '</div>' + ((a.tags || []).length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><small class="muted" style="width:100%">مرتبط بـ:</small>' + tagChips(a.tags) + '</div>' : '') + AZ.shareBar(a.title, location.href) +
         (a.sources && a.sources.length ? '<div class="muted" style="font-size:13px">المصادر: ' + a.sources.map(function (x) { return /^https?:/.test(x) ? '<a href="' + esc(x) + '" target="_blank" rel="noopener">' + esc(x.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>' : esc(x); }).join('، ') + '</div>' : '') +
-        '<p class="byline">' + esc(a.author || 'فريق تحرير AZ SPORT') + (a.auto ? ' · أُعدّ اعتماداً على البيانات الرسمية للمباراة' : '') + ' — جميع الحقوق محفوظة لـ AZ SPORT</p>' +
+        (a.deskInfo ? '<p class="ed-line"><span>' + (a.deskInfo.person ? 'المحرر المسؤول' : 'القسم المسؤول') + ':</span> <a href="desk.html?d=' + esc(a.deskInfo.id) + '">' + esc(a.deskInfo.name) + '</a>' + (a.deskInfo.person ? ' — <small>' + esc(a.deskInfo.desk) + ' · AZ SPORT</small>' : '') + '</p>' :
+        '<p class="byline">' + esc(a.author || 'فريق تحرير AZ SPORT') + (a.auto ? ' · أُعدّ اعتماداً على البيانات الرسمية للمباراة' : '') + ' — جميع الحقوق محفوظة لـ AZ SPORT</p>') +
         '<div id="moreNews"></div>';
       news('moreNews', 6);
     }).catch(function () { main.innerHTML = note('هذا الخبر غير متاح.') + '<a class="btn" href="news.html">كل الأخبار</a>'; });
@@ -786,7 +787,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281518').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281534').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));

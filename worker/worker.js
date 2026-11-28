@@ -81,6 +81,7 @@ export default {
     if (url.pathname === '/sitemap.xml') return sitemap(env);
     if (url.pathname === '/reports' || url.pathname === '/report') return reportsPublic(url, env);
     if (url.pathname.startsWith('/enc/')) return encApi(url, env);
+    if ((url.pathname === '/desks' || url.pathname === '/desk') && env.ARTICLES) return desksPublic(url, env);
     if (url.pathname === '/contact' && request.method === 'POST') return contactForm(request, env);
 
     if (url.pathname === '/health') {
@@ -812,7 +813,9 @@ async function newsroom(request, url, env, ctx) {
   }
   if (request.method === 'GET' && url.pathname === '/article') {
     const a = await KV.get('a:' + (url.searchParams.get('id') || ''));
-    return a ? json(JSON.parse(a), 200, 60) : json({ error: 'غير موجود' }, 404);
+    if (!a) return json({ error: 'غير موجود' }, 404);
+    const o = JSON.parse(a); if (o.desk) o.deskInfo = deskInfo(await desksCfg(KV), o.desk);
+    return json(o, 200, 60);
   }
   if (request.method === 'GET' && url.pathname === '/autopilot-status') {
     const day = new Date().toISOString().slice(0, 10);
@@ -847,6 +850,24 @@ async function newsroom(request, url, env, ctx) {
   if (!env.ADMIN_PASSWORD || request.headers.get('X-Admin') !== env.ADMIN_PASSWORD) return json({ error: 'غير مصرّح' }, 401);
   if (request.method === 'POST' && url.pathname.startsWith('/admin/rp/')) return reportsAdmin(request, url, env, ctx);
   if (request.method === 'POST' && url.pathname.startsWith('/admin/enc/')) return encAdmin(request, url, env);
+  if (request.method === 'POST' && url.pathname === '/admin/desks') {
+    const b = await request.json().catch(() => ({})), o = JSON.parse((await KV.get('desks:cfg')) || '{}');
+    if (b.save && typeof b.save === 'object') for (const d of DESKS_DEF) { const v = b.save[d.id]; if (!v) continue; o[d.id] = { name: String(v.name || d.name).replace(/<[^>]*>/g, '').slice(0, 60), title: String(v.title || d.title).replace(/<[^>]*>/g, '').slice(0, 60), scope: String(v.scope || d.scope).replace(/<[^>]*>/g, '').slice(0, 200), active: v.active !== false }; }
+    if (b.save) await KV.put('desks:cfg', JSON.stringify(o));
+    return json({ desks: await desksCfg(KV) });
+  }
+  if (request.method === 'POST' && url.pathname === '/admin/desk-set') {
+    const b = await request.json().catch(() => ({}));
+    if (!DESKS_DEF.some(d => d.id === b.desk)) return json({ error: 'قسم غير معروف' }, 400);
+    if (b.type === 'report') {
+      const r = JSON.parse((await KV.get('rp:' + String(b.id || ''))) || 'null'); if (!r) return json({ error: 'غير موجود' }, 404);
+      r.desk = b.desk; r.history = (r.history || []).concat([{ at: new Date().toISOString(), what: 'تغيير القسم المسؤول' }]); r.manual = true; await rpSave(KV, r); return json({ ok: true });
+    }
+    const a = JSON.parse((await KV.get('a:' + String(b.id || ''))) || 'null'); if (!a) return json({ error: 'غير موجود' }, 404);
+    a.desk = b.desk; await KV.put('a:' + a.id, JSON.stringify(a));
+    const idx = JSON.parse((await KV.get('index')) || '[]'); const it = idx.find(x => x.id === a.id); if (it) { it.desk = b.desk; await KV.put('index', JSON.stringify(idx)); }
+    return json({ ok: true });
+  }
   if (request.method === 'POST' && url.pathname === '/admin/check') return json({ ok: true, ai: !!env.AI });
   if (request.method === 'POST' && url.pathname === '/admin/ai') return aiWrite(request, env, KV);
   if (request.method === 'POST' && url.pathname === '/admin/autopilot') return json(await runAutopilot(env, null, true));
@@ -1360,11 +1381,13 @@ async function enrichTags(tags, text, heads, env) {
   return out.slice(0, 20);
 }
 async function saveArticle(KV, a, env) {
+  const isNew = !(await KV.get('a:' + a.id));
   a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' '), a.heads, { ARTICLES: KV }).catch(() => a.tags);
   delete a.heads;
+  if (!a.desk && isNew) a.desk = assignDesk(a);
   await KV.put('a:' + a.id, JSON.stringify(a));
   const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== a.id);
-  list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags });
+  list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags, desk: a.desk || null });
   await KV.put('index', JSON.stringify(list.slice(0, 500)));
   if (env && a.auto) await editorReview(env, KV, a).catch(() => null);
 }
@@ -1887,6 +1910,55 @@ function cors(res) {
   return r;
 }
 
+
+/* =====================================================================
+   الأقسام التحريرية: توزيع تلقائي حسب نوع المحتوى (لا حسب الأداة)، ومحرر مسؤول يراجع بعد النشر
+   ===================================================================== */
+const DESKS_DEF = [
+  { id: 'intl', name: 'محمد العمري', title: 'محرر الأخبار الدولية', desk: 'الأخبار الدولية', scope: 'أخبار الأندية الأوروبية والعالمية والتصريحات', person: true, active: true },
+  { id: 'analysis', name: 'إسماعيل خطار', title: 'محرر التحليل والإحصائيات', desk: 'التحليل والإحصائيات', scope: 'التحليل الفني والإحصائيات وأداء اللاعبين', person: true, active: true },
+  { id: 'arab', name: 'أحمد النجار', title: 'محرر الكرة العربية', desk: 'الكرة العربية', scope: 'أخبار الأندية والبطولات العربية', person: true, active: true },
+  { id: 'national', name: 'سامر الحسن', title: 'محرر المنتخبات', desk: 'المنتخبات', scope: 'المنتخبات الوطنية والتصفيات والبطولات الدولية', person: true, active: true },
+  { id: 'transfers', name: 'قسم سوق الانتقالات', title: 'قسم تحريري', desk: 'سوق الانتقالات', scope: 'الانتقالات والصفقات والشائعات', person: false, active: true },
+  { id: 'reports', name: 'فريق تقارير AZ SPORT', title: 'فريق التقارير', desk: 'التقارير', scope: 'التقارير الخاصة والمعاينات والمراجعات', person: false, active: true },
+  { id: 'newsroom', name: 'غرفة أخبار AZ SPORT', title: 'القسم المركزي', desk: 'غرفة الأخبار', scope: 'الأخبار العاجلة والتحديثات المهمة', person: false, active: true },
+  { id: 'encyclopedia', name: 'قسم موسوعة AZ SPORT', title: 'القسم التاريخي', desk: 'الموسوعة', scope: 'تاريخ البطولات والأندية واللاعبين والإنجازات', person: false, active: true }
+];
+const ARAB_COMPS = new Set([536, 519, 538, 535, 530, 544, 516, 10721, 529, 524]);
+async function desksCfg(KV) {
+  const o = KV ? JSON.parse((await KV.get('desks:cfg')) || '{}') : {};
+  return DESKS_DEF.map(d => ({ ...d, ...(o[d.id] || {}), id: d.id }));
+}
+function deskInfo(D, id) { const d = D.find(x => x.id === id) || D.find(x => x.id === 'newsroom'); return d && { id: d.id, name: d.name, title: d.title, desk: d.desk, person: d.person }; }
+// قاعدة التوزيع: نوع المحتوى ← القسم
+function assignDesk(a) {
+  const cat = a.category || '', tags = a.tags || [], comp = (a.card && a.card.comp) || '';
+  if (a.kind === 'encyclopedia') return 'encyclopedia';
+  if (a.kind === 'report') return a.reportKind === 'player' ? 'analysis' : 'reports';
+  if (/انتقالات/.test(cat)) return 'transfers';
+  if (/أرقام وتحليلات|ملخص الجولة|تحليل/.test(cat)) return 'analysis';
+  if (/تقارير المباريات|معاينات/.test(cat)) return 'reports';
+  const hasClub = tags.some(t => t.kind === 'team'), hasNat = tags.some(t => t.kind === 'national');
+  if (/منتخبات/.test(cat) || (hasNat && !hasClub)) return 'national';
+  if (/العرب|الكرة العربية/.test(cat) || AR_LEAGUES.test(comp) || tags.some(t => t.kind === 'comp' && ARAB_COMPS.has(+t.id))) return 'arab';
+  if (/رسمي|عاجل/.test(cat)) return 'newsroom';
+  return 'intl';
+}
+async function desksPublic(url, env) {
+  const KV = env.ARTICLES, D = await desksCfg(KV);
+  const news = JSON.parse((await KV.get('index')) || '[]'), reps = JSON.parse((await KV.get('rp:index')) || '[]').filter(r => r.status === 'published');
+  const items = news.filter(a => a.desk).map(a => ({ type: 'news', desk: a.desk, title: a.title, url: 'news.html?az=' + encodeURIComponent(a.id), at: a.at, category: a.category }))
+    .concat(reps.filter(r => r.desk).map(r => ({ type: 'report', desk: r.desk, title: r.title, url: '/reports/' + encodeURIComponent(r.slug), at: r.at, category: r.kind === 'player' ? 'تقرير لاعب' : 'تقرير مباراة' })))
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const d = url.searchParams.get('d');
+  if (url.pathname === '/desk') {
+    const info = D.find(x => x.id === d); if (!info) return json({ error: 'غير موجود' }, 404);
+    const L = items.filter(x => x.desk === d);
+    return json({ desk: info, total: L.length, items: L.slice(0, 100) }, 200, 120);
+  }
+  return json({ desks: D.filter(x => x.active).map(x => { const L = items.filter(i => i.desk === x.id); return { ...x, count: L.length, latest: L.slice(0, 3) }; }) }, 200, 120);
+}
+
 /* =====================================================================
    تقارير AZ SPORT — تقارير المباريات واللاعبين (الكتابة عبر Gemini من الخادم فقط،
    والحقائق من مزود البيانات). التخزين: KV بمفاتيح rp:
@@ -2047,6 +2119,7 @@ function rpVerify(r) {
   return { ok: !issues.length, issues, at: new Date().toISOString() };
 }
 async function rpSave(KV, r) {
+  if (!r.desk) r.desk = assignDesk({ kind: 'report', reportKind: r.kind });
   r.verify = rpVerify(r);
   if (!r.verify.ok && r.status === 'published' && !r.manual) r.status = 'draft';
   await KV.put('rp:' + r.slug, JSON.stringify(r));
@@ -2054,7 +2127,7 @@ async function rpSave(KV, r) {
   idx.unshift({ slug: r.slug, kind: r.kind, phase: r.phase, title: r.title, summary: r.summary, image: r.image, status: r.status, at: r.at, updated: r.updated, matchId: r.data && r.data.matchId || null,
     playerId: r.data && r.data.player && r.data.player.id || null, players: r.players || [], teams: r.teams || [], comp: r.data && r.data.comp || null, compName: r.data && (r.data.compName || (r.data.match && r.data.match.comp)) || '',
     tn: r.kind === 'match' ? [{ id: r.data.home.id, name: r.data.home.name }, { id: r.data.away.id, name: r.data.away.name }] : r.data && r.data.player ? [{ id: r.data.player.team, name: r.data.player.teamName }] : [],
-    pn: r.kind === 'player' && r.data.player ? { id: r.data.player.id, name: r.data.player.name } : null, kickoff: r.data && r.data.kickoff || null, importance: r.importance || 0, verifyOk: r.verify.ok });
+    pn: r.kind === 'player' && r.data.player ? { id: r.data.player.id, name: r.data.player.name } : null, kickoff: r.data && r.data.kickoff || null, importance: r.importance || 0, verifyOk: r.verify.ok, desk: r.desk });
   idx.sort((a, b) => String(b.at).localeCompare(String(a.at)));
   await KV.put('rp:index', JSON.stringify(idx.slice(0, 600)));
   if (r.kind === 'match' && r.data && r.data.matchId) await KV.put('rp:m:' + r.data.matchId, r.slug);
@@ -2296,7 +2369,7 @@ async function reportsPublic(url, env) {
     const s = (url.searchParams.get('slug') || '').slice(0, 120);
     const r = JSON.parse((await KV.get('rp:' + s)) || 'null');
     if (!r || r.status !== 'published') return json({ error: 'غير موجود' }, 404);
-    delete r.model; delete r.manual;
+    delete r.model; delete r.manual; r.deskInfo = deskInfo(await desksCfg(KV), r.desk);
     const idx = (await rpIndex(KV)).filter(x => x.status === 'published' && x.slug !== r.slug);
     r.related = idx.filter(x => x.teams.some(t => r.teams.includes(t)) || (x.comp && x.comp === (r.data && r.data.comp))).slice(0, 4).map(x => ({ slug: x.slug, title: x.title, image: x.image, kind: x.kind, at: x.at }));
     return json(r, 200, 60);
@@ -2394,7 +2467,7 @@ async function reportSSR(request, env, url) {
   if (!r || r.status !== 'published') return new Response(await page.text(), { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
   const canon = 'https://azsport.net/reports/' + r.slug, img = r.image || 'https://azsport.net/assets/img/og.jpg', title = (r.seoTitle || r.title) + ' — تقارير AZ SPORT', desc = r.metaDesc || r.summary || r.title;
   const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: r.title, description: desc, image: [img], datePublished: r.at, dateModified: r.updated, mainEntityOfPage: canon, inLanguage: 'ar',
-    author: { '@type': 'Organization', name: 'صحفيو AZ SPORT', url: 'https://azsport.net' }, publisher: { '@type': 'Organization', name: 'AZ SPORT', logo: { '@type': 'ImageObject', url: 'https://azsport.net/assets/img/logo-wide.png' } } };
+    author: { '@type': 'Organization', name: 'AZ SPORT', url: 'https://azsport.net' }, publisher: { '@type': 'Organization', name: 'AZ SPORT', logo: { '@type': 'ImageObject', url: 'https://azsport.net/assets/img/logo-wide.png' } } };
   if (r.kind === 'match') ld.about = { '@type': 'SportsEvent', name: r.data.home.name + ' × ' + r.data.away.name, startDate: r.data.kickoff, location: r.data.venue ? { '@type': 'Place', name: r.data.venue } : undefined, homeTeam: { '@type': 'SportsTeam', name: r.data.home.name }, awayTeam: { '@type': 'SportsTeam', name: r.data.away.name } };
   const secs = [].concat((r.final && r.final.sections) || [], r.sections || []);
   const body = '<article class="rp-ssr"><h1>' + hx(r.title) + '</h1><p class="lede">' + hx(r.summary) + '</p>' + secs.map(s => '<h2>' + hx(s.h) + '</h2>' + (s.list ? '<ul>' + s.list.map(x => '<li>' + hx(x) + '</li>').join('') + '</ul>' : s.body ? s.body.split(/\n{2,}/).map(t => '<p>' + hx(t) + '</p>').join('') : '')).join('') + '</article>';

@@ -16,7 +16,7 @@
 
   var AI_ON = false;
   function showEditor(r) {
-    $('login').hidden = true; $('editor').hidden = false; loadList(); loadMatches(); if (window.AZRP) AZRP.init(PW); if (window.AZEncAdmin) AZEncAdmin.init(PW);
+    $('login').hidden = true; $('editor').hidden = false; loadList(); loadMatches(); if (window.AZRP) AZRP.init(PW); if (window.AZEncAdmin) AZEncAdmin.init(PW); if (window.AZDeskAdmin) { AZDeskAdmin.init(PW); document.addEventListener('az-desks', loadList, { once: true }); }
     AI_ON = !!(r && r.ai);
     $('aiState').textContent = AI_ON ? '· مفعّل (مجاني، حتى 30 خبراً يومياً)' : '· غير مفعّل بعد: يجلب الوقائع فقط';
     $('aiBtn').disabled = !AI_ON;
@@ -62,7 +62,7 @@
     fetch(API + '/articles').then(function (r) { return r.json(); }).then(function (d) {
       $('list').innerHTML = (d.articles || []).map(function (a) {
         return '<div class="lrow"><span style="flex:1"><a href="news.html?az=' + encodeURIComponent(a.id) + '" target="_blank">' + esc(a.title) + '</a> <small class="muted">' + esc(a.category) + ' · ' + new Date(a.at).toLocaleString('ar') + '</small></span>' +
-          '<button class="btn ghost" type="button" data-edit="' + esc(a.id) + '" style="height:34px">تعديل</button><button class="btn ghost" type="button" data-del="' + esc(a.id) + '" style="height:34px;color:var(--bad)">حذف</button></div>';
+          (window.AZDeskAdmin ? AZDeskAdmin.select('article', a.id, a.desk) : '') + '<button class="btn ghost" type="button" data-edit="' + esc(a.id) + '" style="height:34px">تعديل</button><button class="btn ghost" type="button" data-del="' + esc(a.id) + '" style="height:34px;color:var(--bad)">حذف</button></div>';
       }).join('') || '<p class="muted">لا أخبار منشورة بعد.</p>';
     });
   }

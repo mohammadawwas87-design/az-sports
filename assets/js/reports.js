@@ -27,7 +27,7 @@
     var ph = phase(x);
     return '<a class="rp-card' + (big ? ' big' : '') + '" href="' + url(x.slug) + '"><div class="rp-media">' + pic(x.image, '') + '<span class="rp-badge b-' + ph[1] + '">' + ph[0] + '</span></div>' +
       '<div class="rp-body"><small class="rp-comp">' + esc(x.compName || (x.kind === 'player' ? 'تقرير لاعب' : '')) + '</small><h3>' + esc(x.title) + '</h3>' +
-      (big && x.summary ? '<p class="muted">' + esc(x.summary) + '</p>' : '') + '<small class="muted rp-meta">صحفيو AZ SPORT · ' + esc(ago(x.updated || x.at)) + '</small></div></a>';
+      (big && x.summary ? '<p class="muted">' + esc(x.summary) + '</p>' : '') + '<small class="muted rp-meta">AZ SPORT · ' + esc(ago(x.updated || x.at)) + '</small></div></a>';
   }
   function empty(t) { return '<p class="muted rp-empty">' + esc(t) + '</p>'; }
 
@@ -124,12 +124,12 @@
       if (r.kind === 'match') { links.push(teamLink(r.data.home), teamLink(r.data.away), '<a href="competition.html?tifo=' + esc(r.data.comp) + '">' + esc(r.data.compName) + '</a>', '<a href="match.html?id=tf' + esc(r.data.matchId) + '">صفحة المباراة</a>'); }
       else if (r.data.player) { links.push('<a href="player.html?id=' + esc(r.data.player.id) + '">صفحة ' + esc(r.data.player.name) + '</a>'); if (r.data.player.team) links.push('<a href="team.html?tid=' + esc(r.data.player.team) + '">' + esc(r.data.player.teamName) + '</a>'); }
       box.innerHTML = '<article class="rp-art"><div class="rp-hero">' + pic(r.image, r.title, 'rp-hero-img') + '<div class="rp-hero-in"><span class="rp-badge b-' + ph[1] + '">' + ph[0] + '</span><h1>' + esc(r.title) + '</h1>' +
-'<small class="rp-by">صحفيو AZ SPORT · نُشر ' + esc(dt(r.at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + (r.updated && r.updated !== r.at ? ' · آخر تحديث ' + esc(ago(r.updated)) : '') + '</small></div></div>' +
+'<small class="rp-by">' + (r.deskInfo ? (r.deskInfo.person ? 'المحرر المسؤول: ' : '') + '<a href="/desk.html?d=' + esc(r.deskInfo.id) + '" style="color:inherit;text-decoration:underline">' + esc(r.deskInfo.name) + '</a>' + (r.deskInfo.person ? ' — ' + esc(r.deskInfo.desk) : '') : 'صحفيو AZ SPORT') + ' · نُشر ' + esc(dt(r.at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + (r.updated && r.updated !== r.at ? ' · آخر تحديث ' + esc(ago(r.updated)) : '') + '</small></div></div>' +
         (r.imageCredit ? '<small class="muted rp-credit">الصورة: ' + esc(r.imageCredit) + '</small>' : '') +
         (r.summary ? '<p class="rp-lede">' + esc(r.summary) + '</p>' : '') +
         (r.kind === 'match' ? '<div class="box rp-live" id="rpLive">' + liveBox(r, null) + '</div>' : '') +
         '<div class="rp-content">' + secs.map(function (s) { return s.key === 'pre' ? '<div class="rp-divider"><span>تقرير ما قبل المباراة</span></div>' : section(s, r); }).join('') +
-        '<p class="sign">حرّره صحفيو AZ SPORT</p>' +
+        (r.deskInfo ? '<p class="ed-line"><span>' + (r.deskInfo.person ? 'المحرر المسؤول' : 'القسم المسؤول') + ':</span> <a href="/desk.html?d=' + esc(r.deskInfo.id) + '">' + esc(r.deskInfo.name) + '</a>' + (r.deskInfo.person ? ' — <small>' + esc(r.deskInfo.desk) + ' · AZ SPORT</small>' : '') + '</p>' : '<p class="sign">حرّره صحفيو AZ SPORT</p>') +
         '<section class="rp-sec rp-src"><h2>المصادر</h2><ul class="rp-list">' + (r.sources || []).map(function (s) { return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener nofollow">' + esc(s.title || s.url) + '</a></li>'; }).join('') + '</ul><small class="muted">آخر تحقق من البيانات: ' + esc(dt(r.checkedAt || r.updated, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + ' · التوقعات والتحليل رأي تحريري وليست معلومات مؤكدة.</small></section>' +
         (links.length ? '<div class="rp-links">' + links.join('') + '</div>' : '') + '<div style="display:flex;justify-content:center;margin-top:14px">' + (window.AZ && AZ.shareBar ? AZ.shareBar(r.title, location.href) : '') + '</div></div></article>' +
         ((r.related || []).length ? '<section style="margin-top:22px"><div class="sec-h"><h2>تقارير مشابهة</h2><a href="reports">كل التقارير</a></div><div class="rp-grid">' + r.related.map(function (x) { return card(x); }).join('') + '</div></section>' : '');

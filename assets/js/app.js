@@ -55,8 +55,7 @@
     // شريط البطولات السريع (كرة القدم فقط)
     var quick = [['competition.html?tifo=47', 'الإنجليزي'], ['competition.html?tifo=87', 'الإسباني'], ['competition.html?tifo=55', 'الإيطالي'], ['competition.html?tifo=54', 'الألماني'],
       ['competition.html?tifo=53', 'الفرنسي'], ['competition.html?tifo=42', 'أبطال أوروبا'], ['competition.html?tifo=536', 'دوري روشن'], ['competition.html?tifo=519', 'المصري'],
-      ['competition.html?tifo=538', 'الإماراتي'], ['competition.html?tifo=535', 'القطري'], ['competition.html?tifo=530', 'المغربي'], ['competitions.html', 'كل البطولات'],
-      ['videos.html', 'الفيديو'], ['arabs.html', 'العرب في الملاعب'], ['transfers.html', 'الانتقالات'], ['players.html', 'الهدافون']];
+      ['competition.html?tifo=538', 'الإماراتي'], ['competition.html?tifo=535', 'القطري'], ['competition.html?tifo=530', 'المغربي'], ['competition.html?tifo=73', 'الدوري الأوروبي'], ['competitions.html', 'كل البطولات']];
     return '<header class="hdr"><div class="wrap hdr-top">' +
       '<a class="logo" href="index.html" aria-label="AZ SPORT — كرة القدم بكل تفاصيلها، لحظة بلحظة"><img src="assets/img/logo-head.png" srcset="assets/img/logo-head.png 1x, assets/img/logo-head@2x.png 2x" alt="AZ SPORT" width="150" height="48" class="logo-new"><small class="slogan">كرة القدم بكل تفاصيلها، لحظة بلحظة.</small></a>' +
       '<nav class="nav" aria-label="التنقل الرئيسي">' + nav + '</nav>' +

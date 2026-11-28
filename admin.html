@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://images.fotmob.com">
 <link rel="dns-prefetch" href="https://upload.wikimedia.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202611281518">
+<link rel="stylesheet" href="assets/css/style.css?v=202611281534">
 </head>
 <body>
 <main class="wrap">
@@ -29,6 +29,12 @@
     </form>
   </section>
   <div id="editor" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="box" id="deskAdmin" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="font-size:24px;flex:1">الأقسام التحريرية</h1><a class="btn ghost" href="newsroom.html" target="_blank">غرفة التحرير</a></div>
+      <p class="muted" style="margin:0">كل خبر أو تقرير جديد يُسند تلقائياً للقسم المناسب حسب نوعه. يمكنك تعديل الاسم والمسمى والتخصص، أو تغيير القسم المسؤول عن أي مادة من قائمتها أدناه. استبدال الاسم لا يكسر الأرشيف أو الروابط.</p>
+      <div id="deskEdit" class="rpa-list"><p class="muted">جارٍ التحميل…</p></div>
+      <div style="display:flex;gap:8px;align-items:center"><button class="btn" type="button" id="deskSave">حفظ الأقسام</button><small id="deskMsg" class="muted" aria-live="polite"></small></div>
+    </section>
     <section class="box" id="encAdmin" style="padding:20px;display:flex;flex-direction:column;gap:14px">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="font-size:24px;flex:1">إدارة موسوعة AZ SPORT</h1><a class="btn ghost" href="encyclopedia" target="_blank">فتح الموسوعة</a></div>
       <div class="rpa-stats" id="encStats"><p class="muted">جارٍ التحميل…</p></div>
@@ -91,8 +97,8 @@
     <section class="box"><h2 style="font-size:18px;margin-bottom:10px">الأخبار المنشورة</h2><div id="list"></div></section>
   </div>
 </main>
-<script src="assets/js/config.js?v=202611281518"></script><script src="assets/js/app.js?v=202611281518"></script><script src="assets/js/search.js?v=202611281518"></script><script src="assets/js/live.js?v=202611281518"></script><script src="assets/js/pages.js?v=202611281518"></script>
-<script src="assets/js/admin-enc.js?v=202611281518"></script><script src="assets/js/admin-reports.js?v=202611281518"></script><script src="assets/js/admin.js?v=202611281518"></script>
+<script src="assets/js/config.js?v=202611281534"></script><script src="assets/js/app.js?v=202611281534"></script><script src="assets/js/search.js?v=202611281534"></script><script src="assets/js/live.js?v=202611281534"></script><script src="assets/js/pages.js?v=202611281534"></script>
+<script src="assets/js/admin-desks.js?v=202611281534"></script><script src="assets/js/admin-enc.js?v=202611281534"></script><script src="assets/js/admin-reports.js?v=202611281534"></script><script src="assets/js/admin.js?v=202611281534"></script>
 <script>AZ.mount('news');</script>
 </body>
 </html>

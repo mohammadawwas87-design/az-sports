@@ -760,3 +760,7 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .contact-form{display:flex;flex-direction:column;gap:12px;margin-top:10px}.contact-form label{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .contact-form .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
 @media (max-width:560px){.info{padding:18px}.info h1{font-size:23px}}
+.ed-line{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-inline-start:3px solid var(--gold);border-radius:10px;background:var(--card);font-size:14.5px;margin:6px 0}
+.ed-line span{color:var(--tx2)}.ed-line a{font-weight:700;color:var(--tx)}.ed-line a:hover{color:var(--gold)}.ed-line small{color:var(--tx2)}
+.desk-live{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line2);font-size:13px}.desk-live b{color:var(--gold)}.desk-live ul{margin:6px 0 0;padding-inline-start:18px;line-height:1.8}
+.desk-arch{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}.desk-arch li{display:flex;flex-direction:column;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:10px}.desk-arch a{font-weight:600;line-height:1.7}

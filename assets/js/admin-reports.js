@@ -37,7 +37,7 @@
     $('rpaList').innerHTML = L.length ? L.map(function (x) {
       var st = ST[x.status] || [x.status, 'mut'];
       return '<div class="rpa-row"><div style="flex:1;min-width:0"><b>' + esc(x.title) + '</b><small class="muted" style="display:block">' + (x.kind === 'match' ? (x.phase === 'final' ? 'تقرير نهائي' : 'تقرير مباراة') : 'تقرير لاعب') + ' · ' + esc(x.compName || '') + ' · ' + esc(when(x.updated || x.at)) + (x.verifyOk === false ? ' · <span style="color:var(--bad)">فشل التحقق</span>' : '') + '</small></div>' +
-        '<span class="rpa-st s-' + st[1] + '">' + st[0] + '</span><div class="rpa-act">' +
+        '<span class="rpa-st s-' + st[1] + '">' + st[0] + '</span>' + (window.AZDeskAdmin ? AZDeskAdmin.select('report', x.slug, x.desk) : '') + '<div class="rpa-act">' +
         (x.status === 'published' ? '<a class="btn ghost sm" href="reports/' + encodeURIComponent(x.slug) + '" target="_blank">معاينة</a>' : '') +
         '<button class="btn ghost sm" data-a="edit" data-s="' + esc(x.slug) + '">تعديل</button>' +
         (x.status === 'published' ? '<button class="btn ghost sm" data-a="draft" data-s="' + esc(x.slug) + '">إلغاء النشر</button>' : '<button class="btn sm" data-a="published" data-s="' + esc(x.slug) + '">نشر</button>') +
@@ -64,7 +64,7 @@
     }).catch(function (x) { msg(x.message, false); });
   }
   function init(pw) {
-    PW = pw; if (!$('rpAdmin')) return; load();
+    PW = pw; if (!$('rpAdmin')) return; load(); document.addEventListener('az-desks', function () { if (D) draw(); }, { once: true });
     $('rpaTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-t]'); if (b) { TAB = b.dataset.t; tabs(); draw(); } });
     $('rpaList').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-a]'); if (!b) return; var a = b.dataset.a, s = b.dataset.s;
