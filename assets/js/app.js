@@ -24,7 +24,7 @@
   };
   var uid = 0;
   function badge(name, size) {
-    var t = TEAMS[name] || ['#2A3A4A', '#16C6B0', '#FFFFFF', (name || '?').replace(/^ال/, '').charAt(0)];
+    var t = TEAMS[name] || ['#4A0C1F', '#E0B04F', '#FFFFFF', (name || '?').replace(/^ال/, '').charAt(0)];
     var id = 'b' + (++uid), s = size || 32, sh = 'M32 3 57 11v19c0 15-11 25-25 31C18 55 7 45 7 30V11z';
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 64 64" role="img" aria-label="شارة ' + name + '" style="flex:none">' +
       '<defs><clipPath id="' + id + '"><path d="' + sh + '"/></clipPath></defs>' +
@@ -34,10 +34,10 @@
       '<text x="32" y="40" text-anchor="middle" font-family="Cairo, sans-serif" font-weight="800" font-size="20" fill="' + t[2] + '">' + t[3] + '</text></svg>';
   }
 
-  var LOGO = '<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="azg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16C6B0"/><stop offset="1" stop-color="#35A7FF"/></linearGradient></defs>' +
+  var LOGO = '<svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="azg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2C460"/><stop offset="1" stop-color="#C9962E"/></linearGradient></defs>' +
     '<path d="M2 18h5M1 24h6M2 30h5" stroke="url(#azg)" stroke-width="2.5" stroke-linecap="round" fill="none"/><circle cx="29" cy="24" r="17" fill="url(#azg)"/>' +
     '<path d="M18 12.5a14 14 0 0 1 11-4.5" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round" fill="none"/>' +
-    '<path d="M21 15.5h16L22 32.5h16" stroke="var(--bg2)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+    '<path d="M21 15.5h16L22 32.5h16" stroke="#4A0C1F" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
 
   var ICON = {
     search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',

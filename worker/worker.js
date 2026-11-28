@@ -119,6 +119,20 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 900);
     }
 
+    if (url.pathname === '/pinfo') {
+      const name = (url.searchParams.get('name') || '').trim().slice(0, 60);
+      if (!name) return json({ error: 'الاسم مطلوب' }, 400);
+      const d = await cached('pi', encodeURIComponent(name.toLowerCase()), 2592000, () => fetchPlayerInfo(name), ctx);
+      return d.error ? json(d, 404) : json(d, 200, 86400);
+    }
+
+    if (url.pathname === '/afteam') {
+      const name = (url.searchParams.get('name') || '').trim().slice(0, 60);
+      if (!name) return json({ error: 'الاسم مطلوب' }, 400);
+      if (!env.API_FOOTBALL_KEY) return json({ error: 'مفتاح API-Football غير مضاف' }, 500);
+      return afTeam(name, env, ctx);
+    }
+
     if (url.pathname === '/names') {
       const d = await cached('nm', 'all', 86400, fetchNames, ctx);
       return d.error ? json(d, 502) : json(d, 200, 43200);
@@ -197,15 +211,35 @@ async function tifoMatch(id, ctx) {
 }
 
 /* ---------- تيفو: النادي ---------- */
+const LEAGUES = [47, 87, 55, 54, 53, 536, 519, 538, 535, 530, 544, 516, 57, 61, 268, 112, 130, 524, 529, 10721];
+// للأندية التي ليس لها ملف عند تيفو (مثل ريال مدريد): نبني الملف من ملفات الدوري والبطولات
+async function tifoTeamFromComps(id) {
+  const all = await tifo('teams.json');
+  const t = (all.teams || {})[id];
+  if (!t) throw new Error('تيفو 404');
+  const comps = t.comps || [], league = comps.find(c => LEAGUES.includes(c)) || comps[0];
+  const [pl, ...fxs] = await Promise.all([league ? tifo(`comp/${league}/players.json`).catch(() => null) : null, ...comps.slice(0, 4).map(c => tifo(`comp/${c}/fixtures.json`).catch(() => null))]);
+  const players = pl && pl.players ? Object.entries(pl.players).filter(([, p]) => p.team == id).map(([pid, p]) => ({
+    id: +pid, name: p.name, minutes: p.minutes, goals: p.stats?.goals?.value || 0, assists: p.stats?.goal_assist?.value || 0, rating: p.stats?.rating?.value || null
+  })).sort((a, b) => b.minutes - a.minutes) : [];
+  const fx = fxs.flatMap(f => (f && f.matches) || []).filter(m => m.home?.id == id || m.away?.id == id)
+    .filter((m, i, a) => a.findIndex(x => x.id === m.id) === i).sort((a, b) => a.kickoff_utc.localeCompare(b.kickoff_utc));
+  return { id: +id, name: t.name, name_ar: t.name_ar, logo: t.logo, country: t.country?.iso2, primary_comp: league, venue: null, coach: null,
+    squad: players.length ? [{ group: 'players', players }] : [], fixtures: fx, transfers: null, partial: true };
+}
+
 async function fetchTifoTeam(id) {
-  const t = await tifo('team/' + id + '.json');
+  let t;
+  try { t = await tifo('team/' + id + '.json'); }
+  catch (e) { if (!/404/.test(e.message)) throw e; t = await tifoTeamFromComps(id); }
   const now = Date.now(), fx = t.fixtures || [];
   const past = fx.filter(f => new Date(f.kickoff_utc) < now && f.score).slice(-8).reverse();
   const next = fx.filter(f => new Date(f.kickoff_utc) >= now).slice(0, 6);
   const slim = f => ({ id: f.id, comp: f.comp, stage: f.stage, kickoff: f.kickoff_utc, status: f.status, score: f.score, home: f.home, away: f.away });
   return {
     id: t.id, name: t.name, name_ar: t.name_ar, logo: t.logo, country: t.country, primary_comp: t.primary_comp, venue: t.venue, coach: t.coach,
-    squad: (t.squad || []).map(g => ({ group: g.group, players: (g.players || []).map(p => ({ id: p.id, name: p.name, number: p.number, position: p.position, country: p.country, age: p.age, value: p.market_value_eur, goals: p.goals, assists: p.assists, injury: p.injury })) })),
+    squad: (t.squad || []).map(g => ({ group: g.group, players: (g.players || []).map(p => ({ id: p.id, name: p.name, number: p.number, position: p.position, country: p.country, age: p.age, value: p.market_value_eur, goals: p.goals, assists: p.assists, injury: p.injury, minutes: p.minutes, rating: p.rating })) })),
+    partial: !!t.partial,
     past: past.map(slim), next: next.map(slim),
     transfers: t.transfers ? { in: (t.transfers.in || []).slice(0, 12), out: (t.transfers.out || []).slice(0, 12) } : null,
     credit: 'tifo.elyoxe.com'
@@ -270,6 +304,48 @@ async function fetchTransfers() {
     .map(r => ({ pid: r.pid, name: r.name, from: r.from ? { id: r.from[0], name_ar: r.from[1] } : null, to: r.to ? { id: r.to[0], name_ar: r.to[1] } : null,
       stage: STAGE_AR[r.stage] || 'إشاعة', prob: r.prob, fee: r.fee, done: r.out === 'done', last: r.last, story: (r.stories || []).find(x => x[1] && /[\u0600-\u06FF]/.test(x[1])) || null }));
   return { since: all.since, moves, rumours, credit: 'tifo.elyoxe.com' };
+}
+
+/* ---------- معلومات اللاعب الأساسية (TheSportsDB) — بدون صور ---------- */
+async function fetchPlayerInfo(name) {
+  const r = await fetch(`${TSDB_BASE}/searchplayers.php?p=${encodeURIComponent(name)}`);
+  if (!r.ok) return { error: 'TheSportsDB ' + r.status };
+  const d = await r.json();
+  const p = (d.player || []).find(x => x.strSport === 'Soccer') || null;
+  if (!p) return { error: 'غير موجود' };
+  return { name: p.strPlayer, nationality: p.strNationality, born: p.dateBorn, birthplace: p.strBirthLocation, height: p.strHeight, weight: p.strWeight,
+    position: p.strPosition, team: p.strTeam, number: p.strNumber, foot: p.strSide, description: p.strDescriptionAR || null };
+}
+
+/* ---------- ملف النادي للأندية غير المغطاة عند تيفو (API-Football، محفوظ طويلاً) ---------- */
+async function afTeam(name, env, ctx) {
+  const cache = caches.default, failKey = new Request('https://az-sports-cache/af-fail');
+  const get = async (tag, key, ttl, path) => cached(tag, key, ttl, async () => {
+    if (await cache.match(failKey)) return { error: 'API-Football متوقف مؤقتاً' };
+    const r = await fetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+    const j = r.ok ? await r.json() : null;
+    const errs = j && j.errors && (Array.isArray(j.errors) ? j.errors.length : Object.keys(j.errors).length);
+    if (!r.ok || errs) { const e = 'API-Football ' + (r.ok ? JSON.stringify(j.errors).slice(0, 120) : r.status); ctx.waitUntil(cache.put(failKey, new Response(e, { headers: { 'Cache-Control': 'public, max-age=1800' } }))); return { error: e }; }
+    return { r: j.response };
+  }, ctx);
+  const s = await get('afs', encodeURIComponent(name.toLowerCase()), 2592000, `/teams?search=${encodeURIComponent(name)}`);
+  if (s.error) return json(s, 502);
+  const team = (s.r || [])[0];
+  if (!team) return json({ error: 'الفريق غير موجود' }, 404);
+  const id = team.team.id;
+  const [sq, nx, ls] = await Promise.all([
+    get('afq', id, 604800, `/players/squads?team=${id}`),
+    get('afn', id, 21600, `/fixtures?team=${id}&next=6&timezone=${encodeURIComponent(TZ)}`),
+    get('afl', id, 21600, `/fixtures?team=${id}&last=8&timezone=${encodeURIComponent(TZ)}`)
+  ]);
+  const fx = f => ({ id: 'af' + f.fixture.id, kickoff: new Date(f.fixture.timestamp * 1000).toISOString(), status: AF_STATUS[f.fixture.status?.short] || 'SCHEDULED',
+    comp: f.league.name, score: { home: f.goals.home, away: f.goals.away }, home: { id: f.teams.home.id, name: f.teams.home.name, logo: f.teams.home.logo }, away: { id: f.teams.away.id, name: f.teams.away.name, logo: f.teams.away.logo } });
+  return json({
+    id, name: team.team.name, logo: team.team.logo, country: team.team.country, founded: team.team.founded,
+    venue: team.venue ? { name: team.venue.name, city: team.venue.city, capacity: team.venue.capacity } : null,
+    squad: ((sq.r || [])[0]?.players || []).map(p => ({ name: p.name, age: p.age, number: p.number, position: p.position })),
+    next: (nx.r || []).map(fx), past: (ls.r || []).map(fx), source: 'API-Football'
+  }, 200, 1800);
 }
 
 async function fetchNames() {
@@ -360,25 +436,40 @@ async function fetchTeam(name) {
 /* ---------- التجميع ---------- */
 async function matches(date, env, ctx) {
   const t = today();
-  // الترتيب: API-Football ← تيفو (احتياطي مجاني بلا حدود، أسماء عربية) ← football-data
-  const [af, fd] = await Promise.all([
-    env.API_FOOTBALL_KEY ? cachedAF(date, t, env, ctx) : null,
+  // الترتيب: تيفو (أسماء عربية، بلا حدود) ← API-Football (احتياطي) ← football-data؛ ثم نتائج football-data كل دقيقة فوقها
+  const [tf, fd] = await Promise.all([
+    cached('tf', date, date === t ? 60 : date < t ? 3600 : 1800, () => fetchTifoDay(date), ctx),
     env.FOOTBALL_DATA_KEY ? cached('fd', date, ttlFD(date, t), () => fetchFD(date, env), ctx) : null
   ]);
-
-  let list, source, base;
-  if (af && af.matches) { base = af; list = af.matches; source = 'API-Football'; }
-  else {
-    const tf = await cached('tf', date, date === t ? 60 : date < t ? 3600 : 1800, () => fetchTifoDay(date), ctx);
-    if (tf && tf.matches) { base = tf; list = tf.matches; source = 'تيفو'; }
+  let list, source, base, af = null;
+  if (tf && tf.matches && tf.matches.length) {
+    base = tf; list = tf.matches; source = 'تيفو';
+    if (date === t) {
+      const lv = await cached('tflive', 'now', 30, () => tifo('all/live.json'), ctx);
+      if (lv && lv.matches) { liveOverlay(list, lv.matches); }
+    }
+  } else {
+    af = env.API_FOOTBALL_KEY ? await cachedAF(date, t, env, ctx) : null;
+    if (af && af.matches) { base = af; list = af.matches; source = 'API-Football'; }
     else if (fd && fd.matches) { base = fd; list = fd.matches; source = 'football-data.org'; }
-    else return json({ error: 'تعذّر الوصول للمزوّدين', detail: (af && af.error) || '' }, 502);
+    else return json({ error: 'تعذّر الوصول للمزوّدين', detail: (tf && tf.error) || (af && af.error) || '' }, 502);
   }
-  if (fd && fd.matches && date === t && base !== fd) { overlay(list, fd.matches); source += ' + football-data.org'; }
-
+  if (fd && fd.matches && date === t && base !== fd && overlay(list, fd.matches)) source += ' + football-data.org';
   const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
-  if (af && af.error) out.apiFootballError = af.error;   // يظهر سبب تعطل API-Football إن وُجد
-  return json(out, 200, date === t ? 60 : 600);
+  if (tf && tf.error) out.tifoError = tf.error;
+  if (af && af.error) out.apiFootballError = af.error;
+  return json(out, 200, date === t ? 30 : 600);
+}
+
+// ملف تيفو المباشر (كل 30 ثانية): الدقيقة والنتيجة والحالة
+function liveOverlay(list, live) {
+  const idx = new Map(live.map(m => ['tf' + m.id, m]));
+  for (const m of list) {
+    const l = idx.get(m.id); if (!l) continue;
+    const st = l.status === 'ht' ? 'PAUSED' : TF_STATUS[l.status] || m.status;
+    m.status = st; if (l.minute && l.minute !== 'HT') m.minute = l.minute;
+    if (l.home && l.home[2] != null) m.score = { home: l.home[2], away: l.away[2] ?? 0 };
+  }
 }
 
 // API-Football مع "ذاكرة للفشل": إذا رفض (مثلاً انتهت الـ100 طلب) لا نعيد المحاولة قبل 30 دقيقة
@@ -392,14 +483,14 @@ async function cachedAF(date, t, env, ctx) {
 }
 
 /* ---------- تيفو: كل مباريات اليوم (FotMob + 365Scores للدوريات العربية) ---------- */
-const TF_STATUS = { scheduled: 'SCHEDULED', live: 'IN_PLAY', finished: 'FINISHED', awarded: 'AWARDED', postponed: 'POSTPONED', cancelled: 'CANCELLED', canceled: 'CANCELLED', abandoned: 'CANCELLED', suspended: 'SUSPENDED' };
+const TF_STATUS = { scheduled: 'SCHEDULED', live: 'IN_PLAY', ht: 'PAUSED', finished: 'FINISHED', awarded: 'AWARDED', postponed: 'POSTPONED', cancelled: 'CANCELLED', canceled: 'CANCELLED', abandoned: 'CANCELLED', suspended: 'SUSPENDED' };
 async function fetchTifoDay(date) {
   const d = await tifo('all/' + date.replace(/-/g, '') + '.json');
   const matches = [];
   for (const l of d.leagues || []) for (const m of l.matches || []) {
     const st = TF_STATUS[m.status] || 'SCHEDULED', started = st !== 'SCHEDULED' && st !== 'POSTPONED' && st !== 'CANCELLED';
     matches.push({
-      id: 'tf' + m.id, utcDate: m.utc, status: st, minute: null,
+      id: 'tf' + m.id, utcDate: m.utc, status: st, minute: m.minute && m.minute !== 'HT' ? m.minute : null,
       competition: { code: 'TF' + l.id, tifo: l.id, name: l.name_ar || l.name, country: l.cc },
       home: { name: m.home[1], tid: m.home[0] }, away: { name: m.away[1], tid: m.away[0] },
       score: { home: started ? m.home[2] ?? null : null, away: started ? m.away[2] ?? null : null }
@@ -483,11 +574,13 @@ async function fetchFD(date, env) {
 function overlay(afList, fdList) {
   const idx = new Map();
   for (const m of fdList) idx.set(m.utcDate.slice(0, 16) + '|' + word(m.home.name), m);
+  let n = 0;
   for (const m of afList) {
     const f = idx.get(m.utcDate.slice(0, 16) + '|' + word(m.home.name));
     if (!f || f.score.home == null) continue;
-    m.score = f.score; m.status = f.status; if (f.minute != null) m.minute = f.minute;
+    m.score = f.score; m.status = f.status; if (f.minute != null) m.minute = f.minute; n++;
   }
+  return n;
 }
 function word(s) {
   const stop = new Set(['fc', 'cf', 'afc', 'ac', 'as', 'ss', 'ssc', 'sc', 'cd', 'ud', 'rc', 'club', 'de', 'real', 'athletic', 'sporting', 'olympique', '1', 'vfl', 'vfb', 'tsg', 'sv', 'rcd']);

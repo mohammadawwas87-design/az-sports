@@ -253,7 +253,7 @@
     return true;
   }
 
-  var GROUP_AR = { keepers: 'حراس المرمى', defenders: 'المدافعون', midfielders: 'لاعبو الوسط', attackers: 'المهاجمون', forwards: 'المهاجمون', coach: 'الجهاز الفني' };
+  var GROUP_AR = { players: 'اللاعبون (حسب الدقائق)', keepers: 'حراس المرمى', defenders: 'المدافعون', midfielders: 'لاعبو الوسط', attackers: 'المهاجمون', forwards: 'المهاجمون', coach: 'الجهاز الفني' };
   function money(v) { return v ? (v >= 1e6 ? (v / 1e6).toFixed(1) + ' مليون €' : Math.round(v / 1e3) + ' ألف €') : '—'; }
   function fxRow(f, tid) {
     var me = f.home.id == tid, opp = me ? f.away : f.home, sc = f.score;
@@ -290,7 +290,8 @@
         return '<h3 style="font-size:15px;margin:14px 0 8px">' + (GROUP_AR[g.group] || esc(g.group)) + '</h3>' + g.players.map(function (p) {
           return '<a class="lrow" href="player.html?id=' + p.id + '"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1">' + pname(p.id, p.name) + (p.injury ? ' <small class="tag" style="color:var(--bad)">مصاب</small>' : '') + '</span>' +
             '<small class="muted" style="width:60px">' + (p.age ? p.age + ' سنة' : '') + '</small><small class="muted ltr" style="width:40px">' + esc(p.country || '') + '</small>' +
-            (p.goals ? '<span class="tag">⚽ ' + p.goals + '</span>' : '') + (p.assists ? '<span class="tag">🅰 ' + p.assists + '</span>' : '') + '<small class="muted" style="width:90px;text-align:left">' + money(p.value) + '</small></a>';
+            (p.minutes ? '<small class="muted">' + p.minutes + "'</small>" : '') + (p.goals ? '<span class="tag">⚽ ' + p.goals + '</span>' : '') + (p.assists ? '<span class="tag">🅰 ' + p.assists + '</span>' : '') +
+            (p.rating ? '<span class="tag">★ ' + p.rating + '</span>' : '') + (p.value ? '<small class="muted" style="width:90px;text-align:left">' + money(p.value) + '</small>' : '') + '</a>';
         }).join('');
       }).join('') || note('لا تتوفر التشكيلة.');
       var fixtures = box('المباريات القادمة', t.next.length ? t.next.map(function (f) { return fxRow(f, tid); }).join('') : note('لا مباريات مجدولة.')) + box('النتائج', t.past.map(function (f) { return fxRow(f, tid); }).join('') || note('—'));
@@ -299,6 +300,7 @@
         return '<div class="lrow"><span style="flex:1"><a href="player.html?id=' + x.player.id + '">' + pname(x.player.id, x.player.name) + '</a> <small class="muted">' + (dir === 'in' ? 'من' : 'إلى') + ' ' + (other ? tname(other) : '—') + '</small></span><small class="muted">' + esc((x.date || '').slice(0, 10)) + '</small></div>';
       }
       var transfers = t.transfers ? box('القادمون', t.transfers.in.map(function (x) { return trRow(x, 'in'); }).join('') || note('—')) + box('المغادرون', t.transfers.out.map(function (x) { return trRow(x, 'out'); }).join('') || note('—')) : note('لا بيانات انتقالات.');
+      if (t.partial) squad = note('قائمة اللاعبين الذين شاركوا في الدوري هذا الموسم.') + squad;
       var views = [overview, box('التشكيلة', squad), fixtures, transfers, '<div id="teamNews" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px"></div>'];
       var ov = $('ov'), other = $('other'); if (other) other.remove();
       ov.className = ''; ov.style.cssText = 'display:flex;flex-direction:column;gap:16px';
@@ -318,20 +320,72 @@
     var m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
     return m < 60 ? 'قبل ' + m + ' دقيقة' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' ساعة' : 'قبل ' + Math.round(m / 1440) + ' يوم';
   }
+  function remember(list) { try { sessionStorage.setItem('az-news', JSON.stringify(list.slice(0, 60))); } catch (e) {} }
+  function recall() { try { return JSON.parse(sessionStorage.getItem('az-news') || '[]'); } catch (e) { return []; } }
   function newsCard(n) {
-    return '<a class="card" href="' + esc(n.source.url) + '" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:8px">' +
+    return '<a class="card" href="news.html?id=' + esc(n.id) + '" style="display:flex;flex-direction:column;gap:8px">' +
       (n.image ? '<img src="' + esc(n.image) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:10px">' : '') +
       '<span style="display:flex;gap:8px;align-items:center"><span class="tag">' + (KIND[n.kind] || 'أخبار') + '</span><small class="muted">' + ago(n.at) + '</small></span>' +
       '<b style="font-size:16px;line-height:1.6">' + esc(n.title) + '</b>' +
-      '<small class="muted">المصدر: ' + esc(n.source.name) + '</small></a>';
+      '<small class="muted">' + esc(n.source.name) + '</small></a>';
   }
-  function news(boxId, limit, team) {
-    var box = $(boxId); if (!box) return;
-    if (!U.API) { box.innerHTML = note('تظهر الأخبار بعد ربط الخزنة.'); return; }
+  function newsHero(list) {
+    var lead = list[0], rest = list.slice(1, 5), more = list.slice(5);
+    return '<div class="news-hero"><a class="lead" href="news.html?id=' + esc(lead.id) + '"' + (lead.image ? ' style="background-image:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.85)),url(\'' + esc(lead.image) + '\')"' : '') + '>' +
+      '<span class="tag" style="align-self:flex-start;background:var(--gold);color:#2A0812;border:0">' + (KIND[lead.kind] || 'أخبار') + '</span><b>' + esc(lead.title) + '</b><small>' + esc(lead.source.name) + ' · ' + ago(lead.at) + '</small></a>' +
+      '<div class="side">' + rest.map(function (n) {
+        return '<a class="card" href="news.html?id=' + esc(n.id) + '" style="display:flex;flex-direction:column;gap:6px"><b style="line-height:1.6">' + esc(n.title) + '</b><small class="muted">' + (KIND[n.kind] || 'أخبار') + ' · ' + esc(n.source.name) + ' · ' + ago(n.at) + '</small></a>';
+      }).join('') + '</div></div>' +
+      (more.length ? '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px">' + more.map(newsCard).join('') + '</div>' : '');
+  }
+  function news(boxId, limit, team, mode) {
+    var box_ = $(boxId); if (!box_) return;
+    if (!U.API) { box_.innerHTML = note('تظهر الأخبار بعد ربط الخزنة.'); return; }
     get('/news' + (team ? '?team=' + team : '')).then(function (d) {
       var list = d.stories.slice(0, limit || 40);
-      box.innerHTML = list.length ? list.map(newsCard).join('') + '<small class="muted" style="grid-column:1/-1">العناوين عبر ' + CREDIT + ' · الخبر الكامل عند مصدره</small>' : note('لا أخبار من مصادر موثوقة الآن.');
-    }).catch(function () { box.innerHTML = note('تعذّر جلب الأخبار الآن.'); });
+      remember(d.stories.concat(recall()));
+      if (!list.length) { box_.innerHTML = note('لا أخبار من مصادر موثوقة الآن.'); return; }
+      if (mode === 'hero') { box_.innerHTML = newsHero(list) + '<small class="muted" style="display:block;margin-top:8px">العناوين عبر ' + CREDIT + '</small>'; return; }
+      if (box_.className.indexOf('grid') < 0) { box_.className = 'grid'; box_.style.cssText = 'grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px'; }
+      box_.innerHTML = list.map(newsCard).join('') + '<small class="muted" style="grid-column:1/-1">العناوين عبر ' + CREDIT + '</small>';
+    }).catch(function () { box_.innerHTML = note('تعذّر جلب الأخبار الآن.'); });
+  }
+
+  // صفحة الخبر داخل الموقع: العنوان والصورة والمصدر والأندية واللاعبون المذكورون وأخبار ذات صلة
+  function article() {
+    var id = q('id'), main = $('newsAll');
+    if (!id) return news('newsAll', 40);
+    $('newsHead').style.display = 'none';
+    var bc = document.querySelector('main > nav'); if (bc) bc.style.display = 'none';
+    main.className = 'article'; main.removeAttribute('style');
+    main.innerHTML = note('جارٍ التحميل…');
+    function show(n, all) {
+      document.title = n.title + ' — AZ SPORTS';
+      var tags = (n.tags || []).map(function (t) {
+        var en = t.kind === 'team' && U.tifoTeam(t.id) ? '&name=' + encodeURIComponent(U.tifoTeam(t.id).name) : '';
+        var href = t.kind === 'team' ? 'team.html?tid=' + t.id + en : t.kind === 'player' ? 'player.html?id=' + t.id : '#';
+        return '<a class="chip" href="' + href + '">' + (t.kind === 'player' ? '👤 ' : '🛡 ') + esc(t.name) + '</a>';
+      }).join('');
+      var ids = (n.tags || []).map(function (t) { return t.id; });
+      var related = all.filter(function (x) { return x.id !== n.id && (x.tags || []).some(function (t) { return ids.indexOf(t.id) >= 0; }); }).slice(0, 4);
+      var others = all.filter(function (x) { return x.id !== n.id && related.indexOf(x) < 0; }).slice(0, 6);
+      main.innerHTML = '<nav class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><a href="news.html">الأخبار</a></nav>' +
+        '<span style="display:flex;gap:8px;align-items:center"><span class="tag">' + (KIND[n.kind] || 'أخبار') + '</span><small class="muted">' + ago(n.at) + '</small></span>' +
+        '<h1>' + esc(n.title) + '</h1>' + (n.image ? '<img class="cover" src="' + esc(n.image) + '" alt="">' : '') +
+        (tags ? '<div style="display:flex;gap:8px;flex-wrap:wrap">' + tags + '</div>' : '') +
+        '<div class="box" style="display:flex;flex-direction:column;gap:12px"><span>نُشر هذا الخبر في <b>' + esc(n.source.name) + '</b>. تفاصيله الكاملة متاحة عند ناشره.</span>' +
+        '<a class="btn" href="' + esc(n.source.url) + '" target="_blank" rel="noopener" style="align-self:flex-start">اقرأ التفاصيل في ' + esc(n.source.name) + ' ↗</a></div>' +
+        (related.length ? box('أخبار ذات صلة', '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">' + related.map(newsCard).join('') + '</div>') : '') +
+        box('المزيد من الأخبار', '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px">' + others.map(newsCard).join('') + '</div>') +
+        '<small class="muted">العناوين عبر ' + CREDIT + '</small>';
+    }
+    var cached_ = recall(), hit = cached_.find(function (x) { return x.id === id; });
+    U.loadNames().then(function () { return get('/news'); }).then(function (d) {
+      var all = d.stories.concat(cached_.filter(function (x) { return !d.stories.some(function (y) { return y.id === x.id; }); }));
+      remember(all);
+      var n = all.find(function (x) { return x.id === id; }) || hit;
+      if (n) show(n, all); else main.innerHTML = note('هذا الخبر لم يعد ضمن آخر الأخبار.') + '<a class="btn" href="news.html">كل الأخبار</a>';
+    }).catch(function () { if (hit) show(hit, cached_); else main.innerHTML = note('تعذّر جلب الخبر الآن.'); });
   }
 
   /* ================= اللاعبون (تيفو) ================= */
@@ -341,7 +395,7 @@
   var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271802').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271807').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
@@ -371,6 +425,19 @@
   }
   function credit() { return '<small class="muted">بيانات اللاعبين عبر ' + CREDIT + '</small>'; }
 
+  var NAT = { Egypt: 'مصر', Morocco: 'المغرب', Algeria: 'الجزائر', Tunisia: 'تونس', 'Saudi Arabia': 'السعودية', Qatar: 'قطر', 'United Arab Emirates': 'الإمارات', Kuwait: 'الكويت', Bahrain: 'البحرين',
+    Oman: 'عُمان', Iraq: 'العراق', Jordan: 'الأردن', Syria: 'سوريا', Lebanon: 'لبنان', Palestine: 'فلسطين', Libya: 'ليبيا', Sudan: 'السودان', Yemen: 'اليمن', Mauritania: 'موريتانيا',
+    England: 'إنجلترا', Scotland: 'اسكتلندا', Wales: 'ويلز', 'Northern Ireland': 'أيرلندا الشمالية', Ireland: 'أيرلندا', Spain: 'إسبانيا', France: 'فرنسا', Germany: 'ألمانيا', Italy: 'إيطاليا',
+    Portugal: 'البرتغال', Netherlands: 'هولندا', Belgium: 'بلجيكا', Croatia: 'كرواتيا', Serbia: 'صربيا', Norway: 'النرويج', Sweden: 'السويد', Denmark: 'الدنمارك', Switzerland: 'سويسرا',
+    Austria: 'النمسا', Poland: 'بولندا', 'Czech Republic': 'التشيك', Czechia: 'التشيك', Turkey: 'تركيا', Türkiye: 'تركيا', Greece: 'اليونان', Ukraine: 'أوكرانيا', Russia: 'روسيا', Georgia: 'جورجيا',
+    Brazil: 'البرازيل', Argentina: 'الأرجنتين', Uruguay: 'الأوروغواي', Colombia: 'كولومبيا', Chile: 'تشيلي', Ecuador: 'الإكوادور', Paraguay: 'باراغواي', Peru: 'البيرو', Mexico: 'المكسيك',
+    'United States': 'الولايات المتحدة', USA: 'الولايات المتحدة', Canada: 'كندا', Japan: 'اليابان', 'South Korea': 'كوريا الجنوبية', Iran: 'إيران', Australia: 'أستراليا', China: 'الصين',
+    Senegal: 'السنغال', Nigeria: 'نيجيريا', Ghana: 'غانا', Cameroon: 'الكاميرون', 'Ivory Coast': 'كوت ديفوار', "Côte d'Ivoire": 'كوت ديفوار', Mali: 'مالي', 'Burkina Faso': 'بوركينا فاسو',
+    Guinea: 'غينيا', Gabon: 'الغابون', 'DR Congo': 'الكونغو الديمقراطية', 'South Africa': 'جنوب أفريقيا', Hungary: 'المجر', Slovenia: 'سلوفينيا', Slovakia: 'سلوفاكيا', Albania: 'ألبانيا',
+    Kosovo: 'كوسوفو', 'Bosnia and Herzegovina': 'البوسنة والهرسك', Montenegro: 'الجبل الأسود', Iceland: 'آيسلندا', Finland: 'فنلندا', Romania: 'رومانيا', Bulgaria: 'بلغاريا', Venezuela: 'فنزويلا',
+    Jamaica: 'جامايكا', 'New Zealand': 'نيوزيلندا', 'Cape Verde': 'الرأس الأخضر', Angola: 'أنغولا', Zambia: 'زامبيا', Kenya: 'كينيا', Uzbekistan: 'أوزبكستان' };
+  var FOOT = { Right: 'اليمنى', Left: 'اليسرى', Both: 'كلتاهما' };
+  function avatar(name, size) { var n = (name || '?').trim(); return '<span class="avatar" style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size / 2.6) + 'px">' + esc(n.charAt(0)) + '</span>'; }
   function playerPage() {
     var id = q('id'), main = $('pMain');
     if (!U.API || !id) { main.innerHTML = note('اختر لاعباً من صفحة اللاعبين.'); return; }
@@ -379,11 +446,20 @@
       var arName = PNAMES[p.id];
       document.title = (arName || p.name) + ' — AZ SPORTS';
       var age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
-      $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + img(t.logo, 72) +
+      $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + avatar(arName || p.name, 96) +
         '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px">' + esc(arName || p.name) + '</h1>' + (arName ? '<span class="muted ltr">' + esc(p.name) + '</span>' : '') + '</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (t.ar ? '<span class="chip">' + esc(t.ar) + '</span>' : '') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (t.ar ? '<a class="chip" style="gap:6px" href="team.html?tid=' + p.team + '&name=' + encodeURIComponent(t.name || '') + '">' + img(t.logo, 18) + esc(t.ar) + '</a>' : '') +
         (p.position ? '<span class="chip">' + (POS[p.position] || esc(p.position)) + '</span>' : '') + (p.number ? '<span class="chip">رقم ' + p.number + '</span>' : '') +
-        (age ? '<span class="chip">العمر ' + age + '</span>' : '') + '</div></div></div>';
+        (age ? '<span class="chip">العمر ' + age + '</span>' : '') + '</div><div id="pInfo" style="display:flex;gap:8px;flex-wrap:wrap"></div></div></div>';
+      get('/pinfo?name=' + encodeURIComponent(p.name)).then(function (i) {
+        var c = [];
+        if (i.nationality) c.push('المنتخب: ' + esc(NAT[i.nationality] || i.nationality));
+        if (i.born) c.push('تاريخ الميلاد: <span class="ltr">' + esc(i.born) + '</span>');
+        if (i.birthplace) c.push('مكان الميلاد: <span class="ltr">' + esc(i.birthplace) + '</span>');
+        if (i.height) c.push('الطول: <span class="ltr">' + esc(i.height.replace(/\s*\(.*\)/, '')) + '</span>');
+        if (i.foot && FOOT[i.foot]) c.push('القدم المفضلة: ' + FOOT[i.foot]);
+        $('pInfo').innerHTML = c.map(function (x) { return '<span class="chip">' + x + '</span>'; }).join('');
+      }).catch(function () {});
       var kpi = function (l, v) { return '<div class="kpi"><small>' + l + '</small><b>' + (v == null ? '—' : v) + '</b></div>'; };
       var stats = '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">' +
         kpi('الدقائق', p.minutes) + kpi('الأهداف', p.goals) + kpi('الصناعة', p.assists) + kpi('التسديدات', p.shots) + kpi('الفرص المصنوعة', p.chances) + kpi('التقييم', p.rating) + '</div>';
@@ -436,5 +512,5 @@
     }).catch(function () { main.innerHTML = box('الانتقالات', note('تعذّر جلب البيانات الآن.')); });
   }
 
-  window.AZPages = { arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
+  window.AZPages = { article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
 })();
