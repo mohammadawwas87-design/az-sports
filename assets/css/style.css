@@ -379,3 +379,5 @@ img,svg,video,iframe,table{max-width:100%}
   .az-art.big .az-t img{width:60px;height:60px}
   .az-art.big .az-mark{width:30px;height:33px}
 }
+.sec-h{flex-wrap:wrap;row-gap:6px}
+.sec-h h1,.sec-h h2{white-space:nowrap}
