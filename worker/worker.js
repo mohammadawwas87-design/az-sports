@@ -160,9 +160,9 @@ export default {
       const b = url.searchParams.get('build');
       if (b != null) {
         if (!/^\d{1,3}$/.test(b)) return json({ error: 'رقم دفعة غير صحيح' }, 400);
-        if (await KV.get('pnb:' + b)) return json({ skipped: true, batch: +b });
-        await KV.put('pnb:' + b, '1', { expirationTtl: 2592000 });
-        return json(await buildNamesBatch(KV, +b, ctx));
+        if (await KV.get('pnb2:' + b)) return json({ skipped: true, batch: +b });
+        try { const r = await buildNamesBatch(KV, +b, ctx); await KV.put('pnb2:' + b, '1', { expirationTtl: 2592000 }); return json(r); }
+        catch (e) { return json({ error: String(e.message || e).slice(0, 120), batch: +b }, 502); }
       }
       const v = await KV.get('pn:wd');
       return cors(new Response(v || '{}', { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
