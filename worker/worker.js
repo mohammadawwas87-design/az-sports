@@ -1,3 +1,4 @@
+import { EmailMessage } from 'cloudflare:email';
 import { encInit, encCron, encSSR, encApi, encAdmin, encSitemap } from './encyclopedia.js';
 /**
  * AZ SPORTS — الخزنة الوسيطة (Cloudflare Worker)
@@ -80,6 +81,7 @@ export default {
     if (url.pathname === '/sitemap.xml') return sitemap(env);
     if (url.pathname === '/reports' || url.pathname === '/report') return reportsPublic(url, env);
     if (url.pathname.startsWith('/enc/')) return encApi(url, env);
+    if (url.pathname === '/contact' && request.method === 'POST') return contactForm(request, env);
 
     if (url.pathname === '/health') {
       return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY), writer: Boolean(gemKey(env)) });
@@ -708,7 +710,7 @@ async function wdLabel1(kind, name) {
 async function sitemap(env) {
   const U = (loc, pr, ch) => `<url><loc>https://azsport.net/${loc}</loc><changefreq>${ch}</changefreq><priority>${pr}</priority></url>`;
   const pages = [['', '1.0', 'hourly'], ['live.html', '0.9', 'always'], ['news.html', '0.9', 'hourly'], ['competitions.html', '0.8', 'daily'], ['players.html', '0.7', 'daily'], ['arabs.html', '0.7', 'daily'],
-    ['transfers.html', '0.7', 'daily'], ['nations.html', '0.6', 'weekly'], ['compare.html', '0.5', 'weekly'], ['referees.html', '0.5', 'weekly'], ['stadiums.html', '0.5', 'weekly'], ['history.html', '0.5', 'daily'], ['predictions.html', '0.5', 'daily'], ['videos.html', '0.5', 'daily']];
+    ['transfers.html', '0.7', 'daily'], ['nations.html', '0.6', 'weekly'], ['about.html', '0.5', 'monthly'], ['newsroom.html', '0.5', 'monthly'], ['editorial-policy.html', '0.4', 'monthly'], ['corrections.html', '0.4', 'monthly'], ['sources.html', '0.4', 'monthly'], ['privacy.html', '0.3', 'yearly'], ['terms.html', '0.3', 'yearly'], ['contact.html', '0.5', 'monthly'], ['compare.html', '0.5', 'weekly'], ['referees.html', '0.5', 'weekly'], ['stadiums.html', '0.5', 'weekly'], ['history.html', '0.5', 'daily'], ['predictions.html', '0.5', 'daily'], ['videos.html', '0.5', 'daily']];
   const comps = [47, 87, 55, 54, 53, 42, 73, 536, 519, 538, 535, 530, 544, 516, 524, 529, 526, 525, 77, 10242];
   let x = pages.map(p => U(p[0], p[1], p[2])).join('') + comps.map(c => U('competition.html?tifo=' + c, '0.8', 'daily')).join('');
   if (env.ARTICLES) {
@@ -1533,6 +1535,25 @@ async function cachedAF(date, t, env, ctx) {
 
 /* ---------- تيفو: كل مباريات اليوم (FotMob + 365Scores للدوريات العربية) ---------- */
 const TF_STATUS = { scheduled: 'SCHEDULED', live: 'IN_PLAY', ht: 'PAUSED', finished: 'FINISHED', awarded: 'AWARDED', postponed: 'POSTPONED', cancelled: 'CANCELLED', canceled: 'CANCELLED', abandoned: 'CANCELLED', suspended: 'SUSPENDED' };
+/* ---------- نموذج التواصل: يُرسل إلى البريد الرسمي عبر Cloudflare Email (بدون أي مفتاح في الكود) ---------- */
+function b64u8(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+async function contactForm(request, env) {
+  if (!env.MAILER) return json({ error: 'خدمة المراسلة غير مفعّلة بعد' }, 503);
+  const b = await request.json().catch(() => ({}));
+  if (b.website) return json({ ok: true }); // فخ للبرامج الآلية
+  const name = String(b.name || '').trim().slice(0, 80), email = String(b.email || '').trim().slice(0, 120), topic = String(b.topic || 'استفسار عام').slice(0, 40), msg = String(b.message || '').trim().slice(0, 4000);
+  if (!name || !/^[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+$/.test(email) || msg.length < 5) return json({ error: 'بيانات غير مكتملة' }, 400);
+  const ip = request.headers.get('cf-connecting-ip') || 'x', key = new Request('https://az-sports-cache/contact/' + ip);
+  if (await caches.default.match(key)) return json({ error: 'أرسلت رسالة قبل قليل، حاول بعد دقيقة' }, 429);
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const body = `الاسم: ${name}\nالبريد: ${email}\nالموضوع: ${topic}\nالدولة: ${request.cf && request.cf.country || ''}\n\n${msg}\n\n— أُرسلت من نموذج التواصل في azsport.net`;
+  const raw = [`From: "AZ SPORT" <noreply@azsport.net>`, `To: ${env.CONTACT_TO || 'mohammadawwas87@gmail.com'}`, `Reply-To: ${email.replace(/[\r\n]/g, '')}`, `Subject: =?UTF-8?B?${b64u8('[AZ SPORT] ' + topic + ' — ' + name)}?=`,
+    `Message-ID: <${id}@azsport.net>`, `Date: ${new Date().toUTCString()}`, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64u8(body).replace(/.{76}/g, '$&\r\n')].join('\r\n');
+  try { await env.MAILER.send(new EmailMessage('noreply@azsport.net', env.CONTACT_TO || 'mohammadawwas87@gmail.com', raw)); }
+  catch (e) { return json({ error: 'تعذر الإرسال الآن' }, 502); }
+  await caches.default.put(key, new Response('1', { headers: { 'Cache-Control': 'public, max-age=60' } }));
+  return json({ ok: true });
+}
 /* ---------- تعريب أسماء البطولات والفرق التي لا يوفّر المصدر اسمها العربي ---------- */
 const CC3 = { ENG: 'GB', SCO: 'GB', WAL: 'GB', NIR: 'GB', ESP: 'ES', ITA: 'IT', GER: 'DE', FRA: 'FR', POR: 'PT', NED: 'NL', BEL: 'BE', TUR: 'TR', GRE: 'GR', SUI: 'CH', AUT: 'AT', DEN: 'DK', SWE: 'SE', NOR: 'NO', FIN: 'FI', POL: 'PL', CZE: 'CZ', CRO: 'HR', SRB: 'RS', ROU: 'RO', UKR: 'UA', RUS: 'RU', USA: 'US', MEX: 'MX', CAN: 'CA', BRA: 'BR', ARG: 'AR', CHI: 'CL', COL: 'CO', URU: 'UY', PAR: 'PY', PER: 'PE', ECU: 'EC', BOL: 'BO', VEN: 'VE', CRC: 'CR', HON: 'HN', SLV: 'SV', GUA: 'GT', PAN: 'PA', JPN: 'JP', KOR: 'KR', CHN: 'CN', AUS: 'AU', IND: 'IN', IRN: 'IR', KSA: 'SA', UAE: 'AE', QAT: 'QA', EGY: 'EG', MAR: 'MA', ALG: 'DZ', TUN: 'TN', JOR: 'JO', IRQ: 'IQ', KUW: 'KW', BHR: 'BH', OMA: 'OM', LBN: 'LB', SYR: 'SY', LBY: 'LY', SUD: 'SD', RSA: 'ZA', NGA: 'NG', GHA: 'GH', SEN: 'SN', CIV: 'CI', CMR: 'CM', IRL: 'IE', HUN: 'HU', BUL: 'BG', SVK: 'SK', SVN: 'SI', ISR: 'IL', CYP: 'CY', ISL: 'IS', THA: 'TH', VIE: 'VN', IDN: 'ID', MAS: 'MY', UZB: 'UZ', KAZ: 'KZ' };
 const PHR = [[/women'?s world cup qualification/i, 'تصفيات كأس العالم للسيدات'], [/world cup qualification/i, 'تصفيات كأس العالم'], [/olympic.*women/i, 'أولمبياد السيدات'], [/club friendlies/i, 'مباريات ودية للأندية'], [/friendlies|friendly/i, 'مباريات ودية'],

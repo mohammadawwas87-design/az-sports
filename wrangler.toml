@@ -19,6 +19,11 @@ binding = "DB"
 database_name = "az-encyclopedia"
 database_id = "92ee3169-9ecd-4117-a3cf-c21107fbe7a1"
 
+# نموذج التواصل: يرسل إلى البريد المُتحقق منه في Email Routing (contact@azsport.net يُحوَّل لنفس البريد)
+[[send_email]]
+name = "MAILER"
+destination_address = "mohammadawwas87@gmail.com"
+
 [triggers]
 crons = ["5 * * * *", "* * * * *"]
 
