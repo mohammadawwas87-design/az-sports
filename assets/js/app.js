@@ -58,7 +58,7 @@
       ['competition.html?tifo=538', 'الإماراتي'], ['competition.html?tifo=535', 'القطري'], ['competition.html?tifo=530', 'المغربي'], ['competitions.html', 'كل البطولات'],
       ['videos.html', 'الفيديو'], ['arabs.html', 'العرب في الملاعب'], ['transfers.html', 'الانتقالات'], ['players.html', 'الهدافون']];
     return '<header class="hdr"><div class="wrap hdr-top">' +
-      '<a class="logo" href="index.html" aria-label="AZ SPORT الرئيسية"><img src="assets/img/logo-128.jpg" alt="AZ SPORT" width="56" height="62" class="logo-img"><span><span class="logo-word"><b>AZ</b><span>SPORT</span></span><small>منصة كرة القدم العربية</small></span></a>' +
+      '<a class="logo" href="index.html" aria-label="AZ SPORT — كرة القدم بكل تفاصيلها، لحظة بلحظة"><img src="assets/img/logo-head.png" srcset="assets/img/logo-head.png 1x, assets/img/logo-head@2x.png 2x" alt="AZ SPORT" width="150" height="48" class="logo-new"><small class="slogan">كرة القدم بكل تفاصيلها، لحظة بلحظة.</small></a>' +
       '<nav class="nav" aria-label="التنقل الرئيسي">' + nav + '</nav>' +
       '<div class="tools"><label class="search">' + ICON.search + '<span class="sr">بحث</span><input type="search" placeholder="ابحث عن فريق، لاعب، بطولة..."></label>' +
       '<button class="ibtn" type="button" id="accBtn" aria-label="حسابي">' + icon('player', 20) + '</button>' +
@@ -101,7 +101,7 @@
   function footer(active) {
     var b = [['index.html', 'الرئيسية', 'home', 'home'], ['index.html#today', 'المباريات', 'matches', 'ball'], ['competitions.html', 'البطولات', 'comps', 'cup'], ['news.html', 'الأخبار', 'news', 'news'], ['#more', 'المزيد', 'more', 'more']];
     return '<footer class="ftr"><div class="wrap">' +
-      '<div class="col" style="max-width:320px"><img src="assets/img/logo-128.jpg" alt="AZ SPORT" width="72" height="80" style="border-radius:12px"><span class="logo-word"><b>AZ</b><span>SPORT</span></span><span style="line-height:1.8">المنصة العربية لكرة القدم: النتائج المباشرة، المباريات، البطولات، الفرق، اللاعبون والأخبار في مكان واحد.</span></div>' +
+      '<div class="col" style="max-width:320px"><img src="assets/img/logo-wide.png" alt="AZ SPORT — كرة القدم بكل تفاصيلها، لحظة بلحظة" width="260" height="100" style="height:auto;max-width:100%"><span style="line-height:1.8">كرة القدم بكل تفاصيلها، لحظة بلحظة. النتائج المباشرة، المباريات، البطولات، الفرق، اللاعبون والأخبار في مكان واحد.</span></div>' +
       '<div class="col"><b>الصفحات</b><a href="index.html#today">المباريات</a><a href="competition.html?tifo=47">البطولات</a><a href="players.html">اللاعبون</a><a href="arabs.html">العرب في الملاعب</a><a href="nations.html">المنتخبات</a><a href="compare.html">المقارنة</a><a href="referees.html">الحكام</a><a href="stadiums.html">الملاعب والجماهير</a><a href="history.html">في مثل هذا اليوم</a><a href="guess.html">اعرف اللاعب</a><a href="live.html">المباشر الآن</a><a href="transfers.html">الانتقالات</a><a href="news.html">الأخبار</a><a href="predictions.html">التوقعات</a></div>' +
       '<div class="col"><b>البطولات</b><a href="competition.html?tifo=47">الدوري الإنجليزي</a><a href="competition.html?tifo=87">الدوري الإسباني</a><a href="competition.html?tifo=55">الدوري الإيطالي</a><a href="competition.html?tifo=42">دوري أبطال أوروبا</a><a href="competition.html?tifo=536">دوري روشن السعودي</a><a href="competitions.html">كل البطولات</a></div>' +
       '<div class="col"><b>قانوني</b><a href="#">سياسة الخصوصية</a><a href="#">شروط الاستخدام</a></div></div>' +

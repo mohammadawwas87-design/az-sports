@@ -515,3 +515,8 @@ button.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointe
 .ob-t{cursor:pointer;opacity:.75}
 .ob-t.on{opacity:1;border-color:var(--gold);background:rgba(224,176,79,.12)}
 .sheet-in.ob{padding-bottom:24px}
+/* الشعار الجديد والسلوجن المعتمد */
+.logo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-decoration:none}
+.logo-new{height:48px;width:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.logo .slogan{font-size:11px;color:rgba(255,255,255,.82);font-weight:600;letter-spacing:.2px;white-space:nowrap}
+@media (max-width:760px){.logo-new{height:40px}.logo .slogan{font-size:10px}}
