@@ -468,6 +468,7 @@
   // صورة الخبر الخاصة بـ AZ SPORT: بطاقة عنابية فيها شعارا الفريقين والنتيجة
   function newsCardArt(c, big) {
     if (!c) return '';
+    if (c.kind === 'digest') return '<div class="az-art digest' + (big ? ' big' : '') + '"><span class="az-comp">' + esc(c.comp || '') + '</span><b class="az-dig">' + esc(c.label || 'ملخص الأسبوع') + '</b><img class="az-mark" src="assets/img/logo-128.jpg" alt=""></div>';
     var mid = c.score ? '<b class="ltr sc">' + c.score.home + ' - ' + c.score.away + '</b>' : '<b class="sc">' + new Date(c.kickoff).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }) + '</b>';
     return '<div class="az-art' + (big ? ' big' : '') + '"><span class="az-comp">' + esc(c.comp || '') + (c.kind === 'preview' ? ' · معاينة' : '') + '</span>' +
       '<div class="az-row"><span class="az-t">' + img(c.home.logo, big ? 84 : 54) + '<b>' + esc(c.home.name) + '</b></span>' + mid + '<span class="az-t">' + img(c.away.logo, big ? 84 : 54) + '<b>' + esc(c.away.name) + '</b></span></div>' +
@@ -512,6 +513,26 @@
     }).catch(function () { box_.innerHTML = note('تعذّر جلب الأخبار الآن.'); });
   }
 
+  // (21) الأخبار حسب البطولة أو فرقي المفضلة
+  function newsFiltered() {
+    var bar = $('newsFilter'), all = $('newsAll');
+    var head = $('newsHead'); if (head) head.querySelector('p').textContent = 'تقارير ومعاينات وملخصات من غرفة أخبار AZ SPORT، مكتوبة من بيانات المباريات الرسمية.';
+    azStories().then(function (list) {
+      if (!list.length) return news('newsAll', 40);
+      var comps = {}; list.forEach(function (n) { if (n.card && n.card.comp) comps[n.card.comp] = (comps[n.card.comp] || 0) + 1; });
+      var names = Object.keys(comps).sort(function (a, b) { return comps[b] - comps[a]; });
+      var favIds = ((AZ.favs && AZ.favs.all && AZ.favs.all()) || []).map(function (t) { return String(t.id); });
+      if (bar) bar.innerHTML = '<button class="pill on" data-c="">الكل</button>' + (favIds.length ? '<button class="pill" data-c="*fav">★ فرقي</button>' : '') +
+        names.map(function (c) { return '<button class="pill" data-c="' + esc(c) + '">' + esc(c) + ' <small class="muted">' + comps[c] + '</small></button>'; }).join('');
+      function show(c) {
+        var L = !c ? list : c === '*fav' ? list.filter(function (n) { return (n.tags || []).some(function (t) { return favIds.indexOf(String(t.id)) >= 0; }); }) : list.filter(function (n) { return n.card && n.card.comp === c; });
+        all.innerHTML = L.length ? L.map(newsCard).join('') : note('لا أخبار في هذا التصنيف بعد.');
+      }
+      if (bar) bar.onclick = function (e) { var b = e.target.closest('[data-c]'); if (!b) return; bar.querySelectorAll('.pill').forEach(function (x) { x.classList.toggle('on', x === b); }); show(b.dataset.c); };
+      var pre = q('c'); show(pre || ''); if (pre && bar) bar.querySelectorAll('.pill').forEach(function (x) { x.classList.toggle('on', x.dataset.c === pre); });
+    });
+  }
+
   // صفحة الخبر داخل الموقع: العنوان والصورة والمصدر والأندية واللاعبون المذكورون وأخبار ذات صلة
   function azArticle(id, main) {
     get('/article?id=' + encodeURIComponent(id)).then(function (a) {
@@ -537,7 +558,7 @@
       main.className = 'article'; main.removeAttribute('style'); main.innerHTML = note('جارٍ التحميل…');
       return azArticle(q('az'), main);
     }
-    if (!id) return news('newsAll', 40);
+    if (!id) return newsFiltered();
     $('newsHead').style.display = 'none';
     var bc = document.querySelector('main > nav'); if (bc) bc.style.display = 'none';
     main.className = 'article'; main.removeAttribute('style');
@@ -578,7 +599,7 @@
   var POS = { CDM: 'وسط دفاعي', CAM: 'وسط هجومي', GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611272123').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611272227').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};

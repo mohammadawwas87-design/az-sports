@@ -416,3 +416,8 @@ img,svg,video,iframe,table{max-width:100%}
 .cmp-bar{display:flex;height:8px;border-radius:9px;overflow:hidden;background:var(--line);gap:2px}
 .cmp-bar i:first-child{background:var(--acc)}.cmp-bar i:last-child{background:var(--gold);margin-inline-start:auto}
 @media (max-width:760px){.ybar{display:none}}
+/* بطاقة الملخصات والنشرات */
+.az-art.digest{min-height:120px;justify-content:center;align-items:center}
+.az-art .az-dig{position:relative;font-family:'Cairo';font-size:24px;font-weight:800;color:#fff;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.az-art.big .az-dig{font-size:40px}
+@media (max-width:760px){.az-art.big .az-dig{font-size:28px}}

@@ -145,6 +145,12 @@ export default {
       const d = await cached('wdq2', id, 2592000, async () => { const e = await wdEntities([id]); return e[0] && isFootballer(e[0]) ? wdProfile(e[0]) : { error: 'غير موجود' }; }, ctx);
       return d.error ? json(d, 404) : json(d, 200, 86400);
     }
+    if (url.pathname === '/digest-facts') {
+      const kind = url.searchParams.get('kind'), comp = +(url.searchParams.get('comp') || 47);
+      if (kind === 'round' && WEEKLY_COMPS.includes(comp)) return json((await roundFacts(comp)) || { error: 'لا نتائج كافية' });
+      if (kind === 'arabs' && env.ARTICLES) return json((await arabsFacts(env.ARTICLES, (await playerNamesAr()).map || {}, false)) || { error: 'لا بيانات' });
+      return json({ error: 'طلب غير صحيح' }, 400);
+    }
     if (url.pathname === '/onthisday') {
       // لاعبون وُلدوا في مثل هذا اليوم (ويكي داتا) — بتوقيت الإمارات
       const md = url.searchParams.get('md') || new Date(Date.now() + 4 * 3600e3).toISOString().slice(5, 10);
@@ -647,7 +653,7 @@ async function generate(env, KV, facts, kindKey) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
   const used = +((await KV.get(day)) || 0);
   if (used >= AI_DAILY_CAP) return { error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.', status: 429 };
-  const kind = kindKey === 'report' ? 'تقرير مباراة' : kindKey === 'preview' ? 'معاينة مباراة' : kindKey === 'analysis' ? 'تحليل' : 'خبر';
+  const kind = kindKey === 'report' ? 'تقرير مباراة' : kindKey === 'preview' ? 'معاينة مباراة' : kindKey === 'analysis' ? 'تحليل' : kindKey === 'digest' ? 'ملخصاً أسبوعياً لنتائج الدوري وترتيبه' : kindKey === 'bulletin' ? 'نشرة أسبوعية عن أداء اللاعبين العرب في الدوريات الأوروبية' : 'خبر';
   const system = 'أنت محرر رياضي في موقع AZ SPORT العربي لكرة القدم. اكتب ' + kind + ' بالعربية الفصحى بأسلوب صحفي احترافي وجذاب. ' +
     'قواعد صارمة: استخدم فقط الوقائع والأرقام المعطاة لك، ولا تخترع أي معلومة أو رقم أو تصريح أو اقتباس. انسخ أسماء اللاعبين والأندية والملاعب حرفياً كما وردت في الوقائع دون أي تعديل في الإملاء. لا تذكر أنك ذكاء اصطناعي. ' +
     'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان قصير جذاب","summary":"مقدمة من جملتين","body":"النص في 3 إلى 6 فقرات تفصل بينها سطر فارغ"}';
@@ -722,18 +728,18 @@ async function autopilot(env, ctx, force, limit) {
   const KV = env.ARTICLES, day = new Date().toISOString().slice(0, 10), key = 'auto:' + day;
   const done = +((await KV.get(key)) || 0);
   if (done >= AUTO_DAILY && !force) return { skipped: 'الحد اليومي للطيار الآلي' };
-  const t = today(), y = shift(t, -1);
-  const days = await Promise.all([y, t].map(d => tifo('all/' + d.replace(/-/g, '') + '.json').catch(() => ({ leagues: [] }))));
+  const t = today(), y = shift(t, -1), tm = shift(t, 1);
+  const days = await Promise.all([y, t, tm].map(d => tifo('all/' + d.replace(/-/g, '') + '.json').catch(() => ({ leagues: [] }))));
   const pri = id => { const i = AUTO_COMPS.indexOf(id); return i < 0 ? 99 : i; };
   const cand = [];
   for (const d of days) for (const l of d.leagues || []) if (pri(l.id) < 99) for (const m of l.matches || []) {
     if (m.status === 'finished') cand.push({ id: m.id, kind: 'report', p: pri(l.id) });
     const hrs = (new Date(m.utc) - Date.now()) / 36e5;
-    if (m.status === 'scheduled' && hrs > 1 && hrs < 20 && pri(l.id) < 9) cand.push({ id: m.id, kind: 'preview', p: pri(l.id) + 0.5 });
+    if (m.status === 'scheduled' && hrs > 1 && hrs < 26 && pri(l.id) < 9) cand.push({ id: m.id, kind: 'preview', p: pri(l.id) + 0.5 });
   }
   cand.sort((a, b) => a.p - b.p);
   const PN = (await playerNamesAr()).map || {};
-  const published = [];
+  const published = await weekly(env, KV, PN, force ? 0 : Math.min(2, AUTO_DAILY - done));
   for (const c of cand) {
     if (published.length >= PER) break;
     if (await KV.get('pub:' + c.kind + ':' + c.id)) continue;
@@ -755,6 +761,84 @@ async function autopilot(env, ctx, force, limit) {
   }
   if (published.length) await KV.put(key, String(done + published.length), { expirationTtl: 172800 });
   return { published, candidates: cand.length, errors: errs };
+}
+
+/* ---------- (19) ملخص الأسبوع لكل دوري كبير و(20) نشرة العرب في أوروبا — كل يوم إثنين ---------- */
+const WEEKLY_COMPS = [47, 87, 55, 54, 53];
+function uaeNow() { return new Date(Date.now() + 4 * 3600e3); }
+async function roundFacts(comp) {
+  const t = today(), days = [-4, -3, -2, -1, 0].map(n => shift(t, n));
+  const files = await Promise.all(days.map(d => tifo('all/' + d.replace(/-/g, '') + '.json').catch(() => ({ leagues: [] }))));
+  let name = '', res = [];
+  for (const f of files) for (const l of f.leagues || []) if (l.id === comp) {
+    name = l.name_ar || name;
+    for (const m of l.matches || []) if (m.status === 'finished') res.push(`${m.home[1]} ${m.home[2]} - ${m.away[2]} ${m.away[1]}`);
+  }
+  if (res.length < 3) return null;
+  const st = await fetchTifoStandings(comp).catch(() => null), L = [`الدوري: ${name}`, 'نتائج مباريات نهاية الأسبوع:'].concat(res);
+  const rows = st && st.groups && st.groups[0] ? st.groups[0].rows : [];
+  const tn = r => (r.team && (r.team.name_ar || r.team.name)) || '';
+  if (rows.length) {
+    L.push('صدارة الترتيب بعد هذه المباريات:');
+    rows.slice(0, 5).forEach(r => L.push(`${r.rank}. ${tn(r)} — ${r.pts} نقطة (لعب ${r.p})`));
+    L.push('أسفل الترتيب:'); rows.slice(-3).forEach(r => L.push(`${r.rank}. ${tn(r)} — ${r.pts} نقطة`));
+  }
+  return { name, facts: L.join('\n'), teams: rows.slice(0, 4).map(r => ({ kind: 'team', id: r.team && r.team.id, name: tn(r) })).filter(x => x.id) };
+}
+async function arabsFacts(KV, PN, save) {
+  const cur = await cached('ar', 'all', 43200, fetchArabs, { waitUntil: () => {} });
+  if (!cur || !cur.players) return null;
+  const nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} });
+  const team = id => { const x = (nm.teams || {})[id]; return x ? x[1] : ''; };
+  const prev = JSON.parse((await KV.get('arabs:snap')) || 'null');
+  const nameOf = p => PN[p.id] || p.name;
+  let L, rows;
+  if (prev && prev.p) {
+    rows = cur.players.map(p => { const o = prev.p[p.id] || [0, 0, 0]; return { p, g: p.goals - o[0], a: p.assists - o[1], m: p.minutes - o[2] }; }).filter(x => x.g > 0 || x.a > 0 || x.m >= 90)
+      .sort((a, b) => (b.g * 2 + b.a) - (a.g * 2 + a.a) || b.m - a.m).slice(0, 14);
+    L = ['نشرة الأسبوع: حصيلة اللاعبين العرب في الدوريات الأوروبية الكبرى خلال الأيام السبعة الماضية:'].concat(rows.map(x => `${nameOf(x.p)} (${team(x.p.team)} — ${x.p.comps.join('، ')}): ${x.g} هدف، ${x.a} صناعة، ${x.m} دقيقة هذا الأسبوع؛ ومجموعه في الموسم ${x.p.goals} هدفاً و${x.p.assists} صناعة`));
+  } else {
+    rows = cur.players.slice(0, 14);
+    L = ['حصيلة اللاعبين العرب في الدوريات الأوروبية الكبرى منذ بداية الموسم (أول نشرة):'].concat(rows.map(p => `${nameOf(p)} (${team(p.team)} — ${p.comps.join('، ')}): ${p.goals} هدفاً، ${p.assists} صناعة، ${p.minutes} دقيقة${p.rating ? '، تقييم ' + p.rating : ''}`));
+  }
+  if (save) { const snap = {}; cur.players.forEach(p => { snap[p.id] = [p.goals, p.assists, p.minutes]; }); await KV.put('arabs:snap', JSON.stringify({ at: new Date().toISOString(), p: snap })); }
+  return { facts: L.join('\n'), count: rows.length };
+}
+async function saveArticle(KV, a) {
+  await KV.put('a:' + a.id, JSON.stringify(a));
+  const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== a.id);
+  list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags });
+  await KV.put('index', JSON.stringify(list.slice(0, 500)));
+}
+async function weekly(env, KV, PN, budget) {
+  const out = [], u = uaeNow();
+  if (budget <= 0 || u.getUTCDay() !== 1 || u.getUTCHours() < 9) return out;
+  const wk = u.toISOString().slice(0, 10), now = new Date().toISOString();
+  for (const comp of WEEKLY_COMPS) {
+    if (out.length >= budget) return out;
+    if (await KV.get('wk:' + wk + ':' + comp)) continue;
+    await KV.put('wk:' + wk + ':' + comp, '1', { expirationTtl: 1209600 });
+    const f = await roundFacts(comp).catch(() => null); if (!f) continue;
+    const g = await generate(env, KV, f.facts, 'digest'); if (g.error) continue;
+    const id = 'w' + comp + '-' + wk;
+    await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'digest', comp: f.name, label: 'ملخص الأسبوع' }, imageCredit: '', category: 'ملخص الجولة',
+      author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: f.teams, at: now, updated: now });
+    out.push(id);
+  }
+  if (out.length < budget && !(await KV.get('wk:' + wk + ':arabs'))) {
+    await KV.put('wk:' + wk + ':arabs', '1', { expirationTtl: 1209600 });
+    const f = await arabsFacts(KV, PN, true).catch(() => null);
+    if (f && f.count) {
+      const g = await generate(env, KV, f.facts, 'bulletin');
+      if (!g.error) {
+        const id = 'arabs-' + wk;
+        await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'digest', comp: 'العرب في أوروبا', label: 'النشرة الأسبوعية' }, imageCredit: '', category: 'العرب في أوروبا',
+          author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [], at: now, updated: now });
+        out.push(id);
+      }
+    }
+  }
+  return out;
 }
 
 async function fetchNames() {
