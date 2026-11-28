@@ -171,7 +171,7 @@ export default {
     if (url.pathname === '/label') {
       const kind = url.searchParams.get('kind'), name = (url.searchParams.get('name') || '').trim().slice(0, 80);
       if (!name || !['venue', 'coach'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
-      const d = await cached('lb-' + kind, encodeURIComponent(name.toLowerCase()), 2592000, () => wdLabel(kind, name), ctx);
+      const d = await cached('lb2-' + kind, encodeURIComponent(name.toLowerCase()), 2592000, () => wdLabel(kind, name), ctx);
       return json(d, 200, 86400);
     }
     if (url.pathname === '/onthisday') {
@@ -537,6 +537,11 @@ async function buildNamesBatch(KV, b, ctx) {
   return { batch: b, players: list.length, found: Object.keys(best).length, added, total: Object.keys(cur).length, more: (b + 1) * SIZE < idx.players.length };
 }
 async function wdLabel(kind, name) {
+  let r = await wdLabel1(kind, name);
+  if (!r.ar && /^the\s+/i.test(name)) r = { ...(await wdLabel1(kind, name.replace(/^the\s+/i, ''))), name };
+  return r;
+}
+async function wdLabel1(kind, name) {
   const cls = kind === 'venue' ? 'wd:Q483110' : 'wd:Q628099';   // ملعب كرة قدم / مدرب كرة قدم
   const prop = kind === 'venue' ? 'wdt:P31/wdt:P279*' : 'wdt:P106';
   const rows = await sparql(`SELECT ?ar ?sl WHERE { ?p rdfs:label "${esq(name)}"@en; ${prop} ${cls}; wikibase:sitelinks ?sl; rdfs:label ?ar. FILTER(LANG(?ar) = "ar") } ORDER BY DESC(?sl) LIMIT 1`).catch(() => []);
