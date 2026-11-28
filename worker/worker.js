@@ -42,7 +42,7 @@ const TZ_OFFSET_H = 3;
 
 export default {
   // يُشغَّل كل ساعة من إعداد Cron في Cloudflare
-  async scheduled(event, env, ctx) { ctx.waitUntil(autopilot(env, ctx)); },
+  async scheduled(event, env, ctx) { ctx.waitUntil(runAutopilot(env, ctx, false)); },
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -186,7 +186,7 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 600);
     }
 
-    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img') return newsroom(request, url, env);
+    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img' || url.pathname === '/autopilot-status') return newsroom(request, url, env);
 
     if (url.pathname === '/names') {
       const d = await cached('nm', 'all', 86400, fetchNames, ctx);
@@ -429,6 +429,10 @@ async function newsroom(request, url, env) {
     const a = await KV.get('a:' + (url.searchParams.get('id') || ''));
     return a ? json(JSON.parse(a), 200, 60) : json({ error: 'غير موجود' }, 404);
   }
+  if (request.method === 'GET' && url.pathname === '/autopilot-status') {
+    const day = new Date().toISOString().slice(0, 10);
+    return json({ last: JSON.parse((await KV.get('auto:last')) || 'null'), today: +((await KV.get('auto:' + day)) || 0), aiUsedToday: +((await KV.get('ai:' + day)) || 0), aiBound: !!env.AI }, 200);
+  }
   if (request.method === 'GET' && url.pathname === '/img') {
     const v = await KV.get('i:' + (url.searchParams.get('id') || ''), { type: 'arrayBuffer' });
     const meta = await KV.get('im:' + (url.searchParams.get('id') || ''));
@@ -438,7 +442,7 @@ async function newsroom(request, url, env) {
   if (!env.ADMIN_PASSWORD || request.headers.get('X-Admin') !== env.ADMIN_PASSWORD) return json({ error: 'غير مصرّح' }, 401);
   if (request.method === 'POST' && url.pathname === '/admin/check') return json({ ok: true, ai: !!env.AI });
   if (request.method === 'POST' && url.pathname === '/admin/ai') return aiWrite(request, env, KV);
-  if (request.method === 'POST' && url.pathname === '/admin/autopilot') return json(await autopilot(env, null, true));
+  if (request.method === 'POST' && url.pathname === '/admin/autopilot') return json(await runAutopilot(env, null, true));
   if (request.method === 'POST' && url.pathname === '/admin/article') {
     const b = await request.json();
     if (!b.title || !b.body) return json({ error: 'العنوان والنص مطلوبان' }, 400);
@@ -548,6 +552,13 @@ function factsFromMatch(m, PN) {
     if (m.referee) L.push(`الحكم: ${m.referee.name}`);
   }
   return L.join('\n');
+}
+// تشغيل مع تسجيل النتيجة (تظهر في /autopilot-status)
+async function runAutopilot(env, ctx, force) {
+  let r;
+  try { r = await autopilot(env, ctx, force); } catch (e) { r = { error: String(e && e.stack || e).slice(0, 400) }; }
+  if (env.ARTICLES) await env.ARTICLES.put('auto:last', JSON.stringify({ at: new Date().toISOString(), force: !!force, ...r }));
+  return r;
 }
 async function autopilot(env, ctx, force) {
   if (!env.AI || !env.ARTICLES) return { skipped: 'AI أو المخزن غير مربوط' };
