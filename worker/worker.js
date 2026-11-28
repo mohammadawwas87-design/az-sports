@@ -705,13 +705,15 @@ async function newsroom(request, url, env, ctx) {
     return json({ articles: list.slice(0, tag ? 40 : 60) }, 200, 60);
   }
   if (request.method === 'GET' && url.pathname === '/articles-classify') {
-    if (await KV.get('cls:done:v2')) return json({ skipped: true });
-    await KV.put('cls:done:v2', '1', { expirationTtl: 2592000 });
+    if (await KV.get('cls:done:v3')) return json({ skipped: true });
+    await KV.put('cls:done:v3', '1', { expirationTtl: 2592000 });
     const idx = JSON.parse((await KV.get('index')) || '[]'); let n = 0;
+    const nl = await tifo('news/latest.json').catch(() => ({ stories: [] })), stories = {}; (nl.stories || []).forEach(x => { stories[x.id] = x; });
     for (const it of idx) {
       const a = JSON.parse((await KV.get('a:' + it.id)) || 'null'); if (!a) continue;
       if (a.card && a.card.match && !(a.tags || []).some(t => t.kind === 'comp')) { const mm = await tifo('match/' + a.card.match + '.json').catch(() => null); if (mm && mm.comp) a.tags = (a.tags || []).concat([{ kind: 'comp', id: mm.comp, name: mm.comp_name_ar || '' }]); }
-      a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' '));
+      const st = stories[String(a.id).slice(1)];
+      a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' '), st ? st.sources.map(x => x.title || '') : null, env);
       it.tags = a.tags; await KV.put('a:' + a.id, JSON.stringify(a)); n++;
     }
     await KV.put('index', JSON.stringify(idx));
@@ -848,8 +850,9 @@ async function generate(env, KV, facts, kindKey) {
   if (used >= AI_DAILY_CAP) return { error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.', status: 429 };
   const kind = kindKey === 'report' ? 'تقرير مباراة' : kindKey === 'preview' ? 'معاينة مباراة' : kindKey === 'analysis' ? 'تحليل' : kindKey === 'digest' ? 'ملخصاً أسبوعياً لنتائج الدوري وترتيبه' : kindKey === 'bulletin' ? 'نشرة أسبوعية عن أداء اللاعبين العرب في الدوريات الأوروبية' : kindKey === 'press' ? 'خبراً صحفياً قصيراً منسوباً إلى مصدره' : kindKey === 'story' ? 'قصة صحفية تحليلية قصيرة' : 'خبر';
   const system = 'أنت محرر رياضي في موقع AZ SPORT العربي لكرة القدم. اكتب ' + kind + ' بالعربية الفصحى بأسلوب صحفي احترافي وجذاب. ' +
+    'البنية: فقرة مقدمة قوية، ثم تفاصيل الخبر' + (kindKey === 'press' ? ' منسوبة إلى مصدرها' : '') + '، ثم فقرة خلفية وسياق تستخدم الأرقام الواردة في «سياق من بيانات AZ SPORT» إن وُجدت (أرقام اللاعب هذا الموسم، ترتيب فريقه، آخر نتائجه، مباراته القادمة)، ثم خاتمة قصيرة تتطلع لما هو قادم. ' +
     'قواعد صارمة: استخدم فقط الوقائع والأرقام المعطاة لك، ولا تخترع أي معلومة أو رقم أو تصريح أو اقتباس. انسخ أسماء اللاعبين والأندية والملاعب حرفياً كما وردت في الوقائع دون أي تعديل في الإملاء. لا تذكر أنك ذكاء اصطناعي. ' +
-    'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان قصير جذاب","summary":"مقدمة من جملتين","body":"' + (kindKey === 'press' ? 'النص في فقرتين أو ثلاث قصيرة' : 'النص في 3 إلى 6 فقرات') + ' تفصل بينها سطر فارغ"}' + (kindKey === 'press' ? ' انسب المعلومة إلى مصدرها بعبارة مثل «بحسب» أو «ذكرت»، ولا تضف أي تفصيل أو رقم أو اسم أو تصريح غير موجود في الوقائع، واذكر إن كانت المعلومة شائعة غير مؤكدة. لا تحشُ النص بكلام عام.' : '');
+    'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان قصير جذاب","summary":"مقدمة من جملتين","body":"' + (kindKey === 'press' ? 'النص في 4 إلى 6 فقرات (8 إلى 12 سطراً)، وفقرتان أو ثلاث فقط إن كانت المعلومات قليلة' : 'النص في 4 إلى 6 فقرات (8 إلى 12 سطراً)') + ' تفصل بينها سطر فارغ"}' + (kindKey === 'press' ? ' انسب المعلومة إلى مصدرها بعبارة مثل «بحسب» أو «ذكرت»، ولا تضف أي تفصيل أو رقم أو اسم أو تصريح غير موجود في الوقائع، واذكر إن كانت المعلومة شائعة غير مؤكدة. لا تحشُ النص بكلام عام.' : '');
   let out = null, lastErr = '';
   for (const model of AI_MODELS) {
     try {
@@ -959,7 +962,7 @@ async function autopilot(env, ctx, force, limit, opts) {
     const a = { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.kind === 'report' ? 'تقارير المباريات' : 'معاينات',
       author: 'صحفيو AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: m.home.id, name: card.home.name }, { kind: 'team', id: m.away.id, name: card.away.name }].concat(m.comp ? [{ kind: 'comp', id: m.comp, name: m.comp_name_ar || '' }] : []),
       at: new Date().toISOString(), updated: new Date().toISOString() };
-    a.tags = await enrichTags(a.tags, [a.title, a.summary].join(' ')).catch(() => a.tags);
+    a.tags = await enrichTags(a.tags, [a.title, a.summary].join(' '), null, env).catch(() => a.tags);
     await KV.put('a:' + id, JSON.stringify(a));
     const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== id);
     list.unshift({ id, title: a.title, summary: a.summary, image: null, card, category: a.category, author: a.author, at: a.at, tags: a.tags });
@@ -997,6 +1000,32 @@ async function pressPick(KV) {
   for (const c of list.slice(0, 40)) if (!(await KV.get('pub:press:' + c.s.id))) return c;
   return null;
 }
+// (ف) سياق حقيقي من بياناتنا للخبر: أرقام اللاعبين، ترتيب الفرق، آخر نتائجها ومباراتها القادمة
+async function contextFacts(env, ents, PN) {
+  const L = [], M = await classMaps().catch(() => ({ team: {} })), nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} }).catch(() => ({ teams: {} }));
+  const tn = id => ((nm.teams || {})[id] || [])[1] || '';
+  const teams = new Set();
+  for (const e of ents.filter(x => x.kind === 'player').slice(0, 2)) {
+    const p = await cached('py', String(e.id), 21600, () => fetchPlayer(String(e.id)), { waitUntil: () => {} }).catch(() => null);
+    if (!p || !p.name) continue;
+    const n = PN[e.id] || e.name || p.name, age = p.dob ? Math.floor((Date.now() - Date.parse(p.dob)) / 31557600000) : null;
+    L.push(`- ${n}${p.team ? ' (لاعب ' + tn(p.team) + ')' : ''}${age ? '، ' + age + ' عاماً' : ''}: هذا الموسم ${p.goals ? nGoals(p.goals) : 'لم يسجل'} و${p.assists ? nAst(p.assists) : 'دون صناعة'} في ${p.minutes || 0} دقيقة${p.rating ? '، ومعدل تقييمه ' + p.rating : ''}.`);
+    if (p.team) teams.add(+p.team);
+  }
+  ents.filter(x => x.kind === 'team').slice(0, 2).forEach(x => teams.add(+x.id));
+  for (const id of [...teams].slice(0, 2)) {
+    const comp = M.team[id]; if (!comp) continue;
+    const st = await cached('ts', String(comp), 1800, () => fetchTifoStandings(comp), { waitUntil: () => {} }).catch(() => null);
+    const row = st && st.groups && st.groups.flatMap(g => g.rows || []).find(r => r.team && r.team.id === id);
+    if (row) L.push(`- ${tn(id)}: المركز ${row.rank} برصيد ${nPts(row.pts)} بعد ${row.p} مباراة (${row.w} فوز، ${row.d} تعادل، ${row.l} خسارة).`);
+    const fx = await cached('ex-fixtures', String(comp), 21600, () => tifo(`comp/${comp}/fixtures.json`), { waitUntil: () => {} }).catch(() => null);
+    const mine = ((fx && fx.matches) || []).filter(m => m.home.id === id || m.away.id === id);
+    const past = mine.filter(m => m.status === 'finished').slice(-3), next = mine.find(m => m.status === 'scheduled');
+    if (past.length) L.push(`- آخر نتائج ${tn(id)}: ` + past.map(m => `${m.home.name_ar || m.home.name} ${m.score.home}-${m.score.away} ${m.away.name_ar || m.away.name}`).join('، ') + '.');
+    if (next) L.push(`- مباراة ${tn(id)} القادمة: ${next.home.name_ar || next.home.name} ضد ${next.away.name_ar || next.away.name} يوم ${new Date(next.kickoff_utc).toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Dubai' })}.`);
+  }
+  return L.length ? ['سياق من بيانات AZ SPORT (أرقام حقيقية يمكن استخدامها في فقرة الخلفية):'].concat(L) : [];
+}
 async function pressArticle(env, KV, PN) {
   const c = await pressPick(KV); if (!c) return null;
   await KV.put('pub:press:' + c.s.id, '1', { expirationTtl: 1209600 });
@@ -1006,12 +1035,13 @@ async function pressArticle(env, KV, PN) {
   if (s.summary) L.push('ملخص: ' + s.summary);
   L.push('الجهات المذكورة: ' + c.ents.map(e => (e.kind === 'player' ? 'اللاعب ' : '') + e.name).join('، '));
   if (s.kind === 'transfer' || c.cat === 'انتقالات') L.push('مرحلة الخبر: ' + ({ rumour: 'شائعة غير مؤكدة', talks: 'مفاوضات', agreed: 'اتفاق مبدئي', official: 'رسمي' }[s.stage] || 'غير مؤكد'));
+  (await contextFacts(env, c.ents, PN).catch(() => [])).forEach(x => L.push(x));
   const g = await generate(env, KV, L.join('\n'), 'press');
   if (g.error) return { error: g.error, status: g.status };
   const team = c.ents.find(e => e.kind === 'team'), player = c.ents.find(e => e.kind === 'player');
   const now = new Date().toISOString(), id = 'n' + s.id;
   const card = { kind: 'press', label: c.cat, source: srcs.map(x => x.name).slice(0, 2).join(' · '), team: team ? { id: team.id, name: team.name } : null, player: player ? { id: player.id, name: player.name } : null };
-  await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.cat, author: 'صحفيو AZ SPORT', auto: true,
+  await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.cat, author: 'صحفيو AZ SPORT', auto: true, heads: srcs.map(x => x.title || ''),
     sources: srcs.map(x => x.url).filter(Boolean), tags: c.ents.map(e => ({ kind: e.kind, id: e.id, name: e.name })), at: now, updated: now });
   return { id };
 }
@@ -1132,27 +1162,78 @@ async function classMaps() {
     return { team, nat, comp };
   }, { waitUntil: () => {} });
 }
-async function enrichTags(tags, text) {
-  const out = (tags || []).slice(), has = (k, id) => out.some(t => t.kind === k && String(t.id) === String(id));
+// تطبيع عربي للمطابقة: بلا تشكيل، والهمزات والتاء المربوطة موحّدة
+function arN(x) { return String(x || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
+const NAME_STOP = new Set(['محمد', 'احمد', 'علي', 'عمر', 'حسن', 'عبد', 'سالم', 'خالد', 'يوسف', 'ابراهيم', 'مصطفى', 'كريم', 'الدوري', 'الكاس', 'المنتخب', 'النادي', 'الفريق', 'المدرب', 'اللاعب', 'الموسم', 'الجوله', 'المباراه', 'الهدف', 'ليل', 'نيس', 'روما', 'باري']);
+async function entityMaps(env) {
+  return cached('entm', 'v1', 21600, async () => {
+    const M = await classMaps(), nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} }).catch(() => ({ teams: {} }));
+    const team = {}, dupT = {};
+    for (const [id, t] of Object.entries(nm.teams || {})) if (M.team[id]) { const k = arN(t[1]); if (k.length < 3) continue; if (team[k] && team[k] !== +id) dupT[k] = 1; team[k] = +id; }
+    Object.keys(dupT).forEach(k => delete team[k]);
+    const PN = (await playerNamesAr(env)).map || {}, pl = {}, dupP = {};
+    for (const [id, n] of Object.entries(PN)) {
+      const k = arN(n); if (k.length < 4 || NAME_STOP.has(k)) continue;
+      if (pl[k] && pl[k] !== +id) dupP[k] = 1; pl[k] = +id;
+      const parts = k.split(' '); const last = parts[parts.length - 1];
+      if (parts.length > 1 && last.length >= 5 && !NAME_STOP.has(last)) { const lk = '~' + last; if (pl[lk] && pl[lk] !== +id) dupP[lk] = 1; else pl[lk] = +id; }
+    }
+    Object.keys(dupP).forEach(k => delete pl[k]);
+    return { team, pl };
+  }, { waitUntil: () => {} });
+}
+// يبحث عن الأسماء في النص بتجزئة الكلمات (حتى 4 كلمات) مع حذف حروف العطف والجر الملتصقة
+function findNames(text, map, prefixKey) {
+  const words = arN(text).split(/[^ء-يa-zA-Z0-9]+/).filter(Boolean), hits = new Set();
+  for (let i = 0; i < words.length; i++) for (let n = 4; n >= 1; n--) {
+    if (i + n > words.length) continue;
+    const g = words.slice(i, i + n).join(' ');
+    for (const v of [g, g.replace(/^(و|ل|ب|ف|ك)(?=ال)/, ''), g.replace(/^(و|ب|ل|ف)(?=[^ا])/, '')]) {
+      if (map[(prefixKey || '') + v]) { hits.add(map[(prefixKey || '') + v]); break; }
+    }
+  }
+  return [...hits];
+}
+async function enrichTags(tags, text, heads, env) {
+  const out = (tags || []).slice(), has = (k, id) => out.some(t => (t.kind === k || (k === 'team' && t.kind === 'national')) && String(t.id) === String(id));
   let M; try { M = await classMaps(); } catch (e) { return out; }
-  const T = String(text || '');
+  const T = String(text || '') + ' ' + (heads || []).join(' . ');
   // المنتخبات: «المنتخب السعودي» أو «منتخب مصر»
   for (const [adj, name] of Object.entries(NAT_ADJ)) {
     const id = M.nat[name]; if (!id || has('national', id)) continue;
     if (new RegExp('منتخب\\s*(ال)?' + name.replace(/^ال/, '') + '|المنتخب\\s+' + adj).test(T)) out.push({ kind: 'national', id, name: 'منتخب ' + name });
   }
-  // اللاعب ← ناديه الحالي
+  // (ع) كل الأندية واللاعبين المذكورين في نص الخبر
+  try {
+    const E = await entityMaps(env), nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} }).catch(() => ({ teams: {} }));
+    for (const id of findNames(T, E.team)) if (!has('team', id)) out.push({ kind: 'team', id, name: ((nm.teams || {})[id] || [])[1] || '' });
+    // الأسماء القصيرة (3 أحرف مثل «ليل») تُقبل فقط في بداية عنوان المصدر أو بعد كلمة «نادي»
+    const short = Object.entries(nm.teams || {}).filter(([id, t]) => M.team[id] && arN(t[1]).length === 3);
+    for (const [id, t] of short) { const k = arN(t[1]); if (!has('team', id) && ((heads || []).some(h => arN(h).startsWith(k + ' ')) || arN(T).includes('نادي ' + k + ' '))) out.push({ kind: 'team', id: +id, name: t[1] }); }
+    const PN = (await playerNamesAr(env)).map || {};
+    const pids = new Set(findNames(T, E.pl).concat(findNames(T, E.pl, '~')));
+    for (const id of pids) if (!has('player', id)) out.push({ kind: 'player', id, name: PN[id] || '' });
+  } catch (e) {}
+  // اللاعب ← ناديه الحالي ومنتخبه (جنسيته من ويكي داتا)
+  let natChecks = 0;
   for (const t of out.slice()) if (t.kind === 'player') {
     const p = await cached('py', String(t.id), 21600, () => fetchPlayer(String(t.id)), { waitUntil: () => {} }).catch(() => null);
-    if (p && p.team && !has('team', p.team)) { const nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} }).catch(() => ({})); const x = (nm.teams || {})[p.team]; out.push({ kind: 'team', id: p.team, name: x ? x[1] : '' }); }
+    if (!p) continue;
+    if (p.team && !has('team', p.team)) { const nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} }).catch(() => ({})); const x = (nm.teams || {})[p.team]; out.push({ kind: 'team', id: p.team, name: x ? x[1] : '' }); }
+    if (p.name && natChecks++ < 4) {
+      const w = await cached('wdp2', encodeURIComponent(p.name.toLowerCase() + '|' + (p.dob || '')), 2592000, () => wdPlayerByName(p.name, p.dob || ''), { waitUntil: () => {} }).catch(() => null);
+      const nid = w && w.nationality_ar && M.nat[w.nationality_ar];
+      if (nid && !has('national', nid)) out.push({ kind: 'national', id: nid, name: 'منتخب ' + w.nationality_ar });
+    }
   }
   // البطولات: من الفرق المذكورة ومن النص
   for (const t of out.slice()) if (t.kind === 'team' && M.team[t.id] && !has('comp', M.team[t.id])) out.push({ kind: 'comp', id: M.team[t.id] });
   for (const [id, full, alias] of M.comp) if (!has('comp', id) && (T.includes(full) || T.includes(alias))) out.push({ kind: 'comp', id, name: full });
-  return out.slice(0, 14);
+  return out.slice(0, 20);
 }
 async function saveArticle(KV, a) {
-  a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' ')).catch(() => a.tags);
+  a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' '), a.heads, { ARTICLES: KV }).catch(() => a.tags);
+  delete a.heads;
   await KV.put('a:' + a.id, JSON.stringify(a));
   const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== a.id);
   list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags });
