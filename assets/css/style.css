@@ -688,3 +688,17 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .enc-mini{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.enc-mini a{display:flex;flex-direction:column;align-items:center;min-width:110px;flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--tx);text-align:center}
 .enc-mini b{font:800 26px Cairo,sans-serif;color:var(--gold)}.enc-mini span{font-size:13px}.enc-mini small{color:var(--tx2);font-size:11.5px}
 @media (max-width:560px){.enc-hero{padding:18px}.enc-hero h1{font-size:24px}.enc-h1{font-size:22px}.enc-head .btn{margin-inline-start:0}.enc-tbl{font-size:13px}.enc-tbl th,.enc-tbl td{padding:8px}}
+/* إصلاح نظام صور التقارير: الحاوية تحدد الأبعاد (16:9) والصورة لا تتحكم بارتفاع البطاقة */
+.rp-media{overflow:hidden;aspect-ratio:16/9;height:auto;flex:none;contain:layout paint}
+.rp-card.big .rp-media{aspect-ratio:16/9}
+.rp-media>.rp-img,.rp-media>.rp-ph{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.rp-img{object-fit:cover;object-position:50% 22%}
+.rp-hero{aspect-ratio:16/9;max-height:460px;min-height:240px}
+.rp-hero-img{object-fit:cover;object-position:50% 22%}
+.rp-card{min-width:0}.rp-body h3{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rp-card.big .rp-body p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rp-top{align-items:start}
+@media (max-width:560px){.rp-hero{aspect-ratio:4/3;max-height:none}}
+.article .cover{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:none;object-fit:cover;object-position:50% 22%;background:var(--bg2)}
+.news-hero .lead{background-position:center 25%}
+#news .card img:not(.az-mark),#newsAll .card img:not(.az-mark),#teamNews .card img:not(.az-mark){object-fit:cover;object-position:50% 22%;flex:none}

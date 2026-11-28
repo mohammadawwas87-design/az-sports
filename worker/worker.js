@@ -2176,7 +2176,7 @@ ${research || 'لا يوجد'}
   sections.push({ key: 'outlook', h: 'الخلاصة', type: 'analysis', body: T(o.outlook) });
   const r = { slug: slugify(p.name) + '-' + slugify(o.angle ? 'report' : 'report') + '-' + uaeDay(), kind: 'player', phase: 'player', title: T(o.title).slice(0, 160), seoTitle: T(o.seo_title).slice(0, 90), metaDesc: T(o.meta_description).slice(0, 200), summary: T(o.summary).slice(0, 400),
     sections, data: { player: { id: p.id, name, en: p.name, team: p.team, teamName: team, position: p.position, age, nationality: wd && wd.nationality || '', agg, league, recent }, match, comp: cand.comp || lc || null },
-    image: wd && wd.image || null, imageCredit: wd && wd.image ? 'Wikimedia Commons' : '', sources: [{ title: 'إحصائيات اللاعب: tifo.elyoxe.com', url: 'https://tifo.elyoxe.com' }, { title: 'المعلومات الشخصية: Wikidata', url: 'https://www.wikidata.org' }].concat(rpDedupe(sources)),
+    image: wd && wd.image ? String(wd.image).replace(/\?width=\d+/, '?width=960') : null, imageCredit: wd && wd.image ? 'Wikimedia Commons' : '', sources: [{ title: 'إحصائيات اللاعب: tifo.elyoxe.com', url: 'https://tifo.elyoxe.com' }, { title: 'المعلومات الشخصية: Wikidata', url: 'https://www.wikidata.org' }].concat(rpDedupe(sources)),
     teams: [p.team].filter(Boolean), players: [p.id], importance: cand.score || 0, status: cfg.autoPublish || manual ? 'published' : 'review', at: now, updated: now, checkedAt: now, model: g.model, history: [{ at: now, what: 'نشر تقرير اللاعب' }] };
   if (await KV.get('rp:' + r.slug)) r.slug += '-' + Date.now().toString(36).slice(-4);
   await KV.put('rp:p:' + p.id, r.slug, { expirationTtl: 6 * 86400 });
