@@ -785,9 +785,14 @@ async function roundFacts(comp) {
   }
   return { name, facts: L.join('\n'), teams: rows.slice(0, 4).map(r => ({ kind: 'team', id: r.team && r.team.id, name: tn(r) })).filter(x => x.id) };
 }
+const AR_LEAGUES = /السعودي|روشن|القطري|الإماراتي|المصري|المغربي|الجزائري|التونسي|العراق|الكويتي|البحريني|العماني|الأردني|آسيا|أفريقيا|الخليج/;
+function nGoals(n) { return n === 1 ? 'هدف واحد' : n === 2 ? 'هدفان' : n >= 3 && n <= 10 ? n + ' أهداف' : n + ' هدفاً'; }
+function nAst(n) { return n === 1 ? 'تمريرة حاسمة واحدة' : n === 2 ? 'تمريرتان حاسمتان' : n >= 3 && n <= 10 ? n + ' تمريرات حاسمة' : n + ' تمريرة حاسمة'; }
 async function arabsFacts(KV, PN, save) {
-  const cur = await cached('ar', 'all', 43200, fetchArabs, { waitUntil: () => {} });
-  if (!cur || !cur.players) return null;
+  const raw = await cached('ar', 'all', 43200, fetchArabs, { waitUntil: () => {} });
+  if (!raw || !raw.players) return null;
+  // أوروبا فقط
+  const cur = { players: raw.players.map(p => ({ ...p, comps: p.comps.filter(c => !AR_LEAGUES.test(c)) })).filter(p => p.comps.length) };
   const nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} });
   const team = id => { const x = (nm.teams || {})[id]; return x ? x[1] : ''; };
   const prev = JSON.parse((await KV.get('arabs:snap')) || 'null');
@@ -796,12 +801,13 @@ async function arabsFacts(KV, PN, save) {
   if (prev && prev.p) {
     rows = cur.players.map(p => { const o = prev.p[p.id] || [0, 0, 0]; return { p, g: p.goals - o[0], a: p.assists - o[1], m: p.minutes - o[2] }; }).filter(x => x.g > 0 || x.a > 0 || x.m >= 90)
       .sort((a, b) => (b.g * 2 + b.a) - (a.g * 2 + a.a) || b.m - a.m).slice(0, 14);
-    L = ['نشرة الأسبوع: حصيلة اللاعبين العرب في الدوريات الأوروبية الكبرى خلال الأيام السبعة الماضية:'].concat(rows.map(x => `${nameOf(x.p)} (${team(x.p.team)} — ${x.p.comps.join('، ')}): ${x.g} هدف، ${x.a} صناعة، ${x.m} دقيقة هذا الأسبوع؛ ومجموعه في الموسم ${x.p.goals} هدفاً و${x.p.assists} صناعة`));
+    L = ['نشرة الأسبوع: حصيلة اللاعبين العرب في الدوريات الأوروبية خلال الأيام السبعة الماضية:'].concat(rows.map(x => `${nameOf(x.p)} (${team(x.p.team)} — ${x.p.comps.join('، ')}): هذا الأسبوع ${nGoals(x.g)} و${nAst(x.a)} في ${x.m} دقيقة؛ ومجموعه في الموسم ${nGoals(x.p.goals)} و${nAst(x.p.assists)}`));
   } else {
     rows = cur.players.slice(0, 14);
-    L = ['حصيلة اللاعبين العرب في الدوريات الأوروبية الكبرى منذ بداية الموسم (أول نشرة):'].concat(rows.map(p => `${nameOf(p)} (${team(p.team)} — ${p.comps.join('، ')}): ${p.goals} هدفاً، ${p.assists} صناعة، ${p.minutes} دقيقة${p.rating ? '، تقييم ' + p.rating : ''}`));
+    L = ['حصيلة اللاعبين العرب في الدوريات الأوروبية منذ بداية الموسم (أول نشرة):'].concat(rows.map(p => `${nameOf(p)} (${team(p.team)} — ${p.comps.join('، ')}): ${nGoals(p.goals)} و${nAst(p.assists)} في ${p.minutes} دقيقة${p.rating ? '، ومعدل تقييم ' + p.rating : ''}`));
   }
   if (save) { const snap = {}; cur.players.forEach(p => { snap[p.id] = [p.goals, p.assists, p.minutes]; }); await KV.put('arabs:snap', JSON.stringify({ at: new Date().toISOString(), p: snap })); }
+  L.push('ملاحظة للمحرر: اكتب أسماء اللاعبين الواردة بالإنجليزية بحروف عربية.');
   return { facts: L.join('\n'), count: rows.length };
 }
 async function saveArticle(KV, a) {
