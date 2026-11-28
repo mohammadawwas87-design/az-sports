@@ -49,7 +49,7 @@
   // ---------- الهيدر والفوتر المشتركان ----------
   function header(active) {
     var links = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['competition.html?code=PL', 'البطولات', 'comps'],
-      ['team.html', 'الفرق', 'teams'], ['index.html#arabs', 'اللاعبون', 'players'], ['index.html#news', 'الأخبار', 'news']];
+      ['team.html', 'الفرق', 'teams'], ['players.html', 'اللاعبون', 'players'], ['news.html', 'الأخبار', 'news']];
     var nav = links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' class="on" aria-current="page"' : '') + '>' + l[1] + '</a>'; }).join('') +
       '<a href="predictions.html" class="hot' + (active === 'pred' ? ' on' : '') + '">التوقعات</a>';
     var sports = ['الكل', 'كرة القدم', 'كرة السلة', 'التنس', 'الفورمولا 1', 'الكريكيت', 'البيسبول', 'الهوكي', 'الكرة الطائرة', 'رياضات أخرى'];

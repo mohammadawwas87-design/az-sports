@@ -89,18 +89,8 @@
   </section>
 
   <section id="news" aria-labelledby="nwH">
-    <div class="sec-h"><h2 id="nwH">آخر الأخبار الرياضية</h2><a href="#">كل الأخبار</a></div>
-    <div class="split">
-      <a class="main box" href="#" style="padding:0;overflow:hidden;gap:0">
-        <div class="ph" style="height:260px;border-radius:0">[صورة الخبر الرئيسي]</div>
-        <div style="padding:18px;display:flex;flex-direction:column;gap:8px"><span class="tag" style="align-self:flex-start">كرة القدم</span><h3 style="font-size:22px">[عنوان الخبر الرئيسي]</h3><span class="muted">[مقتطف قصير من الخبر]</span><small class="muted">المصدر: [اسم المصدر المرخّص]</small></div>
-      </a>
-      <div class="side" style="gap:12px">
-        <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="ph" style="width:90px;height:68px;flex:none">[صورة]</span><span><span class="tag">كرة السلة</span><br><b>[عنوان الخبر]</b></span></a>
-        <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="ph" style="width:90px;height:68px;flex:none">[صورة]</span><span><span class="tag">التنس</span><br><b>[عنوان الخبر]</b></span></a>
-        <a class="card" href="#" style="display:flex;gap:12px;align-items:center"><span class="ph" style="width:90px;height:68px;flex:none">[صورة]</span><span><span class="tag">الفورمولا 1</span><br><b>[عنوان الخبر]</b></span></a>
-      </div>
-    </div>
+    <div class="sec-h"><h2 id="nwH">آخر الأخبار الرياضية</h2><a href="news.html">كل الأخبار</a></div>
+    <div id="newsBox" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px"><p class="muted">جارٍ تحميل الأخبار…</p></div>
   </section>
 
   <section class="box" aria-labelledby="ftH">
@@ -112,6 +102,7 @@
 <script src="assets/js/config.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/live.js"></script>
-<script>AZ.mount('home'); AZ.home(AZLive.init());</script>
+<script src="assets/js/pages.js"></script>
+<script>AZ.mount('home'); AZ.home(AZLive.init()); AZPages.news('newsBox', 6);</script>
 </body>
 </html>

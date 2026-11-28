@@ -12,12 +12,19 @@
  *   GET /standings?code=PL        → صفحة البطولة: الترتيب والهدافون           (football-data.org)
  *   GET /standings?league=307     → ترتيب الدوريات العربية                      (API-Football، يُحفظ 6 ساعات)
  *   GET /team?name=Arsenal        → ملف الفريق: الملعب والتأسيس والشعار        (TheSportsDB، مجاني بلا مفتاح)
+ *   GET /news?team=8633           → الأخبار بعناوين عربية                     (تيفو، tifo.elyoxe.com)
+ *   GET /players?comp=47          → الهدافون والصناع والأعلى تقييماً           (تيفو)
+ *   GET /player?id=737066         → ملف اللاعب وسجل مبارياته                  (تيفو)
+ *   GET /names                    → أسماء الأندية بالعربي لتكميل قاموسنا       (تيفو)
  *   GET /health                   → فحص أن الخزنة تعمل والمفاتيح موجودة
+ *
+ * شرط تيفو: رابط ظاهر إلى tifo.elyoxe.com قرب بياناتهم، وعدم الطلب أسرع من كل 10 ثوانٍ.
  */
 
 const AF_BASE = 'https://v3.football.api-sports.io';
 const FD_BASE = 'https://api.football-data.org/v4';
 const TSDB_BASE = 'https://www.thesportsdb.com/api/v1/json/123';  // المفتاح العام المجاني
+const TIFO = 'https://tifo.elyoxe.com/v1';
 const TZ = 'Asia/Riyadh';          // اليوم يُحسب بتوقيت مكة (UTC+3)
 const TZ_OFFSET_H = 3;
 
@@ -67,9 +74,85 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 3600);
     }
 
+    if (url.pathname === '/news') {
+      const team = url.searchParams.get('team');
+      if (team && !/^\d+$/.test(team)) return json({ error: 'رقم الفريق غير صحيح' }, 400);
+      const d = await cached('nw', team || 'all', 600, () => fetchNews(team), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 300);
+    }
+
+    if (url.pathname === '/players') {
+      const comp = url.searchParams.get('comp') || '47';
+      if (!/^\d+$/.test(comp)) return json({ error: 'رقم البطولة غير صحيح' }, 400);
+      const d = await cached('pl', comp, 21600, () => fetchPlayers(comp), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 1800);
+    }
+
+    if (url.pathname === '/player') {
+      const id = url.searchParams.get('id');
+      if (!/^\d+$/.test(id || '')) return json({ error: 'رقم اللاعب غير صحيح' }, 400);
+      const d = await cached('py', id, 21600, () => fetchPlayer(id), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 1800);
+    }
+
+    if (url.pathname === '/names') {
+      const d = await cached('nm', 'all', 86400, fetchNames, ctx);
+      return d.error ? json(d, 502) : json(d, 200, 43200);
+    }
+
     return json({ error: 'غير موجود' }, 404);
   }
 };
+
+/* ---------- تيفو: الأخبار واللاعبون والأسماء العربية ---------- */
+async function tifo(path) {
+  const r = await fetch(`${TIFO}/${path}`, { headers: { 'User-Agent': 'AZ-SPORTS (+https://mohammadawwas87-design.github.io/az-sports/)' } });
+  if (!r.ok) throw new Error('تيفو ' + r.status);
+  return r.json();
+}
+
+// مصادر عربية معروفة: نعرض أخبارها فقط، ونخفي ما مصدره مجهول
+const TRUSTED = ['العربية', 'الجزيرة', 'سكاي نيوز عربية', 'بي إن سبورتس', 'beIN', 'كووورة', 'الشرق الأوسط', 'الرياضية', 'في الجول', 'يلا كورة', 'البيان', 'الاتحاد', 'الخليج', 'الإمارات اليوم', 'الرياض', 'عكاظ', 'اليوم السابع', 'المصري اليوم', 'الأهرام', 'هسبريس', 'الشروق', 'الوطن', 'سبق', 'الراية', 'القبس', 'Goal', 'جول', 'سبورت 360', 'الأيام', 'النهار', 'العين الإخبارية', 'إرم'];
+function trusted(src) { return src && (src.tier && src.tier !== 'aggregator' || TRUSTED.some(t => (src.name || '').includes(t))); }
+
+async function fetchNews(team) {
+  const d = await tifo(team ? `news/e/team-${team}.json` : 'news/latest.json');
+  const stories = (d.stories || []).filter(s => s.title_lang === 'ar' && (s.sources || []).some(trusted)).slice(0, 40).map(s => {
+    const src = s.sources.find(trusted);
+    return { id: s.id, kind: s.kind, title: s.title, image: s.image, at: s.last_at || s.first_at, source: { name: src.name, url: src.url },
+      tags: (s.entities || []).concat(s.mentions || []).slice(0, 4).map(e => ({ kind: e.kind, id: e.id, name: e.name })) };
+  });
+  return { generated: d.generated, credit: 'tifo.elyoxe.com', stories };
+}
+
+async function fetchPlayers(comp) {
+  const [st, pl] = await Promise.all([tifo(`comp/${comp}/stats.json`), tifo(`comp/${comp}/players.json`).catch(() => null)]);
+  const row = r => ({ id: r.player?.id, name: r.player?.name, team: { id: r.team?.id, name: r.team?.name, name_ar: r.team?.name_ar, logo: r.team?.logo }, value: r.value, matches: r.matches, minutes: r.minutes });
+  const lists = {};
+  for (const k of ['goals', 'assists', 'goals_assists']) lists[k] = ((st.lists || {})[k] || []).slice(0, 20).map(row);
+  let rated = [];
+  if (pl && pl.players) {
+    rated = Object.entries(pl.players).filter(([, p]) => p.stats?.rating?.value != null && p.minutes >= (pl.min_minutes || 270))
+      .sort((a, b) => b[1].stats.rating.value - a[1].stats.rating.value).slice(0, 20)
+      .map(([id, p]) => ({ id: +id, name: p.name, team: { id: p.team }, value: p.stats.rating.value, minutes: p.minutes }));
+  }
+  return { comp: +comp, season: st.season, credit: 'tifo.elyoxe.com', lists, rated };
+}
+
+async function fetchPlayer(id) {
+  const [p, log] = await Promise.all([tifo(`player/${id}.json`), tifo(`player/${id}/log.json`).catch(() => null)]);
+  const f = log && log.fields || [];
+  const matches = (log && log.matches || []).slice(0, 15).map(m => Object.fromEntries(f.filter(k => k !== 'stats').map((k, i) => [k, m[f.indexOf(k)]])));
+  return { id: p.id, name: p.name, team: p.team, position: p.position, number: p.number, dob: p.dob, season: p.season,
+    minutes: p.minutes, rating: p.rating, goals: p.goals, assists: p.assists, shots: p.shots, chances: p.chances_created, matches, credit: 'tifo.elyoxe.com' };
+}
+
+async function fetchNames() {
+  const d = await tifo('teams.json');
+  const teams = {};
+  for (const [id, t] of Object.entries(d.teams || {})) if (t.name_ar && t.name && t.name !== 'TBC') teams[id] = [t.name, t.name_ar, t.logo];
+  return { generated: d.generated, credit: 'tifo.elyoxe.com', teams };
+}
 
 /* ---------- صفحة المباراة (API-Football) ---------- */
 async function matchDetails(id, env, ctx) {

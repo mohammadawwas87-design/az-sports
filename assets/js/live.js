@@ -133,10 +133,24 @@
     if (API) { load(); if (d === t) state.timer = setInterval(load, 60000); }
   }
 
-  function loadNames() { return fetch('assets/data/teams-ar.json').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {}); }
+  // القاموس المحلي أولاً، ثم أسماء تيفو العربية لتكميل ما ينقص (لا تطغى على قاموسنا)
+  var TIFO_TEAMS = {}, namesP = null;
+  function loadNames() {
+    if (namesP) return namesP;
+    var local = fetch('assets/data/teams-ar.json').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
+    namesP = Promise.all([local, tifo]).then(function (x) {
+      var t = (x[1] && x[1].teams) || {};
+      Object.keys(t).forEach(function (id) {
+        TIFO_TEAMS[id] = { name: t[id][0], name_ar: t[id][1], logo: t[id][2] };
+        var k = norm(t[id][0]); if (k && !NAMES[k]) NAMES[k] = t[id][1];
+      });
+    });
+    return namesP;
+  }
 
   window.AZLive = {
-    util: { API: API, ar: ar, esc: esc, hm: hm, status: status, compName: compName, loadNames: loadNames, arDate: arDate, ymd: ymd },
+    util: { API: API, tifoTeam: function (id) { return TIFO_TEAMS[id]; }, ar: ar, esc: esc, hm: hm, status: status, compName: compName, loadNames: loadNames, arDate: arDate, ymd: ymd },
     init: function () {
       var bar = document.getElementById('dateBar');
       bar.addEventListener('click', function (e) {

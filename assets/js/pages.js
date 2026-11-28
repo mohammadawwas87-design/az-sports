@@ -125,5 +125,86 @@
     return true;
   }
 
-  window.AZPages = { match: matchPage, competition: competitionPage, team: teamPage };
+  /* ================= الأخبار (تيفو) ================= */
+  var KIND = { transfer: 'انتقالات', injury: 'إصابات', official: 'رسمي', statement: 'تصريحات', match: 'مباريات', other: 'أخبار' };
+  var CREDIT = '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>';
+  function ago(iso) {
+    var m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
+    return m < 60 ? 'قبل ' + m + ' دقيقة' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' ساعة' : 'قبل ' + Math.round(m / 1440) + ' يوم';
+  }
+  function newsCard(n) {
+    return '<a class="card" href="' + esc(n.source.url) + '" target="_blank" rel="noopener" style="display:flex;flex-direction:column;gap:8px">' +
+      (n.image ? '<img src="' + esc(n.image) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:10px">' : '') +
+      '<span style="display:flex;gap:8px;align-items:center"><span class="tag">' + (KIND[n.kind] || 'أخبار') + '</span><small class="muted">' + ago(n.at) + '</small></span>' +
+      '<b style="font-size:16px;line-height:1.6">' + esc(n.title) + '</b>' +
+      '<small class="muted">المصدر: ' + esc(n.source.name) + '</small></a>';
+  }
+  function news(boxId, limit, team) {
+    var box = $(boxId); if (!box) return;
+    if (!U.API) { box.innerHTML = note('تظهر الأخبار بعد ربط الخزنة.'); return; }
+    get('/news' + (team ? '?team=' + team : '')).then(function (d) {
+      var list = d.stories.slice(0, limit || 40);
+      box.innerHTML = list.length ? list.map(newsCard).join('') + '<small class="muted" style="grid-column:1/-1">العناوين عبر ' + CREDIT + ' · الخبر الكامل عند مصدره</small>' : note('لا أخبار من مصادر موثوقة الآن.');
+    }).catch(function () { box.innerHTML = note('تعذّر جلب الأخبار الآن.'); });
+  }
+
+  /* ================= اللاعبون (تيفو) ================= */
+  var TIFO_COMPS = [[47, 'الدوري الإنجليزي'], [87, 'الدوري الإسباني'], [55, 'الدوري الإيطالي'], [54, 'الدوري الألماني'], [53, 'الدوري الفرنسي'],
+    [42, 'دوري أبطال أوروبا'], [536, 'دوري روشن السعودي'], [519, 'الدوري المصري'], [538, 'الدوري الإماراتي'], [535, 'الدوري القطري'],
+    [530, 'الدوري المغربي'], [544, 'الدوري التونسي'], [516, 'الدوري الجزائري'], [526, 'دوري أبطال أفريقيا'], [525, 'دوري أبطال آسيا للنخبة']];
+  var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
+  function tteam(t) {
+    var k = U.tifoTeam(t.id) || {};
+    return { name: t.name || k.name, ar: t.name_ar || k.name_ar || U.ar({ name: t.name || k.name || '' }), logo: t.logo || k.logo };
+  }
+  function playersPage() {
+    var comp = +(q('comp') || 47), main = $('plMain');
+    $('compPick').innerHTML = TIFO_COMPS.map(function (c) { return '<a class="pill' + (c[0] === comp ? ' on' : '') + '" href="players.html?comp=' + c[0] + '">' + c[1] + '</a>'; }).join('');
+    if (!U.API) { main.innerHTML = note('تظهر البيانات بعد ربط الخزنة.'); return; }
+    main.innerHTML = note('جارٍ التحميل…');
+    U.loadNames().then(function () { return get('/players?comp=' + comp); }).then(function (d) {
+      var title = (TIFO_COMPS.find(function (c) { return c[0] === comp; }) || [0, ''])[1];
+      document.title = 'اللاعبون — ' + title + ' — AZ SPORTS';
+      function list(rows, unit) {
+        return rows.length ? rows.map(function (r, i) {
+          var t = tteam(r.team);
+          return '<a class="lrow" href="player.html?id=' + r.id + '"><b class="muted" style="width:28px">' + (i + 1) + '</b>' + img(t.logo, 24) +
+            '<span style="flex:1"><span class="ltr">' + esc(r.name) + '</span> <small class="muted">— ' + esc(t.ar) + '</small></span><b>' + esc(r.value) + '</b><small class="muted">' + unit + '</small></a>';
+        }).join('') : note('لا تتوفر هذه القائمة لهذه البطولة.');
+      }
+      var views = [box('الهدافون', list(d.lists.goals, 'هدف')), box('صنّاع الأهداف', list(d.lists.assists, 'تمريرة')),
+        box('الأهداف + الصناعة', list(d.lists.goals_assists, '')), box('الأعلى تقييماً', list(d.rated, ''))];
+      var tabsEl = $('plTabs'), fresh = tabsEl.cloneNode(false); tabsEl.parentNode.replaceChild(fresh, tabsEl);
+      AZ.tabs(fresh, ['الهدافون', 'صنّاع الأهداف', 'أهداف + صناعة', 'الأعلى تقييماً'], function (i) { main.innerHTML = views[i] + credit(); });
+      main.innerHTML = views[0] + credit();
+    }).catch(function () { main.innerHTML = box('اللاعبون', note('تعذّر جلب بيانات اللاعبين الآن.')); });
+  }
+  function credit() { return '<small class="muted">بيانات اللاعبين عبر ' + CREDIT + '</small>'; }
+
+  function playerPage() {
+    var id = q('id'), main = $('pMain');
+    if (!U.API || !id) { main.innerHTML = note('اختر لاعباً من صفحة اللاعبين.'); return; }
+    U.loadNames().then(function () { return get('/player?id=' + encodeURIComponent(id)); }).then(function (p) {
+      var t = tteam({ id: p.team });
+      document.title = p.name + ' — AZ SPORTS';
+      var age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
+      $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + img(t.logo, 72) +
+        '<div style="display:flex;flex-direction:column;gap:8px"><h1 class="ltr" style="font-size:34px;text-align:right">' + esc(p.name) + '</h1>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (t.ar ? '<span class="chip">' + esc(t.ar) + '</span>' : '') +
+        (p.position ? '<span class="chip">' + (POS[p.position] || esc(p.position)) + '</span>' : '') + (p.number ? '<span class="chip">رقم ' + p.number + '</span>' : '') +
+        (age ? '<span class="chip">العمر ' + age + '</span>' : '') + '</div></div></div>';
+      var kpi = function (l, v) { return '<div class="kpi"><small>' + l + '</small><b>' + (v == null ? '—' : v) + '</b></div>'; };
+      var stats = '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">' +
+        kpi('الدقائق', p.minutes) + kpi('الأهداف', p.goals) + kpi('الصناعة', p.assists) + kpi('التسديدات', p.shots) + kpi('الفرص المصنوعة', p.chances) + kpi('التقييم', p.rating) + '</div>';
+      var log = p.matches.length ? p.matches.map(function (m) {
+        var opp = tteam({ id: m.opp });
+        return '<div class="lrow"><small class="muted ltr" style="width:90px">' + esc(m.date) + '</small><span style="flex:1">ضد ' + esc(opp.ar || '—') + ' <b class="ltr score">' + m['for'] + ' - ' + m.against + '</b></span>' +
+          '<small class="muted">' + m.minutes + "'</small>" + (m.goals ? '<span class="tag">⚽ ' + m.goals + '</span>' : '') + (m.assists ? '<span class="tag">🅰 ' + m.assists + '</span>' : '') +
+          '<b style="width:40px;text-align:center">' + (m.rating == null ? '—' : m.rating) + '</b></div>';
+      }).join('') : note('لا مباريات مسجلة هذا الموسم.');
+      main.innerHTML = box('إحصائيات الموسم ' + esc(p.season || ''), stats) + box('آخر المباريات', log) + credit();
+    }).catch(function () { main.innerHTML = box('اللاعب', note('تعذّر جلب بيانات هذا اللاعب الآن.')); });
+  }
+
+  window.AZPages = { match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
 })();
