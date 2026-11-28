@@ -41,6 +41,9 @@ const TZ = 'Asia/Riyadh';          // اليوم يُحسب بتوقيت مكة 
 const TZ_OFFSET_H = 3;
 
 export default {
+  // يُشغَّل كل ساعة من إعداد Cron في Cloudflare
+  async scheduled(event, env, ctx) { ctx.waitUntil(autopilot(env, ctx)); },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return cors(new Response(null, { status: 204 }));
@@ -433,6 +436,7 @@ async function newsroom(request, url, env) {
   if (!env.ADMIN_PASSWORD || request.headers.get('X-Admin') !== env.ADMIN_PASSWORD) return json({ error: 'غير مصرّح' }, 401);
   if (request.method === 'POST' && url.pathname === '/admin/check') return json({ ok: true, ai: !!env.AI });
   if (request.method === 'POST' && url.pathname === '/admin/ai') return aiWrite(request, env, KV);
+  if (request.method === 'POST' && url.pathname === '/admin/autopilot') return json(await autopilot(env, null, true));
   if (request.method === 'POST' && url.pathname === '/admin/article') {
     const b = await request.json();
     if (!b.title || !b.body) return json({ error: 'العنوان والنص مطلوبان' }, 400);
@@ -476,10 +480,14 @@ async function aiWrite(request, env, KV) {
   const b = await request.json();
   const facts = String(b.facts || '').slice(0, 6000).trim();
   if (facts.length < 20) return json({ error: 'اكتب الوقائع أولاً' }, 400);
+  const r = await generate(env, KV, facts, b.kind);
+  return r.error ? json(r, r.status || 502) : json(r);
+}
+async function generate(env, KV, facts, kindKey) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
   const used = +((await KV.get(day)) || 0);
-  if (used >= AI_DAILY_CAP) return json({ error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.' }, 429);
-  const kind = b.kind === 'report' ? 'تقرير مباراة' : b.kind === 'preview' ? 'معاينة مباراة' : b.kind === 'analysis' ? 'تحليل' : 'خبر';
+  if (used >= AI_DAILY_CAP) return { error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.', status: 429 };
+  const kind = kindKey === 'report' ? 'تقرير مباراة' : kindKey === 'preview' ? 'معاينة مباراة' : kindKey === 'analysis' ? 'تحليل' : 'خبر';
   const system = 'أنت محرر رياضي في موقع AZ SPORT العربي لكرة القدم. اكتب ' + kind + ' بالعربية الفصحى بأسلوب صحفي احترافي وجذاب. ' +
     'قواعد صارمة: استخدم فقط الوقائع والأرقام المعطاة لك، ولا تخترع أي معلومة أو رقم أو تصريح أو اقتباس. لا تذكر أنك ذكاء اصطناعي. ' +
     'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان قصير جذاب","summary":"مقدمة من جملتين","body":"النص في 3 إلى 6 فقرات تفصل بينها سطر فارغ"}';
@@ -493,9 +501,90 @@ async function aiWrite(request, env, KV) {
       lastErr = 'رد غير مفهوم';
     } catch (e) { lastErr = String(e.message || e).slice(0, 160); }
   }
-  if (!out || !out.body) return json({ error: 'تعذّر على المساعد الكتابة الآن: ' + lastErr }, 502);
+  if (!out || !out.body) return { error: 'تعذّر على المساعد الكتابة الآن: ' + lastErr };
   await KV.put(day, String(used + 1), { expirationTtl: 172800 });
-  return json({ title: String(out.title || '').slice(0, 200), summary: String(out.summary || '').slice(0, 400), body: String(out.body).slice(0, 12000), left: AI_DAILY_CAP - used - 1 });
+  return { title: String(out.title || '').slice(0, 200), summary: String(out.summary || '').slice(0, 400), body: String(out.body).slice(0, 12000), left: AI_DAILY_CAP - used - 1 };
+}
+
+/* ---------- الطيار الآلي: كل ساعة يكتب وينشر تقارير ومعاينات أصلية من بيانات المباريات ---------- */
+const AUTO_PER_RUN = 2;                 // خبران كل ساعة
+const AUTO_DAILY = 24;                  // ويبقى 6 من الحصة المجانية للمحررين
+const AUTO_COMPS = [47, 87, 55, 54, 53, 42, 73, 10216, 536, 519, 538, 535, 530, 544, 516, 526, 525, 77, 50];
+const SITE = 'https://mohammadawwas87-design.github.io/az-sports';
+
+async function playerNamesAr() {
+  return cached('pn', 'ar', 86400, async () => { const r = await fetch(SITE + '/assets/data/players-ar.json'); return r.ok ? { map: await r.json() } : { map: {} }; }, { waitUntil: () => {} });
+}
+function factsFromMatch(m, PN) {
+  const H = m.home.name_ar || m.home.name, A = m.away.name_ar || m.away.name, n = p => (p && (PN[p.id] || p.name)) || '';
+  const L = [];
+  L.push(`المباراة: ${H} ضد ${A} — ${m.comp_name_ar || ''}${m.round_ar ? ' — ' + m.round_ar : ''}`);
+  if (m.venue && (m.venue.name_ar || m.venue.name_en)) L.push(`الملعب: ${m.venue.name_ar || m.venue.name_en}${m.venue.city ? '، ' + m.venue.city : ''}`);
+  if (m.status === 'finished' || m.status === 'awarded') {
+    L.push(`النتيجة النهائية: ${H} ${m.score.home} - ${m.score.away} ${A}`);
+    if (m.halftime_score) L.push(`نتيجة الشوط الأول: ${m.halftime_score.home} - ${m.halftime_score.away}`);
+    for (const e of m.events || []) {
+      const who = e.team === 'home' ? H : A;
+      if (/goal/.test(e.type)) L.push(`هدف ${e.type === 'own_goal' ? 'عكسي ' : ''}لـ${who} في الدقيقة ${e.minute}${e.added ? '+' + e.added : ''}: ${n(e.player)}${e.how && e.how.ar ? ' (' + e.how.ar + ')' : ''}${e.assist ? '، بصناعة ' + n(e.assist) : ''}`);
+      if (/red/.test(e.type)) L.push(`بطاقة حمراء لـ${n(e.player)} (${who}) في الدقيقة ${e.minute}`);
+      if (e.type === 'missed_penalty') L.push(`ركلة جزاء ضائعة لـ${n(e.player)} (${who})`);
+    }
+    for (const g of m.stats || []) for (const it of g.items || []) {
+      const K = { BallPossesion: 'الاستحواذ %', expected_goals: 'الأهداف المتوقعة xG', total_shots: 'التسديدات', ShotsOnTarget: 'التسديدات على المرمى', big_chance: 'الفرص المحققة', corners: 'الركنيات' };
+      if (K[it.key] && !L.some(x => x.startsWith(K[it.key]))) L.push(`${K[it.key]}: ${H} ${it.home} - ${it.away} ${A}`);
+    }
+    let best = null;
+    for (const k of ['home', 'away']) for (const p of ((m.lineups && m.lineups[k] && m.lineups[k].starters) || [])) if (p.rating && (!best || p.rating > best.p.rating)) best = { p, t: k === 'home' ? H : A };
+    if (best) L.push(`أعلى تقييم في المباراة: ${n(best.p)} (${best.t}) بتقييم ${best.p.rating}`);
+    for (const f of m.firsts || []) if (f.kind === 'first_goal_season') L.push(`${PN[f.player] || f.name} سجل هدفه الأول هذا الموسم`);
+  } else {
+    L.push(`موعد الانطلاق: ${m.kickoff_uae || m.kickoff_utc} (بتوقيت الإمارات)`);
+    const wp = (m.winprob_prematch || m.winprob || {}).p;
+    if (wp) L.push(`احتمالات النتيجة حسب نموذج البيانات: فوز ${H} ${Math.round(wp[0] * 100)}%، تعادل ${Math.round(wp[1] * 100)}%، فوز ${A} ${Math.round(wp[2] * 100)}%`);
+    if (m.h2h && m.h2h.summary) L.push(`المواجهات السابقة: فوز ${H} ${m.h2h.summary.home_wins || 0}، تعادل ${m.h2h.summary.draws || 0}، فوز ${A} ${m.h2h.summary.away_wins || 0}`);
+    for (const x of ((m.h2h && m.h2h.matches) || []).filter(x => x.score).slice(0, 3)) L.push(`مواجهة سابقة: ${x.home.name_ar || x.home.name} ${x.score.home}-${x.score.away} ${x.away.name_ar || x.away.name}`);
+    if (m.referee) L.push(`الحكم: ${m.referee.name}`);
+  }
+  return L.join('\n');
+}
+async function autopilot(env, ctx, force) {
+  if (!env.AI || !env.ARTICLES) return { skipped: 'AI أو المخزن غير مربوط' };
+  const KV = env.ARTICLES, day = new Date().toISOString().slice(0, 10), key = 'auto:' + day;
+  const done = +((await KV.get(key)) || 0);
+  if (done >= AUTO_DAILY && !force) return { skipped: 'الحد اليومي للطيار الآلي' };
+  const t = today(), y = shift(t, -1);
+  const days = await Promise.all([y, t].map(d => tifo('all/' + d.replace(/-/g, '') + '.json').catch(() => ({ leagues: [] }))));
+  const pri = id => { const i = AUTO_COMPS.indexOf(id); return i < 0 ? 99 : i; };
+  const cand = [];
+  for (const d of days) for (const l of d.leagues || []) if (pri(l.id) < 99) for (const m of l.matches || []) {
+    if (m.status === 'finished') cand.push({ id: m.id, kind: 'report', p: pri(l.id) });
+    const hrs = (new Date(m.utc) - Date.now()) / 36e5;
+    if (m.status === 'scheduled' && hrs > 1 && hrs < 20 && pri(l.id) < 9) cand.push({ id: m.id, kind: 'preview', p: pri(l.id) + 0.5 });
+  }
+  cand.sort((a, b) => a.p - b.p);
+  const PN = (await playerNamesAr()).map || {};
+  const published = [];
+  for (const c of cand) {
+    if (published.length >= AUTO_PER_RUN) break;
+    if (await KV.get('pub:' + c.kind + ':' + c.id)) continue;
+    let m; try { m = await tifo('match/' + c.id + '.json'); } catch (e) { continue; }
+    const g = await generate(env, KV, factsFromMatch(m, PN), c.kind);
+    if (g.error) { if (g.status === 429) break; continue; }
+    const id = 'm' + c.id + (c.kind === 'preview' ? 'p' : '');
+    const card = { kind: c.kind, comp: m.comp_name_ar || '', home: { id: m.home.id, name: m.home.name_ar || m.home.name, logo: m.home.logo }, away: { id: m.away.id, name: m.away.name_ar || m.away.name, logo: m.away.logo },
+      score: c.kind === 'report' ? m.score : null, kickoff: m.kickoff_utc, match: m.id };
+    const a = { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.kind === 'report' ? 'تقارير المباريات' : 'معاينات',
+      author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: m.home.id, name: card.home.name }, { kind: 'team', id: m.away.id, name: card.away.name }],
+      at: new Date().toISOString(), updated: new Date().toISOString() };
+    await KV.put('a:' + id, JSON.stringify(a));
+    const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== id);
+    list.unshift({ id, title: a.title, summary: a.summary, image: null, card, category: a.category, author: a.author, at: a.at });
+    await KV.put('index', JSON.stringify(list.slice(0, 500)));
+    await KV.put('pub:' + c.kind + ':' + c.id, '1', { expirationTtl: 1209600 });
+    published.push(id);
+  }
+  if (published.length) await KV.put(key, String(done + published.length), { expirationTtl: 172800 });
+  return { published };
 }
 
 async function fetchNames() {

@@ -445,13 +445,21 @@
   function recall() { try { return JSON.parse(sessionStorage.getItem('az-news') || '[]'); } catch (e) { return []; } }
   function nhref(n) { return n.az ? 'news.html?az=' + encodeURIComponent(n.az) : 'news.html?id=' + encodeURIComponent(n.id); }
   function azBadge(n) { return n.az ? '<span class="tag excl">حصري AZ SPORT</span>' : ''; }
+  // صورة الخبر الخاصة بـ AZ SPORT: بطاقة عنابية فيها شعارا الفريقين والنتيجة
+  function newsCardArt(c, big) {
+    if (!c) return '';
+    var mid = c.score ? '<b class="ltr sc">' + c.score.home + ' - ' + c.score.away + '</b>' : '<b class="sc">' + new Date(c.kickoff).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }) + '</b>';
+    return '<div class="az-art' + (big ? ' big' : '') + '"><span class="az-comp">' + esc(c.comp || '') + (c.kind === 'preview' ? ' · معاينة' : '') + '</span>' +
+      '<div class="az-row"><span class="az-t">' + img(c.home.logo, big ? 84 : 54) + '<b>' + esc(c.home.name) + '</b></span>' + mid + '<span class="az-t">' + img(c.away.logo, big ? 84 : 54) + '<b>' + esc(c.away.name) + '</b></span></div>' +
+      '<img class="az-mark" src="assets/img/logo-128.jpg" alt=""></div>';
+  }
   function azStories() {
     return get('/articles').then(function (d) {
-      return (d.articles || []).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, at: a.at, source: { name: 'AZ SPORT', url: 'news.html?az=' + a.id }, category: a.category }; });
+      return (d.articles || []).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, at: a.at, source: { name: 'AZ SPORT', url: 'news.html?az=' + a.id }, category: a.category }; });
     }).catch(function () { return []; });
   }
   function newsCard(n) {
-    return '<a class="card" href="' + nhref(n) + '" style="display:flex;flex-direction:column;gap:8px">' +
+    return '<a class="card" href="' + nhref(n) + '" style="display:flex;flex-direction:column;gap:8px">' + (!n.image && n.card ? newsCardArt(n.card) : '') +
       (n.image ? '<img src="' + esc(n.image) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:10px">' : '') +
       '<span style="display:flex;gap:8px;align-items:center">' + (n.az ? azBadge(n) : '<span class="tag">' + (KIND[n.kind] || 'أخبار') + '</span>') + '<small class="muted">' + ago(n.at) + '</small></span>' +
       '<b style="font-size:16px;line-height:1.6">' + esc(n.title) + '</b>' +
@@ -460,7 +468,7 @@
   function newsHero(list) {
     var lead = list[0], rest = list.slice(1, 5), more = list.slice(5);
     return '<div class="news-hero"><a class="lead" href="' + nhref(lead) + '"' + (lead.image ? ' style="background-image:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.85)),url(\'' + esc(lead.image) + '\')"' : '') + '>' +
-      '<span class="tag" style="align-self:flex-start;background:var(--gold);color:#2A0812;border:0">' + (lead.az ? 'حصري AZ SPORT' : KIND[lead.kind] || 'أخبار') + '</span><b>' + esc(lead.title) + '</b><small>' + esc(lead.source.name) + ' · ' + ago(lead.at) + '</small></a>' +
+      (!lead.image && lead.card ? newsCardArt(lead.card, true) : '') + '<span class="tag" style="align-self:flex-start;background:var(--gold);color:#2A0812;border:0">' + (lead.az ? 'حصري AZ SPORT' : KIND[lead.kind] || 'أخبار') + '</span><b>' + esc(lead.title) + '</b><small>' + esc(lead.source.name) + ' · ' + ago(lead.at) + '</small></a>' +
       '<div class="side">' + rest.map(function (n) {
         return '<a class="card" href="' + nhref(n) + '" style="display:flex;flex-direction:column;gap:6px">' + azBadge(n) + '<b style="line-height:1.6">' + esc(n.title) + '</b><small class="muted">' + (n.az ? 'AZ SPORT' : KIND[n.kind] || 'أخبار') + ' · ' + esc(n.source.name) + ' · ' + ago(n.at) + '</small></a>';
       }).join('') + '</div></div>' +
@@ -488,10 +496,11 @@
       main.innerHTML = '<nav class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><a href="news.html">الأخبار</a></nav>' +
         '<span style="display:flex;gap:8px;align-items:center"><span class="tag excl">حصري AZ SPORT</span><span class="tag">' + esc(a.category) + '</span><small class="muted">' + new Date(a.at).toLocaleString('ar', { dateStyle: 'long', timeStyle: 'short' }) + '</small></span>' +
         '<h1>' + esc(a.title) + '</h1>' + (a.summary ? '<p class="lede">' + esc(a.summary) + '</p>' : '') +
+        (!a.image && a.card ? newsCardArt(a.card, true) + (a.card.match ? '<a class="btn ghost" href="match.html?id=tf' + a.card.match + '" style="align-self:flex-start">مركز المباراة: الأرقام والتشكيلة والأحداث ‹</a>' : '') : '') +
         (a.image ? '<figure style="margin:0"><img class="cover" src="' + esc(a.image) + '" alt="">' + (a.imageCredit ? '<figcaption class="muted" style="font-size:12px;margin-top:6px">الصورة: ' + esc(a.imageCredit) + '</figcaption>' : '') + '</figure>' : '') +
         '<div class="article-body">' + body + '</div>' +
         (a.sources && a.sources.length ? '<div class="muted" style="font-size:13px">المصادر: ' + a.sources.map(function (x) { return /^https?:/.test(x) ? '<a href="' + esc(x) + '" target="_blank" rel="noopener">' + esc(x.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>' : esc(x); }).join('، ') + '</div>' : '') +
-        '<p class="byline">' + esc(a.author || 'فريق تحرير AZ SPORT') + ' — جميع الحقوق محفوظة لـ AZ SPORT</p>' +
+        '<p class="byline">' + esc(a.author || 'فريق تحرير AZ SPORT') + (a.auto ? ' · أُعدّ اعتماداً على البيانات الرسمية للمباراة' : '') + ' — جميع الحقوق محفوظة لـ AZ SPORT</p>' +
         '<div id="moreNews"></div>';
       news('moreNews', 6);
     }).catch(function () { main.innerHTML = note('هذا الخبر غير متاح.') + '<a class="btn" href="news.html">كل الأخبار</a>'; });
@@ -544,7 +553,7 @@
   var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271834').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271842').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};

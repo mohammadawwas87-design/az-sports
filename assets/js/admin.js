@@ -96,6 +96,13 @@
       $('aiMsg').textContent = AI_ON ? '✓ الوقائع جاهزة، اضغط «اكتب الخبر»' : '✓ وُضعت مسودة جاهزة في النموذج، راجعها قبل النشر';
     }).catch(function () { $('aiMsg').textContent = 'تعذّر جلب الوقائع'; });
   });
+  $('autoBtn').addEventListener('click', function () {
+    var b = this; b.disabled = true; $('autoMsg').textContent = 'يعمل… (حتى دقيقة)';
+    call('/admin/autopilot').then(function (r) {
+      $('autoMsg').textContent = r.published ? (r.published.length ? '✓ نُشر ' + r.published.length + ' خبر' : 'لا مباريات جديدة تستحق النشر الآن') : (r.skipped || '');
+      loadList();
+    }).catch(function (e) { $('autoMsg').textContent = e.message; }).then(function () { b.disabled = false; });
+  });
   $('aiBtn').addEventListener('click', function () {
     var facts = $('facts').value.trim(); if (facts.length < 20) { $('aiMsg').textContent = 'اكتب الوقائع أولاً'; return; }
     var btn = this; btn.disabled = true; $('aiMsg').textContent = 'المساعد يكتب… (10 إلى 30 ثانية)';
