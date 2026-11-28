@@ -481,3 +481,10 @@ select.inp{appearance:auto}
 .az-who{position:relative;font-family:'Cairo';font-size:18px;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .az-art.big .az-who{font-size:26px}
 .az-art .az-src{position:absolute;top:8px;left:10px;font-size:10px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.35);padding:2px 8px;border-radius:99px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* صفحة التوقعات: تصميم يناسب الجوال */
+.prow{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);row-gap:8px}
+.prow-meta{grid-column:1/-1;text-align:center}
+.prow-t{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.prow-t b{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.prow-s{display:flex;align-items:center;gap:8px;direction:ltr}
+@media (max-width:420px){.prow{padding:14px 10px;gap:8px}.prow-s .step button{width:38px;height:30px}.prow-s .step b{width:34px;font-size:22px}}

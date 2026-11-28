@@ -681,7 +681,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280300').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280305').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
@@ -939,9 +939,10 @@
         box.innerHTML = all.length ? all.map(function (m) {
           var p = P[m.id] || {}, H = U.ar(m.home), A = U.ar(m.away);
           function st(k) { return '<div class="step"><button type="button" data-id="' + m.id + '" data-k="' + k + '" data-d="1" aria-label="زيادة">+</button><b>' + (p[k] == null ? '–' : p[k]) + '</b><button type="button" data-id="' + m.id + '" data-k="' + k + '" data-d="-1" aria-label="إنقاص">−</button></div>'; }
-          return '<div class="prow"><div style="display:flex;align-items:center;gap:10px;justify-content:flex-end"><span style="text-align:left"><b>' + esc(H) + '</b><br><small class="muted">' + esc(U.compName(m.competition)) + ' · ' + new Date(m.utcDate).toLocaleString('ar', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + '</small></span>' + img(m.home.crest, 36) + '</div>' +
-            '<div style="display:flex;align-items:center;gap:10px;direction:ltr">' + st('h') + '<span class="muted" style="font-size:20px">:</span>' + st('a') + '</div>' +
-            '<div style="display:flex;align-items:center;gap:10px">' + img(m.away.crest, 36) + '<b>' + esc(A) + '</b></div></div>';
+          return '<div class="prow"><small class="muted prow-meta">' + esc(U.compName(m.competition)) + ' · ' + new Date(m.utcDate).toLocaleString('ar', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) + '</small>' +
+            '<div class="prow-t">' + img(m.home.crest, 40) + '<b>' + esc(H) + '</b></div>' +
+            '<div class="prow-s">' + st('h') + '<span class="muted" style="font-size:20px">:</span>' + st('a') + '</div>' +
+            '<div class="prow-t">' + img(m.away.crest, 40) + '<b>' + esc(A) + '</b></div></div>';
         }).join('') : note('لا مباريات كبيرة متاحة للتوقع اليوم والغد.');
         box.querySelectorAll('img').forEach(function () {});
         paintStats();
