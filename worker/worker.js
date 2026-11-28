@@ -191,6 +191,11 @@ export default {
       }, ctx);
       return json(d, 200, 86400);
     }
+    // (38) أكبر مباريات الأيام السبعة القادمة (حسب مراكز الفريقين + الديربيات)
+    if (url.pathname === '/bigmatches') {
+      const d = await cached('bm', today(), 10800, () => bigMatches(ctx), ctx);
+      return d.error ? json(d, 502) : json(d, 200, 1800);
+    }
     if (url.pathname === '/onthisday') {
       // لاعبون وُلدوا في مثل هذا اليوم (ويكي داتا) — بتوقيت الإمارات
       const md = url.searchParams.get('md') || new Date(Date.now() + 4 * 3600e3).toISOString().slice(5, 10);
@@ -562,6 +567,26 @@ async function clubScene(name) {
   if (!rows.length) return { image: null };
   const file = decodeURIComponent(rows[0].img.value.split('/').pop());
   return { image: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=900', stadium: rows[0].vLabel ? rows[0].vLabel.value : null, credit: 'Wikimedia Commons' };
+}
+const DERBIES = [[8633, 8634], [8633, 9906], [8634, 8302], [8650, 8668], [8456, 10260], [9825, 8586], [9825, 8455], [8650, 10260], [8564, 8636], [8636, 9885], [9885, 8564], [8686, 9875], [9823, 9789], [9847, 9831], [2529, 101918], [2529, 101917], [101918, 101917], [10261, 8586]];
+async function bigMatches(ctx) {
+  const comps = [42, 47, 87, 55, 54, 53, 536], now = Date.now(), out = [];
+  const isDerby = (a, b) => DERBIES.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  for (const c of comps) {
+    const [fx, st] = await Promise.all([cached('ex-fixtures', String(c), 21600, () => tifo(`comp/${c}/fixtures.json`), ctx).catch(() => null), cached('ts', String(c), 1800, () => fetchTifoStandings(c), ctx).catch(() => null)]);
+    if (!fx || !fx.matches) continue;
+    const rank = {}; ((st && st.groups) || []).forEach(g => (g.rows || []).forEach(r => { rank[r.team.id] = r.rank; }));
+    for (const m of fx.matches) {
+      const t = Date.parse(m.kickoff_utc); if (!(t > now && t < now + 7 * 864e5) || m.status !== 'scheduled') continue;
+      const rh = rank[m.home.id] || 12, ra = rank[m.away.id] || 12, derby = isDerby(m.home.id, m.away.id);
+      const score = (c === 42 ? 6 : 0) + (derby ? 14 : 0) + Math.max(0, 14 - rh) + Math.max(0, 14 - ra);
+      if (score < 14) continue;
+      out.push({ id: m.id, comp: c, kickoff: m.kickoff_utc, derby, round: m.round_ar || '', home: { id: m.home.id, name: m.home.name_ar || m.home.name, logo: m.home.logo, rank: rank[m.home.id] || null },
+        away: { id: m.away.id, name: m.away.name_ar || m.away.name, logo: m.away.logo, rank: rank[m.away.id] || null }, score });
+    }
+  }
+  out.sort((a, b) => b.score - a.score);
+  return { matches: out.slice(0, 4).sort((a, b) => a.kickoff.localeCompare(b.kickoff)) };
 }
 async function sparql(q) {
   const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { ...WD_UA, Accept: 'application/sparql-results+json' } });
