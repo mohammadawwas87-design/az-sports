@@ -162,6 +162,9 @@ export async function importCompetition(env, c, jobId) {
     const id = qid(qv(b, 's')); const s = S[id] = S[id] || { wd: id, label: qv(b, 'sl') || '', start: qv(b, 'start') || qv(b, 'pit') || '', end: qv(b, 'end') || '', winners: [], parts: [] };
     if (qv(b, 'w')) { const w = qid(qv(b, 'w')), rk = qv(b, 'rank') ? parseInt(qv(b, 'rank')) : null; if (!s.winners.some(x => x.w === w && x.rk === rk)) s.winners.push({ w, rk }); }
   }
+  // الترتيب النهائي (المراكز 1-3) من مشاركات الموسم المرتبة — لاستخراج الوصيف والثالث في الدوريات
+  const tbl = await rq(`SELECT ?s ?team ?rk WHERE { { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} } ?s p:P1923 ?pst . ?pst ps:P1923 ?team ; pq:P1352 ?rk . FILTER(?rk <= 3) } LIMIT 3000`).catch(() => []);
+  for (const b of tbl) { const s = S[qid(qv(b, 's'))]; if (s) { const rk = parseInt(qv(b, 'rk')); s.table = s.table || {}; (s.table[rk] = s.table[rk] || []).push(qid(qv(b, 'team'))); } }
   for (const b of fparts) { const s = S[qid(qv(b, 's'))]; if (s) { const pt = qid(qv(b, 'part')); if (!s.parts.includes(pt)) s.parts.push(pt); } }
   // النهائيات: تُستخدم لاستكمال البطل والوصيف للنسخة نفسها فقط (لا تُعرض كمواسم مستقلة)
   const SUB = /qualif|knockout|group stage|play-?off|preliminary|round|women|youth|u-?\d\d|under-\d|squad|statistics|bracket|draw|semi|quarter/i;
@@ -180,6 +183,16 @@ export async function importCompetition(env, c, jobId) {
   for (const s of seasons) { const f = finals[s.y2 || s.y1]; if (!f) continue; const hasCh = s.winners.some(x => x.rk == null || x.rk === 1); if (!hasCh) s.winners.push({ w: f.w, rk: 1, viaFinal: f.wd }); if (f.ru && !s.winners.some(x => x.rk === 2)) s.winners.push({ w: f.ru, rk: 2, viaFinal: f.wd }); s.final = f.wd; }
   const byYear = {}; for (const s of seasons) { const k = s.y1 + '-' + s.y2; if (!byYear[k] || s.winners.length > byYear[k].winners.length) byYear[k] = s; }
   seasons.splice(0, seasons.length, ...Object.values(byYear));
+  let tableUsed = 0;
+  for (const s of seasons) {
+    const T = s.table; if (!T) continue;
+    const one = k => (T[k] && new Set(T[k]).size === 1) ? T[k][0] : null;
+    const champs = [...new Set(s.winners.filter(x => x.rk == null || x.rk === 1).map(x => x.w))];
+    if (one(1) && champs.length === 1 && one(1) !== champs[0]) { s.tableMismatch = true; continue; } // تعارض بين مصدرين داخل Wikidata: لا نستكمل
+    if (!champs.length && one(1)) s.winners.push({ w: one(1), rk: 1, viaTable: true });
+    if (one(2) && !s.winners.some(x => x.rk === 2)) { s.winners.push({ w: one(2), rk: 2, viaTable: true }); tableUsed++; }
+    if (c.type === 'league' && one(3) && !s.winners.some(x => x.rk === 3)) s.winners.push({ w: one(3), rk: 3, viaTable: true });
+  }
   counts.received = seasons.length;
 
   // أنواع الفائزين (نادٍ/منتخب) — نرفض اللاعبين والجوائز الفردية
@@ -233,6 +246,7 @@ export async function importCompetition(env, c, jobId) {
       SELECT (SELECT id FROM seasons WHERE wd=?), (SELECT id FROM entities WHERE wd=?), (SELECT id FROM entities WHERE wd=?), ?,?,?,?,?,?,?,?`).bind(s.wd, Q, w, kind, pos, 'official', trust, 'wikidata', srcs, t, t));
     if (conflict) { counts.review++; champs.forEach(w => add(w, 'champion', 1, 'conflict')); stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_conflicts (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('season-champion', s.wd, JSON.stringify({ season: c.ar + ' ' + label, candidates: champs }), t)); }
     else if (champ) { add(champ, 'champion', 1, 'reliable'); counts.accepted++; }
+    if (s.tableMismatch) { counts.review++; stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('table-mismatch', s.wd, JSON.stringify({ season: c.ar + ' ' + label, note: 'البطل في الترتيب النهائي يختلف عن البطل المسجل' }), t)); }
     if (runner.length === 1) add(runner[0], 'runner_up', 2, 'reliable');
     if (third.length === 1) add(third[0], 'third', 3, 'reliable');
   }
@@ -246,7 +260,7 @@ export async function importCompetition(env, c, jobId) {
       env.DB.prepare('DELETE FROM seasons WHERE competition_id=(SELECT id FROM entities WHERE wd=?) AND wd NOT IN (SELECT value FROM json_each(?)) AND id NOT IN (SELECT season_id FROM achievements)').bind(Q, keep)]);
     await log(env, jobId, 'info', `${c.ar}: أزيلت ${gone.n} نسخة غير صالحة من استيراد سابق (أدوار تمهيدية أو مكررات)`);
   }
-  await log(env, jobId, 'info', `${c.ar}: ${counts.received} موسماً، ${counts.accepted} بطلاً معتمداً، ${counts.review} للمراجعة، ${counts.rejected} مرفوضاً`);
+  await log(env, jobId, 'info', `${c.ar}: ${tableUsed} وصيفاً من الترتيب النهائي · ${counts.received} موسماً، ${counts.accepted} بطلاً معتمداً، ${counts.review} للمراجعة، ${counts.rejected} مرفوضاً`);
   await env.DB.prepare("UPDATE data_sources SET last_fetch=?, last_status='ok' WHERE id='wikidata'").bind(now()).run();
   return { ...counts, started: t0 };
 }
