@@ -681,7 +681,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280305').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280311').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
@@ -1106,7 +1106,7 @@
     (root || document).querySelectorAll('[data-pp]').forEach(function (el) {
       var id = el.getAttribute('data-pp'); el.removeAttribute('data-pp');
       (PPC[id] = PPC[id] || get('/pphoto?id=' + id).catch(function () { return {}; })).then(function (d) {
-        if (d && d.image) el.innerHTML = '<img src="' + esc(d.image.replace('width=330', 'width=80')) + '" alt="" width="30" height="30" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">';
+        if (d && d.image) el.innerHTML = '<img src="' + esc(d.image.replace('width=330', /xl|big/.test(el.className) ? 'width=260' : 'width=80')) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode && this.parentNode.remove()">';
         else el.remove();
       });
     });
