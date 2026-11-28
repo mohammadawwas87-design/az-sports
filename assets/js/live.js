@@ -2,12 +2,35 @@
 (function () {
   'use strict';
   var API = (window.AZ_CONFIG && window.AZ_CONFIG.API_BASE || '').replace(/\/$/, '');
+  // football-data.org
   var COMP_AR = {
     PL: 'الدوري الإنجليزي', PD: 'الدوري الإسباني', SA: 'الدوري الإيطالي', BL1: 'الدوري الألماني', FL1: 'الدوري الفرنسي',
     CL: 'دوري أبطال أوروبا', ELC: 'دوري البطولة الإنجليزية', DED: 'الدوري الهولندي', PPL: 'الدوري البرتغالي',
     BSA: 'الدوري البرازيلي', EC: 'بطولة أمم أوروبا', WC: 'كأس العالم', CLI: 'كوبا ليبرتادوريس'
   };
   var ORDER = ['CL', 'PL', 'PD', 'SA', 'BL1', 'FL1', 'PPL', 'DED', 'ELC', 'BSA', 'CLI', 'EC', 'WC'];
+  // API-Football: [رقم البطولة, الدولة كما يرسلها المزوّد, الاسم العربي] — بالترتيب الذي يظهر في الصفحة
+  var AF = [
+    [1, 'World', 'كأس العالم'], [4, 'World', 'بطولة أمم أوروبا'], [6, 'World', 'كأس أمم أفريقيا'], [7, 'World', 'كأس آسيا'],
+    [2, 'World', 'دوري أبطال أوروبا'], [3, 'World', 'الدوري الأوروبي'], [848, 'World', 'دوري المؤتمر الأوروبي'],
+    [17, 'World', 'دوري أبطال آسيا'], [12, 'World', 'دوري أبطال أفريقيا'],
+    [307, 'Saudi-Arabia', 'دوري روشن السعودي'], [233, 'Egypt', 'الدوري المصري'], [301, 'United-Arab-Emirates', 'الدوري الإماراتي'],
+    [305, 'Qatar', 'الدوري القطري'], [200, 'Morocco', 'الدوري المغربي'], [202, 'Tunisia', 'الدوري التونسي'], [186, 'Algeria', 'الدوري الجزائري'],
+    [39, 'England', 'الدوري الإنجليزي'], [140, 'Spain', 'الدوري الإسباني'], [135, 'Italy', 'الدوري الإيطالي'],
+    [78, 'Germany', 'الدوري الألماني'], [61, 'France', 'الدوري الفرنسي'],
+    [45, 'England', 'كأس الاتحاد الإنجليزي'], [48, 'England', 'كأس الرابطة الإنجليزية'], [143, 'Spain', 'كأس ملك إسبانيا'],
+    [137, 'Italy', 'كأس إيطاليا'], [81, 'Germany', 'كأس ألمانيا'], [66, 'France', 'كأس فرنسا'],
+    [94, 'Portugal', 'الدوري البرتغالي'], [88, 'Netherlands', 'الدوري الهولندي'],
+    [40, 'England', 'دوري البطولة الإنجليزية'], [141, 'Spain', 'الدرجة الثانية الإسبانية'], [136, 'Italy', 'الدرجة الثانية الإيطالية'],
+    [79, 'Germany', 'الدرجة الثانية الألمانية'], [62, 'France', 'الدرجة الثانية الفرنسية']
+  ];
+  var AF_MAP = {}; AF.forEach(function (x, i) { AF_MAP[x[0]] = { country: x[1], ar: x[2], rank: i }; });
+  // يُعرض الاسم العربي فقط إذا تطابق رقم البطولة ودولتها معاً، احتياطاً من أي رقم خاطئ
+  function known(c) {
+    if (c.id != null) { var k = AF_MAP[c.id]; return k && k.country === c.country ? k : null; }
+    var i = ORDER.indexOf(c.code); return i < 0 ? null : { ar: COMP_AR[c.code], rank: i };
+  }
+  function compName(c) { var k = known(c); return k ? k.ar : (c.name + (c.country && c.country !== 'World' ? ' · ' + c.country : '')); }
   var NAMES = {};
 
   function norm(s) {
@@ -49,25 +72,34 @@
 
   function render(data) {
     var box = document.getElementById('groups');
-    var mine = data.matches.filter(function (m) { return ymd(new Date(m.utcDate)) === state.date; });
+    var mine = data.matches;
     var liveOnes = mine.filter(function (m) { return m.status === 'IN_PLAY' || m.status === 'PAUSED'; });
     var liveBox = document.getElementById('live');
     if (state.date === ymd(new Date())) {
       liveBox.innerHTML = liveOnes.length ? liveOnes.map(function (m) {
-        return '<div class="lcard"><div class="top"><span>' + esc(COMP_AR[m.competition.code] || m.competition.name) + '</span><span style="color:var(--bad);font-weight:700">● ' + status(m)[1] + '</span></div>' +
+        return '<div class="lcard"><div class="top"><span>' + esc(compName(m.competition)) + '</span><span style="color:var(--bad);font-weight:700">● ' + status(m)[1] + '</span></div>' +
           '<div class="tm"><span>' + crest(m.home) + esc(ar(m.home)) + '</span><b class="score">' + (m.score.home ?? 0) + '</b></div>' +
           '<div class="tm"><span>' + crest(m.away) + esc(ar(m.away)) + '</span><b class="score">' + (m.score.away ?? 0) + '</b></div></div>';
       }).join('') : '<p class="muted" style="margin:0">لا توجد مباريات مباشرة حالياً</p>';
     }
-    if (!mine.length) { box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">لا توجد مباريات في هذا التاريخ ضمن البطولات المتاحة.</p>'; return; }
+    if (!mine.length) { box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">لا توجد مباريات في هذا التاريخ </p>'; return; }
     var groups = {};
     mine.forEach(function (m) { var c = m.competition.code || m.competition.name; (groups[c] = groups[c] || []).push(m); });
-    var keys = Object.keys(groups).sort(function (a, b) { var i = ORDER.indexOf(a), j = ORDER.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-    box.innerHTML = keys.map(function (k) {
+    var main = [], other = [];
+    Object.keys(groups).forEach(function (k) { (known(groups[k][0].competition) ? main : other).push(k); });
+    main.sort(function (a, b) { return known(groups[a][0].competition).rank - known(groups[b][0].competition).rank; });
+    other.sort(function (a, b) { return compName(groups[a][0].competition) < compName(groups[b][0].competition) ? -1 : 1; });
+    function block(k) {
       var c = groups[k][0].competition;
-      return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" style="object-fit:contain">' : '') + esc(COMP_AR[c.code] || c.name) + '</div>' +
+      return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" loading="lazy" style="object-fit:contain">' : '') + esc(compName(c)) + '</div>' +
         groups[k].sort(function (a, b) { return a.utcDate < b.utcDate ? -1 : 1; }).map(row).join('') + '</div>';
-    }).join('') + '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: football-data.org · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
+    }
+    var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
+    box.innerHTML = (main.length ? main.map(block).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +
+      (other.length ? '<div style="padding:12px 18px"><button class="pill" id="moreComps">بطولات أخرى حول العالم (' + otherCount + ' مباراة)</button></div><div id="moreBox"></div>' : '') +
+      '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: ' + esc(data.source || '') + ' · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
+    var more = document.getElementById('moreComps');
+    if (more) more.onclick = function () { document.getElementById('moreBox').innerHTML = other.map(block).join(''); more.parentNode.remove(); };
   }
 
   function load() {
