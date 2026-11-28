@@ -62,10 +62,10 @@
       '<nav class="nav" aria-label="التنقل الرئيسي">' + nav + '</nav>' +
       '<div class="tools"><label class="search">' + ICON.search + '<span class="sr">بحث</span><input type="search" placeholder="ابحث عن فريق، لاعب، بطولة..."></label>' +
       '<button class="ibtn" type="button" id="accBtn" aria-label="حسابي">' + icon('player', 20) + '</button>' +
-      '<button class="ibtn" type="button" id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري"></button></div></div>' +
-      (active === 'home' ? '<div class="sports"><div class="wrap" aria-label="بطولات سريعة"><a class="pill on" href="index.html#today">كل المباريات</a>' +
+      '<button class="ibtn" type="button" id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري"></button></div></div></header>' +
+      (active === 'home' ? '<nav class="sports" aria-label="بطولات سريعة"><div class="wrap"><a class="pill on" href="index.html#today">كل المباريات</a>' +
         quick.map(function (q) { return '<a class="pill" href="' + q[0] + '">' + q[1] + '</a>'; }).join('') +
-        '</div></div>' : '') + '</header>';
+        '</div></nav>' : '');
   }
   // (5) أيقونات AZ الخاصة (SVG بخط واحد، تأخذ لون النص)
   var IC = {

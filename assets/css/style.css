@@ -499,12 +499,7 @@ select.inp{appearance:auto}
 .sheet.acc{display:flex;align-items:flex-end;justify-content:center}
 .sheet.acc .sheet-in{max-width:440px;width:100%}
 button.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:4px}
-/* (من محمد) هوية رياضية في الهيدر: خطوط ملعب خفيفة جداً + إضاءة ناعمة بطيئة — CSS فقط (transform/opacity) لا تؤثر على السرعة */
-.hdr{isolation:isolate}
-.hdr::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(../img/pitch.svg) center/cover no-repeat;opacity:.07}
-.hdr::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40% 140% at 50% 50%,rgba(224,176,79,.20),rgba(224,176,79,0) 70%) no-repeat;background-size:70% 100%;opacity:.6;animation:azGlow 24s ease-in-out infinite alternate}
-@keyframes azGlow{0%{background-position:-40% 0}100%{background-position:140% 0}}
-@media (prefers-reduced-motion:reduce){.hdr::after{animation:none}}
+
 /* الملف الشخصي والترحيب */
 .av{display:inline-grid;place-items:center;border-radius:50%;object-fit:cover;background:var(--grad);color:#fff;font-weight:800;border:2px solid var(--gold);flex:none}
 .ibtn .av{border-width:1px}
@@ -515,8 +510,51 @@ button.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointe
 .ob-t{cursor:pointer;opacity:.75}
 .ob-t.on{opacity:1;border-color:var(--gold);background:rgba(224,176,79,.12)}
 .sheet-in.ob{padding-bottom:24px}
-/* الشعار الجديد والسلوجن المعتمد */
-.logo{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-decoration:none}
-.logo-new{height:48px;width:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
-.logo .slogan{font-size:11px;color:rgba(255,255,255,.82);font-weight:600;letter-spacing:.2px;white-space:nowrap}
-@media (max-width:760px){.logo-new{height:40px}.logo .slogan{font-size:10px}}
+
+
+/* ===== هيدر AZ SPORT — Premium Sports UI (هادئ، متوازن، خفيف) ===== */
+.hdr{background:linear-gradient(118deg,#36081A 0%,#4F0F25 45%,#661833 100%);border-bottom:1px solid rgba(224,176,79,.55);box-shadow:0 6px 24px rgba(0,0,0,.28);isolation:isolate}
+/* زخرفة هندسية مجردة شبه شفافة (خطوط مائلة ناعمة) — بلا صور */
+.hdr::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 1px,transparent 1px 22px),linear-gradient(90deg,transparent 0,rgba(224,176,79,.05) 50%,transparent 100%)}
+/* إضاءة ناعمة بطيئة جداً */
+.hdr::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(35% 160% at 50% 50%,rgba(224,176,79,.13),transparent 70%) no-repeat;background-size:60% 100%;animation:azGlow 30s ease-in-out infinite alternate}
+@keyframes azGlow{0%{background-position:-30% 0}100%{background-position:130% 0}}
+.hdr-top{display:flex;align-items:center;gap:22px;padding:8px 0;flex-wrap:nowrap;min-height:60px}
+.logo{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;flex:none;text-decoration:none}
+.logo-new{height:38px;width:auto;display:block;filter:drop-shadow(0 2px 5px rgba(0,0,0,.3))}
+.logo .slogan{display:block;font-size:10.5px;line-height:1.2;color:rgba(255,255,255,.72);font-weight:500;letter-spacing:.2px;white-space:nowrap}
+.hdr .nav{display:flex;flex-wrap:nowrap;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+.hdr .nav::-webkit-scrollbar{display:none}
+.hdr .nav a{flex:none;padding:7px 11px;border-radius:9px;font-size:14px;font-weight:500;color:rgba(255,255,255,.76);transition:background-color .2s ease,color .2s ease,box-shadow .2s ease}
+.hdr .nav a:hover{background:rgba(255,255,255,.07);color:#fff}
+.hdr .nav a.on{background:rgba(255,255,255,.10);color:#fff;font-weight:700;box-shadow:inset 0 -2px 0 var(--gold)}
+.hdr .nav a.hot{color:var(--gold)}
+.hdr .tools{display:flex;align-items:center;gap:8px;flex:none;margin:0;width:auto}
+.hdr .search{height:38px;width:220px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:border-color .2s ease,background-color .2s ease}
+.hdr .search:focus-within{border-color:rgba(224,176,79,.7);background:rgba(255,255,255,.11)}
+.hdr .search input{color:#fff}.hdr .search input::placeholder{color:rgba(255,255,255,.55)}
+.hdr .search svg{color:rgba(255,255,255,.7)}
+.hdr .ibtn{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;transition:background-color .2s ease,border-color .2s ease,transform .2s ease}
+.hdr .ibtn:hover{background:rgba(255,255,255,.13);border-color:rgba(224,176,79,.55)}
+.hdr .ibtn.on{border-color:var(--gold);color:var(--gold)}
+/* شريط البطولات: منفصل بصرياً عن الهيدر مع نفس الهوية */
+.sports{background:#1B0A11;border-bottom:1px solid rgba(224,176,79,.16);border-top:0;position:relative;z-index:19}
+html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122,24,54,.15)}
+.sports .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none}
+.sports .pill{flex:none;font-size:13px;padding:6px 14px;border-radius:999px;border:1px solid rgba(224,176,79,.22);color:var(--tx);background:transparent;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.sports .pill:hover{border-color:rgba(224,176,79,.6);background:rgba(224,176,79,.08)}
+.sports .pill.on{background:var(--gold);border-color:var(--gold);color:#2A0812;font-weight:700}
+/* شاشات متوسطة: القائمة تتمرّر أفقياً دون كسر الصف */
+@media (max-width:1180px){.hdr .search{width:170px}.hdr-top{gap:14px}}
+/* الجوال: صف للشعار والأزرار، وصف للبحث؛ القائمة في الشريط السفلي */
+@media (max-width:760px){
+  .hdr-top{flex-wrap:wrap;gap:8px 10px;padding:8px 0 10px;min-height:0}
+  .hdr .nav{display:none}
+  .hdr .tools{display:contents}
+  .logo{order:1}
+  .hdr .ibtn{order:2}
+  .hdr #accBtn{margin-inline-start:auto}
+  .hdr .search{order:3;display:flex;flex:1 1 100%;width:100%;height:38px}
+  .logo-new{height:32px}.logo .slogan{font-size:9.5px}
+}
+@media (prefers-reduced-motion:reduce){.hdr::after{animation:none}.hdr .nav a,.hdr .ibtn,.hdr .search,.sports .pill{transition:none}}

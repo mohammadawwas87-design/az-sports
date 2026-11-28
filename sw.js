@@ -1,5 +1,5 @@
 // AZ SPORT — عامل خدمة بسيط: الصفحات من الشبكة أولاً، الملفات الثابتة من الذاكرة
-const C = 'az-v4';
+const C = 'az-v5';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(['/', '/assets/css/style.css', '/assets/img/logo-128.jpg']).catch(() => {}))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'az-meta').map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
