@@ -866,7 +866,9 @@ async function generate(env, KV, facts, kindKey) {
   let out = null, lastErr = '';
   for (const model of AI_MODELS) {
     try {
-      const r = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: 'الوقائع:\n' + facts }], max_tokens: 2600, temperature: 0.4 });
+      // مهلة 75 ثانية لكل نموذج حتى لا يعلق النشر
+      const r = await Promise.race([env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: 'الوقائع:\n' + facts }], max_tokens: 2600, temperature: 0.4 }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error('انتهت مهلة النموذج')), 75000))]);
       out = parseAI(r);
       if (out && out.body) { out.model = model; break; }
       out = null;
@@ -1018,7 +1020,7 @@ async function contextFacts(env, ents, PN) {
   for (const e of ents.filter(x => x.kind === 'player').slice(0, 2)) {
     const p = await cached('py', String(e.id), 21600, () => fetchPlayer(String(e.id)), { waitUntil: () => {} }).catch(() => null);
     if (!p || !p.name) continue;
-    const n = PN[e.id] || e.name || p.name, age = p.dob ? Math.floor((Date.now() - Date.parse(p.dob)) / 31557600000) : null;
+    const n = e.name || PN[e.id] || p.name, age = p.dob ? Math.floor((Date.now() - Date.parse(p.dob)) / 31557600000) : null;
     L.push(`- ${n}${p.team ? ' (لاعب ' + tn(p.team) + ')' : ''}${age ? '، ' + age + ' عاماً' : ''}: هذا الموسم ${p.goals ? nGoals(p.goals) : 'لم يسجل'} و${p.assists ? nAst(p.assists) : 'دون صناعة'} في ${p.minutes || 0} دقيقة${p.rating ? '، ومعدل تقييمه ' + p.rating : ''}.`);
     if (p.team) teams.add(+p.team);
   }
