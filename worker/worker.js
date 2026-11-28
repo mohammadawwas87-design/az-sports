@@ -186,7 +186,7 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 600);
     }
 
-    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img' || url.pathname === '/autopilot-status') return newsroom(request, url, env);
+    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img' || url.pathname === '/autopilot-status' || url.pathname === '/autopilot-kick') return newsroom(request, url, env);
 
     if (url.pathname === '/names') {
       const d = await cached('nm', 'all', 86400, fetchNames, ctx);
@@ -433,6 +433,14 @@ async function newsroom(request, url, env) {
     const day = new Date().toISOString().slice(0, 10);
     return json({ last: JSON.parse((await KV.get('auto:last')) || 'null'), today: +((await KV.get('auto:' + day)) || 0), aiUsedToday: +((await KV.get('ai:' + day)) || 0), aiBound: !!env.AI }, 200);
   }
+  // إطلاق أول دفعة (3 أخبار) مرة واحدة فقط، ما دام لا يوجد أي خبر منشور بعد
+  if (request.method === 'GET' && url.pathname === '/autopilot-kick') {
+    const idx = JSON.parse((await KV.get('index')) || '[]');
+    if (idx.length) return json({ skipped: 'يوجد أخبار منشورة؛ الإطلاق الأول تم سابقاً', count: idx.length }, 200);
+    if (await KV.get('kick:lock')) return json({ skipped: 'جارٍ التشغيل، أعد الفحص بعد دقيقة' }, 200);
+    await KV.put('kick:lock', '1', { expirationTtl: 120 });
+    return json(await runAutopilot(env, null, true, 3));
+  }
   if (request.method === 'GET' && url.pathname === '/img') {
     const v = await KV.get('i:' + (url.searchParams.get('id') || ''), { type: 'arrayBuffer' });
     const meta = await KV.get('im:' + (url.searchParams.get('id') || ''));
@@ -556,13 +564,14 @@ function factsFromMatch(m, PN) {
   return L.join('\n');
 }
 // تشغيل مع تسجيل النتيجة (تظهر في /autopilot-status)
-async function runAutopilot(env, ctx, force) {
+async function runAutopilot(env, ctx, force, limit) {
   let r;
-  try { r = await autopilot(env, ctx, force); } catch (e) { r = { error: String(e && e.stack || e).slice(0, 400) }; }
+  try { r = await autopilot(env, ctx, force, limit); } catch (e) { r = { error: String(e && e.stack || e).slice(0, 400) }; }
   if (env.ARTICLES) await env.ARTICLES.put('auto:last', JSON.stringify({ at: new Date().toISOString(), force: !!force, ...r }));
   return r;
 }
-async function autopilot(env, ctx, force) {
+async function autopilot(env, ctx, force, limit) {
+  const PER = limit || AUTO_PER_RUN, errs = [];
   if (!env.AI || !env.ARTICLES) return { skipped: 'AI أو المخزن غير مربوط' };
   const KV = env.ARTICLES, day = new Date().toISOString().slice(0, 10), key = 'auto:' + day;
   const done = +((await KV.get(key)) || 0);
@@ -580,11 +589,11 @@ async function autopilot(env, ctx, force) {
   const PN = (await playerNamesAr()).map || {};
   const published = [];
   for (const c of cand) {
-    if (published.length >= AUTO_PER_RUN) break;
+    if (published.length >= PER) break;
     if (await KV.get('pub:' + c.kind + ':' + c.id)) continue;
     let m; try { m = await tifo('match/' + c.id + '.json'); } catch (e) { continue; }
     const g = await generate(env, KV, factsFromMatch(m, PN), c.kind);
-    if (g.error) { if (g.status === 429) break; continue; }
+    if (g.error) { errs.push(String(g.error).slice(0, 160)); if (g.status === 429 || errs.length >= 4) break; continue; }
     const id = 'm' + c.id + (c.kind === 'preview' ? 'p' : '');
     const card = { kind: c.kind, comp: m.comp_name_ar || '', home: { id: m.home.id, name: m.home.name_ar || m.home.name, logo: m.home.logo }, away: { id: m.away.id, name: m.away.name_ar || m.away.name, logo: m.away.logo },
       score: c.kind === 'report' ? m.score : null, kickoff: m.kickoff_utc, match: m.id };
@@ -599,7 +608,7 @@ async function autopilot(env, ctx, force) {
     published.push(id);
   }
   if (published.length) await KV.put(key, String(done + published.length), { expirationTtl: 172800 });
-  return { published };
+  return { published, candidates: cand.length, errors: errs };
 }
 
 async function fetchNames() {

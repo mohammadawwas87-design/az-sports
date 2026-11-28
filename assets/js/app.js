@@ -187,7 +187,7 @@
       var b = e.target.closest('.opt'); if (!b) return;
       quiz.querySelectorAll('.opt').forEach(function (x) { x.classList.remove('right', 'wrong'); if (x.dataset.v === '11') x.classList.add('right'); });
       if (b.dataset.v !== '11') b.classList.add('wrong');
-      msg.textContent = b.dataset.v === '11' ? 'إجابة صحيحة! ارجع بكرة لسؤال جديد.' : 'الإجابة الصحيحة: ١١ لاعباً. جرّب بكرة.';
+      msg.textContent = b.dataset.v === '11' ? 'إجابة صحيحة! عُد غداً لسؤال جديد.' : 'الإجابة الصحيحة: ١١ لاعباً. جرّب غداً.';
     });
 
     // أندية حقيقية بشعاراتها الرسمية (أرقامها عند تيفو)

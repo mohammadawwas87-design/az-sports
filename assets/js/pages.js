@@ -565,7 +565,7 @@
   var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271939').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271944').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
@@ -799,7 +799,7 @@
           return '<div class="prow"><div style="display:flex;align-items:center;gap:10px;justify-content:flex-end"><span style="text-align:left"><b>' + esc(H) + '</b><br><small class="muted">' + esc(U.compName(m.competition)) + ' · ' + new Date(m.utcDate).toLocaleString('ar', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + '</small></span>' + img(m.home.crest, 36) + '</div>' +
             '<div style="display:flex;align-items:center;gap:10px;direction:ltr">' + st('h') + '<span class="muted" style="font-size:20px">:</span>' + st('a') + '</div>' +
             '<div style="display:flex;align-items:center;gap:10px">' + img(m.away.crest, 36) + '<b>' + esc(A) + '</b></div></div>';
-        }).join('') : note('لا مباريات كبيرة متاحة للتوقع اليوم وبكرة.');
+        }).join('') : note('لا مباريات كبيرة متاحة للتوقع اليوم والغد.');
         box.querySelectorAll('img').forEach(function () {});
         paintStats();
         var hist = Object.keys(P).filter(function (k) { return P[k].res; }).slice(-10).reverse();

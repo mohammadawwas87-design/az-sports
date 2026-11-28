@@ -341,3 +341,13 @@ img,svg,video,iframe,table{max-width:100%}
   .news-hero .lead b{word-break:break-word}
   .bnav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 }
+/* (9) التقويم المصغّر */
+.week{display:flex;gap:6px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.week::-webkit-scrollbar{display:none}
+.wd{flex:1 0 46px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:inherit;cursor:pointer}
+.wd small{font-size:11px;color:var(--tx2);white-space:nowrap}
+.wd b{font-size:16px}
+.wd.today small{color:var(--gold)}
+.wd.on{background:var(--grad);border-color:transparent;color:#fff}
+.wd.on small{color:#fff}
+#dateBar{flex-wrap:nowrap!important}

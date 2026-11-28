@@ -182,18 +182,29 @@
     document.getElementById('dateLabel').textContent = arDate(d);
     document.getElementById('datePick').value = d;
     var t = ymd(new Date());
-    document.querySelectorAll('[data-day]').forEach(function (b) {
-      b.classList.toggle('on', addDays(t, +b.dataset.day) === d);
-    });
+    weekStrip(d, t);
     clearInterval(state.timer);
     if (API) { load(); if (d === t) state.timer = setInterval(load, 60000); }
+  }
+
+  // (9) تقويم مصغّر: أسبوع حول اليوم المختار
+  var DN = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function weekStrip(d, t) {
+    var el = document.getElementById('weekStrip'); if (!el) return;
+    var h = '';
+    for (var i = -3; i <= 3; i++) {
+      var x = addDays(d, i), dt = new Date(x + 'T12:00:00');
+      var lbl = x === t ? 'اليوم' : x === addDays(t, -1) ? 'أمس' : x === addDays(t, 1) ? 'غداً' : DN[dt.getDay()];
+      h += '<button type="button" role="tab" aria-selected="' + (x === d) + '" class="wd' + (x === d ? ' on' : '') + (x === t ? ' today' : '') + '" data-date="' + x + '"><small>' + lbl + '</small><b>' + dt.getDate() + '</b></button>';
+    }
+    el.innerHTML = h;
   }
 
   // القاموس المحلي أولاً، ثم أسماء تيفو العربية لتكميل ما ينقص (لا تطغى على قاموسنا)
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611271939').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611271944').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};
@@ -212,6 +223,7 @@
       var bar = document.getElementById('dateBar');
       bar.addEventListener('click', function (e) {
         var b = e.target.closest('[data-day]'); if (b) setDate(addDays(ymd(new Date()), +b.dataset.day));
+        var w = e.target.closest('[data-date]'); if (w) setDate(w.dataset.date);
         if (e.target.closest('#prevDay')) setDate(addDays(state.date, -1));
         if (e.target.closest('#nextDay')) setDate(addDays(state.date, 1));
       });

@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AZ SPORT — المنصة العربية لكرة القدم</title>
-<meta name="description" content="AZ SPORTS: المنصة العربية لكرة القدم — نتائج مباشرة، مباريات اليوم وأمس وبكرة، ترتيب الدوريات، الهدافون، الفرق، اللاعبون والأخبار.">
+<meta name="description" content="AZ SPORTS: المنصة العربية لكرة القدم — نتائج مباشرة، مباريات اليوم وأمس وغداً، ترتيب الدوريات، الهدافون، الفرق، اللاعبون والأخبار.">
 <link rel="icon" href="assets/img/favicon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/apple-touch.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AZ SPORT">
 <meta name="theme-color" content="#4A0C1F">
 <meta property="og:image" content="assets/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202611271939">
+<link rel="stylesheet" href="assets/css/style.css?v=202611271944">
 </head>
 <body>
 <main class="wrap">
@@ -41,13 +45,13 @@
         <div class="kpi" style="flex:1;min-width:0"><small>نقاطك</small><b style="color:var(--acc)" id="myPts">0</b></div>
         <div class="kpi" style="flex:1;min-width:0"><small>توقعاتك</small><b id="myPreds">0</b></div>
       </div>
-      <a class="btn" href="predictions.html">توقّع مباريات اليوم وبكرة</a>
+      <a class="btn" href="predictions.html">توقّع مباريات اليوم والغد</a>
     </section>
     <section class="box" aria-labelledby="qzH" style="display:flex;flex-direction:column;gap:10px">
       <div class="sec-h" style="margin:0"><h2 id="qzH" style="font-size:18px">سؤال اليوم</h2><span class="muted" style="font-size:12px">+١ نقطة</span></div>
       <span style="font-weight:600">كم لاعباً من كل فريق يبدأ مباراة كرة القدم داخل الملعب؟</span>
       <div id="quiz" style="display:flex;gap:8px"><button class="opt" type="button" data-v="10">10</button><button class="opt" type="button" data-v="11">11</button><button class="opt" type="button" data-v="12">12</button></div>
-      <span id="quizMsg" class="muted" style="font-size:13px" aria-live="polite">جاوب وارجع بكرة لسؤال جديد</span>
+      <span id="quizMsg" class="muted" style="font-size:13px" aria-live="polite">أجب وعُد غداً لسؤال جديد</span>
     </section>
   </div>
 
@@ -57,9 +61,7 @@
         <h2 id="todayH">مباريات اليوم</h2>
         <div id="dateBar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <button class="ibtn" type="button" id="prevDay" aria-label="اليوم السابق">›</button>
-          <button class="pill" type="button" data-day="-1">أمس</button>
-          <button class="pill" type="button" data-day="0">اليوم</button>
-          <button class="pill" type="button" data-day="1">بكرة</button>
+          <div id="weekStrip" class="week" role="tablist" aria-label="أيام الأسبوع"></div>
           <button class="ibtn" type="button" id="nextDay" aria-label="اليوم التالي">‹</button>
           <label class="ibtn" style="width:auto;padding:0 8px;position:relative"><span class="sr">اختر تاريخاً</span><input type="date" id="datePick" style="border:0;background:transparent;color:var(--tx);font:inherit;color-scheme:dark light"></label>
         </div>
@@ -97,10 +99,10 @@
   </section>
 
 </main>
-<script src="assets/js/config.js?v=202611271939"></script>
-<script src="assets/js/app.js?v=202611271939"></script><script src="assets/js/search.js?v=202611271939"></script>
-<script src="assets/js/live.js?v=202611271939"></script>
-<script src="assets/js/pages.js?v=202611271939"></script>
+<script src="assets/js/config.js?v=202611271944"></script>
+<script src="assets/js/app.js?v=202611271944"></script><script src="assets/js/search.js?v=202611271944"></script>
+<script src="assets/js/live.js?v=202611271944"></script>
+<script src="assets/js/pages.js?v=202611271944"></script>
 <script>AZ.mount('home'); AZ.home(AZLive.init()); AZPages.news('newsBox', 9, null, 'hero'); AZPages.arabs('arabsHome', 6); AZPages.homePred();</script>
 </body>
 </html>
