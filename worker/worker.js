@@ -270,7 +270,7 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 600);
     }
 
-    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img' || url.pathname === '/autopilot-status' || url.pathname === '/autopilot-kick') return newsroom(request, url, env, ctx);
+    if (url.pathname === '/articles' || url.pathname === '/article' || url.pathname.startsWith('/admin/') || url.pathname === '/img' || url.pathname === '/autopilot-status' || url.pathname === '/autopilot-kick' || url.pathname === '/articles-classify') return newsroom(request, url, env, ctx);
 
     if (url.pathname === '/names') {
       const d = await cached('nm', 'all', 86400, fetchNames, ctx);
@@ -691,8 +691,27 @@ async function newsroom(request, url, env, ctx) {
   if (!env.ARTICLES) return json({ error: 'مخزن الأخبار غير مربوط بعد', articles: [] }, url.pathname === '/articles' ? 200 : 503);
   const KV = env.ARTICLES;
   if (request.method === 'GET' && url.pathname === '/articles') {
-    const list = JSON.parse((await KV.get('index')) || '[]');
-    return json({ articles: list.slice(0, 60) }, 200, 60);
+    let list = JSON.parse((await KV.get('index')) || '[]');
+    // ?tag=team:8634 أو player:123 أو comp:47 أو cat:انتقالات — لعرض أخبار كل صفحة
+    const tag = url.searchParams.get('tag');
+    if (tag) {
+      const [k, v] = tag.split(':');
+      list = list.filter(a => k === 'cat' ? a.category === v : (a.tags || []).some(t => (t.kind === k || (k === 'team' && t.kind === 'national')) && String(t.id) === v));
+    }
+    return json({ articles: list.slice(0, tag ? 40 : 60) }, 200, 60);
+  }
+  if (request.method === 'GET' && url.pathname === '/articles-classify') {
+    if (await KV.get('cls:done:v1')) return json({ skipped: true });
+    await KV.put('cls:done:v1', '1', { expirationTtl: 2592000 });
+    const idx = JSON.parse((await KV.get('index')) || '[]'); let n = 0;
+    for (const it of idx) {
+      const a = JSON.parse((await KV.get('a:' + it.id)) || 'null'); if (!a) continue;
+      if (a.card && a.card.match && !(a.tags || []).some(t => t.kind === 'comp')) { const mm = await tifo('match/' + a.card.match + '.json').catch(() => null); if (mm && mm.comp) a.tags = (a.tags || []).concat([{ kind: 'comp', id: mm.comp, name: mm.comp_name_ar || '' }]); }
+      a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' '));
+      it.tags = a.tags; await KV.put('a:' + a.id, JSON.stringify(a)); n++;
+    }
+    await KV.put('index', JSON.stringify(idx));
+    return json({ classified: n });
   }
   if (request.method === 'GET' && url.pathname === '/article') {
     const a = await KV.get('a:' + (url.searchParams.get('id') || ''));
@@ -934,8 +953,9 @@ async function autopilot(env, ctx, force, limit, opts) {
     const card = { kind: c.kind, comp: m.comp_name_ar || '', home: { id: m.home.id, name: m.home.name_ar || m.home.name, logo: m.home.logo }, away: { id: m.away.id, name: m.away.name_ar || m.away.name, logo: m.away.logo },
       score: c.kind === 'report' ? m.score : null, kickoff: m.kickoff_utc, match: m.id };
     const a = { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.kind === 'report' ? 'تقارير المباريات' : 'معاينات',
-      author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: m.home.id, name: card.home.name }, { kind: 'team', id: m.away.id, name: card.away.name }],
+      author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: [{ kind: 'team', id: m.home.id, name: card.home.name }, { kind: 'team', id: m.away.id, name: card.away.name }].concat(m.comp ? [{ kind: 'comp', id: m.comp, name: m.comp_name_ar || '' }] : []),
       at: new Date().toISOString(), updated: new Date().toISOString() };
+    a.tags = await enrichTags(a.tags, [a.title, a.summary].join(' ')).catch(() => a.tags);
     await KV.put('a:' + id, JSON.stringify(a));
     const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== id);
     list.unshift({ id, title: a.title, summary: a.summary, image: null, card, category: a.category, author: a.author, at: a.at, tags: a.tags });
@@ -1084,7 +1104,46 @@ async function arabsFacts(KV, PN, save) {
   L.push('ملاحظة للمحرر: اكتب أسماء اللاعبين الواردة بالإنجليزية بحروف عربية.');
   return { facts: L.join('\n'), count: rows.length };
 }
+/* ---------- تصنيف الأخبار: ربط كل خبر بالفرق واللاعبين والمنتخبات والبطولات المذكورة ---------- */
+const CLASS_COMPS = [47, 87, 55, 54, 53, 536, 519, 538, 535, 530, 544, 516, 524, 529, 57, 61, 71, 48, 112, 268];
+const NAT_ADJ = { 'السعودي': 'السعودية', 'المصري': 'مصر', 'المغربي': 'المغرب', 'الجزائري': 'الجزائر', 'التونسي': 'تونس', 'القطري': 'قطر', 'الإماراتي': 'الإمارات', 'الأردني': 'الأردن', 'العراقي': 'العراق',
+  'السوري': 'سوريا', 'اللبناني': 'لبنان', 'الفلسطيني': 'فلسطين', 'الكويتي': 'الكويت', 'البحريني': 'البحرين', 'العماني': 'عُمان', 'العُماني': 'عُمان', 'اليمني': 'اليمن', 'الليبي': 'ليبيا', 'السوداني': 'السودان', 'الموريتاني': 'موريتانيا',
+  'البرازيلي': 'البرازيل', 'الأرجنتيني': 'الأرجنتين', 'الفرنسي': 'فرنسا', 'الإسباني': 'إسبانيا', 'الإنجليزي': 'إنجلترا', 'الألماني': 'ألمانيا', 'الإيطالي': 'إيطاليا', 'البرتغالي': 'البرتغال', 'الهولندي': 'هولندا', 'البلجيكي': 'بلجيكا', 'الياباني': 'اليابان', 'الأمريكي': 'الولايات المتحدة', 'السنغالي': 'السنغال' };
+async function classMaps() {
+  return cached('clsm', 'v1', 86400, async () => {
+    const team = {}, nat = {}, comp = [];
+    const stand = await Promise.all(CLASS_COMPS.map(c => fetchTifoStandings(c).then(d => [c, d]).catch(() => [c, null])));
+    for (const [c, d] of stand) for (const g of (d && d.groups) || []) for (const r of g.rows || []) if (r.team && !team[r.team.id]) team[r.team.id] = c;
+    for (const c of [10242, 77, 290, 289, 329]) {
+      const d = await fetchTifoStandings(c).catch(() => null);
+      const add = t => { if (t && t.id && t.name_ar) nat[t.name_ar] = t.id; };
+      for (const g of (d && d.groups) || []) for (const r of g.rows || []) add(r.team);
+      for (const b of (d && d.bracket) || []) for (const t of b.ties || []) { add(t.home); add(t.away); }
+    }
+    const idx = await tifo('index.json').catch(() => ({ competitions: [] }));
+    for (const x of idx.competitions || []) if (x.name_ar) {
+      const alias = x.name_ar.replace(/\s+(الممتاز|للمحترفين|الدرجة الأولى|الأول)$/, '').trim();
+      comp.push([x.id, x.name_ar, alias.length >= 8 ? alias : x.name_ar]);
+    }
+    return { team, nat, comp };
+  }, { waitUntil: () => {} });
+}
+async function enrichTags(tags, text) {
+  const out = (tags || []).slice(), has = (k, id) => out.some(t => t.kind === k && String(t.id) === String(id));
+  let M; try { M = await classMaps(); } catch (e) { return out; }
+  const T = String(text || '');
+  // المنتخبات: «المنتخب السعودي» أو «منتخب مصر»
+  for (const [adj, name] of Object.entries(NAT_ADJ)) {
+    const id = M.nat[name]; if (!id || has('national', id)) continue;
+    if (new RegExp('منتخب\\s*(ال)?' + name.replace(/^ال/, '') + '|المنتخب\\s+' + adj).test(T)) out.push({ kind: 'national', id, name: 'منتخب ' + name });
+  }
+  // البطولات: من الفرق المذكورة ومن النص
+  for (const t of out.slice()) if (t.kind === 'team' && M.team[t.id] && !has('comp', M.team[t.id])) out.push({ kind: 'comp', id: M.team[t.id] });
+  for (const [id, full, alias] of M.comp) if (!has('comp', id) && (T.includes(full) || T.includes(alias))) out.push({ kind: 'comp', id, name: full });
+  return out.slice(0, 14);
+}
 async function saveArticle(KV, a) {
+  a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' ')).catch(() => a.tags);
   await KV.put('a:' + a.id, JSON.stringify(a));
   const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== a.id);
   list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags });

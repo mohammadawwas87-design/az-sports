@@ -401,12 +401,14 @@
       (d.bracket || []).forEach(function (st) { (st.ties || []).forEach(function (t) { if (t.home) teamIds[t.home.id] = 1; if (t.away) teamIds[t.away.id] = 1; }); });
       function compNews() {
         var el = $('compNews'); if (!el) return;
-        azStories().then(function (all) {
+        Promise.all([azStories('comp:' + comp), azStories()]).then(function (rr) {
+          if (rr[0].length) { el.innerHTML = rr[0].slice(0, 24).map(newsCard).join(''); return; }
+          var all = rr[1];
           var hz = function (x) { return String(x || '').replace(/[أإآ]/g, 'ا'); }, nm = hz(name);
           var mine = all.filter(function (n) { return (n.card && hz(n.card.comp) === nm) || (n.card && n.card.comp && nm.indexOf(hz(n.card.comp)) >= 0) || (n.tags || []).some(function (t) { return t.kind === 'team' && teamIds[t.id] && n.card && n.card.comp === name; }); });
           if (!mine.length) mine = all.filter(function (n) { return !n.card && (n.tags || []).some(function (t) { return teamIds[t.id]; }); });
           el.innerHTML = mine.length ? mine.slice(0, 24).map(newsCard).join('') : note('لا أخبار لهذا الدوري بعد. تكتب غرفة أخبار AZ SPORT تقريراً بعد كل مباراة كبيرة ومعاينة قبلها.');
-        });
+        }).catch(function () { el.innerHTML = note('تعذّر جلب الأخبار الآن.'); });
       }
       if (tables) {
         names.push('إحصائيات متقدمة'); views.push(box('الأهداف المتوقعة (xG) والأداء الحقيقي', '<div id="compXg">' + note('جارٍ التحميل…') + '</div>'));
@@ -545,8 +547,8 @@
       '<div class="az-row"><span class="az-t">' + img(lg(c.home), big ? 84 : 54) + '<b>' + esc(c.home.name) + '</b></span>' + mid + '<span class="az-t">' + img(lg(c.away), big ? 84 : 54) + '<b>' + esc(c.away.name) + '</b></span></div>' +
       '<img class="az-mark" src="assets/img/logo-128.jpg" alt=""></div>';
   }
-  function azStories() {
-    return get('/articles').then(function (d) {
+  function azStories(tag) {
+    return get('/articles' + (tag ? '?tag=' + encodeURIComponent(tag) : '')).then(function (d) {
       return (d.articles || []).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, tags: a.tags || [], at: a.at, source: { name: 'AZ SPORT', url: 'news.html?az=' + a.id }, category: a.category }; });
     }).catch(function () { return []; });
   }
@@ -570,10 +572,9 @@
     var box_ = $(boxId); if (!box_) return;
     if (!U.API) { box_.innerHTML = note('تظهر الأخبار بعد ربط الخزنة.'); return; }
     // بمجرد وجود أخبار AZ SPORT نعرضها وحدها (محتوانا فقط)؛ قبلها تظهر العناوين الخارجية مؤقتاً
-    Promise.all([azStories(), get('/news' + (team ? '?team=' + team : '')).catch(function () { return { stories: [] }; })]).then(function (r) {
-      var az = r[0], d = r[1];
-      if (team) az = az.filter(function (n) { return (n.tags || []).some(function (t) { return String(t.id) === String(team); }); });
-      var ownMode = r[0].length > 0;
+    Promise.all([azStories(team ? 'team:' + team : ''), team ? azStories() : null, get('/news' + (team ? '?team=' + team : '')).catch(function () { return { stories: [] }; })]).then(function (r) {
+      var az = r[0], d = r[2];
+      var ownMode = team ? (r[1] || []).length > 0 : r[0].length > 0;
       var list = (ownMode ? az : d.stories).slice(0, limit || 40);
       CREDIT_ON = !ownMode;
       remember(d.stories.concat(recall()));
@@ -582,6 +583,27 @@
       if (box_.className.indexOf('grid') < 0) { box_.className = 'grid'; box_.style.cssText = 'grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px'; }
       box_.innerHTML = list.map(newsCard).join('') + (CREDIT_ON ? '<small class="muted" style="grid-column:1/-1">العناوين عبر ' + CREDIT + '</small>' : '');
     }).catch(function () { box_.innerHTML = note('تعذّر جلب الأخبار الآن.'); });
+  }
+
+  // (م) أخبار مرتبطة بأي كيان (لاعب/فريق/منتخب/بطولة) — تظهر فقط إن وُجدت
+  function tagNews(wrapId, tag, title, limit) {
+    var w = $(wrapId); if (!w || !U.API) return;
+    azStories(tag).then(function (L) {
+      if (!L.length) return;
+      w.innerHTML = box(esc(title), '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">' + L.slice(0, limit || 6).map(newsCard).join('') + '</div>');
+    }).catch(function () {});
+  }
+  // روابط الكيانات داخل الخبر
+  function tagChips(tags) {
+    var cn = function (id) { return (TIFO_COMPS.find(function (c) { return c[0] === +id; }) || [0, ''])[1]; };
+    var seen = {};
+    return (tags || []).map(function (t) {
+      var k = t.kind + t.id; if (seen[k]) return ''; seen[k] = 1;
+      var name = t.name || (t.kind === 'comp' ? cn(t.id) : ''); if (!name) return '';
+      var href = t.kind === 'player' ? 'player.html?id=' + t.id : t.kind === 'comp' ? 'competition.html?tifo=' + t.id + '#news' : 'team.html?tid=' + t.id;
+      var ic = t.kind === 'player' ? AZ.icon('player', 14) : t.kind === 'comp' ? AZ.icon('cup', 14) : t.kind === 'national' ? AZ.icon('star', 14) : img('https://images.fotmob.com/image_resources/logo/teamlogo/' + t.id + '.png', 16);
+      return '<a class="chip" href="' + href + '" style="gap:6px">' + ic + esc(name) + '</a>';
+    }).join('');
   }
 
   // (21) الأخبار حسب البطولة أو فرقي المفضلة
@@ -622,7 +644,7 @@
         '<h1>' + esc(a.title) + '</h1>' + (a.summary ? '<p class="lede">' + esc(a.summary) + '</p>' : '') +
         (!a.image && a.card ? newsCardArt(a.card, true) + (a.card.match ? '<a class="btn ghost" href="match.html?id=tf' + a.card.match + '" style="align-self:flex-start">مركز المباراة: الأرقام والتشكيلة والأحداث ‹</a>' : '') : '') +
         (a.image ? '<figure style="margin:0"><img class="cover" src="' + esc(a.image) + '" alt="">' + (a.imageCredit ? '<figcaption class="muted" style="font-size:12px;margin-top:6px">الصورة: ' + esc(a.imageCredit) + '</figcaption>' : '') + '</figure>' : '') +
-        '<div class="article-body">' + body + '</div>' + AZ.shareBar(a.title, location.href) +
+        '<div class="article-body">' + body + '</div>' + ((a.tags || []).length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><small class="muted" style="width:100%">مرتبط بـ:</small>' + tagChips(a.tags) + '</div>' : '') + AZ.shareBar(a.title, location.href) +
         (a.sources && a.sources.length ? '<div class="muted" style="font-size:13px">المصادر: ' + a.sources.map(function (x) { return /^https?:/.test(x) ? '<a href="' + esc(x) + '" target="_blank" rel="noopener">' + esc(x.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>' : esc(x); }).join('، ') + '</div>' : '') +
         '<p class="byline">' + esc(a.author || 'فريق تحرير AZ SPORT') + (a.auto ? ' · أُعدّ اعتماداً على البيانات الرسمية للمباراة' : '') + ' — جميع الحقوق محفوظة لـ AZ SPORT</p>' +
         '<div id="moreNews"></div>';
@@ -681,7 +703,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280311').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280357').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
@@ -782,7 +804,8 @@
           '<small class="muted">' + m.minutes + "'</small>" + (m.goals ? '<span class="tag">' + AZ.icon('goal', 13) + ' ' + m.goals + '</span>' : '') + (m.assists ? '<span class="tag">' + AZ.icon('assist', 13) + ' ' + m.assists + '</span>' : '') +
           '<b style="width:40px;text-align:center">' + (m.rating == null ? '—' : m.rating) + '</b></div>';
       }).join('') : note('لا مباريات مسجلة هذا الموسم.');
-      main.innerHTML = box('إحصائيات الموسم ' + esc(p.season || ''), stats) + box('آخر المباريات', log) + credit();
+      main.innerHTML = box('إحصائيات الموسم ' + esc(p.season || ''), stats) + '<div id="pNewsWrap"></div>' + box('آخر المباريات', log) + credit();
+      tagNews('pNewsWrap', 'player:' + p.id, 'أخبار ' + (arName || p.name));
     }).catch(function () { main.innerHTML = box('اللاعب', note('تعذّر جلب بيانات هذا اللاعب الآن.')); });
   }
 
@@ -983,6 +1006,10 @@
       }).join('');
     }
     $('arabNats').innerHTML = note('جارٍ التحميل…'); $('worldNats').innerHTML = note('جارٍ التحميل…');
+    azStories().then(function (L) {
+      var N = L.filter(function (n) { return n.category === 'منتخبات' || (n.tags || []).some(function (t) { return t.kind === 'national'; }); });
+      if (N.length && $('natNews')) $('natNews').innerHTML = box('أخبار المنتخبات', '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">' + N.slice(0, 9).map(newsCard).join('') + '</div>');
+    }).catch(function () {});
     Promise.all([10242, 11156, 329, 10197, 10608, 77].map(function (id) { return get('/tstandings?comp=' + id).catch(function () { return null; }); })).then(function (r) {
       var arab = {}, world = {};
       r.slice(0, 5).forEach(function (d) { collect(d, arab); });
@@ -1341,5 +1368,5 @@
     }).catch(function () { var s = el.closest('section'); if (s) s.remove(); });
   }
 
-  window.AZPages = { bigCountdown: bigCountdown, guess: guessPage, referees: refereesPage, crowds: crowdsPage, history: historyPage, homeHistory: homeHistory, compare: comparePage, lazyPhotos: lazyPhotos, nations: nationsPage, predict: predictPage, homePred: homePredBox, reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
+  window.AZPages = { tagNews: tagNews, bigCountdown: bigCountdown, guess: guessPage, referees: refereesPage, crowds: crowdsPage, history: historyPage, homeHistory: homeHistory, compare: comparePage, lazyPhotos: lazyPhotos, nations: nationsPage, predict: predictPage, homePred: homePredBox, reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
 })();
