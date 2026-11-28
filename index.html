@@ -50,12 +50,16 @@
     <section class="main box" style="padding:0;overflow:hidden;gap:0" aria-labelledby="todayH">
       <div class="sec-h" style="padding:16px 18px;margin:0;border-bottom:1px solid var(--line);flex-wrap:wrap">
         <h2 id="todayH">مباريات اليوم</h2>
-        <div style="display:flex;gap:8px;align-items:center">
-          <button class="ibtn" type="button" aria-label="اليوم السابق">›</button>
-          <button class="btn ghost" type="button" style="height:44px">الجمعة، ٢٧ نوفمبر</button>
-          <button class="ibtn" type="button" aria-label="اليوم التالي">‹</button>
+        <div id="dateBar" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <button class="ibtn" type="button" id="prevDay" aria-label="اليوم السابق">›</button>
+          <button class="pill" type="button" data-day="-1">أمس</button>
+          <button class="pill" type="button" data-day="0">اليوم</button>
+          <button class="pill" type="button" data-day="1">بكرة</button>
+          <button class="ibtn" type="button" id="nextDay" aria-label="اليوم التالي">‹</button>
+          <label class="ibtn" style="width:auto;padding:0 8px;position:relative"><span class="sr">اختر تاريخاً</span><input type="date" id="datePick" style="border:0;background:transparent;color:var(--tx);font:inherit;color-scheme:dark light"></label>
         </div>
       </div>
+      <div id="dateLabel" class="muted" style="padding:10px 18px;font-size:14px;font-weight:600"></div>
       <div id="groups"></div>
     </section>
     <aside class="side">
@@ -105,7 +109,9 @@
   </section>
 
 </main>
+<script src="assets/js/config.js"></script>
 <script src="assets/js/app.js"></script>
-<script>AZ.mount('home'); AZ.home();</script>
+<script src="assets/js/live.js"></script>
+<script>AZ.mount('home'); AZ.home(AZLive.init());</script>
 </body>
 </html>

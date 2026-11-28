@@ -81,9 +81,9 @@
     function paint() { tb.innerHTML = getTheme() === 'dark' ? ICON.sun : ICON.moon; }
     paint();
     tb.addEventListener('click', function () { setTheme(getTheme() === 'dark' ? 'light' : 'dark'); paint(); });
-    document.querySelectorAll('.pill').forEach(function (p) {
+    document.querySelectorAll('.sports .pill').forEach(function (p) {
       p.addEventListener('click', function () {
-        document.querySelectorAll('.pill').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
+        document.querySelectorAll('.sports .pill').forEach(function (x) { x.classList.remove('on'); x.setAttribute('aria-selected', 'false'); });
         p.classList.add('on'); p.setAttribute('aria-selected', 'true');
       });
     });
@@ -113,7 +113,11 @@
   ];
 
   // ---------- الصفحة الرئيسية ----------
-  function home() {
+  function home(realData) {
+    if (!realData) demoMatches();
+    homeRest();
+  }
+  function demoMatches() {
     $('live').innerHTML = LIVE.map(function (m) {
       return '<a class="lcard" href="match.html"><div class="top"><span>' + m.c + '</span><span style="color:var(--bad);font-weight:700">● ' + m.t + '</span></div>' +
         '<div class="tm"><span>' + badge(m.h, 32) + m.h + '</span><b class="score">' + m.sh + '</b></div>' +
@@ -127,6 +131,8 @@
       }).join('') + '</div>';
     }).join('');
     $('groups').addEventListener('click', function (e) { var f = e.target.closest('.fav'); if (f) { e.preventDefault(); f.classList.toggle('on'); } });
+  }
+  function homeRest() {
 
     $('myteams').innerHTML = ['ريال مدريد', 'الهلال', 'لوس أنجلوس ليكرز'].map(function (t, i) {
       return '<span class="chip' + (i === 0 ? ' acc' : '') + '" style="gap:6px">' + badge(t, 22) + t + '</span>';

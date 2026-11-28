@@ -1,0 +1,110 @@
+/* AZ SPORTS — جلب المباريات الحقيقية حسب التاريخ من الخزنة الوسيطة */
+(function () {
+  'use strict';
+  var API = (window.AZ_CONFIG && window.AZ_CONFIG.API_BASE || '').replace(/\/$/, '');
+  var COMP_AR = {
+    PL: 'الدوري الإنجليزي', PD: 'الدوري الإسباني', SA: 'الدوري الإيطالي', BL1: 'الدوري الألماني', FL1: 'الدوري الفرنسي',
+    CL: 'دوري أبطال أوروبا', ELC: 'دوري البطولة الإنجليزية', DED: 'الدوري الهولندي', PPL: 'الدوري البرتغالي',
+    BSA: 'الدوري البرازيلي', EC: 'بطولة أمم أوروبا', WC: 'كأس العالم', CLI: 'كوبا ليبرتادوريس'
+  };
+  var ORDER = ['CL', 'PL', 'PD', 'SA', 'BL1', 'FL1', 'PPL', 'DED', 'ELC', 'BSA', 'CLI', 'EC', 'WC'];
+  var NAMES = {};
+
+  function norm(s) {
+    s = (s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ');
+    var stop = ' fc cf afc sc ac club cd ud rcd ssc as ss sv vfb vfl tsg rc ca sd ogc losc aj us usl ea bsc kaa krc kv kvc rsc raal fcv oh if ff de the calcio 1 04 05 07 98 96 ';
+    return s.split(/\s+/).filter(function (w) { return w && stop.indexOf(' ' + w + ' ') < 0; }).join(' ');
+  }
+  function ar(t) { return NAMES[norm(t.name)] || NAMES[norm(t.short)] || t.short || t.name || '—'; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function addDays(s, n) { var d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+  function hm(iso) { return new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+  function arDate(s) { return new Date(s + 'T12:00:00').toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }); }
+
+  function status(m) {
+    switch (m.status) {
+      case 'IN_PLAY': return ['live', 'مباشر' + (m.minute ? ' ' + m.minute + "'" : '')];
+      case 'PAUSED': return ['live', 'استراحة'];
+      case 'FINISHED': case 'AWARDED': return ['ft', 'انتهت'];
+      case 'POSTPONED': return ['ft', 'مؤجلة'];
+      case 'SUSPENDED': return ['ft', 'معلّقة'];
+      case 'CANCELLED': return ['ft', 'ملغاة'];
+      default: return ['ns', 'لم تبدأ'];
+    }
+  }
+  function crest(t) {
+    return t.crest ? '<img src="' + esc(t.crest) + '" alt="" width="24" height="24" loading="lazy" style="object-fit:contain;flex:none">' : '';
+  }
+  function row(m) {
+    var st = status(m), started = m.score.home != null;
+    var mid = started ? (m.score.home + ' - ' + m.score.away) : hm(m.utcDate);
+    return '<div class="mrow"><span class="st-' + st[0] + '">' + st[1] + '</span>' +
+      '<span class="h" style="display:flex;align-items:center;gap:8px;justify-content:flex-end">' + esc(ar(m.home)) + crest(m.home) + '</span>' +
+      '<b class="s score">' + mid + '</b>' +
+      '<span class="a" style="display:flex;align-items:center;gap:8px">' + crest(m.away) + esc(ar(m.away)) + '</span><span></span></div>';
+  }
+
+  var state = { date: ymd(new Date()), timer: null };
+
+  function render(data) {
+    var box = document.getElementById('groups');
+    var mine = data.matches.filter(function (m) { return ymd(new Date(m.utcDate)) === state.date; });
+    var liveOnes = mine.filter(function (m) { return m.status === 'IN_PLAY' || m.status === 'PAUSED'; });
+    var liveBox = document.getElementById('live');
+    if (state.date === ymd(new Date())) {
+      liveBox.innerHTML = liveOnes.length ? liveOnes.map(function (m) {
+        return '<div class="lcard"><div class="top"><span>' + esc(COMP_AR[m.competition.code] || m.competition.name) + '</span><span style="color:var(--bad);font-weight:700">● ' + status(m)[1] + '</span></div>' +
+          '<div class="tm"><span>' + crest(m.home) + esc(ar(m.home)) + '</span><b class="score">' + (m.score.home ?? 0) + '</b></div>' +
+          '<div class="tm"><span>' + crest(m.away) + esc(ar(m.away)) + '</span><b class="score">' + (m.score.away ?? 0) + '</b></div></div>';
+      }).join('') : '<p class="muted" style="margin:0">لا توجد مباريات مباشرة حالياً</p>';
+    }
+    if (!mine.length) { box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">لا توجد مباريات في هذا التاريخ ضمن البطولات المتاحة.</p>'; return; }
+    var groups = {};
+    mine.forEach(function (m) { var c = m.competition.code || m.competition.name; (groups[c] = groups[c] || []).push(m); });
+    var keys = Object.keys(groups).sort(function (a, b) { var i = ORDER.indexOf(a), j = ORDER.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    box.innerHTML = keys.map(function (k) {
+      var c = groups[k][0].competition;
+      return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" style="object-fit:contain">' : '') + esc(COMP_AR[c.code] || c.name) + '</div>' +
+        groups[k].sort(function (a, b) { return a.utcDate < b.utcDate ? -1 : 1; }).map(row).join('') + '</div>';
+    }).join('') + '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: football-data.org · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
+  }
+
+  function load() {
+    var box = document.getElementById('groups');
+    box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">جارٍ التحميل…</p>';
+    fetch(API + '/matches?date=' + state.date).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error) throw new Error(d.error);
+      render(d);
+    }).catch(function () {
+      box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">تعذّر جلب المباريات الآن. حاول بعد قليل.</p>';
+    });
+  }
+
+  function setDate(d) {
+    state.date = d;
+    document.getElementById('dateLabel').textContent = arDate(d);
+    document.getElementById('datePick').value = d;
+    var t = ymd(new Date());
+    document.querySelectorAll('[data-day]').forEach(function (b) {
+      b.classList.toggle('on', addDays(t, +b.dataset.day) === d);
+    });
+    clearInterval(state.timer);
+    if (API) { load(); if (d === t) state.timer = setInterval(load, 60000); }
+  }
+
+  window.AZLive = {
+    init: function () {
+      var bar = document.getElementById('dateBar');
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-day]'); if (b) setDate(addDays(ymd(new Date()), +b.dataset.day));
+        if (e.target.closest('#prevDay')) setDate(addDays(state.date, -1));
+        if (e.target.closest('#nextDay')) setDate(addDays(state.date, 1));
+      });
+      document.getElementById('datePick').addEventListener('change', function (e) { if (e.target.value) setDate(e.target.value); });
+      if (!API) { setDate(state.date); return false; }
+      fetch('assets/data/teams-ar.json').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {}).then(function () { setDate(state.date); });
+      return true;
+    }
+  };
+})();
