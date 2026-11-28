@@ -780,12 +780,13 @@ async function roundFacts(comp, back) {
   const tn = r => (r.team && (r.team.name_ar || r.team.name)) || '';
   if (rows.length) {
     L.push('صدارة الترتيب بعد هذه المباريات:');
-    rows.slice(0, 5).forEach(r => L.push(`${r.rank}. ${tn(r)} — ${r.pts} نقطة (لعب ${r.p})`));
-    L.push('أسفل الترتيب:'); rows.slice(-3).forEach(r => L.push(`${r.rank}. ${tn(r)} — ${r.pts} نقطة`));
+    rows.slice(0, 5).forEach(r => L.push(`${r.rank}. ${tn(r)} — ${nPts(r.pts)} (لعب ${r.p})`));
+    L.push('أسفل الترتيب:'); rows.slice(-3).forEach(r => L.push(`${r.rank}. ${tn(r)} — ${nPts(r.pts)}`));
   }
   return { name, facts: L.join('\n'), teams: rows.slice(0, 4).map(r => ({ kind: 'team', id: r.team && r.team.id, name: tn(r) })).filter(x => x.id) };
 }
 const AR_LEAGUES = /السعودي|روشن|القطري|الإماراتي|المصري|المغربي|الجزائري|التونسي|العراق|الكويتي|البحريني|العماني|الأردني|آسيا|أفريقيا|الخليج/;
+function nPts(n) { return n === 1 ? 'نقطة واحدة' : n === 2 ? 'نقطتان' : n >= 3 && n <= 10 ? n + ' نقاط' : n + ' نقطة'; }
 function nGoals(n) { return n === 1 ? 'هدف واحد' : n === 2 ? 'هدفان' : n >= 3 && n <= 10 ? n + ' أهداف' : n + ' هدفاً'; }
 function nAst(n) { return n === 1 ? 'تمريرة حاسمة واحدة' : n === 2 ? 'تمريرتان حاسمتان' : n >= 3 && n <= 10 ? n + ' تمريرات حاسمة' : n + ' تمريرة حاسمة'; }
 async function arabsFacts(KV, PN, save) {

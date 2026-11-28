@@ -345,7 +345,8 @@
       function compNews() {
         var el = $('compNews'); if (!el) return;
         azStories().then(function (all) {
-          var mine = all.filter(function (n) { return (n.card && n.card.comp === name) || (n.card && n.card.comp && name.indexOf(n.card.comp) >= 0) || (n.tags || []).some(function (t) { return t.kind === 'team' && teamIds[t.id] && n.card && n.card.comp === name; }); });
+          var hz = function (x) { return String(x || '').replace(/[أإآ]/g, 'ا'); }, nm = hz(name);
+          var mine = all.filter(function (n) { return (n.card && hz(n.card.comp) === nm) || (n.card && n.card.comp && nm.indexOf(hz(n.card.comp)) >= 0) || (n.tags || []).some(function (t) { return t.kind === 'team' && teamIds[t.id] && n.card && n.card.comp === name; }); });
           if (!mine.length) mine = all.filter(function (n) { return !n.card && (n.tags || []).some(function (t) { return teamIds[t.id]; }); });
           el.innerHTML = mine.length ? mine.slice(0, 24).map(newsCard).join('') : note('لا أخبار لهذا الدوري بعد. تكتب غرفة أخبار AZ SPORT تقريراً بعد كل مباراة كبيرة ومعاينة قبلها.');
         });
@@ -599,7 +600,7 @@
   var POS = { CDM: 'وسط دفاعي', CAM: 'وسط هجومي', GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611272227').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611272231').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
