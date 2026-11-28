@@ -281,7 +281,7 @@ export async function encCron(env, force, onlyKey) {
 
 /* ---------- قراءات مشتركة ---------- */
 async function entityBySlug(env, kinds, slug) { return env.DB.prepare(`SELECT * FROM entities WHERE slug=? AND kind IN (${kinds.map(() => '?').join(',')}) AND deleted_at IS NULL`).bind(slug, ...kinds).first(); }
-const nm = e => (e && (e.name_ar || e.name_en)) || '';
+const nm = e => { const n = (e && (e.name_ar || e.name_en)) || ''; return e && e.kind === 'national_team' ? n.replace(/^منتخب\s+/, '').replace(/\s+(الوطني\s+)?(لكرة القدم|للرجال)(\s+للرجال)?$/, '').trim() : n.replace(/^نادي\s+(?=\S+\s+\S)/, ''); };
 const D = e => { try { return JSON.parse(e.data || '{}'); } catch (x) { return {}; } };
 const logo = tid => tid ? `https://images.fotmob.com/image_resources/logo/teamlogo/${tid}.png` : null;
 function entUrl(e) { return '/encyclopedia/' + (e.kind === 'national_team' ? 'national-team' : e.kind) + '/' + encodeURIComponent(e.slug); }
