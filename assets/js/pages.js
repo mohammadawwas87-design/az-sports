@@ -113,7 +113,7 @@
       return '<rect x="' + x.toFixed(1) + '" y="' + (v >= 0 ? h / 2 - bh : h / 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) + '" fill="' + (v >= 0 ? 'var(--acc)' : 'var(--acc2)') + '" opacity=".85"/>';
     }).join('');
     var goals = (m.events || []).filter(function (e) { return /goal/.test(e.type); }).map(function (e) {
-      var x = (e.minute / (n + 1)) * w; return '<text x="' + x.toFixed(1) + '" y="' + (e.team === 'home' ? 12 : h - 4) + '" font-size="11" text-anchor="middle">⚽</text>';
+      var x = (e.minute / (n + 1)) * w; return '<text x="' + x.toFixed(1) + '" y="' + (e.team === 'home' ? 12 : h - 4) + '" font-size="11" text-anchor="middle" fill="var(--gold)">●</text>';
     }).join('');
     return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto;direction:ltr;background:var(--card);border-radius:12px" role="img" aria-label="زخم المباراة"><line x1="0" y1="' + h / 2 + '" x2="' + w + '" y2="' + h / 2 + '" stroke="var(--line2)"/>' + bars + goals +
       '<text x="4" y="' + (h - 4) + '" font-size="10" fill="var(--tx2)">0\'</text><text x="' + (w - 4) + '" y="' + (h - 4) + '" font-size="10" fill="var(--tx2)" text-anchor="end">' + n + '\'</text></svg>' +
@@ -159,7 +159,7 @@
     var el = $('wtH'); if (!el) return;
     var sec = el.parentNode;
     get('/watch?id=' + id).then(function (w) {
-      var rows = w.tv.map(function (t) { return '<div class="card" style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:36px;height:36px;font-size:14px">📺</span><span><b>' + esc(t.channel) + '</b><br><small class="muted">التعليق: ' + esc(t.commentator) + '</small></span></div>'; }).join('');
+      var rows = w.tv.map(function (t) { return '<div class="card" style="display:flex;gap:10px;align-items:center"><span class="avatar" style="width:36px;height:36px;font-size:14px">' + AZ.icon('tv', 18) + '</span><span><b>' + esc(t.channel) + '</b><br><small class="muted">التعليق: ' + esc(t.commentator) + '</small></span></div>'; }).join('');
       var st = (w.streams || []).map(function (x) { return '<a class="btn" href="' + esc(x.url || x[1] || '#') + '" target="_blank" rel="noopener">بث رسمي مجاني ' + esc(x.platform || x[0] || '') + ' ↗</a>'; }).join('');
       sec.innerHTML = '<h2 id="wtH" style="font-size:18px">أين تشاهد المباراة؟</h2>' + (rows || st ? rows + st : '<p class="muted" style="margin:0">لا تتوفر معلومات القنوات لهذه المباراة بعد.</p>') + '<small class="muted">القنوات والمعلقون عبر ' + CREDIT + '</small>';
     }).catch(function () {});
@@ -184,9 +184,10 @@
       var evs = live ? m.events.slice().reverse() : m.events;   // في المباشر: الأحدث أولاً
       var events = evs.length ? (live ? '<p class="muted" style="margin:0 0 8px">● مجريات مباشرة تتحدث كل 30 ثانية</p>' : '') + evs.map(function (e) {
         var k = TEV[e.type] || [e.type, 'acc'], who = e.team === 'home' ? tname(H) : tname(A);
+        var evIc = /goal/.test(e.type) ? AZ.icon('goal', 14) : /red/.test(e.type) ? '<span style="color:var(--bad)">' + AZ.icon('card', 14, true) + '</span>' : /yellow/.test(e.type) ? '<span style="color:var(--warn)">' + AZ.icon('card', 14, true) + '</span>' : /sub/.test(e.type) ? AZ.icon('sub', 14) : '';
         var lbl = e.how && e.how.ar && /goal/.test(e.type) ? k[0] + ' · ' + esc(e.how.ar) : k[0];
         return '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap"><b class="ltr muted" style="width:48px;text-align:center">' + e.minute + (e.added ? '+' + e.added : '') + "'</b>" +
-          '<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--' + k[1] + ');color:var(--' + k[1] + ')">' + lbl + '</span>' +
+          '<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--' + k[1] + ');color:var(--' + k[1] + ')">' + evIc + lbl + '</span>' +
           '<span>' + (e.player ? '<a href="player.html?id=' + e.player.id + '">' + pname(e.player.id, e.player.name) + '</a>' : '') +
           (e.assist ? ' <small class="muted">بصناعة ' + pname(e.assist.id, e.assist.name) + '</small>' : '') + (e.player_out ? ' <small class="muted">بدلاً من ' + pname(e.player_out.id, e.player_out.name) + '</small>' : '') +
           ' <span class="muted">— ' + who + '</span>' + (e.score ? ' <b class="ltr score">' + e.score.home + '-' + e.score.away + '</b>' : '') + '</span></div>';
@@ -404,7 +405,12 @@
       document.querySelector('h1').parentNode.nextElementSibling.innerHTML = chips.map(function (c) { return '<span class="chip">' + c + '</span>'; }).join('');
       var form = t.past.slice(0, 5).reverse().map(function (f) { var me = f.home.id == tid, sc = f.score; var r = sc.home === sc.away ? 'D' : ((sc.home > sc.away) === me ? 'W' : 'L'); return '<span class="frm ' + r + '">' + { W: 'ف', D: 'ت', L: 'خ' }[r] + '</span>'; }).join('');
       $('form').innerHTML = form || '<small class="muted">—</small>';
-      var fav = $('favBtn'); if (fav) fav.style.display = 'none';
+      var fav = $('favBtn');
+      if (fav) {
+        var paint = function () { var on = AZ.favs.has(t.id); fav.className = 'btn' + (on ? '' : ' ghost'); fav.innerHTML = AZ.icon('star', 16, on) + (on ? ' في فرقي' : ' أضف إلى فرقي'); };
+        paint(); fav.style.display = '';
+        fav.onclick = function () { AZ.favs.toggle({ id: t.id, name: t.name, ar: t.name_ar, logo: t.logo }); paint(); };
+      }
 
       var next = t.next[0];
       var overview = (next ? box('المباراة القادمة', fxRow(next, tid)) : '') + box('آخر النتائج', t.past.length ? t.past.map(function (f) { return fxRow(f, tid); }).join('') : note('لا نتائج بعد.')) +
@@ -414,7 +420,7 @@
         return '<h3 style="font-size:15px;margin:14px 0 8px">' + (GROUP_AR[g.group] || esc(g.group)) + '</h3>' + g.players.map(function (p) {
           return '<a class="lrow" href="player.html?id=' + p.id + '"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1">' + pname(p.id, p.name) + (p.injury ? ' <small class="tag" style="color:var(--bad)">مصاب</small>' : '') + '</span>' +
             '<small class="muted" style="width:60px">' + (p.age ? p.age + ' سنة' : '') + '</small><small class="muted ltr" style="width:40px">' + esc(p.country || '') + '</small>' +
-            (p.minutes ? '<small class="muted">' + p.minutes + "'</small>" : '') + (p.goals ? '<span class="tag">⚽ ' + p.goals + '</span>' : '') + (p.assists ? '<span class="tag">🅰 ' + p.assists + '</span>' : '') +
+            (p.minutes ? '<small class="muted">' + p.minutes + "'</small>" : '') + (p.goals ? '<span class="tag">' + AZ.icon('goal', 13) + ' ' + p.goals + '</span>' : '') + (p.assists ? '<span class="tag">' + AZ.icon('assist', 13) + ' ' + p.assists + '</span>' : '') +
             (p.rating ? '<span class="tag">★ ' + p.rating + '</span>' : '') + (p.value ? '<small class="muted" style="width:90px;text-align:left">' + money(p.value) + '</small>' : '') + '</a>';
         }).join('');
       }).join('') || note('لا تتوفر التشكيلة.');
@@ -525,7 +531,7 @@
       var tags = (n.tags || []).map(function (t) {
         var en = t.kind === 'team' && U.tifoTeam(t.id) ? '&name=' + encodeURIComponent(U.tifoTeam(t.id).name) : '';
         var href = t.kind === 'team' ? 'team.html?tid=' + t.id + en : t.kind === 'player' ? 'player.html?id=' + t.id : '#';
-        return '<a class="chip" href="' + href + '">' + (t.kind === 'player' ? '👤 ' : '🛡 ') + esc(t.name) + '</a>';
+        return '<a class="chip" href="' + href + '">' + (t.kind === 'player' ? AZ.icon('player', 14) : AZ.icon('club', 14)) + ' ' + esc(t.name) + '</a>';
       }).join('');
       var ids = (n.tags || []).map(function (t) { return t.id; });
       var related = all.filter(function (x) { return x.id !== n.id && (x.tags || []).some(function (t) { return ids.indexOf(t.id) >= 0; }); }).slice(0, 4);
@@ -556,7 +562,7 @@
   var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271916').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271918').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
@@ -627,7 +633,7 @@
       var log = p.matches.length ? p.matches.map(function (m) {
         var opp = tteam({ id: m.opp });
         return '<div class="lrow"><small class="muted ltr" style="width:90px">' + esc(m.date) + '</small><span style="flex:1">ضد ' + esc(opp.ar || '—') + ' <b class="ltr score">' + m['for'] + ' - ' + m.against + '</b></span>' +
-          '<small class="muted">' + m.minutes + "'</small>" + (m.goals ? '<span class="tag">⚽ ' + m.goals + '</span>' : '') + (m.assists ? '<span class="tag">🅰 ' + m.assists + '</span>' : '') +
+          '<small class="muted">' + m.minutes + "'</small>" + (m.goals ? '<span class="tag">' + AZ.icon('goal', 13) + ' ' + m.goals + '</span>' : '') + (m.assists ? '<span class="tag">' + AZ.icon('assist', 13) + ' ' + m.assists + '</span>' : '') +
           '<b style="width:40px;text-align:center">' + (m.rating == null ? '—' : m.rating) + '</b></div>';
       }).join('') : note('لا مباريات مسجلة هذا الموسم.');
       main.innerHTML = box('إحصائيات الموسم ' + esc(p.season || ''), stats) + box('آخر المباريات', log) + credit();
@@ -639,7 +645,7 @@
     var t = tteam({ id: x.team });
     return '<a class="card" href="player.html?id=' + x.id + '" style="display:flex;gap:12px;align-items:center">' + img(t.logo, 40) +
       '<span style="flex:1;display:flex;flex-direction:column;gap:4px"><b>' + pname(x.id, x.name) + '</b><small class="muted">' + esc(t.ar || '') + ' · ' + esc(x.comps.join('، ')) + '</small></span>' +
-      '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="tag">⚽ ' + x.goals + '</span><span class="tag">🅰 ' + x.assists + '</span>' + (x.rating ? '<span class="tag">★ ' + x.rating + '</span>' : '') + '</span></a>';
+      '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="tag">' + AZ.icon('goal', 13) + ' ' + x.goals + '</span><span class="tag">' + AZ.icon('assist', 13) + ' ' + x.assists + '</span>' + (x.rating ? '<span class="tag">★ ' + x.rating + '</span>' : '') + '</span></a>';
   }
   function arabs(boxId, limit) {
     var box_ = $(boxId); if (!box_) return;

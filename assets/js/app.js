@@ -67,20 +67,51 @@
         quick.map(function (q) { return '<a class="pill" href="' + q[0] + '">' + q[1] + '</a>'; }).join('') +
         '</div></div>' : '') + '</header>';
   }
+  // (5) أيقونات AZ الخاصة (SVG بخط واحد، تأخذ لون النص)
+  var IC = {
+    goal: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M21 10l-5 0M3 10h5M7.5 19l2-4.5M16.5 19l-2-4.5"/>',
+    assist: '<path d="M4 17c3-1 5-1 8 0s5 1 8 0"/><path d="M6 14l4-8 4 6 3-3"/>',
+    card: '<rect x="7" y="3" width="10" height="16" rx="2"/>',
+    sub: '<path d="M7 4v14M3 14l4 4 4-4"/><path d="M17 20V6M13 10l4-4 4 4"/>',
+    tv: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 21h8M9 2l3 3 3-3"/>',
+    player: '<circle cx="12" cy="7" r="4"/><path d="M4 21c1-5 5-7 8-7s7 2 8 7"/>',
+    club: '<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
+    star: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>',
+    home: '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+    ball: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/>',
+    cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>',
+    news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+    more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'
+  };
+  function icon(n, s, fill) { return '<svg class="ic" width="' + (s || 16) + '" height="' + (s || 16) + '" viewBox="0 0 24 24" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
+
+  // (6) فرقي المفضلة: محفوظة في هذا الجهاز فقط
+  var favs = {
+    all: function () { try { return JSON.parse(localStorage.getItem('az-favs') || '[]'); } catch (e) { return []; } },
+    save: function (l) { try { localStorage.setItem('az-favs', JSON.stringify(l.slice(0, 20))); } catch (e) {} },
+    has: function (id) { return favs.all().some(function (t) { return String(t.id) === String(id); }); },
+    toggle: function (t) { var l = favs.all(), i = l.findIndex(function (x) { return String(x.id) === String(t.id); }); if (i >= 0) l.splice(i, 1); else l.push(t); favs.save(l); return i < 0; }
+  };
+
   function footer(active) {
-    var b = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['predictions.html', 'توقعاتي', 'pred'], ['team.html', 'الفرق', 'teams'], ['#', 'المزيد', 'more']];
+    var b = [['index.html', 'الرئيسية', 'home', 'home'], ['index.html#today', 'المباريات', 'matches', 'ball'], ['competitions.html', 'البطولات', 'comps', 'cup'], ['news.html', 'الأخبار', 'news', 'news'], ['#more', 'المزيد', 'more', 'more']];
     return '<footer class="ftr"><div class="wrap">' +
       '<div class="col" style="max-width:320px"><img src="assets/img/logo-128.jpg" alt="AZ SPORT" width="72" height="80" style="border-radius:12px"><span class="logo-word"><b>AZ</b><span>SPORT</span></span><span style="line-height:1.8">المنصة العربية لكرة القدم: النتائج المباشرة، المباريات، البطولات، الفرق، اللاعبون والأخبار في مكان واحد.</span></div>' +
       '<div class="col"><b>الصفحات</b><a href="index.html#today">المباريات</a><a href="competition.html?tifo=47">البطولات</a><a href="players.html">اللاعبون</a><a href="arabs.html">العرب في الملاعب</a><a href="transfers.html">الانتقالات</a><a href="news.html">الأخبار</a><a href="predictions.html">التوقعات</a></div>' +
       '<div class="col"><b>البطولات</b><a href="competition.html?tifo=47">الدوري الإنجليزي</a><a href="competition.html?tifo=87">الدوري الإسباني</a><a href="competition.html?tifo=55">الدوري الإيطالي</a><a href="competition.html?tifo=42">دوري أبطال أوروبا</a><a href="competition.html?tifo=536">دوري روشن السعودي</a><a href="competitions.html">كل البطولات</a></div>' +
       '<div class="col"><b>قانوني</b><a href="#">سياسة الخصوصية</a><a href="#">شروط الاستخدام</a></div></div>' +
       '<div class="copy">© 2026 AZ SPORT — منصة كرة القدم العربية من AZ Systems · البيانات: API-Football، football-data.org، <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a></div></footer>' +
-      '<nav class="bnav" aria-label="التنقل السفلي">' + b.map(function (x) { return '<a href="' + x[0] + '"' + (x[2] === active ? ' class="on"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav>';
+      '<nav class="bnav" aria-label="التنقل السفلي">' + b.map(function (x) { return '<a href="' + x[0] + '"' + (x[2] === active ? ' class="on"' : '') + (x[2] === 'more' ? ' id="moreBtn"' : '') + '>' + icon(x[3], 22) + '<span>' + x[1] + '</span></a>'; }).join('') + '</nav>' +
+      '<div class="sheet" id="moreSheet" hidden><div class="sheet-in">' + [['players.html', 'اللاعبون والهدافون', 'player'], ['arabs.html', 'العرب في الملاعب', 'star'], ['transfers.html', 'سوق الانتقالات', 'sub'], ['videos.html', 'الفيديو', 'tv'], ['predictions.html', 'تحدي التوقعات', 'goal'], ['team.html', 'الأندية', 'club']].map(function (x) {
+        return '<a href="' + x[0] + '">' + icon(x[2], 22) + x[1] + '</a>'; }).join('') + '</div></div>';
   }
 
   function mount(active) {
     document.body.insertAdjacentHTML('afterbegin', header(active));
     document.body.insertAdjacentHTML('beforeend', footer(active));
+    var mb = document.getElementById('moreBtn'), sh = document.getElementById('moreSheet');
+    if (mb) mb.addEventListener('click', function (e) { e.preventDefault(); sh.hidden = !sh.hidden; });
+    if (sh) sh.addEventListener('click', function (e) { if (e.target === sh) sh.hidden = true; });
     var tb = document.getElementById('themeBtn');
     function paint() { tb.innerHTML = getTheme() === 'dark' ? ICON.sun : ICON.moon; }
     paint();
@@ -130,11 +161,25 @@
     }).join('');
     $('groups').addEventListener('click', function (e) { var f = e.target.closest('.fav'); if (f) { e.preventDefault(); f.classList.toggle('on'); } });
   }
+  function renderFavs() {
+    var el = $('myteams'); if (!el) return;
+    var l = favs.all();
+    var SUG = [[8633, 'Real Madrid', 'ريال مدريد'], [8634, 'Barcelona', 'برشلونة'], [8650, 'Liverpool', 'ليفربول'], [8456, 'Manchester City', 'مانشستر سيتي'], [9825, 'Arsenal', 'أرسنال'], [9823, 'Bayern München', 'بايرن ميونخ']];
+    var logo = function (id) { return 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png'; };
+    el.innerHTML = l.length ? l.map(function (t) {
+      return '<a class="chip" style="gap:6px" href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '"><img src="' + (t.logo || logo(t.id)) + '" alt="" width="20" height="20">' + (t.ar || t.name) + '</a>';
+    }).join('') : '<small class="muted" style="width:100%">اختر فرقك لتظهر مبارياتها أولاً:</small>' + SUG.map(function (t) {
+      return '<button type="button" class="chip fav-pick" data-id="' + t[0] + '" data-name="' + t[1] + '" data-ar="' + t[2] + '" style="gap:6px"><img src="' + logo(t[0]) + '" alt="" width="20" height="20">' + t[2] + ' +</button>';
+    }).join('');
+    el.onclick = function (e) {
+      var b = e.target.closest('.fav-pick'); if (!b) return;
+      favs.toggle({ id: +b.dataset.id, name: b.dataset.name, ar: b.dataset.ar, logo: logo(b.dataset.id) }); renderFavs();
+      if (window.AZLive && AZLive.refresh) AZLive.refresh();
+    };
+  }
   function homeRest() {
 
-    $('myteams').innerHTML = ['ريال مدريد', 'الهلال', 'الأهلي المصري'].map(function (t, i) {
-      return '<span class="chip' + (i === 0 ? ' acc' : '') + '" style="gap:6px">' + badge(t, 22) + t + '</span>';
-    }).join('');
+    renderFavs();
 
     var quiz = $('quiz'), msg = $('quizMsg');
     quiz.addEventListener('click', function (e) {
@@ -231,5 +276,5 @@
     tabs($('lbTabs'), ['العام', 'أصدقائي', 'دوري العائلة'], function (i) { $('lb').innerHTML = LB[i]; });
   }
 
-  window.AZ = { mount: mount, home: home, match: match, team: team, predictions: predictions, tabs: tabs, badge: badge };
+  window.AZ = { icon: icon, favs: favs, renderFavs: renderFavs, mount: mount, home: home, match: match, team: team, predictions: predictions, tabs: tabs, badge: badge };
 })();

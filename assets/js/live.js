@@ -103,12 +103,32 @@
     if (m <= 0) return 'تبدأ الآن';
     return 'بعد ' + (m >= 60 ? Math.floor(m / 60) + ' س ' : '') + (m % 60) + ' د';
   }
+  // (8) فلتر المباريات و(6) مباريات فرقي
+  function favIds() { var l = (window.AZ && AZ.favs) ? AZ.favs.all() : []; var o = {}; l.forEach(function (t) { o[t.id] = 1; }); return o; }
+  function isFav(m, F) { return F[m.home.tid] || F[m.away.tid]; }
+  function favNow(all, F) {
+    var el = document.getElementById('favNow'); if (!el) return;
+    var fm = all.filter(function (m) { return isFav(m, F); }).sort(function (a, b) {
+      var la = a.status === 'IN_PLAY' || a.status === 'PAUSED', lb = b.status === 'IN_PLAY' || b.status === 'PAUSED'; return (lb - la) || (a.utcDate < b.utcDate ? -1 : 1); });
+    el.innerHTML = fm.slice(0, 3).map(function (m) {
+      var st = status(m), live = st[0] === 'live', mid = m.score.home != null ? m.score.home + ' - ' + m.score.away : hm(m.utcDate);
+      return '<a class="card" href="' + (/^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '#') + '" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' +
+        '<span style="font-size:12px;font-weight:700;color:' + (live ? 'var(--bad)' : 'var(--tx2)') + '">' + (live ? '● فريقك يلعب الآن — ' : '') + esc(st[1]) + ' · ' + esc(compName(m.competition)) + '</span>' +
+        '<span style="display:flex;justify-content:space-between;font-weight:700;gap:8px"><span>' + esc(ar(m.home)) + ' × ' + esc(ar(m.away)) + '</span><span class="score ltr">' + mid + '</span></span></a>';
+    }).join('') || (Object.keys(F).length ? '<small class="muted">لا مباريات لفرقك في هذا اليوم.</small>' : '');
+  }
   function render(data) {
+    state.data = data;
     var box = document.getElementById('groups');
-    var mine = data.matches;
-    var liveOnes = mine.filter(function (m) { return m.status === 'IN_PLAY' || m.status === 'PAUSED'; })
+    var F = favIds(), f = state.filter || 'all';
+    favNow(data.matches, F);
+    var mine = data.matches.filter(function (m) {
+      var st = status(m)[0];
+      return f === 'all' || (f === 'fav' ? isFav(m, F) : st === f);
+    });
+    var liveOnes = data.matches.filter(function (m) { return m.status === 'IN_PLAY' || m.status === 'PAUSED'; })
       .sort(function (a, b) { var x = known(a.competition), y = known(b.competition); return (x ? x.rank : 999) - (y ? y.rank : 999); }).slice(0, 8);
-    spotlight(mine, liveOnes);
+    spotlight(data.matches, liveOnes);
     var liveBox = document.getElementById('live');
     if (state.date === ymd(new Date())) {
       liveBox.innerHTML = liveOnes.length ? liveOnes.map(function (m) {
@@ -117,11 +137,12 @@
           '<div class="tm"><span>' + crest(m.away) + esc(ar(m.away)) + '</span><b class="score">' + (m.score.away ?? 0) + '</b></div></div>';
       }).join('') : '<p class="muted" style="margin:0">لا توجد مباريات مباشرة حالياً</p>';
     }
-    if (!mine.length) { box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">لا توجد مباريات في هذا التاريخ </p>'; return; }
+    if (!mine.length) { box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">' + (f === 'fav' ? (Object.keys(F).length ? 'لا مباريات لفرقك في هذا التاريخ.' : 'أضف فرقك المفضلة بالضغط على ★ في صفحة أي نادٍ.') : f === 'all' ? 'لا توجد مباريات في هذا التاريخ.' : 'لا مباريات بهذا التصنيف الآن.') + '</p>'; return; }
     var groups = {};
     mine.forEach(function (m) { var c = m.competition.code || m.competition.name; (groups[c] = groups[c] || []).push(m); });
     var main = [], other = [];
     Object.keys(groups).forEach(function (k) { (known(groups[k][0].competition) ? main : other).push(k); });
+    var favRows = f === 'fav' ? [] : mine.filter(function (m) { return isFav(m, F); });
     main.sort(function (a, b) { return known(groups[a][0].competition).rank - known(groups[b][0].competition).rank; });
     other.sort(function (a, b) { return compName(groups[a][0].competition) < compName(groups[b][0].competition) ? -1 : 1; });
     function block(k) {
@@ -136,7 +157,7 @@
         groups[k].sort(function (a, b) { return a.utcDate < b.utcDate ? -1 : 1; }).map(row).join('') + '</div>';
     }
     var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
-    box.innerHTML = (main.length ? main.map(block).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +
+    box.innerHTML = (favRows.length ? '<div><div class="comp-h" style="color:var(--gold)">★ مباريات فرقي</div>' + favRows.map(row).join('') + '</div>' : '') + (main.length ? main.map(block).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +
       (other.length ? '<div style="padding:12px 18px"><button class="pill" id="moreComps">بطولات أخرى حول العالم (' + otherCount + ' مباراة)</button></div><div id="moreBox"></div>' : '') +
       '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: ' + esc(data.source || '').replace('تيفو', '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>') + ' · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
     var more = document.getElementById('moreComps');
@@ -172,7 +193,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611271916').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611271918').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};
@@ -185,6 +206,7 @@
   }
 
   window.AZLive = {
+    refresh: function () { if (state.data) render(state.data); },
     util: { API: API, tifoTeam: function (id) { return TIFO_TEAMS[id]; }, ar: ar, esc: esc, hm: hm, status: status, compName: compName, loadNames: loadNames, arDate: arDate, ymd: ymd },
     init: function () {
       var bar = document.getElementById('dateBar');
@@ -192,6 +214,12 @@
         var b = e.target.closest('[data-day]'); if (b) setDate(addDays(ymd(new Date()), +b.dataset.day));
         if (e.target.closest('#prevDay')) setDate(addDays(state.date, -1));
         if (e.target.closest('#nextDay')) setDate(addDays(state.date, 1));
+      });
+      var mf = document.getElementById('mFilter');
+      if (mf) mf.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-f]'); if (!b) return;
+        mf.querySelectorAll('.pill').forEach(function (x) { x.classList.toggle('on', x === b); });
+        state.filter = b.dataset.f; if (state.data) render(state.data);
       });
       document.getElementById('datePick').addEventListener('change', function (e) { if (e.target.value) setDate(e.target.value); });
       if (!API) { setDate(state.date); return false; }
