@@ -565,7 +565,7 @@
   var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271946').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271948').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
@@ -819,5 +819,38 @@
   }
   function homePredBox() { var e = $('myPts'); if (!e) return; settlePreds().then(function () { var s_ = predStats(); e.textContent = s_.pts; $('myPreds').textContent = s_.n; }); }
 
-  window.AZPages = { predict: predictPage, homePred: homePredBox, reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
+
+  // (12) صفحة المنتخبات: من بيانات البطولات الدولية الحقيقية في تيفو
+  function nationsPage() {
+    var COMPS = [[77, 'كأس العالم'], [10242, 'كأس العرب'], [329, 'كأس الخليج العربي'], [290, 'كأس آسيا'], [289, 'كأس أمم أفريقيا'], [10197, 'تصفيات كأس العالم - آسيا'], [10608, 'تصفيات كأس أمم أفريقيا'], [11156, 'تصفيات كأس العرب'], [44, 'كوبا أمريكا'], [10199, 'تصفيات كأس العالم - أمريكا الجنوبية']];
+    var ARAB = ['السعودية', 'مصر', 'المغرب', 'الجزائر', 'تونس', 'قطر', 'الإمارات', 'الأردن', 'العراق', 'سوريا', 'فلسطين', 'لبنان', 'الكويت', 'البحرين', 'عمان', 'عُمان', 'اليمن', 'ليبيا', 'السودان', 'موريتانيا', 'جزر القمر', 'جيبوتي', 'الصومال'];
+    $('compsGrid').innerHTML = COMPS.map(function (c) {
+      return '<a class="comp-card" href="competition.html?tifo=' + c[0] + '">' + img('https://images.fotmob.com/image_resources/logo/leaguelogo/' + c[0] + '.png', 36) + '<b>' + esc(c[1]) + '</b></a>';
+    }).join('');
+    function collect(o, out) {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)) { o.forEach(function (x) { collect(x, out); }); return; }
+      if (o.id && (o.name_ar || o.name) && /teamlogo/.test(o.logo || '')) out[o.id] = { id: o.id, name: o.name || '', ar: o.name_ar || o.name, logo: o.logo };
+      Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === 'object') collect(o[k], out); });
+    }
+    function grid(list) {
+      return list.map(function (t) {
+        return '<a class="nat" href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name) + '">' + img(t.logo, 44) + '<span>' + esc(t.ar) + '</span></a>';
+      }).join('');
+    }
+    $('arabNats').innerHTML = note('جارٍ التحميل…'); $('worldNats').innerHTML = note('جارٍ التحميل…');
+    Promise.all([10242, 11156, 329, 10197, 10608, 77].map(function (id) { return get('/tstandings?comp=' + id).catch(function () { return null; }); })).then(function (r) {
+      var arab = {}, world = {};
+      r.slice(0, 5).forEach(function (d) { collect(d, arab); });
+      collect(r[5], world);
+      var A = Object.keys(arab).map(function (k) { return arab[k]; }).filter(function (t) { return ARAB.indexOf(t.ar) >= 0; });
+      A.sort(function (a, b) { return ARAB.indexOf(a.ar) - ARAB.indexOf(b.ar); });
+      var W = Object.keys(world).map(function (k) { return world[k]; }).sort(function (a, b) { return a.ar < b.ar ? -1 : 1; });
+      $('arabNats').innerHTML = A.length ? grid(A) : note('تعذّر جلب المنتخبات العربية الآن.');
+      $('worldNats').innerHTML = W.length ? grid(W) : note('لم تُعلن قائمة منتخبات كأس العالم بعد.');
+      $('wcCount').textContent = W.length ? '(' + W.length + ' منتخباً)' : '';
+    });
+  }
+
+  window.AZPages = { nations: nationsPage, predict: predictPage, homePred: homePredBox, reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
 })();

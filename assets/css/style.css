@@ -359,3 +359,11 @@ img,svg,video,iframe,table{max-width:100%}
 .sh{display:inline-flex;align-items:center;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
 .sh.wa{border-color:#25D366;color:#25D366}
 .sh:hover{border-color:var(--acc)}
+/* (12) المنتخبات */
+.nats{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.nat{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);text-align:center;font-weight:700;font-size:14px}
+.nat:hover{border-color:var(--acc)}
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.comp-card{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);font-size:14px}
+.comp-card:hover{border-color:var(--acc)}
+@media (max-width:420px){.nats{grid-template-columns:repeat(3,1fr)}.comp-grid{grid-template-columns:1fr 1fr}}
