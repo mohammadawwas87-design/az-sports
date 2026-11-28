@@ -507,6 +507,10 @@
         var paint = function () { var on = AZ.favs.has(t.id); fav.className = 'btn' + (on ? '' : ' ghost'); fav.innerHTML = AZ.icon('star', 16, on) + (on ? ' في فرقي' : ' أضف إلى فرقي'); };
         paint(); fav.style.display = '';
         fav.onclick = function () { AZ.favs.toggle({ id: t.id, name: t.name, ar: t.name_ar, logo: t.logo }); paint(); };
+        // «الفريق الذي أشجّعه» (منفصل عن المفضلة، يظهر تحت اسم المستخدم)
+        if (!$('clubBtn')) fav.insertAdjacentHTML('afterend', ' <button class="btn ghost" type="button" id="clubBtn"></button>');
+        var cb = $('clubBtn'), cpaint = function () { var on = AZ.club && AZ.club.get() && +AZ.club.get().id === +t.id; cb.className = 'btn' + (on ? '' : ' ghost'); cb.innerHTML = (on ? '❤ أشجّع هذا الفريق' : '♡ أشجّع هذا الفريق'); };
+        cpaint(); cb.onclick = function () { var on = AZ.club.get() && +AZ.club.get().id === +t.id; AZ.club.set(on ? null : { id: t.id, name: t.name, ar: t.name_ar }); if (!on && !AZ.favs.has(t.id)) AZ.favs.toggle({ id: t.id, name: t.name, ar: t.name_ar, logo: t.logo }); paint(); cpaint(); };
       }
 
       var next = t.next[0];
@@ -725,7 +729,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280954').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280956').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));

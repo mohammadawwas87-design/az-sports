@@ -86,6 +86,11 @@
   function icon(n, s, fill) { return '<svg class="ic" width="' + (s || 16) + '" height="' + (s || 16) + '" viewBox="0 0 24 24" fill="' + (fill ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[n] || '') + '</svg>'; }
 
   // (6) فرقي المفضلة: محفوظة في هذا الجهاز فقط
+  // الفريق الذي يشجّعه المستخدم
+  var club = {
+    get: function () { try { return JSON.parse(localStorage.getItem('az-club') || 'null'); } catch (e) { return null; } },
+    set: function (c) { try { if (c) localStorage.setItem('az-club', JSON.stringify(c)); else localStorage.removeItem('az-club'); } catch (e) {} if (window.AZAcc) AZAcc.changed(); if ($('myteams')) renderFavs(); }
+  };
   var favs = {
     all: function () { try { return JSON.parse(localStorage.getItem('az-favs') || '[]'); } catch (e) { return []; } },
     save: function (l) { try { localStorage.setItem('az-favs', JSON.stringify(l.slice(0, 20))); } catch (e) {} if (window.AZAcc) AZAcc.changed(); },
@@ -204,12 +209,16 @@
     var l = favs.all();
     var SUG = [[8633, 'Real Madrid', 'ريال مدريد'], [8634, 'Barcelona', 'برشلونة'], [8650, 'Liverpool', 'ليفربول'], [8456, 'Manchester City', 'مانشستر سيتي'], [9825, 'Arsenal', 'أرسنال'], [9823, 'Bayern München', 'بايرن ميونخ']];
     var logo = function (id) { return 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png'; };
-    el.innerHTML = l.length ? l.map(function (t) {
-      return '<a class="chip" style="gap:6px" href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '"><img src="' + (t.logo || logo(t.id)) + '" alt="" width="20" height="20">' + (t.ar || t.name) + '</a>';
+    var C = club.get();
+    el.innerHTML = (C ? '<div class="club-line">' + '<img src="' + logo(C.id) + '" alt="" width="22" height="22"> ❤ أشجّع <b>' + (C.ar || C.name) + '</b></div>' : '') + (l.length ? l.map(function (t) {
+      var isC = C && +C.id === +t.id;
+      return '<span class="chip" style="gap:6px"><a href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '" style="display:inline-flex;gap:6px;align-items:center"><img src="' + (t.logo || logo(t.id)) + '" alt="" width="20" height="20">' + (t.ar || t.name) + '</a><button type="button" class="heart' + (isC ? ' on' : '') + '" data-club="' + t.id + '" title="الفريق الذي أشجّعه">' + (isC ? '❤' : '♡') + '</button></span>';
     }).join('') : '<small class="muted" style="width:100%">اختر فرقك لتظهر مبارياتها أولاً:</small>' + SUG.map(function (t) {
       return '<button type="button" class="chip fav-pick" data-id="' + t[0] + '" data-name="' + t[1] + '" data-ar="' + t[2] + '" style="gap:6px"><img src="' + logo(t[0]) + '" alt="" width="20" height="20">' + t[2] + ' +</button>';
-    }).join('');
+    }).join(''));
     el.onclick = function (e) {
+      var h = e.target.closest('[data-club]');
+      if (h) { var t0 = l.find(function (x) { return String(x.id) === h.dataset.club; }), C0 = club.get(); club.set(C0 && String(C0.id) === h.dataset.club ? null : { id: t0.id, name: t0.name, ar: t0.ar }); return; }
       var b = e.target.closest('.fav-pick'); if (!b) return;
       favs.toggle({ id: +b.dataset.id, name: b.dataset.name, ar: b.dataset.ar, logo: logo(b.dataset.id) }); renderFavs();
       if (window.AZLive && AZLive.refresh) AZLive.refresh();
@@ -251,7 +260,9 @@
     var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
     var tok = function () { return get('az-token'); }, last = null, timer = null;
-    function state() { var p = {}; try { p = JSON.parse(get('az-preds') || '{}'); } catch (e) {} return { favs: favs.all(), preds: p }; }
+    function prof() { try { return JSON.parse(get('az-profile') || '{}'); } catch (e) { return {}; } }
+    function setProf(o) { var p = prof(); Object.keys(o).forEach(function (k) { p[k] = o[k]; }); set('az-profile', JSON.stringify(p)); }
+    function state() { var p = {}; try { p = JSON.parse(get('az-preds') || '{}'); } catch (e) {} var P = prof(); return { favs: favs.all(), preds: p, club: club.get(), leagues: P.leagues || [], name: P.name || get('az-name') || '', photo: P.photo || null, onboarded: !!P.onboarded }; }
     function call(path, data) { return fetch(API + path, { method: data ? 'POST' : 'GET', headers: Object.assign({ 'Content-Type': 'application/json' }, tok() ? { Authorization: 'Bearer ' + tok() } : {}), body: data ? JSON.stringify(data) : undefined, keepalive: true }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'خطأ'); return j; }); }); }
     function sync() { if (!tok()) return; var st = JSON.stringify(state()); if (st === last) return; last = st; call('/me/sync', JSON.parse(st)).catch(function () {}); }
     function merge(srv) {
@@ -259,30 +270,86 @@
       (srv.favs || []).forEach(function (t) { if (ids.indexOf(String(t.id)) < 0) F.push(t); });
       try { localStorage.setItem('az-favs', JSON.stringify(F.slice(0, 20))); } catch (e) {}
       var P = state().preds; Object.keys(srv.preds || {}).forEach(function (k) { if (!P[k]) P[k] = srv.preds[k]; }); set('az-preds', JSON.stringify(P));
+      if (srv.club && !club.get()) try { localStorage.setItem('az-club', JSON.stringify(srv.club)); } catch (e) {}
+      var lp = prof(); setProf({ name: srv.name || lp.name, photo: srv.photo || lp.photo || null, leagues: (lp.leagues && lp.leagues.length ? lp.leagues : srv.leagues) || [], onboarded: lp.onboarded || srv.onboarded });
       sync(); renderFavs(); pushSync();
     }
     window.AZAcc = { changed: function () { clearTimeout(timer); timer = setTimeout(function () { sync(); pushSync(); }, 1500); }, sync: sync };
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') sync(); });
     setInterval(sync, 60000);
-    function paint() { btn.classList.toggle('on', !!tok()); btn.title = tok() ? 'حسابي: ' + (get('az-name') || '') : 'تسجيل الدخول'; }
+    function avatar(sz) { var P = prof(), n = P.name || get('az-name') || '؟'; return P.photo ? '<img class="av" src="' + P.photo + '" alt="" width="' + sz + '" height="' + sz + '">' : '<span class="av" style="width:' + sz + 'px;height:' + sz + 'px;font-size:' + Math.round(sz / 2.4) + 'px">' + esc(n.charAt(0)) + '</span>'; }
+    function paint() { btn.classList.toggle('on', !!tok()); btn.title = tok() ? 'حسابي: ' + (get('az-name') || '') : 'تسجيل الدخول'; if (tok() && prof().photo) btn.innerHTML = avatar(26); }
+    // (من محمد) صفحة الترحيب: الدوريات والفرق التي تتابعها
+    var LG = [[47, 'الإنجليزي'], [87, 'الإسباني'], [55, 'الإيطالي'], [54, 'الألماني'], [53, 'الفرنسي'], [42, 'أبطال أوروبا'], [536, 'روشن السعودي'], [519, 'المصري'], [538, 'الإماراتي'], [535, 'القطري'], [530, 'المغربي'], [544, 'التونسي'], [516, 'الجزائري'], [524, 'العراقي'], [529, 'الكويتي'], [268, 'البرازيلي'], [112, 'الأرجنتيني'], [130, 'الأمريكي'], [526, 'أبطال أفريقيا'], [525, 'أبطال آسيا']];
+    var CL = [[8633, 'Real Madrid', 'ريال مدريد'], [8634, 'Barcelona', 'برشلونة'], [2529, 'Al Hilal', 'الهلال'], [101918, 'Al Nassr FC', 'النصر'], [8650, 'Liverpool', 'ليفربول'], [10260, 'Manchester United', 'مانشستر يونايتد'], [8456, 'Manchester City', 'مانشستر سيتي'], [9825, 'Arsenal', 'أرسنال'], [8455, 'Chelsea', 'تشيلسي'],
+      [9823, 'Bayern München', 'بايرن ميونخ'], [9847, 'Paris Saint-Germain', 'باريس سان جيرمان'], [9885, 'Juventus', 'يوفنتوس'], [8636, 'Inter', 'إنتر ميلان'], [8564, 'AC Milan', 'ميلان'], [9906, 'Atlético Madrid', 'أتلتيكو مدريد'], [101745, 'Al Ahly SC', 'الأهلي المصري'], [80591, 'Zamalek SC', 'الزمالك'], [8577, 'Al Ittihad', 'الاتحاد'], [101917, 'Al Ahli', 'الأهلي السعودي'], [8586, 'Tottenham', 'توتنهام']];
+    function onboard() {
+      var S0 = $('accSheet'); if (S0) S0.remove();
+      var P = prof(), L = (P.leagues || []).slice(), F = favs.all(), C = club.get(), lg = function (id) { return 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png'; };
+      var html = '<h2 style="font-size:20px">خصّص AZ SPORT ✨</h2><p class="muted" style="margin:0">اختر ما تتابعه لنرتّب لك الأخبار والمباريات حسب اهتمامك. يمكنك التخطي وتعديله لاحقاً.</p>' +
+        '<b>الدوريات التي تتابعها</b><div class="ob-grid" id="obL">' + LG.map(function (x) { return '<button type="button" class="pill' + (L.indexOf(x[0]) >= 0 ? ' on' : '') + '" data-l="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+        '<b>الفرق التي تتابعها <small class="muted">(اضغط ♡ على فريقك الذي تشجّعه)</small></b><div class="ob-grid" id="obT">' + CL.map(function (t) { var on = F.some(function (f) { return +f.id === t[0]; }), h = C && +C.id === t[0]; return '<span class="chip ob-t' + (on ? ' on' : '') + '" data-t="' + t[0] + '" data-n="' + t[1] + '" data-a="' + t[2] + '"><img src="' + lg(t[0]) + '" alt="" width="20" height="20">' + t[2] + '<button type="button" class="heart' + (h ? ' on' : '') + '" data-h="' + t[0] + '">' + (h ? '❤' : '♡') + '</button></span>'; }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px"><button class="btn" type="button" id="obSave" style="flex:1">حفظ</button><button class="btn ghost" type="button" id="obSkip">تخطٍّ</button></div>';
+      document.body.insertAdjacentHTML('beforeend', '<div class="sheet acc" id="accSheet"><div class="sheet-in ob" style="display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow:auto">' + html + '</div></div>');
+      var S = $('accSheet');
+      $('obL').onclick = function (e) { var b = e.target.closest('[data-l]'); if (!b) return; b.classList.toggle('on'); };
+      $('obT').onclick = function (e) {
+        var h = e.target.closest('[data-h]');
+        if (h) { $('obT').querySelectorAll('.heart').forEach(function (x) { var me = x === h && !x.classList.contains('on'); x.classList.toggle('on', me); x.textContent = me ? '❤' : '♡'; }); if (h.classList.contains('on')) h.closest('.ob-t').classList.add('on'); return; }
+        var c = e.target.closest('.ob-t'); if (c) c.classList.toggle('on');
+      };
+      $('obSkip').onclick = function () { setProf({ onboarded: true }); S.remove(); sync(); };
+      $('obSave').onclick = function () {
+        setProf({ leagues: [].map.call(S.querySelectorAll('#obL .on'), function (b) { return +b.dataset.l; }), onboarded: true });
+        var cur = favs.all(), keep = cur.filter(function (f) { return !CL.some(function (t) { return t[0] === +f.id; }); });
+        S.querySelectorAll('.ob-t.on').forEach(function (c) { keep.push({ id: +c.dataset.t, name: c.dataset.n, ar: c.dataset.a, logo: lg(c.dataset.t) }); });
+        favs.save(keep);
+        var hh = S.querySelector('.heart.on'); if (hh) { var c2 = hh.closest('.ob-t'); club.set({ id: +c2.dataset.t, name: c2.dataset.n, ar: c2.dataset.a }); }
+        S.remove(); sync(); if ($('myteams')) renderFavs(); if (window.AZLive && AZLive.refresh) AZLive.refresh();
+      };
+    }
+    // الملف الشخصي: الاسم والصورة والفريق الذي يشجّعه
+    function editProfile() {
+      var S0 = $('accSheet'); if (S0) S0.remove();
+      var P = prof(), F = favs.all(), C = club.get();
+      var html = '<h2 style="font-size:20px">ملفي الشخصي</h2><div style="display:flex;align-items:center;gap:12px"><span id="pfAv">' + avatar(64) + '</span><label class="btn ghost" style="cursor:pointer">تغيير الصورة<input type="file" accept="image/*" id="pfPhoto" hidden></label></div>' +
+        '<input class="inp" id="pfName" placeholder="اسمك" value="' + esc(P.name || get('az-name') || '') + '">' +
+        '<b>الفريق الذي أشجّعه</b><select class="inp" id="pfClub"><option value="">— اختر —</option>' + F.map(function (t) { return '<option value="' + t.id + '"' + (C && +C.id === +t.id ? ' selected' : '') + '>' + esc(t.ar || t.name) + '</option>'; }).join('') + '</select><small class="muted">تظهر هنا فرقك المفضلة؛ أضف أي فريق من صفحته ثم اختره.</small>' +
+        '<button class="btn" type="button" id="pfSave">حفظ</button>';
+      document.body.insertAdjacentHTML('beforeend', '<div class="sheet acc" id="accSheet"><div class="sheet-in" style="display:flex;flex-direction:column;gap:10px">' + html + '</div></div>');
+      var S = $('accSheet'), photo = P.photo || null; S.onclick = function (e) { if (e.target === S) S.remove(); };
+      $('pfPhoto').onchange = function () {
+        var f = this.files[0]; if (!f) return; var im = new Image(); im.onload = function () {
+          var c = document.createElement('canvas'), k = 160; c.width = k; c.height = k; var x = c.getContext('2d'), m = Math.min(im.width, im.height);
+          x.drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, k, k); photo = c.toDataURL('image/jpeg', .8); $('pfAv').innerHTML = '<img class="av" src="' + photo + '" width="64" height="64" alt="">';
+        }; im.src = URL.createObjectURL(f);
+      };
+      $('pfSave').onclick = function () {
+        var nm = $('pfName').value.trim(); setProf({ name: nm, photo: photo }); if (nm) set('az-name', nm);
+        var id = $('pfClub').value, t = F.find(function (x) { return String(x.id) === id; }); club.set(t ? { id: t.id, name: t.name, ar: t.ar } : null);
+        S.remove(); last = null; sync(); paint();
+      };
+    }
     paint();
     if (tok()) call('/me').then(function (u) { set('az-name', u.name); merge(u); paint(); }).catch(function (e) { if (/سجّل/.test(e.message)) { set('az-token', null); paint(); } });
     btn.onclick = function () {
       var sh = $('accSheet'); if (sh) { sh.remove(); return; }
-      var inner = tok() ? '<h2 style="font-size:20px">أهلاً ' + esc(get('az-name') || '') + '</h2><p class="muted" style="margin:0">فرقك المفضلة وتوقعاتك ونقاطك محفوظة في حسابك وتظهر على أي جهاز تسجّل منه.</p>' +
-        '<a class="btn" href="index.html#favs">فرقي المفضلة (' + favs.all().length + ')</a><a class="btn ghost" href="predictions.html">توقعاتي ونقاطي</a><button class="btn ghost" type="button" id="accOut">تسجيل الخروج</button>'
+      var C = club.get();
+      var inner = tok() ? '<div style="display:flex;align-items:center;gap:12px">' + avatar(56) + '<div><h2 style="font-size:20px;margin:0">' + esc(prof().name || get('az-name') || '') + '</h2>' + (C ? '<small class="club-line" style="margin:4px 0 0"><img src="https://images.fotmob.com/image_resources/logo/teamlogo/' + C.id + '.png" width="18" height="18" alt=""> مشجّع لنادي ' + esc(C.ar || C.name) + '</small>' : '<small class="muted">اختر الفريق الذي تشجّعه من ملفك</small>') + '</div></div>' +
+        '<p class="muted" style="margin:0">فرقك المفضلة وتوقعاتك ونقاطك محفوظة في حسابك وتظهر على أي جهاز تسجّل منه.</p>' +
+        '<button class="btn" type="button" id="accProf">ملفي الشخصي</button><button class="btn ghost" type="button" id="accOb">خصّص متابعتي (الدوريات والفرق)</button><a class="btn ghost" href="index.html#favs">فرقي المفضلة (' + favs.all().length + ')</a><a class="btn ghost" href="predictions.html">توقعاتي ونقاطي</a><button class="btn ghost" type="button" id="accOut">تسجيل الخروج</button>'
         : '<h2 style="font-size:20px" id="accTitle">تسجيل الدخول</h2><p class="muted" style="margin:0">احفظ فرقك وتوقعاتك ونقاطك على كل أجهزتك، وفعّل إشعارات أهداف فرقك.</p>' +
         '<input class="inp" id="accName" placeholder="اسمك" autocomplete="name" hidden><input class="inp" id="accEmail" type="email" placeholder="البريد الإلكتروني" autocomplete="email" dir="ltr"><input class="inp" id="accPw" type="password" placeholder="كلمة المرور (6 أحرف على الأقل)" autocomplete="current-password" dir="ltr">' +
         '<button class="btn" type="button" id="accGo">دخول</button><small class="muted" id="accMsg"></small><button class="link" type="button" id="accSwitch">ليس لديك حساب؟ أنشئ حساباً جديداً</button>';
       document.body.insertAdjacentHTML('beforeend', '<div class="sheet acc" id="accSheet"><div class="sheet-in" style="display:flex;flex-direction:column;gap:10px">' + inner + '</div></div>');
       var S = $('accSheet'); S.onclick = function (e) { if (e.target === S) S.remove(); };
-      if (tok()) { $('accOut').onclick = function () { call('/auth/logout', {}).catch(function () {}); set('az-token', null); set('az-name', null); S.remove(); paint(); }; return; }
+      if (tok()) { $('accProf').onclick = editProfile; $('accOb').onclick = onboard; $('accOut').onclick = function () { call('/auth/logout', {}).catch(function () {}); set('az-token', null); set('az-name', null); S.remove(); paint(); }; return; }
       var reg = false;
       $('accSwitch').onclick = function () { reg = !reg; $('accName').hidden = !reg; $('accTitle').textContent = reg ? 'حساب جديد' : 'تسجيل الدخول'; $('accGo').textContent = reg ? 'إنشاء الحساب' : 'دخول'; this.textContent = reg ? 'لديك حساب؟ سجّل الدخول' : 'ليس لديك حساب؟ أنشئ حساباً جديداً'; };
       $('accGo').onclick = function () {
         var m = $('accMsg'), st = state(); m.textContent = '…';
         call(reg ? '/auth/register' : '/auth/login', { name: $('accName').value, email: $('accEmail').value, password: $('accPw').value, favs: st.favs, preds: st.preds }).then(function (u) {
-          set('az-token', u.token); set('az-name', u.name); merge(u); paint(); m.textContent = 'تم ✓'; setTimeout(function () { S.remove(); }, 700);
+          set('az-token', u.token); set('az-name', u.name); merge(u); paint(); m.textContent = 'تم ✓'; setTimeout(function () { S.remove(); if (reg || !u.onboarded) onboard(); }, 600);
         }).catch(function (e) { m.textContent = e.message; });
       };
     };
@@ -417,5 +484,5 @@
     tabs($('lbTabs'), ['العام', 'أصدقائي', 'دوري العائلة'], function (i) { $('lb').innerHTML = LB[i]; });
   }
 
-  window.AZ = { shareBar: shareBar, icon: icon, favs: favs, renderFavs: renderFavs, mount: mount, home: home, match: match, team: team, predictions: predictions, tabs: tabs, badge: badge };
+  window.AZ = { club: club, shareBar: shareBar, icon: icon, favs: favs, renderFavs: renderFavs, mount: mount, home: home, match: match, team: team, predictions: predictions, tabs: tabs, badge: badge };
 })();

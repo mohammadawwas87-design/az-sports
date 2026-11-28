@@ -505,3 +505,13 @@ button.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointe
 .hdr::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40% 140% at 50% 50%,rgba(224,176,79,.20),rgba(224,176,79,0) 70%) no-repeat;background-size:70% 100%;opacity:.6;animation:azGlow 24s ease-in-out infinite alternate}
 @keyframes azGlow{0%{background-position:-40% 0}100%{background-position:140% 0}}
 @media (prefers-reduced-motion:reduce){.hdr::after{animation:none}}
+/* الملف الشخصي والترحيب */
+.av{display:inline-grid;place-items:center;border-radius:50%;object-fit:cover;background:var(--grad);color:#fff;font-weight:800;border:2px solid var(--gold);flex:none}
+.ibtn .av{border-width:1px}
+.club-line{display:flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;width:100%;margin-bottom:4px}
+.heart{background:none;border:0;color:var(--acc);font-size:15px;cursor:pointer;padding:0 2px;line-height:1}
+.heart.on{color:#E5484D}
+.ob-grid{display:flex;flex-wrap:wrap;gap:8px}
+.ob-t{cursor:pointer;opacity:.75}
+.ob-t.on{opacity:1;border-color:var(--gold);background:rgba(224,176,79,.12)}
+.sheet-in.ob{padding-bottom:24px}

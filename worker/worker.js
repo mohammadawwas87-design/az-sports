@@ -1682,12 +1682,20 @@ async function accounts(request, url, env, ctx) {
   }
   if (p === '/me' && request.method === 'GET') {
     const a = await authUser(request, KV); if (!a) return json({ error: 'سجّل الدخول' }, 401);
-    return json({ name: a.u.name, email: a.email, favs: a.u.favs || [], preds: a.u.preds || {} });
+    return json({ name: a.u.name, email: a.email, favs: a.u.favs || [], preds: a.u.preds || {}, photo: a.u.photo || null, club: a.u.club || null, leagues: a.u.leagues || [], onboarded: !!a.u.onboarded });
   }
   if (p === '/me/sync' && request.method === 'POST') {
     const a = await authUser(request, KV); if (!a) return json({ error: 'سجّل الدخول' }, 401);
     if (Array.isArray(body.favs)) a.u.favs = body.favs.slice(0, 20).map(t => ({ id: +t.id, name: String(t.name || '').slice(0, 60), ar: String(t.ar || '').slice(0, 60), logo: String(t.logo || '').slice(0, 200) })).filter(t => t.id);
     if (body.preds && typeof body.preds === 'object') { const k = Object.keys(body.preds).slice(-300); a.u.preds = {}; k.forEach(x => { a.u.preds[x] = body.preds[x]; }); }
+    // الملف الشخصي: الاسم، الصورة (صغيرة)، الفريق الذي يشجّعه، الدوريات المتابَعة
+    if (typeof body.name === 'string' && body.name.trim()) a.u.name = body.name.trim().slice(0, 40);
+    if (typeof body.photo === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(body.photo) && body.photo.length < 60000) a.u.photo = body.photo;
+    if (body.photo === null) delete a.u.photo;
+    if (body.club && +body.club.id) a.u.club = { id: +body.club.id, name: String(body.club.name || '').slice(0, 60), ar: String(body.club.ar || '').slice(0, 60) };
+    if (body.club === null) delete a.u.club;
+    if (Array.isArray(body.leagues)) a.u.leagues = body.leagues.map(Number).filter(Boolean).slice(0, 30);
+    if (body.onboarded) a.u.onboarded = true;
     await KV.put('u:' + a.email, JSON.stringify(a.u));
     return json({ ok: true });
   }
