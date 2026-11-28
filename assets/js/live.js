@@ -78,11 +78,37 @@
 
   var state = { date: ymd(new Date()), timer: null };
 
+  // (1) الشريط السينمائي: أهم مباراة مباشرة، وإلا أهم مباراة قادمة اليوم
+  // (2) وضع «ليلة المباراة» عند وجود مباراة كبيرة مباشرة
+  function spotlight(all, liveOnes) {
+    var el = document.getElementById('spotlight'); if (!el) return;
+    var isToday = state.date === ymd(new Date());
+    var big = function (m) { var k = known(m.competition); return k && k.rank < 17; };
+    var pick = isToday && liveOnes.filter(big)[0];
+    if (!pick) pick = all.filter(function (m) { return big(m) && m.status === 'SCHEDULED' && new Date(m.utcDate) > Date.now(); })
+      .sort(function (a, b) { return known(a.competition).rank - known(b.competition).rank || (a.utcDate < b.utcDate ? -1 : 1); })[0];
+    document.body.classList.toggle('matchnight', !!(isToday && liveOnes.some(big)));
+    if (!pick) { el.hidden = true; return; }
+    var live = pick.status === 'IN_PLAY' || pick.status === 'PAUSED', st = status(pick);
+    var href = /^(af|tf)/.test(String(pick.id)) ? 'match.html?id=' + pick.id : '#';
+    function team(t) { crest(t); return '<span class="sp-t">' + (t.crest ? '<img src="' + esc(t.crest) + '" alt="" width="88" height="88">' : '') + '<b>' + esc(ar(t)) + '</b></span>'; }
+    el.innerHTML = '<a class="spot' + (live ? ' is-live' : '') + '" href="' + href + '">' +
+      '<span class="sp-head">' + (live ? '<span class="live"><i></i>' + esc(st[1]) + '</span>' : '<span class="tag" style="background:var(--gold);color:#2A0812;border:0">المباراة الأبرز اليوم</span>') + '<span>' + esc(compName(pick.competition)) + '</span></span>' +
+      '<span class="sp-row">' + team(pick.home) + '<span class="sp-mid">' + (pick.score.home != null ? '<b class="ltr">' + pick.score.home + ' - ' + pick.score.away + '</b>' : '<b>' + hm(pick.utcDate) + '</b><small>' + countdown(pick.utcDate) + '</small>') + '</span>' + team(pick.away) + '</span>' +
+      '<span class="sp-cta">' + (live ? 'تابع المباراة مباشرة ‹' : 'مركز المباراة ‹') + '</span></a>';
+    el.hidden = false;
+  }
+  function countdown(iso) {
+    var m = Math.round((new Date(iso) - Date.now()) / 60000);
+    if (m <= 0) return 'تبدأ الآن';
+    return 'بعد ' + (m >= 60 ? Math.floor(m / 60) + ' س ' : '') + (m % 60) + ' د';
+  }
   function render(data) {
     var box = document.getElementById('groups');
     var mine = data.matches;
     var liveOnes = mine.filter(function (m) { return m.status === 'IN_PLAY' || m.status === 'PAUSED'; })
       .sort(function (a, b) { var x = known(a.competition), y = known(b.competition); return (x ? x.rank : 999) - (y ? y.rank : 999); }).slice(0, 8);
+    spotlight(mine, liveOnes);
     var liveBox = document.getElementById('live');
     if (state.date === ymd(new Date())) {
       liveBox.innerHTML = liveOnes.length ? liveOnes.map(function (m) {
@@ -117,9 +143,11 @@
     if (more) more.onclick = function () { document.getElementById('moreBox').innerHTML = other.map(block).join(''); more.parentNode.remove(); };
   }
 
+  // (4) هيكل تحميل بدل النص
+  function skel(n) { var h = ''; for (var i = 0; i < n; i++) h += '<div class="mrow skel-row"><i class="skel" style="width:60px"></i><i class="skel"></i><i class="skel" style="width:50px"></i><i class="skel"></i><i></i></div>'; return h; }
   function load() {
     var box = document.getElementById('groups');
-    box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">جارٍ التحميل…</p>';
+    if (!box.querySelector('.mrow')) box.innerHTML = skel(6);
     fetch(API + '/matches?date=' + state.date).then(function (r) { return r.json(); }).then(function (d) {
       if (d.error) throw new Error(d.error);
       render(d);
@@ -144,7 +172,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611271858').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611271916').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};

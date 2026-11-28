@@ -12,7 +12,10 @@
   function img(src, s) { return src ? '<img src="' + esc(src) + '" alt="" width="' + s + '" height="' + s + '" loading="lazy" style="object-fit:contain;flex:none">' : ''; }
   function teamLink(t, extra) { return '<a href="team.html?name=' + encodeURIComponent(t.name) + '"' + (extra || '') + '>' + esc(U.ar(t)) + '</a>'; }
   function box(title, body) { return '<section class="box"><h2 style="font-size:18px;margin-bottom:12px">' + title + '</h2>' + body + '</section>'; }
-  function note(t) { return '<p class="muted" style="margin:0">' + t + '</p>'; }
+  function note(t) {
+    if (/^جارٍ/.test(t)) return '<div class="skel-box" aria-label="' + t + '"><i class="skel" style="width:40%"></i><i class="skel"></i><i class="skel" style="width:85%"></i><i class="skel" style="width:70%"></i></div>';
+    return '<p class="muted" style="margin:0">' + t + '</p>';
+  }
 
   /* ================= صفحة المباراة ================= */
   var EV = { Goal: ['هدف', 'ok'], Card: ['بطاقة', 'warn'], subst: ['تبديل', 'acc2'], Var: ['فار', 'acc'] };
@@ -553,7 +556,7 @@
   var POS = { GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271858').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611271916').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
