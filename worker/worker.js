@@ -159,6 +159,13 @@ export default {
       const t1 = Date.now(), tags = await enrichTags(c.ents.map(e => ({ kind: e.kind, id: e.id, name: e.name })), c.s.title, (c.s.sources || []).map(x => x.title), env).catch(e => ['ERR ' + e.message]);
       return json({ title: c.s.title, cat: c.cat, context: ctxF, tags, ms: { context: t1 - t0, tags: Date.now() - t1 } });
     }
+    // (ص) مصدر إضافي مجاني بلا مفتاح للدوريات غير الموجودة عند تيفو (البرتغالي، الهولندي، التركي، البلجيكي، الاسكتلندي…)
+    if (url.pathname === '/xleague') {
+      const lg = url.searchParams.get('l') || '', kind = url.searchParams.get('kind') || 'standings';
+      if (!XLEAGUES[lg] || !['standings', 'scoreboard'].includes(kind)) return json({ error: 'دوري غير مدعوم' }, 400);
+      const d = await cached('xl-' + kind, lg, kind === 'standings' ? 3600 : 120, () => xLeague(lg, kind, ctx), ctx);
+      return d.error ? json(d, 502) : json(d, 200, kind === 'standings' ? 1800 : 60);
+    }
     if (url.pathname === '/digest-facts') {
       const kind = url.searchParams.get('kind'), comp = +(url.searchParams.get('comp') || 47);
       if (kind === 'round' && WEEKLY_COMPS.includes(comp)) return json((await roundFacts(comp, Math.min(10, +(url.searchParams.get('back') || 0)))) || { error: 'لا نتائج كافية' });
@@ -599,6 +606,29 @@ async function bigMatches(ctx) {
   out.sort((a, b) => b.score - a.score);
   return { matches: out.slice(0, 4).sort((a, b) => a.kickoff.localeCompare(b.kickoff)) };
 }
+const XLEAGUES = { 'por.1': 'الدوري البرتغالي', 'ned.1': 'الدوري الهولندي', 'tur.1': 'الدوري التركي', 'bel.1': 'الدوري البلجيكي', 'sco.1': 'الدوري الاسكتلندي', 'mex.1': 'الدوري المكسيكي', 'gre.1': 'الدوري اليوناني', 'aut.1': 'الدوري النمساوي', 'sui.1': 'الدوري السويسري', 'den.1': 'الدوري الدنماركي' };
+async function xLeague(lg, kind, ctx) {
+  const base = kind === 'standings' ? `https://site.api.espn.com/apis/v2/sports/soccer/${lg}/standings` : `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard`;
+  const r = await fetch(base, { headers: { 'User-Agent': 'AZSPORT/1.0 (https://azsport.net)' } });
+  if (!r.ok) return { error: 'المصدر ' + r.status };
+  const j = await r.json();
+  // أسماء عربية: من قاموس تيفو للفرق (بالاسم الإنجليزي) إن وُجد
+  const nm = await cached('nm', 'all', 86400, fetchNames, ctx).catch(() => ({ teams: {} })), AR = {};
+  for (const t of Object.values(nm.teams || {})) AR[nkey(t[0])] = t[1];
+  const ar = n => AR[nkey(n)] || null;
+  if (kind === 'standings') {
+    const groups = (j.children || [j]).map(g => ({ name: g.name || '', rows: ((g.standings && g.standings.entries) || []).map(e => {
+      const st = {}; (e.stats || []).forEach(x => { st[x.name] = x.value; });
+      return { rank: st.rank || null, team: { name: e.team.displayName, name_ar: ar(e.team.displayName) || ar(e.team.shortDisplayName), logo: (e.team.logos || [])[0] && e.team.logos[0].href },
+        p: st.gamesPlayed, w: st.wins, d: st.ties, l: st.losses, gf: st.pointsFor, ga: st.pointsAgainst, gd: st.pointDifferential, pts: st.points, note: e.note ? e.note.description : null, color: e.note ? e.note.color : null };
+    }).sort((a, b) => (a.rank || 99) - (b.rank || 99)) }));
+    return { league: lg, name: XLEAGUES[lg], season: j.seasons ? '' : (j.children && j.children[0] && j.children[0].standings && j.children[0].standings.seasonDisplayName) || '', groups, credit: 'ESPN' };
+  }
+  const matches = (j.events || []).map(ev => { const c = ev.competitions[0], H = c.competitors.find(x => x.homeAway === 'home'), A = c.competitors.find(x => x.homeAway === 'away');
+    const tm = x => ({ name: x.team.displayName, name_ar: ar(x.team.displayName), logo: x.team.logo, score: x.score });
+    return { id: ev.id, date: ev.date, status: ev.status.type.state, detail: ev.status.type.shortDetail, clock: ev.status.displayClock, home: tm(H), away: tm(A) }; });
+  return { league: lg, name: XLEAGUES[lg], matches, credit: 'ESPN' };
+}
 async function sparql(q) {
   const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { ...WD_UA, Accept: 'application/sparql-results+json' } });
   if (!r.ok) throw new Error('Wikidata ' + r.status);
@@ -885,7 +915,7 @@ async function generate(env, KV, facts, kindKey) {
 /* ---------- الطيار الآلي: كل ساعة يكتب وينشر تقارير ومعاينات أصلية من بيانات المباريات ---------- */
 const AUTO_PER_RUN = 2;                 // خبران كل ساعة
 const AUTO_DAILY = 24;                  // ويبقى 6 من الحصة المجانية للمحررين
-const AUTO_COMPS = [47, 87, 55, 54, 53, 42, 73, 10216, 536, 519, 538, 535, 530, 544, 516, 526, 525, 77, 50, 524, 529];
+const AUTO_COMPS = [47, 87, 55, 54, 53, 42, 73, 10216, 536, 519, 538, 535, 530, 544, 516, 526, 525, 77, 50, 524, 529, 268, 112, 45, 130];
 const SITE = 'https://azsport.net';
 
 async function playerNamesAr(env) {
@@ -1151,7 +1181,7 @@ async function arabsFacts(KV, PN, save) {
   return { facts: L.join('\n'), count: rows.length };
 }
 /* ---------- تصنيف الأخبار: ربط كل خبر بالفرق واللاعبين والمنتخبات والبطولات المذكورة ---------- */
-const CLASS_COMPS = [47, 87, 55, 54, 53, 536, 519, 538, 535, 530, 544, 516, 524, 529, 57, 61, 71, 48, 112, 268];
+const CLASS_COMPS = [47, 87, 55, 54, 53, 536, 519, 538, 535, 530, 544, 516, 524, 529, 48, 112, 268, 130];
 const NAT_ADJ = { 'السعودي': 'السعودية', 'المصري': 'مصر', 'المغربي': 'المغرب', 'الجزائري': 'الجزائر', 'التونسي': 'تونس', 'القطري': 'قطر', 'الإماراتي': 'الإمارات', 'الأردني': 'الأردن', 'العراقي': 'العراق',
   'السوري': 'سوريا', 'اللبناني': 'لبنان', 'الفلسطيني': 'فلسطين', 'الكويتي': 'الكويت', 'البحريني': 'البحرين', 'العماني': 'عُمان', 'العُماني': 'عُمان', 'اليمني': 'اليمن', 'الليبي': 'ليبيا', 'السوداني': 'السودان', 'الموريتاني': 'موريتانيا',
   'البرازيلي': 'البرازيل', 'الأرجنتيني': 'الأرجنتين', 'الفرنسي': 'فرنسا', 'الإسباني': 'إسبانيا', 'الإنجليزي': 'إنجلترا', 'الألماني': 'ألمانيا', 'الإيطالي': 'إيطاليا', 'البرتغالي': 'البرتغال', 'الهولندي': 'هولندا', 'البلجيكي': 'بلجيكا', 'الياباني': 'اليابان', 'الأمريكي': 'الولايات المتحدة', 'السنغالي': 'السنغال' };
