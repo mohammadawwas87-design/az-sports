@@ -607,10 +607,11 @@ async function bigMatches(ctx) {
   return { matches: out.slice(0, 4).sort((a, b) => a.kickoff.localeCompare(b.kickoff)) };
 }
 const XLEAGUES = { 'por.1': 'الدوري البرتغالي', 'ned.1': 'الدوري الهولندي', 'tur.1': 'الدوري التركي', 'bel.1': 'الدوري البلجيكي', 'sco.1': 'الدوري الاسكتلندي', 'mex.1': 'الدوري المكسيكي', 'gre.1': 'الدوري اليوناني', 'aut.1': 'الدوري النمساوي', 'sui.1': 'الدوري السويسري', 'den.1': 'الدوري الدنماركي' };
+const XL_TSDB = { 'por.1': 4344, 'ned.1': 4337, 'tur.1': 4339, 'bel.1': 4338, 'sco.1': 4330, 'mex.1': 4350, 'gre.1': 4336, 'aut.1': 4621, 'sui.1': 4675, 'den.1': 4340 };
 async function xLeague(lg, kind, ctx) {
   const base = kind === 'standings' ? `https://site.api.espn.com/apis/v2/sports/soccer/${lg}/standings` : `https://site.api.espn.com/apis/site/v2/sports/soccer/${lg}/scoreboard`;
-  const r = await fetch(base, { headers: { 'User-Agent': 'AZSPORT/1.0 (https://azsport.net)' } });
-  if (!r.ok) return { error: 'المصدر ' + r.status };
+  const r = await fetch(base, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36', Accept: 'application/json' } }).catch(() => null);
+  if (!r || !r.ok) return xLeagueTSDB(lg, kind, ctx);
   const j = await r.json();
   // أسماء عربية: من قاموس تيفو للفرق (بالاسم الإنجليزي) إن وُجد
   const nm = await cached('nm', 'all', 86400, fetchNames, ctx).catch(() => ({ teams: {} })), AR = {};
@@ -628,6 +629,24 @@ async function xLeague(lg, kind, ctx) {
     const tm = x => ({ name: x.team.displayName, name_ar: ar(x.team.displayName), logo: x.team.logo, score: x.score });
     return { id: ev.id, date: ev.date, status: ev.status.type.state, detail: ev.status.type.shortDetail, clock: ev.status.displayClock, home: tm(H), away: tm(A) }; });
   return { league: lg, name: XLEAGUES[lg], matches, credit: 'ESPN' };
+}
+// بديل مجاني ثانٍ (TheSportsDB) إن رفض المصدر الأول
+async function xLeagueTSDB(lg, kind, ctx) {
+  const id = XL_TSDB[lg]; if (!id) return { error: 'غير مدعوم' };
+  const nm = await cached('nm', 'all', 86400, fetchNames, ctx).catch(() => ({ teams: {} })), AR = {};
+  for (const t of Object.values(nm.teams || {})) AR[nkey(t[0])] = t[1];
+  const ar = n => AR[nkey(n)] || null;
+  const y = new Date().getUTCFullYear(), mo = new Date().getUTCMonth() + 1, season = lg === 'mex.1' ? (mo >= 7 ? y + '-' + (y + 1) : (y - 1) + '-' + y) : (mo >= 7 ? y + '-' + (y + 1) : (y - 1) + '-' + y);
+  if (kind === 'standings') {
+    const r = await fetch(`${TSDB_BASE}/lookuptable.php?l=${id}&s=${season}`); if (!r.ok) return { error: 'المصدر ' + r.status };
+    const j = await r.json(), rows = (j.table || []).map(x => ({ rank: +x.intRank, team: { name: x.strTeam, name_ar: ar(x.strTeam), logo: x.strBadge || x.strTeamBadge }, p: +x.intPlayed, w: +x.intWin, d: +x.intDraw, l: +x.intLoss, gf: +x.intGoalsFor, ga: +x.intGoalsAgainst, gd: +x.intGoalDifference, pts: +x.intPoints, note: x.strDescription || null }));
+    if (!rows.length) return { error: 'لا ترتيب' };
+    return { league: lg, name: XLEAGUES[lg], season, groups: [{ name: '', rows }], credit: 'TheSportsDB' };
+  }
+  const [pa, nx] = await Promise.all([fetch(`${TSDB_BASE}/eventspastleague.php?id=${id}`).then(r => r.ok ? r.json() : {}).catch(() => ({})), fetch(`${TSDB_BASE}/eventsnextleague.php?id=${id}`).then(r => r.ok ? r.json() : {}).catch(() => ({}))]);
+  const ev = (pa.events || []).concat(nx.events || []).map(e => ({ id: e.idEvent, date: (e.strTimestamp || (e.dateEvent + 'T' + (e.strTime || '00:00:00'))).replace(/(\+00:00)?$/, '') + (/Z|\+/.test(e.strTimestamp || '') ? '' : 'Z'), status: e.intHomeScore != null && e.intHomeScore !== '' ? 'post' : 'pre', detail: '', clock: '',
+    home: { name: e.strHomeTeam, name_ar: ar(e.strHomeTeam), logo: e.strHomeTeamBadge, score: e.intHomeScore }, away: { name: e.strAwayTeam, name_ar: ar(e.strAwayTeam), logo: e.strAwayTeamBadge, score: e.intAwayScore } }));
+  return { league: lg, name: XLEAGUES[lg], matches: ev, credit: 'TheSportsDB' };
 }
 async function sparql(q) {
   const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { ...WD_UA, Accept: 'application/sparql-results+json' } });
