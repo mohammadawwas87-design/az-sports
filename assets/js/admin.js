@@ -14,10 +14,16 @@
   }
   function msg(t, ok) { var m = $('msg'); m.textContent = t; m.style.color = ok ? 'var(--ok)' : 'var(--bad)'; }
 
-  function showEditor() { $('login').hidden = true; $('editor').hidden = false; loadList(); loadMatches(); }
+  var AI_ON = false;
+  function showEditor(r) {
+    $('login').hidden = true; $('editor').hidden = false; loadList(); loadMatches();
+    AI_ON = !!(r && r.ai);
+    $('aiState').textContent = AI_ON ? '· مفعّل (مجاني، حتى 30 خبراً يومياً)' : '· غير مفعّل بعد: يجلب الوقائع فقط';
+    $('aiBtn').disabled = !AI_ON;
+  }
   $('loginForm').addEventListener('submit', function (e) {
     e.preventDefault(); PW = $('pw').value;
-    call('/admin/check').then(function () { try { sessionStorage.setItem('az-admin', PW); } catch (e) {} showEditor(); })
+    call('/admin/check').then(function (r) { try { sessionStorage.setItem('az-admin', PW); } catch (e) {} showEditor(r); })
       .catch(function (err) { $('loginMsg').textContent = /مخزن/.test(err.message) ? 'مخزن الأخبار غير مربوط بعد في Cloudflare.' : 'كلمة السر غير صحيحة.'; });
   });
   if (PW) call('/admin/check').then(showEditor).catch(function () {});
@@ -83,10 +89,21 @@
   }
   $('draftBtn').addEventListener('click', function () {
     var id = $('matchPick').value; if (!id) return;
-    msg('جارٍ تجهيز المسودة…', true);
+    $('aiMsg').textContent = 'جارٍ جلب وقائع المباراة…';
     AZPages.reportDraft(id).then(function (r) {
-      $('title').value = r.title; $('summary').value = r.summary; $('body').value = r.body; $('category').value = r.category;
-      msg('✓ المسودة جاهزة: راجعها وأضف لمستك قبل النشر', true);
-    }).catch(function () { msg('تعذّر تجهيز المسودة'); });
+      $('facts').value = r.body; $('aiKind').value = 'report';
+      if (!AI_ON) { $('title').value = r.title; $('summary').value = r.summary; $('body').value = r.body; $('category').value = r.category; }
+      $('aiMsg').textContent = AI_ON ? '✓ الوقائع جاهزة، اضغط «اكتب الخبر»' : '✓ وُضعت مسودة جاهزة في النموذج، راجعها قبل النشر';
+    }).catch(function () { $('aiMsg').textContent = 'تعذّر جلب الوقائع'; });
+  });
+  $('aiBtn').addEventListener('click', function () {
+    var facts = $('facts').value.trim(); if (facts.length < 20) { $('aiMsg').textContent = 'اكتب الوقائع أولاً'; return; }
+    var btn = this; btn.disabled = true; $('aiMsg').textContent = 'المساعد يكتب… (10 إلى 30 ثانية)';
+    call('/admin/ai', { facts: facts, kind: $('aiKind').value }).then(function (r) {
+      $('title').value = r.title; $('summary').value = r.summary; $('body').value = r.body;
+      if ($('aiKind').value === 'report') $('category').value = 'تقارير المباريات';
+      $('aiMsg').textContent = '✓ المسودة جاهزة في النموذج تحت. راجعها وتأكد من كل رقم قبل النشر (باقي اليوم: ' + r.left + ')';
+      $('title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }).catch(function (e) { $('aiMsg').textContent = e.message; }).then(function () { btn.disabled = false; });
   });
 })();

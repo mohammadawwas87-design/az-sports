@@ -431,7 +431,8 @@ async function newsroom(request, url, env) {
   }
   // الإدارة: كلمة السر في ترويسة X-Admin
   if (!env.ADMIN_PASSWORD || request.headers.get('X-Admin') !== env.ADMIN_PASSWORD) return json({ error: 'غير مصرّح' }, 401);
-  if (request.method === 'POST' && url.pathname === '/admin/check') return json({ ok: true });
+  if (request.method === 'POST' && url.pathname === '/admin/check') return json({ ok: true, ai: !!env.AI });
+  if (request.method === 'POST' && url.pathname === '/admin/ai') return aiWrite(request, env, KV);
   if (request.method === 'POST' && url.pathname === '/admin/article') {
     const b = await request.json();
     if (!b.title || !b.body) return json({ error: 'العنوان والنص مطلوبان' }, 400);
@@ -463,6 +464,38 @@ async function newsroom(request, url, env) {
     return json({ ok: true });
   }
   return json({ error: 'غير موجود' }, 404);
+}
+
+/* ---------- مساعد الكتابة (Workers AI المجاني) ----------
+   يكتب فقط من الوقائع التي يرسلها المحرر أو من أرقام المباراة، ولا يقرأ مواقع أخرى.
+   سقف يومي حتى نبقى داخل الحصة المجانية (10,000 Neuron يومياً) = تكلفة صفر. */
+const AI_MODELS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/zai-org/glm-4.7-flash'];
+const AI_DAILY_CAP = 30;
+async function aiWrite(request, env, KV) {
+  if (!env.AI) return json({ error: 'مساعد الكتابة غير مفعّل بعد' }, 503);
+  const b = await request.json();
+  const facts = String(b.facts || '').slice(0, 6000).trim();
+  if (facts.length < 20) return json({ error: 'اكتب الوقائع أولاً' }, 400);
+  const day = 'ai:' + new Date().toISOString().slice(0, 10);
+  const used = +((await KV.get(day)) || 0);
+  if (used >= AI_DAILY_CAP) return json({ error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.' }, 429);
+  const kind = b.kind === 'report' ? 'تقرير مباراة' : b.kind === 'preview' ? 'معاينة مباراة' : b.kind === 'analysis' ? 'تحليل' : 'خبر';
+  const system = 'أنت محرر رياضي في موقع AZ SPORT العربي لكرة القدم. اكتب ' + kind + ' بالعربية الفصحى بأسلوب صحفي احترافي وجذاب. ' +
+    'قواعد صارمة: استخدم فقط الوقائع والأرقام المعطاة لك، ولا تخترع أي معلومة أو رقم أو تصريح أو اقتباس. لا تذكر أنك ذكاء اصطناعي. ' +
+    'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان قصير جذاب","summary":"مقدمة من جملتين","body":"النص في 3 إلى 6 فقرات تفصل بينها سطر فارغ"}';
+  let out = null, lastErr = '';
+  for (const model of AI_MODELS) {
+    try {
+      const r = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: 'الوقائع:\n' + facts }], max_tokens: 1100, temperature: 0.6 });
+      const text = (r && (r.response || r.result?.response || (r.choices && r.choices[0]?.message?.content))) || '';
+      const m = /\{[\s\S]*\}/.exec(typeof text === 'string' ? text : JSON.stringify(text));
+      if (m) { out = JSON.parse(m[0]); out.model = model; break; }
+      lastErr = 'رد غير مفهوم';
+    } catch (e) { lastErr = String(e.message || e).slice(0, 160); }
+  }
+  if (!out || !out.body) return json({ error: 'تعذّر على المساعد الكتابة الآن: ' + lastErr }, 502);
+  await KV.put(day, String(used + 1), { expirationTtl: 172800 });
+  return json({ title: String(out.title || '').slice(0, 200), summary: String(out.summary || '').slice(0, 400), body: String(out.body).slice(0, 12000), left: AI_DAILY_CAP - used - 1 });
 }
 
 async function fetchNames() {

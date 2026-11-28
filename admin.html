@@ -10,7 +10,7 @@
 <meta property="og:image" content="assets/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202611271825">
+<link rel="stylesheet" href="assets/css/style.css?v=202611271834">
 </head>
 <body>
 <main class="wrap">
@@ -24,8 +24,12 @@
   <div id="editor" hidden style="display:flex;flex-direction:column;gap:16px">
     <section class="box" style="padding:24px"><h1 style="font-size:28px">خبر جديد</h1>
       <p class="muted" style="margin:6px 0 0">اكتب الخبر بأسلوب AZ SPORT. الصور يجب أن تكون ملككم أو مرخّصة لكم، واذكر مصدرها.</p></section>
-    <section class="box" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-      <b>مسودة من مباراة:</b><select id="matchPick" class="inp" style="flex:1;min-width:240px"></select><button class="btn ghost" type="button" id="draftBtn">جهّز المسودة</button>
+    <section class="box" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="font-size:18px">مساعد الكتابة <small class="muted" id="aiState"></small></h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><b>من مباراة:</b><select id="matchPick" class="inp" style="flex:1;min-width:240px"></select><button class="btn ghost" type="button" id="draftBtn">اجلب وقائع المباراة</button></div>
+      <label>الوقائع (أرقام، نتيجة، معلومات مؤكدة من مصدرك) — المساعد يكتب منها فقط<textarea id="facts" rows="5" class="inp" placeholder="مثال: الهلال فاز على النصر 3-1 في الجولة 13 من دوري روشن. سجل ميتروفيتش هدفين..."></textarea></label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><select id="aiKind" class="inp" style="width:auto"><option value="news">خبر</option><option value="report">تقرير مباراة</option><option value="preview">معاينة مباراة</option><option value="analysis">تحليل</option></select>
+        <button class="btn" type="button" id="aiBtn">✍ اكتب الخبر بالذكاء الاصطناعي</button><small id="aiMsg" class="muted"></small></div>
     </section>
     <form id="artForm" class="box" style="display:flex;flex-direction:column;gap:12px">
       <label>العنوان<input id="title" required maxlength="200" class="inp"></label>
@@ -44,8 +48,8 @@
     <section class="box"><h2 style="font-size:18px;margin-bottom:10px">الأخبار المنشورة</h2><div id="list"></div></section>
   </div>
 </main>
-<script src="assets/js/config.js?v=202611271825"></script><script src="assets/js/app.js?v=202611271825"></script><script src="assets/js/search.js?v=202611271825"></script><script src="assets/js/live.js?v=202611271825"></script><script src="assets/js/pages.js?v=202611271825"></script>
-<script src="assets/js/admin.js?v=202611271825"></script>
+<script src="assets/js/config.js?v=202611271834"></script><script src="assets/js/app.js?v=202611271834"></script><script src="assets/js/search.js?v=202611271834"></script><script src="assets/js/live.js?v=202611271834"></script><script src="assets/js/pages.js?v=202611271834"></script>
+<script src="assets/js/admin.js?v=202611271834"></script>
 <script>AZ.mount('news');</script>
 </body>
 </html>
