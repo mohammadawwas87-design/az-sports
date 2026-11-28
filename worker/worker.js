@@ -167,7 +167,9 @@ async function matches(date, env, ctx) {
     return json({ error: 'تعذّر الوصول للمزوّدين', detail: (af && af.error) || (fd && fd.error) || '' }, 502);
   }
 
-  return json({ date, fetchedAt: (af && af.fetchedAt) || fd.fetchedAt, source, matches: list }, 200, date === t ? 60 : 600);
+  const out = { date, fetchedAt: (af && af.fetchedAt) || fd.fetchedAt, source, matches: list };
+  if (af && af.error) out.apiFootballError = af.error;   // يظهر سبب تعطل API-Football إن وُجد
+  return json(out, 200, date === t ? 60 : 600);
 }
 
 // كل 100 طلب في اليوم: اليوم الحالي كل 20 دقيقة (72 طلباً كحد أقصى)، الأيام الأخرى نادراً
