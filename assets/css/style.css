@@ -488,3 +488,6 @@ select.inp{appearance:auto}
 .prow-t b{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .prow-s{display:flex;align-items:center;gap:8px;direction:ltr}
 @media (max-width:420px){.prow{padding:14px 10px;gap:8px}.prow-s .step button{width:38px;height:30px}.prow-s .step b{width:34px;font-size:22px}}
+/* بطاقة الأخبار: التصنيف يميناً والمصدر يساراً دون تداخل */
+.az-art.newsart .az-comp{align-self:flex-start;max-width:48%}
+.az-art .az-src{max-width:46%}
