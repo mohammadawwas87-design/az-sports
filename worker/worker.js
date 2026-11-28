@@ -73,7 +73,7 @@ export default {
     if (url.pathname === '/reports' || url.pathname === '/report') return reportsPublic(url, env);
 
     if (url.pathname === '/health') {
-      return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY) });
+      return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY), writer: Boolean(gemKey(env)) });
     }
 
     if (url.pathname === '/matches') {
