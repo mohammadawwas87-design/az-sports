@@ -48,6 +48,7 @@ main.wrap{padding-top:24px;padding-bottom:40px;display:flex;flex-direction:colum
 .sports .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
 .pill{flex:none;height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--tx2);font-size:14px;font-weight:600;white-space:nowrap}
 .pill.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+a.pill{display:inline-flex;align-items:center;text-decoration:none}
 
 /* Cards & sections */
 .box{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
