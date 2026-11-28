@@ -367,3 +367,15 @@ img,svg,video,iframe,table{max-width:100%}
 .comp-card{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);font-size:14px}
 .comp-card:hover{border-color:var(--acc)}
 @media (max-width:420px){.nats{grid-template-columns:repeat(3,1fr)}.comp-grid{grid-template-columns:1fr 1fr}}
+/* بطاقة الخبر على الجوال: الوقت لا يغطي الأسماء */
+.az-art .az-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.az-art .az-t{min-width:0}
+.az-art .az-t b{max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+.az-art .sc{white-space:nowrap}
+@media (max-width:760px){
+  .az-art.big{min-height:200px;padding:16px 12px}
+  .az-art.big .sc{font-size:34px}
+  .az-art.big .az-t b{font-size:15px}
+  .az-art.big .az-t img{width:60px;height:60px}
+  .az-art.big .az-mark{width:30px;height:33px}
+}

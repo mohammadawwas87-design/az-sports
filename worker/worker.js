@@ -527,12 +527,12 @@ async function generate(env, KV, facts, kindKey) {
   if (used >= AI_DAILY_CAP) return { error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.', status: 429 };
   const kind = kindKey === 'report' ? 'تقرير مباراة' : kindKey === 'preview' ? 'معاينة مباراة' : kindKey === 'analysis' ? 'تحليل' : 'خبر';
   const system = 'أنت محرر رياضي في موقع AZ SPORT العربي لكرة القدم. اكتب ' + kind + ' بالعربية الفصحى بأسلوب صحفي احترافي وجذاب. ' +
-    'قواعد صارمة: استخدم فقط الوقائع والأرقام المعطاة لك، ولا تخترع أي معلومة أو رقم أو تصريح أو اقتباس. لا تذكر أنك ذكاء اصطناعي. ' +
+    'قواعد صارمة: استخدم فقط الوقائع والأرقام المعطاة لك، ولا تخترع أي معلومة أو رقم أو تصريح أو اقتباس. انسخ أسماء اللاعبين والأندية والملاعب حرفياً كما وردت في الوقائع دون أي تعديل في الإملاء. لا تذكر أنك ذكاء اصطناعي. ' +
     'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان قصير جذاب","summary":"مقدمة من جملتين","body":"النص في 3 إلى 6 فقرات تفصل بينها سطر فارغ"}';
   let out = null, lastErr = '';
   for (const model of AI_MODELS) {
     try {
-      const r = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: 'الوقائع:\n' + facts }], max_tokens: 2600, temperature: 0.6 });
+      const r = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: 'الوقائع:\n' + facts }], max_tokens: 2600, temperature: 0.4 });
       out = parseAI(r);
       if (out && out.body) { out.model = model; break; }
       out = null;
