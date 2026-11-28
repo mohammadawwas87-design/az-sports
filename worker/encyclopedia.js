@@ -148,19 +148,21 @@ export async function importCompetition(env, c, jobId) {
   if (c.tifo) cst.push(env.DB.prepare('INSERT OR IGNORE INTO external_ids (entity_id,source,ext_id,created_at) SELECT id,?,?,? FROM entities WHERE wd=?').bind('tifo-comp', String(c.tifo), now(), Q));
   await env.DB.batch(cst);
 
-  const rows = await sparql(`SELECT ?s ?sl ?start ?end ?pit ?w ?rank ?part WHERE {
-    { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} } UNION { ?s wdt:P361 wd:${Q} }
+  const rq = async q => { let e; for (let i = 0; i < 3; i++) { try { return await sparql(q); } catch (x) { e = x; await new Promise(r => setTimeout(r, 4000 * (i + 1))); } } throw e; };
+  const rows = await rq(`SELECT ?s ?sl ?start ?end ?pit ?w ?rank WHERE {
+    { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} }
     OPTIONAL { ?s rdfs:label ?sl FILTER(lang(?sl)='en') }
     OPTIONAL { ?s wdt:P580 ?start } OPTIONAL { ?s wdt:P582 ?end } OPTIONAL { ?s wdt:P585 ?pit }
     OPTIONAL { ?s p:P1346 ?st . ?st ps:P1346 ?w . OPTIONAL { ?st pq:P1352 ?rank } }
-    OPTIONAL { ?s wdt:P1923 ?part }
-  } LIMIT 6000`);
+  } LIMIT 4000`);
+  // المشاركون في النهائيات فقط (لاستخراج الوصيف) — استعلام خفيف منفصل
+  const fparts = await rq(`SELECT ?s ?part WHERE { { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} } ?s rdfs:label ?sl FILTER(lang(?sl)='en' && CONTAINS(LCASE(?sl), 'final') && !CONTAINS(LCASE(?sl), 'semi') && !CONTAINS(LCASE(?sl), 'quarter')) ?s wdt:P1923 ?part } LIMIT 2000`).catch(() => []);
   const S = {};
   for (const b of rows) {
     const id = qid(qv(b, 's')); const s = S[id] = S[id] || { wd: id, label: qv(b, 'sl') || '', start: qv(b, 'start') || qv(b, 'pit') || '', end: qv(b, 'end') || '', winners: [], parts: [] };
     if (qv(b, 'w')) { const w = qid(qv(b, 'w')), rk = qv(b, 'rank') ? parseInt(qv(b, 'rank')) : null; if (!s.winners.some(x => x.w === w && x.rk === rk)) s.winners.push({ w, rk }); }
-    if (qv(b, 'part')) { const pt = qid(qv(b, 'part')); if (!s.parts.includes(pt)) s.parts.push(pt); }
   }
+  for (const b of fparts) { const s = S[qid(qv(b, 's'))]; if (s) { const pt = qid(qv(b, 'part')); if (!s.parts.includes(pt)) s.parts.push(pt); } }
   // النهائيات: تُستخدم لاستكمال البطل والوصيف للنسخة نفسها فقط (لا تُعرض كمواسم مستقلة)
   const SUB = /qualif|knockout|group stage|play-?off|preliminary|round|women|youth|u-?\d\d|under-\d|squad|statistics|bracket|draw|semi|quarter/i;
   const finals = {};
