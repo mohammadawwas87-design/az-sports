@@ -705,14 +705,17 @@ async function newsroom(request, url, env, ctx) {
     return json({ articles: list.slice(0, tag ? 40 : 60) }, 200, 60);
   }
   if (request.method === 'GET' && url.pathname === '/articles-classify') {
-    if (await KV.get('cls:done:v3')) return json({ skipped: true });
-    await KV.put('cls:done:v3', '1', { expirationTtl: 2592000 });
+    if (await KV.get('cls:done:v4')) return json({ skipped: true });
+    await KV.put('cls:done:v4', '1', { expirationTtl: 2592000 });
     const idx = JSON.parse((await KV.get('index')) || '[]'); let n = 0;
     const nl = await tifo('news/latest.json').catch(() => ({ stories: [] })), stories = {}; (nl.stories || []).forEach(x => { stories[x.id] = x; });
     for (const it of idx) {
       const a = JSON.parse((await KV.get('a:' + it.id)) || 'null'); if (!a) continue;
       if (a.card && a.card.match && !(a.tags || []).some(t => t.kind === 'comp')) { const mm = await tifo('match/' + a.card.match + '.json').catch(() => null); if (mm && mm.comp) a.tags = (a.tags || []).concat([{ kind: 'comp', id: mm.comp, name: mm.comp_name_ar || '' }]); }
       const st = stories[String(a.id).slice(1)];
+      // أعد البناء من الوسوم الأصلية فقط (فرق المباراة/كيانات المصدر) لإزالة أي ربط خاطئ سابق
+      if (a.card && a.card.home) a.tags = [{ kind: 'team', id: a.card.home.id, name: a.card.home.name }, { kind: 'team', id: a.card.away.id, name: a.card.away.name }].concat((a.tags || []).filter(t => t.kind === 'comp').slice(0, 1));
+      else if (st) a.tags = (st.entities || []).filter(e => e.kind === 'team' || e.kind === 'player').map(e => ({ kind: e.kind, id: e.id, name: e.name }));
       a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' '), st ? st.sources.map(x => x.title || '') : null, env);
       it.tags = a.tags; await KV.put('a:' + a.id, JSON.stringify(a)); n++;
     }
@@ -1166,17 +1169,18 @@ async function classMaps() {
 function arN(x) { return String(x || '').replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
 const NAME_STOP = new Set(['محمد', 'احمد', 'علي', 'عمر', 'حسن', 'عبد', 'سالم', 'خالد', 'يوسف', 'ابراهيم', 'مصطفى', 'كريم', 'الدوري', 'الكاس', 'المنتخب', 'النادي', 'الفريق', 'المدرب', 'اللاعب', 'الموسم', 'الجوله', 'المباراه', 'الهدف', 'ليل', 'نيس', 'روما', 'باري']);
 async function entityMaps(env) {
-  return cached('entm', 'v1', 21600, async () => {
+  return cached('entm', 'v2', 21600, async () => {
     const M = await classMaps(), nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} }).catch(() => ({ teams: {} }));
     const team = {}, dupT = {};
-    for (const [id, t] of Object.entries(nm.teams || {})) if (M.team[id]) { const k = arN(t[1]); if (k.length < 3) continue; if (team[k] && team[k] !== +id) dupT[k] = 1; team[k] = +id; }
+    const TEAM_STOP = new Set(['القناه', 'الشرطه', 'الجيش', 'الكهرباء', 'الحدود', 'الوحده', 'الاتحاد', 'النجمه', 'الامل', 'الشباب', 'الوطني', 'الدفاع', 'الطلبه', 'الصناعه', 'الميناء', 'النفط', 'البريد', 'السكه', 'الاولمبي']);
+    for (const [id, t] of Object.entries(nm.teams || {})) if (M.team[id]) { const k = arN(t[1]); if (k.length < 3 || TEAM_STOP.has(k)) continue; if (team[k] && team[k] !== +id) dupT[k] = 1; team[k] = +id; }
     Object.keys(dupT).forEach(k => delete team[k]);
     const PN = (await playerNamesAr(env)).map || {}, pl = {}, dupP = {};
     for (const [id, n] of Object.entries(PN)) {
       const k = arN(n); if (k.length < 4 || NAME_STOP.has(k)) continue;
       if (pl[k] && pl[k] !== +id) dupP[k] = 1; pl[k] = +id;
       const parts = k.split(' '); const last = parts[parts.length - 1];
-      if (parts.length > 1 && last.length >= 5 && !NAME_STOP.has(last)) { const lk = '~' + last; if (pl[lk] && pl[lk] !== +id) dupP[lk] = 1; else pl[lk] = +id; }
+      if (parts.length > 1 && last.length >= 5 && !NAME_STOP.has(last) && !/^ال/.test(last)) { const lk = '~' + last; if (pl[lk] && pl[lk] !== +id) dupP[lk] = 1; else pl[lk] = +id; }
     }
     Object.keys(dupP).forEach(k => delete pl[k]);
     return { team, pl };
