@@ -304,6 +304,11 @@ export async function importCompetition(env, c, jobId) {
 
 // دورة مجدولة: دفعة واحدة آمنة (قفل + نقطة استكمال + إعادة محاولة متدرجة)
 export async function encCron(env, force, onlyKey) {
+  if (onlyKey) return encCron1(env, force, onlyKey);
+  const out = []; for (let i = 0; i < 3; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
+  return out.length === 1 ? out[0] : { ok: true, runs: out.length, received: out.reduce((a, r) => a + (r.received || 0), 0), accepted: out.reduce((a, r) => a + (r.accepted || 0), 0) };
+}
+async function encCron1(env, force, onlyKey) {
   if (!env.DB) return { skipped: 'قاعدة الموسوعة غير مربوطة' };
   await encSchema(env);
   const KV = env.ARTICLES;
@@ -541,6 +546,7 @@ export async function encAdmin(request, url, env) {
     return json({ stats: k, jobs: jobs.results.map(j => ({ ...j, name: (ENC_COMPS.find(c => c.key === j.scope) || {}).ar })), logs: logs.results, conflicts: conf.results, review: rev.results, sources: src.results });
   }
   if (p === 'run') return json(await encCron(env, true, b.scope || null));
+  if (p === 'refresh') { await env.DB.prepare("UPDATE import_jobs SET status='pending', attempts=0, next_run=? WHERE status IN ('done','failed')").bind(now()).run(); return json({ ok: true }); }
   if (p === 'retry') { await env.DB.prepare("UPDATE import_jobs SET status='pending', attempts=0, next_run=? WHERE status='failed'").bind(now()).run(); return json({ ok: true }); }
   if (p === 'resolve') {
     const tbl = b.table === 'conflict' ? 'data_conflicts' : 'data_review_queue';

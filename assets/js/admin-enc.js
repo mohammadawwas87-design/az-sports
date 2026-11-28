@@ -24,6 +24,8 @@
   function init(pw) {
     PW = pw; if (!$('encAdmin')) return; load();
     $('encRun').onclick = function () { run(null, null); };
+    if (!$('encRefresh')) $('encRetry').insertAdjacentHTML('afterend', '<button class="btn ghost" type="button" id="encRefresh">تحديث كل البطولات تدريجياً</button>');
+    $('encRefresh').onclick = function () { call('refresh').then(function () { msg('ستُحدَّث كل البطولات تلقائياً (3 كل ساعة) ✓', true); load(); }); };
     $('encRetry').onclick = function () { call('retry').then(function () { msg('أُعيدت جدولة المهام الفاشلة ✓', true); load(); }); };
     $('encJobs').addEventListener('click', function (e) { var b = e.target.closest('[data-run]'); if (b) run(b.dataset.run, b); });
     $('encReview').addEventListener('click', function (e) { var b = e.target.closest('[data-res]'); if (!b) return; var p = b.dataset.res.split('|'); call('resolve', { table: p[0], id: p[1], status: p[2] }).then(load).catch(function (x) { msg(x.message, false); }); });
