@@ -1830,7 +1830,7 @@ function cors(res) {
    ===================================================================== */
 const RP_DEF = { matchPerDay: 6, playerPerDay: 2, comps: [42, 47, 87, 55, 54, 53, 536, 519, 538, 535, 530, 73, 10216, 524, 529], auto: true, autoPublish: true, grounding: true, picks: [], dailyCap: 45 };
 const RP_W = { 42: 12, 47: 10, 87: 9, 55: 8, 54: 8, 53: 7, 536: 8, 73: 6, 10216: 5, 519: 6, 538: 5, 535: 5, 530: 5, 524: 6, 529: 6 };
-const GEM_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+const GEM_MODELS = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'];
 const gemKey = env => env.GEMINI_API_KEY || env.azsport || env.AZSPORT || '';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const uaeDay = (t = Date.now()) => new Date(t + 4 * 3600e3).toISOString().slice(0, 10);
@@ -1860,7 +1860,7 @@ async function gemini(env, KV, prompt, o = {}) {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal: ctl.signal });
         clearTimeout(tm);
         const j = await r.json().catch(() => ({}));
-        if (r.status === 429 || r.status >= 500) { last = new Error('Gemini ' + r.status); await sleep(3000 * (i + 1) * (i + 1)); continue; }
+        if (r.status === 429 || r.status >= 500) { last = new Error('Gemini ' + r.status); if (r.status === 429 && i >= 1) break; await sleep(2500 * (i + 1) * (i + 1)); continue; }
         if (!r.ok) { last = new Error('Gemini ' + r.status + ': ' + String((j.error && j.error.message) || '').slice(0, 140)); break; }
         await KV.put(uk, String(used + 1), { expirationTtl: 172800 });
         const c = (j.candidates || [])[0] || {}, text = ((c.content && c.content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
