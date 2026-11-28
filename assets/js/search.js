@@ -21,9 +21,10 @@ function azSearch() {
     if (loading) return loading;
     loading = Promise.all([
       fetch(API + '/search').then(function (r) { return r.json(); }),
-      fetch('assets/data/players-ar.json').then(function (r) { return r.json(); }).catch(function () { return {}; })
+      fetch('assets/data/players-ar.json').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+      fetch(API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; })
     ]).then(function (x) {
-      PN = x[1] || {};
+      PN = {}; Object.keys(x[2] || {}).forEach(function (k) { PN[k] = x[2][k]; }); Object.keys(x[1] || {}).forEach(function (k) { PN[k] = x[1][k]; });
       var d = x[0], teamsById = {};
       var teams = (d.teams || []).map(function (t) { teamsById[t[0]] = t; return { k: 'team', id: t[0], en: t[1], ar: t[2], s: nz(t[1] + ' ' + t[2]) }; });
       var comps = (d.comps || []).map(function (c) { return { k: 'comp', id: c[0], en: c[1], ar: c[2], s: nz(c[1] + ' ' + c[2]) }; });

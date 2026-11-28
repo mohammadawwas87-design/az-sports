@@ -59,7 +59,7 @@
 
       var lineup = m.lineups.length ? '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">' + m.lineups.map(function (l) {
         return '<div class="card"><b>' + esc(side(l.team)) + '</b> <span class="muted ltr">' + esc(l.formation || '') + '</span>' +
-          (l.coach ? '<div class="muted" style="font-size:13px;margin:4px 0 8px">المدرب: <span class="ltr">' + esc(l.coach) + '</span></div>' : '') +
+          (l.coach ? '<div class="muted" style="font-size:13px;margin:4px 0 8px">المدرب: ' + lbl('coach', l.coach) + '</div>' : '') +
           l.start.map(function (p) { return '<div class="lrow" style="padding:6px 0"><b class="muted" style="width:28px">' + (p.n || '') + '</b><span class="ltr" style="flex:1;text-align:right">' + esc(p.name) + '</span></div>'; }).join('') +
           (l.subs.length ? '<div class="muted" style="font-size:12px;margin-top:8px">البدلاء: <span class="ltr">' + l.subs.map(function (p) { return esc(p.name); }).join('، ') + '</span></div>' : '') + '</div>';
       }).join('') + '</div>' : note('تُعرض التشكيلة الرسمية عند إعلانها، عادةً قبل المباراة بساعة.');
@@ -168,12 +168,16 @@
       var H = m.home, A = m.away, live = m.status === 'live', fin = m.status === 'finished' || m.status === 'awarded';
       var title = (H.name_ar || H.name) + ' × ' + (A.name_ar || A.name);
       document.title = title + ' — AZ SPORTS';
+      canon('https://azsport.net/match.html?id=tf' + id);
+      jsonLd({ '@context': 'https://schema.org', '@type': 'SportsEvent', name: title, sport: 'Soccer', startDate: m.kickoff, inLanguage: 'ar', url: 'https://azsport.net/match.html?id=tf' + id,
+        eventStatus: m.status === 'postponed' ? 'https://schema.org/EventPostponed' : 'https://schema.org/EventScheduled', homeTeam: { '@type': 'SportsTeam', name: H.name_ar || H.name, logo: H.logo }, awayTeam: { '@type': 'SportsTeam', name: A.name_ar || A.name, logo: A.logo },
+        location: m.venue && m.venue.name ? { '@type': 'Place', name: m.venue.name, address: m.venue.city || '' } : undefined, superEvent: m.compName ? { '@type': 'SportsEvent', name: m.compName } : undefined });
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = title;
       var when = new Date(m.kickoff), stTxt = live ? 'مباشر' + (m.minute ? ' ' + m.minute + "'" : '') : fin ? 'انتهت' : m.status === 'postponed' ? 'مؤجلة' : 'لم تبدأ';
       var wp = m.winprob ? '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:13px"><span class="chip">فوز ' + tname(H) + ' ' + Math.round(m.winprob[0] * 100) + '%</span><span class="chip">تعادل ' + Math.round(m.winprob[1] * 100) + '%</span><span class="chip">فوز ' + tname(A) + ' ' + Math.round(m.winprob[2] * 100) + '%</span></div>' : '';
       document.querySelector('.hero').innerHTML =
         '<div class="muted" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:14px"><b style="color:var(--tx)">' + esc(m.compName || '') + (m.round ? ' — ' + esc(m.round) : '') + '</b>' +
-        '<span>' + when.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + U.hm(m.kickoff) + '</span>' + (m.venue ? '<span class="ltr">' + esc(m.venue.name || '') + (m.venue.city ? ', ' + esc(m.venue.city) : '') + '</span>' : '') + '</div>' +
+        '<span>' + when.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + U.hm(m.kickoff) + '</span>' + (m.venue && m.venue.name ? '<span>' + lbl('venue', m.venue.name) + '</span>' : '') + '</div>' +
         '<div class="row"><div class="team">' + img(H.logo, 96) + '<h2 style="font-size:22px">' + tlink(H) + '</h2><small class="muted">المضيف</small></div>' +
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' + (live ? '<span class="live"><i></i>' + stTxt + '</span>' : '<span class="muted">' + stTxt + '</span>') +
         '<b class="score big ltr">' + (m.score && m.score.home != null ? m.score.home + ' - ' + m.score.away : U.hm(m.kickoff)) + '</b>' +
@@ -209,7 +213,7 @@
             (p.captain ? ' <small class="tag">قائد</small>' : '') + ' <small class="muted">' + (ROLE[p.role] || '') + '</small></span>' + (p.rating ? '<b style="width:36px;text-align:center">' + p.rating + '</b>' : '') + '</div>';
         }
         return '<div class="card"><b>' + tname(t) + '</b> <span class="muted ltr">' + esc(L.formation || '') + '</span>' +
-          (L.coach ? '<div class="muted" style="font-size:13px;margin:4px 0 8px">المدرب: <span class="ltr">' + esc(L.coach.name) + '</span></div>' : '') +
+          (L.coach ? '<div class="muted" style="font-size:13px;margin:4px 0 8px">المدرب: ' + lbl('coach', L.coach.name) + '</div>' : '') +
           (L.starters || []).map(prow).join('') + (subs.length ? '<div class="muted" style="font-size:13px;margin:10px 0 4px">البدلاء</div>' + subs.map(prow).join('') : '') + '</div>';
       }
       var lu = m.lineups && (m.lineups.home || m.lineups.away) ? '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">' + side(m.lineups.home, H) + side(m.lineups.away, A) + '</div>' : note('تُعلن التشكيلة عادةً قبل المباراة بساعة.');
@@ -412,8 +416,8 @@
       $('tb').innerHTML = img(t.logo, 140);
       var cap = $('tb').nextElementSibling; if (cap) cap.textContent = 'الشعار الرسمي';
       var chips = [];
-      if (t.coach) chips.push('المدرب: <span class="ltr">' + esc(t.coach.name) + '</span>');
-      if (t.venue && t.venue.name) chips.push('الملعب: <span class="ltr">' + esc(t.venue.name) + '</span>');
+      if (t.coach) chips.push('المدرب: ' + lbl('coach', t.coach.name));
+      if (t.venue && t.venue.name) chips.push('الملعب: ' + lbl('venue', t.venue.name));
       if (t.venue && t.venue.city) chips.push('المدينة: <span class="ltr">' + esc(t.venue.city) + '</span>');
       var size = 0, val = 0; (t.squad || []).forEach(function (g) { (g.players || []).forEach(function (p) { size++; val += p.value || 0; }); });
       if (size) chips.push('عدد اللاعبين: ' + size); if (val) chips.push('القيمة السوقية: ' + money(val));
@@ -539,9 +543,16 @@
   }
 
   // صفحة الخبر داخل الموقع: العنوان والصورة والمصدر والأندية واللاعبون المذكورون وأخبار ذات صلة
+  // (28) بيانات منظمة لمحركات البحث
+  function jsonLd(obj) { var el = document.getElementById('ld'); if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ld'; document.head.appendChild(el); } el.textContent = JSON.stringify(obj); }
+  function canon(url) { var c = document.querySelector('link[rel="canonical"]'); if (c) c.href = url; }
   function azArticle(id, main) {
     get('/article?id=' + encodeURIComponent(id)).then(function (a) {
       document.title = a.title + ' — AZ SPORT';
+      canon('https://azsport.net/news.html?az=' + encodeURIComponent(a.id));
+      jsonLd({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.title, description: a.summary || '', datePublished: a.at, dateModified: a.updated || a.at, inLanguage: 'ar',
+        image: a.image ? [a.image] : ['https://azsport.net/assets/img/og.jpg'], author: { '@type': 'Organization', name: 'AZ SPORT', url: 'https://azsport.net' },
+        publisher: { '@type': 'Organization', name: 'AZ SPORT', logo: { '@type': 'ImageObject', url: 'https://azsport.net/assets/img/icon-512.png' } }, mainEntityOfPage: 'https://azsport.net/news.html?az=' + encodeURIComponent(a.id) });
       var m = document.querySelector('meta[name="description"]'); if (m) m.content = a.summary || a.title;
       var body = a.body.split(/\n{2,}/).map(function (p) { return '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
       main.innerHTML = '<nav class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><a href="news.html">الأخبار</a></nav>' +
@@ -604,7 +615,15 @@
   var POS = { CDM: 'وسط دفاعي', CAM: 'وسط هجومي', GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
-  function loadPlayers() { return PNAMES ? Promise.resolve() : fetch('assets/data/players-ar.json?v=202611272336').then(function (r) { return r.json(); }).then(function (d) { PNAMES = d; }).catch(function () { PNAMES = {}; }); }
+  var PNP = null;
+  function loadPlayers() {
+    if (PNAMES) return Promise.resolve();
+    // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280040').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+      U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
+      var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
+    }));
+  }
   function pname(id, en) { var a = PNAMES && PNAMES[id]; return a ? esc(a) : '<span class="ltr">' + esc(en) + '</span>'; }
   function tteam(t) {
     var k = U.tifoTeam(t.id) || {};
@@ -966,6 +985,20 @@
       draw();
     }).catch(function () { el.innerHTML = note('لا يتوفر مسار الترتيب لهذه البطولة بعد.'); });
   }
+
+  // (27) أسماء عربية للملاعب والمدربين من ويكي داتا (تظهر بالإنجليزية ثم تُستبدل إن وُجد اسم عربي)
+  var LBC = {};
+  function lbl(kind, name) { return name ? '<span class="ltr" data-lbl="' + kind + '" data-n="' + esc(name) + '">' + esc(name) + '</span>' : ''; }
+  function fillLabels(root) {
+    if (!U.API) return;
+    (root || document).querySelectorAll('[data-lbl]').forEach(function (el) {
+      var k = el.getAttribute('data-lbl'), n = el.getAttribute('data-n'), key = k + '|' + n; el.removeAttribute('data-lbl');
+      (LBC[key] = LBC[key] || get('/label?kind=' + k + '&name=' + encodeURIComponent(n)).catch(function () { return {}; })).then(function (d) {
+        if (d && d.ar) { el.textContent = d.ar; el.classList.remove('ltr'); el.title = n; }
+      });
+    });
+  }
+  if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (x) { if (x.nodeType === 1 && (x.hasAttribute('data-lbl') || x.querySelector('[data-lbl]'))) fillLabels(x.parentNode || x); }); }); }).observe(document.documentElement, { childList: true, subtree: true });
 
   // صور اللاعبين في القوائم (ويكيميديا كومنز) — تُجلب بعد ظهور القائمة
   var PPC = {};

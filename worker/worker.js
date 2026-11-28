@@ -50,6 +50,9 @@ export default {
     if (url.pathname.startsWith('/api/')) url.pathname = url.pathname.slice(4);
     if (request.method === 'OPTIONS') return cors(new Response(null, { status: 204 }));
 
+    // (28) خريطة الموقع لمحركات البحث
+    if (url.pathname === '/sitemap.xml') return sitemap(env);
+
     if (url.pathname === '/health') {
       return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY) });
     }
@@ -148,8 +151,28 @@ export default {
     if (url.pathname === '/digest-facts') {
       const kind = url.searchParams.get('kind'), comp = +(url.searchParams.get('comp') || 47);
       if (kind === 'round' && WEEKLY_COMPS.includes(comp)) return json((await roundFacts(comp, Math.min(10, +(url.searchParams.get('back') || 0)))) || { error: 'لا نتائج كافية' });
-      if (kind === 'arabs' && env.ARTICLES) return json((await arabsFacts(env.ARTICLES, (await playerNamesAr()).map || {}, false)) || { error: 'لا بيانات' });
+      if (kind === 'arabs' && env.ARTICLES) return json((await arabsFacts(env.ARTICLES, (await playerNamesAr(env)).map || {}, false)) || { error: 'لا بيانات' });
       return json({ error: 'طلب غير صحيح' }, 400);
+    }
+    // (26) قاموس أسماء اللاعبين العربية من ويكي داتا (يُبنى على دفعات ويُخزَّن)
+    if (url.pathname === '/pnames') {
+      const KV = env.ARTICLES; if (!KV) return json({ names: {} });
+      const b = url.searchParams.get('build');
+      if (b != null) {
+        if (!/^\d{1,3}$/.test(b)) return json({ error: 'رقم دفعة غير صحيح' }, 400);
+        if (await KV.get('pnb:' + b)) return json({ skipped: true, batch: +b });
+        await KV.put('pnb:' + b, '1', { expirationTtl: 2592000 });
+        return json(await buildNamesBatch(KV, +b, ctx));
+      }
+      const v = await KV.get('pn:wd');
+      return cors(new Response(v || '{}', { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
+    }
+    // (27) تعريب الملاعب والمدربين
+    if (url.pathname === '/label') {
+      const kind = url.searchParams.get('kind'), name = (url.searchParams.get('name') || '').trim().slice(0, 80);
+      if (!name || !['venue', 'coach'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
+      const d = await cached('lb-' + kind, encodeURIComponent(name.toLowerCase()), 2592000, () => wdLabel(kind, name), ctx);
+      return json(d, 200, 86400);
     }
     if (url.pathname === '/onthisday') {
       // لاعبون وُلدوا في مثل هذا اليوم (ويكي داتا) — بتوقيت الإمارات
@@ -492,6 +515,46 @@ async function wdBornOn(md) {
   out.sort((a, b) => (b.image ? 15 : 0) + b.fame - ((a.image ? 15 : 0) + a.fame));
   return { md, players: out.slice(0, 16), credit: 'Wikidata / Wikimedia Commons' };
 }
+async function sparql(q) {
+  const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { ...WD_UA, Accept: 'application/sparql-results+json' } });
+  if (!r.ok) throw new Error('Wikidata ' + r.status);
+  return (await r.json()).results.bindings;
+}
+const esq = s => s.replace(/\\/g, '').replace(/"/g, '\\"');
+async function buildNamesBatch(KV, b, ctx) {
+  const idx = await cached('sx', 'all', 86400, buildSearch, ctx);
+  const SIZE = 150, list = (idx.players || []).slice(b * SIZE, (b + 1) * SIZE);
+  if (!list.length) return { done: true, batch: b };
+  const byName = {};
+  for (const p of list) (byName[p[1]] = byName[p[1]] || []).push(p[0]);
+  const vals = Object.keys(byName).map(n => `"${esq(n)}"@en`).join(' ');
+  const rows = await sparql(`SELECT ?name ?ar ?sl WHERE { VALUES ?name { ${vals} } ?p rdfs:label ?name; wdt:P106 wd:Q937857; wikibase:sitelinks ?sl; rdfs:label ?ar. FILTER(LANG(?ar) = "ar") }`);
+  const best = {};
+  for (const r of rows) { const n = r.name.value, sl = +r.sl.value; if (!best[n] || sl > best[n].sl) best[n] = { ar: r.ar.value, sl }; }
+  const cur = JSON.parse((await KV.get('pn:wd')) || '{}'); let added = 0;
+  for (const n of Object.keys(best)) if (/[\u0600-\u06FF]/.test(best[n].ar) && best[n].sl >= 3) for (const id of byName[n]) { if (!cur[id]) added++; cur[id] = best[n].ar.replace(/\s*\(.*\)$/, ''); }
+  await KV.put('pn:wd', JSON.stringify(cur));
+  return { batch: b, players: list.length, found: Object.keys(best).length, added, total: Object.keys(cur).length, more: (b + 1) * SIZE < idx.players.length };
+}
+async function wdLabel(kind, name) {
+  const cls = kind === 'venue' ? 'wd:Q483110' : 'wd:Q628099';   // ملعب كرة قدم / مدرب كرة قدم
+  const prop = kind === 'venue' ? 'wdt:P31/wdt:P279*' : 'wdt:P106';
+  const rows = await sparql(`SELECT ?ar ?sl WHERE { ?p rdfs:label "${esq(name)}"@en; ${prop} ${cls}; wikibase:sitelinks ?sl; rdfs:label ?ar. FILTER(LANG(?ar) = "ar") } ORDER BY DESC(?sl) LIMIT 1`).catch(() => []);
+  const ar = rows[0] && rows[0].ar.value;
+  return { name, ar: ar && /[\u0600-\u06FF]/.test(ar) ? ar.replace(/\s*\(.*\)$/, '') : null };
+}
+async function sitemap(env) {
+  const U = (loc, pr, ch) => `<url><loc>https://azsport.net/${loc}</loc><changefreq>${ch}</changefreq><priority>${pr}</priority></url>`;
+  const pages = [['', '1.0', 'hourly'], ['live.html', '0.9', 'always'], ['news.html', '0.9', 'hourly'], ['competitions.html', '0.8', 'daily'], ['players.html', '0.7', 'daily'], ['arabs.html', '0.7', 'daily'],
+    ['transfers.html', '0.7', 'daily'], ['nations.html', '0.6', 'weekly'], ['compare.html', '0.5', 'weekly'], ['referees.html', '0.5', 'weekly'], ['stadiums.html', '0.5', 'weekly'], ['history.html', '0.5', 'daily'], ['predictions.html', '0.5', 'daily'], ['videos.html', '0.5', 'daily']];
+  const comps = [47, 87, 55, 54, 53, 42, 73, 536, 519, 538, 535, 530, 544, 516, 524, 529, 526, 525, 77, 10242];
+  let x = pages.map(p => U(p[0], p[1], p[2])).join('') + comps.map(c => U('competition.html?tifo=' + c, '0.8', 'daily')).join('');
+  if (env.ARTICLES) {
+    const idx = JSON.parse((await env.ARTICLES.get('index')) || '[]');
+    x += idx.slice(0, 300).map(a => `<url><loc>https://azsport.net/news.html?az=${encodeURIComponent(a.id)}</loc><lastmod>${(a.at || '').slice(0, 10)}</lastmod><priority>0.7</priority></url>`).join('');
+  }
+  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + x.replace(/&/g, '&amp;') + '</urlset>', { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+}
 async function wdSearch(q) {
   const lang = /[\u0600-\u06FF]/.test(q) ? 'ar' : 'en';
   const ents = (await wdEntities(await wdFindIds(q, lang))).filter(isFootballer).slice(0, 6);
@@ -680,8 +743,10 @@ const AUTO_DAILY = 24;                  // ويبقى 6 من الحصة المج
 const AUTO_COMPS = [47, 87, 55, 54, 53, 42, 73, 10216, 536, 519, 538, 535, 530, 544, 516, 526, 525, 77, 50, 524, 529];
 const SITE = 'https://azsport.net';
 
-async function playerNamesAr() {
-  return cached('pn', 'ar', 86400, async () => { const r = await fetch(SITE + '/assets/data/players-ar.json'); return r.ok ? { map: await r.json() } : { map: {} }; }, { waitUntil: () => {} });
+async function playerNamesAr(env) {
+  const base = await cached('pn', 'ar', 86400, async () => { const r = await fetch(SITE + '/assets/data/players-ar.json'); return r.ok ? { map: await r.json() } : { map: {} }; }, { waitUntil: () => {} });
+  const wd = env && env.ARTICLES ? JSON.parse((await env.ARTICLES.get('pn:wd')) || '{}') : {};
+  return { map: { ...wd, ...base.map } };   // قاموسنا اليدوي له الأولوية
 }
 function factsFromMatch(m, PN) {
   const H = m.home.name_ar || m.home.name, A = m.away.name_ar || m.away.name, n = p => (p && (PN[p.id] || p.name)) || '';
@@ -738,7 +803,7 @@ async function autopilot(env, ctx, force, limit) {
     if (m.status === 'scheduled' && hrs > 1 && hrs < 26 && pri(l.id) < 9) cand.push({ id: m.id, kind: 'preview', p: pri(l.id) + 0.5 });
   }
   cand.sort((a, b) => a.p - b.p);
-  const PN = (await playerNamesAr()).map || {};
+  const PN = (await playerNamesAr(env)).map || {};
   const published = await weekly(env, KV, PN, force ? 0 : Math.min(2, AUTO_DAILY - done));
   for (const c of cand) {
     if (published.length >= PER) break;
