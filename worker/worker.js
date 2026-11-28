@@ -149,7 +149,7 @@ export default {
       // لاعبون وُلدوا في مثل هذا اليوم (ويكي داتا) — بتوقيت الإمارات
       const md = url.searchParams.get('md') || new Date(Date.now() + 4 * 3600e3).toISOString().slice(5, 10);
       if (!/^\d{2}-\d{2}$/.test(md)) return json({ error: 'تاريخ غير صحيح' }, 400);
-      const d = await cached('otd', md, 86400, () => wdBornOn(md), ctx);
+      const d = await cached('otd2', md, 86400, () => wdBornOn(md), ctx);
       return d.error ? json(d, 502) : json(d, 200, 21600);
     }
     if (url.pathname === '/pphoto') {
@@ -483,6 +483,7 @@ async function wdBornOn(md) {
     out.push({ qid, name, ar: /[\u0600-\u06FF]/.test(name), born: b.dob.value.slice(0, 10), nat: b.natLabel ? b.natLabel.value : null,
       image: b.img ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(decodeURIComponent(b.img.value.split('/').pop())) + '?width=240' : null, fame: +b.links.value });
   }
+  out.sort((a, b) => (b.image ? 15 : 0) + b.fame - ((a.image ? 15 : 0) + a.fame));
   return { md, players: out.slice(0, 16), credit: 'Wikidata / Wikimedia Commons' };
 }
 async function wdSearch(q) {
