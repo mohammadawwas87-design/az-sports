@@ -255,6 +255,25 @@
     var p = b.closest('section').querySelector('p'); if (p) p.textContent = 'شكراً! صوتك محفوظ. يمكنك تغييره.';
   });
 
+  // بعض المباريات (بطولات صغيرة) ليس لها ملف تفاصيل عند المصدر: نعرض النتيجة والحالة من جدول اليوم بدل رسالة خطأ
+  function basicMatch(id) {
+    var d0 = new Date(Date.now() + 3 * 3600e3), days = [-1, 0, 1].map(function (k) { return new Date(d0.getTime() + k * 864e5).toISOString().slice(0, 10); });
+    Promise.all(days.map(function (d) { return get('/matches?date=' + d).catch(function () { return { matches: [] }; }); })).then(function (R) {
+      var m = null; R.forEach(function (r) { (r.matches || []).forEach(function (x) { if (x.id === 'tf' + id) m = x; }); });
+      var hero = document.querySelector('.hero'), area = $('tabArea'), tabs = $('tabs');
+      if (!m) { if (hero) hero.innerHTML = '<p class="muted" style="text-align:center;padding:24px">لا تتوفر بيانات هذه المباراة حالياً.</p>'; if (area) area.innerHTML = ''; if (tabs) tabs.innerHTML = ''; return; }
+      var live = m.status === 'IN_PLAY' || m.status === 'PAUSED', fin = m.status === 'FINISHED', sc = m.score && m.score.home != null ? m.score.home + ' - ' + m.score.away : '—';
+      var st = live ? '<span class="live"><i></i>' + (m.status === 'PAUSED' ? 'استراحة' : 'مباشر' + (m.minute ? ' ' + esc(m.minute) + "'" : '')) + '</span>' : fin ? '<span class="chip">انتهت</span>' : '<span class="chip">' + new Date(m.utcDate).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }) + '</span>';
+      var title = m.home.name + ' × ' + m.away.name; document.title = title + ' — AZ SPORT';
+      var crumb = document.querySelector('nav[aria-label="مسار التنقل"] span:last-child'); if (crumb) crumb.textContent = title;
+      var lg = function (t) { return t.tid ? img('https://images.fotmob.com/image_resources/logo/teamlogo/' + t.tid + '.png', 72) : ''; };
+      if (hero) hero.innerHTML = '<div class="muted" style="text-align:center;font-size:14px">' + esc(m.competition.name || '') + '</div><div class="row"><div class="team">' + lg(m.home) + '<h2 style="font-size:20px">' + esc(m.home.name) + '</h2></div>' +
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b class="ltr score" style="font-size:34px">' + esc(sc) + '</b>' + st + '</div><div class="team">' + lg(m.away) + '<h2 style="font-size:20px">' + esc(m.away.name) + '</h2></div></div>';
+      if (tabs) tabs.innerHTML = '';
+      if (area) area.innerHTML = '<section class="box"><p class="muted" style="margin:0">التفاصيل الكاملة (الأحداث والإحصائيات والتشكيلة) غير متاحة لهذه المباراة من مصدر البيانات. النتيجة تتحدّث تلقائياً.</p></section>';
+      if (live) setTimeout(function () { basicMatch(id); }, 60000);
+    });
+  }
   function tifoMatchPage(id) {
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tmatch?id=' + id); }).then(function (m) {
       var H = m.home, A = m.away, live = m.status === 'live', fin = m.status === 'finished' || m.status === 'awarded';
@@ -327,7 +346,7 @@
       if (window.AZPoll) AZPoll(H.name_ar || H.name, A.name_ar || A.name);
       // مجريات حية: تحديث كل 30 ثانية بدون إعادة تحميل الصفحة
       if (live) setTimeout(function () { tifoMatchPage(id); }, 30000);
-    }).catch(function () { $('tabArea').insertAdjacentHTML('afterbegin', '<p class="muted">تعذّر جلب تفاصيل هذه المباراة الآن.</p>'); });
+    }).catch(function () { basicMatch(id); });
     return true;
   }
 
@@ -767,7 +786,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281439').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281505').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
