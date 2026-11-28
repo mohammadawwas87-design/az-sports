@@ -323,3 +323,21 @@ a.lcard:hover,a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgb
 .mfilter{display:flex;gap:6px;padding:0 18px 10px;overflow-x:auto;scrollbar-width:none}
 .mfilter .pill{height:34px;font-size:13px}
 .fav-pick{cursor:pointer;font:inherit;color:var(--tx);background:transparent}
+/* إصلاح الجوال (أندرويد وآيفون): لا شيء يتجاوز عرض الشاشة */
+html,body{max-width:100%;overflow-x:clip}
+img,svg,video,iframe,table{max-width:100%}
+@media (max-width:760px){
+  .hdr-top{flex-wrap:wrap;row-gap:10px}
+  .tools{width:100%;margin:0;flex-wrap:nowrap;min-width:0}
+  .hdr .search{flex:1 1 auto;width:auto;min-width:0;order:0}
+  .tools .ibtn{flex:none}
+  .logo{min-width:0}
+  .wrap{padding-left:12px;padding-right:12px}
+  .sports .wrap{padding-left:12px;padding-right:12px}
+  main.wrap{padding-bottom:96px}
+  .split,.grid{min-width:0}
+  .box{min-width:0}
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .news-hero .lead b{word-break:break-word}
+  .bnav{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}
