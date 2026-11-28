@@ -499,6 +499,28 @@ async function aiWrite(request, env, KV) {
   const r = await generate(env, KV, facts, b.kind);
   return r.error ? json(r, r.status || 502) : json(r);
 }
+// قراءة رد النموذج بمرونة: كائن جاهز، أو JSON داخل نص، أو نص عادي (السطر الأول عنوان)
+function rawAI(r) {
+  if (!r) return '';
+  const c = r.response ?? r.result?.response ?? r.choices?.[0]?.message?.content ?? r.output_text ?? '';
+  return typeof c === 'string' ? c : JSON.stringify(c);
+}
+function parseAI(r) {
+  const c = r && (r.response ?? r.result?.response ?? r.choices?.[0]?.message?.content);
+  if (c && typeof c === 'object' && c.body) return c;
+  let t = rawAI(r).replace(/<think>[\s\S]*?<\/think>/g, '').replace(/```(?:json)?/g, '').trim();
+  const m = /\{[\s\S]*\}/.exec(t);
+  if (m) {
+    try { return JSON.parse(m[0]); } catch (e) {}
+    try { return JSON.parse(m[0].replace(/\n/g, '\\n')); } catch (e) {}
+    const f = k => { const x = new RegExp('"' + k + '"\\s*:\\s*"([\\s\\S]*?)"\\s*(,\\s*"|\\})').exec(m[0]); return x ? x[1].replace(/\\n/g, '\n').replace(/\\"/g, '"') : ''; };
+    const o = { title: f('title'), summary: f('summary'), body: f('body') };
+    if (o.title && o.body) return o;
+  }
+  const lines = t.split('\n').map(x => x.replace(/^[#*\s]+|[*\s]+$/g, '')).filter(Boolean);
+  if (lines.length >= 3 && t.length > 300) return { title: lines[0].slice(0, 160), summary: lines[1].slice(0, 300), body: lines.slice(2).join('\n\n') };
+  return null;
+}
 async function generate(env, KV, facts, kindKey) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
   const used = +((await KV.get(day)) || 0);
@@ -510,11 +532,11 @@ async function generate(env, KV, facts, kindKey) {
   let out = null, lastErr = '';
   for (const model of AI_MODELS) {
     try {
-      const r = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: 'الوقائع:\n' + facts }], max_tokens: 1100, temperature: 0.6 });
-      const text = (r && (r.response || r.result?.response || (r.choices && r.choices[0]?.message?.content))) || '';
-      const m = /\{[\s\S]*\}/.exec(typeof text === 'string' ? text : JSON.stringify(text));
-      if (m) { out = JSON.parse(m[0]); out.model = model; break; }
-      lastErr = 'رد غير مفهوم';
+      const r = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: 'الوقائع:\n' + facts }], max_tokens: 2600, temperature: 0.6 });
+      out = parseAI(r);
+      if (out && out.body) { out.model = model; break; }
+      out = null;
+      lastErr = 'رد غير مفهوم: ' + rawAI(r).slice(0, 120);
     } catch (e) { lastErr = String(e.message || e).slice(0, 160); }
   }
   if (!out || !out.body) return { error: 'تعذّر على المساعد الكتابة الآن: ' + lastErr };
@@ -595,7 +617,7 @@ async function autopilot(env, ctx, force, limit) {
     if (await KV.get('pub:' + c.kind + ':' + c.id)) continue;
     let m; try { m = await tifo('match/' + c.id + '.json'); } catch (e) { continue; }
     const g = await generate(env, KV, factsFromMatch(m, PN), c.kind);
-    if (g.error) { errs.push(String(g.error).slice(0, 160)); if (g.status === 429 || errs.length >= 4) break; continue; }
+    if (g.error) { errs.push(String(g.error).slice(0, 160)); if (g.status === 429 || errs.length >= 2) break; continue; }
     const id = 'm' + c.id + (c.kind === 'preview' ? 'p' : '');
     const card = { kind: c.kind, comp: m.comp_name_ar || '', home: { id: m.home.id, name: m.home.name_ar || m.home.name, logo: m.home.logo }, away: { id: m.away.id, name: m.away.name_ar || m.away.name, logo: m.away.logo },
       score: c.kind === 'report' ? m.score : null, kickoff: m.kickoff_utc, match: m.id };
