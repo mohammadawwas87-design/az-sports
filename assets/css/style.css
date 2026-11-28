@@ -758,5 +758,5 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .contact-card{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg2);border:1px solid rgba(224,176,79,.4);border-radius:14px;padding:14px 16px;margin:12px 0}
 .contact-card a{font-weight:700;font-size:17px;color:var(--gold)}
 .contact-form{display:flex;flex-direction:column;gap:12px;margin-top:10px}.contact-form label{display:flex;flex-direction:column;gap:6px;font-weight:600}
-.contact-form .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.contact-form .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
 @media (max-width:560px){.info{padding:18px}.info h1{font-size:23px}}
