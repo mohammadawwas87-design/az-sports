@@ -235,24 +235,52 @@ async function fetchTeam(name) {
 /* ---------- التجميع ---------- */
 async function matches(date, env, ctx) {
   const t = today();
+  // الترتيب: API-Football ← تيفو (احتياطي مجاني بلا حدود، أسماء عربية) ← football-data
   const [af, fd] = await Promise.all([
-    env.API_FOOTBALL_KEY ? cached('af', date, ttlAF(date, t), () => fetchAF(date, env), ctx) : null,
+    env.API_FOOTBALL_KEY ? cachedAF(date, t, env, ctx) : null,
     env.FOOTBALL_DATA_KEY ? cached('fd', date, ttlFD(date, t), () => fetchFD(date, env), ctx) : null
   ]);
 
-  let list, source;
-  if (af && af.matches) {
-    list = af.matches; source = 'API-Football';
-    if (fd && fd.matches && date === t) { overlay(list, fd.matches); source += ' + football-data.org'; }
-  } else if (fd && fd.matches) {
-    list = fd.matches; source = 'football-data.org';
-  } else {
-    return json({ error: 'تعذّر الوصول للمزوّدين', detail: (af && af.error) || (fd && fd.error) || '' }, 502);
+  let list, source, base;
+  if (af && af.matches) { base = af; list = af.matches; source = 'API-Football'; }
+  else {
+    const tf = await cached('tf', date, date === t ? 60 : date < t ? 3600 : 1800, () => fetchTifoDay(date), ctx);
+    if (tf && tf.matches) { base = tf; list = tf.matches; source = 'تيفو'; }
+    else if (fd && fd.matches) { base = fd; list = fd.matches; source = 'football-data.org'; }
+    else return json({ error: 'تعذّر الوصول للمزوّدين', detail: (af && af.error) || '' }, 502);
   }
+  if (fd && fd.matches && date === t && base !== fd) { overlay(list, fd.matches); source += ' + football-data.org'; }
 
-  const out = { date, fetchedAt: (af && af.fetchedAt) || fd.fetchedAt, source, matches: list };
+  const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
   if (af && af.error) out.apiFootballError = af.error;   // يظهر سبب تعطل API-Football إن وُجد
   return json(out, 200, date === t ? 60 : 600);
+}
+
+// API-Football مع "ذاكرة للفشل": إذا رفض (مثلاً انتهت الـ100 طلب) لا نعيد المحاولة قبل 30 دقيقة
+async function cachedAF(date, t, env, ctx) {
+  const cache = caches.default, failKey = new Request('https://az-sports-cache/af-fail');
+  const failed = await cache.match(failKey);
+  if (failed) return { error: (await failed.text()) + ' (إعادة المحاولة لاحقاً)' };
+  const d = await cached('af', date, ttlAF(date, t), () => fetchAF(date, env), ctx);
+  if (d.error) ctx.waitUntil(cache.put(failKey, new Response(d.error, { headers: { 'Cache-Control': 'public, max-age=1800' } })));
+  return d;
+}
+
+/* ---------- تيفو: كل مباريات اليوم (FotMob + 365Scores للدوريات العربية) ---------- */
+const TF_STATUS = { scheduled: 'SCHEDULED', live: 'IN_PLAY', finished: 'FINISHED', awarded: 'AWARDED', postponed: 'POSTPONED', cancelled: 'CANCELLED', canceled: 'CANCELLED', abandoned: 'CANCELLED', suspended: 'SUSPENDED' };
+async function fetchTifoDay(date) {
+  const d = await tifo('all/' + date.replace(/-/g, '') + '.json');
+  const matches = [];
+  for (const l of d.leagues || []) for (const m of l.matches || []) {
+    const st = TF_STATUS[m.status] || 'SCHEDULED', started = st !== 'SCHEDULED' && st !== 'POSTPONED' && st !== 'CANCELLED';
+    matches.push({
+      id: 'tf' + m.id, utcDate: m.utc, status: st, minute: null,
+      competition: { code: 'TF' + l.id, tifo: l.id, name: l.name_ar || l.name, country: l.cc },
+      home: { name: m.home[1], tid: m.home[0] }, away: { name: m.away[1], tid: m.away[0] },
+      score: { home: started ? m.home[2] ?? null : null, away: started ? m.away[2] ?? null : null }
+    });
+  }
+  return { matches };
 }
 
 // كل 100 طلب في اليوم: اليوم الحالي كل 20 دقيقة (72 طلباً كحد أقصى)، الأيام الأخرى نادراً

@@ -26,14 +26,18 @@
   ];
   var AF_MAP = {}; AF.forEach(function (x, i) { AF_MAP[x[0]] = { country: x[1], ar: x[2], rank: i }; });
   // يُعرض الاسم العربي فقط إذا تطابق رقم البطولة ودولتها معاً، احتياطاً من أي رقم خاطئ
+  // تيفو: [رقم البطولة عند تيفو، رقمها عند API-Football] لنفس الترتيب والروابط
+  var TF = { 77: 1, 50: 4, 289: 6, 290: 7, 42: 2, 73: 3, 10216: 848, 525: 17, 526: 12, 536: 307, 519: 233, 538: 301, 535: 305, 530: 200, 544: 202, 516: 186,
+    47: 39, 87: 140, 55: 135, 54: 78, 53: 61, 94: 94, 57: 88, 48: 40 };
   function known(c) {
+    if (c.tifo != null) { var a = AF_MAP[TF[c.tifo]]; return a ? { ar: a.ar, rank: a.rank, af: TF[c.tifo] } : null; }
     if (c.id != null) { var k = AF_MAP[c.id]; return k && k.country === c.country ? k : null; }
     var i = ORDER.indexOf(c.code); return i < 0 ? null : { ar: COMP_AR[c.code], rank: i };
   }
   // ربط بطولات API-Football بصفحة البطولة (الترتيب والهدافون من football-data.org)
   var FD_CODE = { 39: 'PL', 140: 'PD', 135: 'SA', 78: 'BL1', 61: 'FL1', 2: 'CL', 94: 'PPL', 88: 'DED', 40: 'ELC', 1: 'WC', 4: 'EC' };
-  function fdCode(c) { if (c.id == null) return COMP_AR[c.code] ? c.code : null; var k = known(c); return k ? FD_CODE[c.id] || null : null; }
-  function compName(c) { var k = known(c); return k ? k.ar : (c.name + (c.country && c.country !== 'World' ? ' · ' + c.country : '')); }
+  function fdCode(c) { if (c.tifo != null) { var k = known(c); return k ? FD_CODE[k.af] || null : null; } if (c.id == null) return COMP_AR[c.code] ? c.code : null; var k = known(c); return k ? FD_CODE[c.id] || null : null; }
+  function compName(c) { var k = known(c); if (k) return k.ar; if (c.tifo != null) return c.name; return c.name + (c.country && c.country !== 'World' ? ' · ' + c.country : ''); }
   var NAMES = {};
 
   function norm(s) {
@@ -60,6 +64,7 @@
     }
   }
   function crest(t) {
+    if (!t.crest && t.tid != null && TIFO_TEAMS[t.tid]) t.crest = TIFO_TEAMS[t.tid].logo;
     return t.crest ? '<img src="' + esc(t.crest) + '" alt="" width="24" height="24" loading="lazy" style="object-fit:contain;flex:none">' : '';
   }
   function row(m) {
@@ -96,8 +101,9 @@
     function block(k) {
       var c = groups[k][0].competition;
       var code = fdCode(c), title = esc(compName(c));
-      var arab = c.id != null && known(c) && [307, 233, 301, 305, 200, 202, 186].indexOf(c.id) >= 0;
-      var link = code ? 'competition.html?code=' + code : arab ? 'competition.html?league=' + c.id : '';
+      var afId = c.tifo != null ? (known(c) || {}).af : c.id;
+      var arab = afId != null && known(c) && [307, 233, 301, 305, 200, 202, 186].indexOf(afId) >= 0;
+      var link = code ? 'competition.html?code=' + code : arab ? 'competition.html?league=' + afId : '';
       if (link) title = '<a href="' + link + '">' + title + ' <small class="muted">· الترتيب ‹</small></a>';
       return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" loading="lazy" style="object-fit:contain">' : '') + title + '</div>' +
         groups[k].sort(function (a, b) { return a.utcDate < b.utcDate ? -1 : 1; }).map(row).join('') + '</div>';
@@ -105,7 +111,7 @@
     var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
     box.innerHTML = (main.length ? main.map(block).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +
       (other.length ? '<div style="padding:12px 18px"><button class="pill" id="moreComps">بطولات أخرى حول العالم (' + otherCount + ' مباراة)</button></div><div id="moreBox"></div>' : '') +
-      '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: ' + esc(data.source || '') + ' · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
+      '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: ' + esc(data.source || '').replace('تيفو', '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>') + ' · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
     var more = document.getElementById('moreComps');
     if (more) more.onclick = function () { document.getElementById('moreBox').innerHTML = other.map(block).join(''); more.parentNode.remove(); };
   }
