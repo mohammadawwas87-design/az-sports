@@ -1538,7 +1538,7 @@ const TF_STATUS = { scheduled: 'SCHEDULED', live: 'IN_PLAY', ht: 'PAUSED', finis
 /* ---------- نموذج التواصل: يُرسل إلى البريد الرسمي عبر Cloudflare Email (بدون أي مفتاح في الكود) ---------- */
 function b64u8(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
 async function contactForm(request, env) {
-  if (!env.MAILER) return json({ error: 'خدمة المراسلة غير مفعّلة بعد' }, 503);
+  if (!env.MAILER || !env.CONTACT_TO) return json({ error: 'خدمة المراسلة غير مفعّلة بعد' }, 503);
   const b = await request.json().catch(() => ({}));
   if (b.website) return json({ ok: true }); // فخ للبرامج الآلية
   const name = String(b.name || '').trim().slice(0, 80), email = String(b.email || '').trim().slice(0, 120), topic = String(b.topic || 'استفسار عام').slice(0, 40), msg = String(b.message || '').trim().slice(0, 4000);
@@ -1547,9 +1547,9 @@ async function contactForm(request, env) {
   if (await caches.default.match(key)) return json({ error: 'أرسلت رسالة قبل قليل، حاول بعد دقيقة' }, 429);
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const body = `الاسم: ${name}\nالبريد: ${email}\nالموضوع: ${topic}\nالدولة: ${request.cf && request.cf.country || ''}\n\n${msg}\n\n— أُرسلت من نموذج التواصل في azsport.net`;
-  const raw = [`From: "AZ SPORT" <noreply@azsport.net>`, `To: ${env.CONTACT_TO || 'mohammadawwas87@gmail.com'}`, `Reply-To: ${email.replace(/[\r\n]/g, '')}`, `Subject: =?UTF-8?B?${b64u8('[AZ SPORT] ' + topic + ' — ' + name)}?=`,
+  const raw = [`From: "AZ SPORT" <noreply@azsport.net>`, `To: ${env.CONTACT_TO}`, `Reply-To: ${email.replace(/[\r\n]/g, '')}`, `Subject: =?UTF-8?B?${b64u8('[AZ SPORT] ' + topic + ' — ' + name)}?=`,
     `Message-ID: <${id}@azsport.net>`, `Date: ${new Date().toUTCString()}`, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '', b64u8(body).replace(/.{76}/g, '$&\r\n')].join('\r\n');
-  try { await env.MAILER.send(new EmailMessage('noreply@azsport.net', env.CONTACT_TO || 'mohammadawwas87@gmail.com', raw)); }
+  try { await env.MAILER.send(new EmailMessage('noreply@azsport.net', env.CONTACT_TO, raw)); }
   catch (e) { return json({ error: 'تعذر الإرسال الآن' }, 502); }
   await caches.default.put(key, new Response('1', { headers: { 'Cache-Control': 'public, max-age=60' } }));
   return json({ ok: true });
