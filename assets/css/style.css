@@ -702,3 +702,6 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .article .cover{display:block;width:100%;height:auto;aspect-ratio:16/9;max-height:none;object-fit:cover;object-position:50% 22%;background:var(--bg2)}
 .news-hero .lead{background-position:center 25%}
 #news .card img:not(.az-mark),#newsAll .card img:not(.az-mark),#teamNews .card img:not(.az-mark){object-fit:cover;object-position:50% 22%;flex:none}
+.rp-art>.rp-lede{color:var(--tx);font-size:17px;line-height:2;margin:12px 0 0;padding-inline-start:12px;border-inline-start:3px solid var(--gold)}
+.rp-hero::after{background:linear-gradient(to top,rgba(20,4,10,.92),rgba(20,4,10,.35) 50%,rgba(20,4,10,0) 75%)}
+@media (max-width:560px){.rp-hero{aspect-ratio:16/10}.rp-art>.rp-lede{font-size:15.5px}}

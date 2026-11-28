@@ -124,8 +124,9 @@
       if (r.kind === 'match') { links.push(teamLink(r.data.home), teamLink(r.data.away), '<a href="competition.html?tifo=' + esc(r.data.comp) + '">' + esc(r.data.compName) + '</a>', '<a href="match.html?id=tf' + esc(r.data.matchId) + '">صفحة المباراة</a>'); }
       else if (r.data.player) { links.push('<a href="player.html?id=' + esc(r.data.player.id) + '">صفحة ' + esc(r.data.player.name) + '</a>'); if (r.data.player.team) links.push('<a href="team.html?tid=' + esc(r.data.player.team) + '">' + esc(r.data.player.teamName) + '</a>'); }
       box.innerHTML = '<article class="rp-art"><div class="rp-hero">' + pic(r.image, r.title, 'rp-hero-img') + '<div class="rp-hero-in"><span class="rp-badge b-' + ph[1] + '">' + ph[0] + '</span><h1>' + esc(r.title) + '</h1>' +
-        (r.summary ? '<p class="rp-lede">' + esc(r.summary) + '</p>' : '') + '<small class="rp-by">صحفيو AZ SPORT · نُشر ' + esc(dt(r.at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + (r.updated && r.updated !== r.at ? ' · آخر تحديث ' + esc(ago(r.updated)) : '') + '</small></div></div>' +
+'<small class="rp-by">صحفيو AZ SPORT · نُشر ' + esc(dt(r.at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + (r.updated && r.updated !== r.at ? ' · آخر تحديث ' + esc(ago(r.updated)) : '') + '</small></div></div>' +
         (r.imageCredit ? '<small class="muted rp-credit">الصورة: ' + esc(r.imageCredit) + '</small>' : '') +
+        (r.summary ? '<p class="rp-lede">' + esc(r.summary) + '</p>' : '') +
         (r.kind === 'match' ? '<div class="box rp-live" id="rpLive">' + liveBox(r, null) + '</div>' : '') +
         '<div class="rp-content">' + secs.map(function (s) { return s.key === 'pre' ? '<div class="rp-divider"><span>تقرير ما قبل المباراة</span></div>' : section(s, r); }).join('') +
         '<p class="sign">حرّره صحفيو AZ SPORT</p>' +
