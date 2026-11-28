@@ -433,15 +433,15 @@ async function newsroom(request, url, env, ctx) {
     const day = new Date().toISOString().slice(0, 10);
     return json({ last: JSON.parse((await KV.get('auto:last')) || 'null'), today: +((await KV.get('auto:' + day)) || 0), aiUsedToday: +((await KV.get('ai:' + day)) || 0), aiBound: !!env.AI }, 200);
   }
-  // إطلاق أول دفعة (3 أخبار) مرة واحدة فقط، ما دام لا يوجد أي خبر منشور بعد
+  // إطلاق أول دفعة: حتى 3 أخبار، خبر واحد في كل طلب (لا يعمل بعد وجود 3 أخبار)
   if (request.method === 'GET' && url.pathname === '/autopilot-kick') {
     const idx = JSON.parse((await KV.get('index')) || '[]');
-    if (idx.length) return json({ skipped: 'يوجد أخبار منشورة؛ الإطلاق الأول تم سابقاً', count: idx.length }, 200);
+    if (idx.length >= 3) return json({ skipped: 'الإطلاق الأول اكتمل', count: idx.length }, 200);
     if (await KV.get('kick:lock')) return json({ skipped: 'جارٍ التشغيل، أعد الفحص بعد دقيقة' }, 200);
-    await KV.put('kick:lock', '1', { expirationTtl: 300 });
-    // يعمل في الخلفية حتى لو أُغلق الطلب؛ النتيجة تظهر في /autopilot-status
-    ctx.waitUntil(runAutopilot(env, ctx, true, 3));
-    return json({ started: true, check: '/api/autopilot-status' }, 202);
+    await KV.put('kick:lock', '1', { expirationTtl: 90 });
+    const r = await runAutopilot(env, ctx, true, 1);
+    await KV.delete('kick:lock');
+    return json(r);
   }
   if (request.method === 'GET' && url.pathname === '/img') {
     const v = await KV.get('i:' + (url.searchParams.get('id') || ''), { type: 'arrayBuffer' });
