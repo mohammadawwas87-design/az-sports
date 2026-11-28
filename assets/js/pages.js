@@ -104,6 +104,44 @@
       '<path d="M26.69 16.5 A9.15 9.15 0 0 0 41.31 16.5"/><path d="M24.85 52.5 A9.15 9.15 0 0 1 43.15 52.5"/></g>' + dots + '</svg>' +
       '<div class="muted" style="display:flex;gap:16px;justify-content:center;font-size:13px;margin-top:8px"><span><b style="color:var(--acc)">●</b> ' + tname(m.home) + '</span><span><b style="color:var(--acc2)">●</b> ' + tname(m.away) + '</span><span>الدائرة الأكبر = فرصة أخطر · الممتلئة = هدف</span></div>';
   }
+  // متتبّع المباراة: ملعب كامل بهوية AZ — تسديدات حقيقية بإحداثياتها، اتجاه الضغط من زخم آخر الدقائق، وشريط آخر الأحداث
+  function trackerView(m) {
+    var live = m.status === 'live' || m.status === 'ht', done = m.status === 'finished' || m.status === 'awarded';
+    if (!(live || done) || !((m.shots || []).length || (m.momentum || []).length > 4)) return '';
+    var W = 105, Hh = 68, mo = m.momentum || [], last = mo.slice(-6), avg = last.length ? last.reduce(function (a, p) { return a + (p.value || 0); }, 0) / last.length : 0;
+    var side = avg > 12 ? 'home' : avg < -12 ? 'away' : null, inten = Math.min(1, Math.abs(avg) / 70);
+    var seen = window.__azSeen || {}, fresh = {};
+    var shots = (m.shots || []).map(function (x) {
+      var home = x.team === 'home', px = home ? x.x : W - x.x, py = home ? x.y : Hh - x.y, goal = x.res === 'Goal', r = 1 + (x.xg || 0) * 3.4;
+      var k = (x.pid || '') + '-' + x.min + '-' + Math.round(x.x), isNew = live && window.__azSeenInit && !seen[k]; fresh[k] = 1;
+      return '<g class="tk-shot' + (home ? ' h' : ' a') + (goal ? ' g' : '') + (isNew ? ' new' : '') + '"><circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + r.toFixed(2) + '"/>' + (goal ? '<text x="' + px.toFixed(1) + '" y="' + (py + 1.2).toFixed(1) + '" text-anchor="middle">⚽</text>' : '') +
+        '<title>' + esc(x.name) + ' ' + x.min + "' · xG " + (x.xg || 0).toFixed(2) + (goal ? ' · هدف' : '') + '</title></g>';
+    }).join('');
+    window.__azSeen = fresh; window.__azSeenInit = true;
+    var zone = side ? '<rect class="tk-zone ' + side + '" x="' + (side === 'home' ? 70 : 0) + '" y="0" width="35" height="68" style="opacity:' + (0.12 + inten * 0.33).toFixed(2) + '"/>' : '';
+    var arrow = side ? '<g transform="translate(' + (side === 'home' ? 58 : 47) + ',34)' + (side === 'away' ? ' scale(-1,1)' : '') + '"><g class="tk-arrow"><path d="M-6,-4 L0,0 L-6,4" /><path d="M-11,-4 L-5,0 L-11,4" /></g></g>' : '';
+    var pitch = '<svg class="tk-pitch" viewBox="-2 -2 109 72" role="img" aria-label="ملعب متتبّع المباراة">' +
+      '<defs><pattern id="tkGrass" width="10.5" height="68" patternUnits="userSpaceOnUse"><rect width="5.25" height="68" class="g1"/><rect x="5.25" width="5.25" height="68" class="g2"/></pattern></defs>' +
+      '<rect x="0" y="0" width="105" height="68" rx="1" fill="url(#tkGrass)"/>' + zone +
+      '<g class="tk-lines"><rect x="0" y="0" width="105" height="68"/><line x1="52.5" y1="0" x2="52.5" y2="68"/><circle cx="52.5" cy="34" r="9.15"/><circle cx="52.5" cy="34" r=".5" class="dot"/>' +
+      '<rect x="0" y="13.84" width="16.5" height="40.32"/><rect x="0" y="24.84" width="5.5" height="18.32"/><rect x="88.5" y="13.84" width="16.5" height="40.32"/><rect x="99.5" y="24.84" width="5.5" height="18.32"/>' +
+      '<path d="M16.5 26.7 A9.15 9.15 0 0 1 16.5 41.3"/><path d="M88.5 26.7 A9.15 9.15 0 0 0 88.5 41.3"/><rect x="-1.5" y="30.34" width="1.5" height="7.32" class="goal"/><rect x="105" y="30.34" width="1.5" height="7.32" class="goal"/></g>' +
+      arrow + shots + '</svg>';
+    var EV = { goal: '⚽', own_goal: '⚽', penalty_goal: '⚽', yellow: '🟨', red: '🟥', second_yellow: '🟥', sub: '🔁', missed_penalty: '✖', var: '📺' };
+    var evs = (m.events || []).filter(function (e) { return EV[e.type]; }).slice(-5).reverse();
+    var tick = evs.map(function (e, i) {
+      var who = e.team === 'home' ? m.home : m.away, nmP = e.player ? pname(e.player.id, e.player.name) : '';
+      var extra = e.type === 'sub' && e.player_out ? ' <small class="muted">بدلاً من ' + pname(e.player_out.id, e.player_out.name) + '</small>' : e.assist ? ' <small class="muted">صناعة ' + pname(e.assist.id, e.assist.name) + '</small>' : '';
+      return '<li class="' + (e.team === 'away' ? 'a' : 'h') + (i === 0 ? ' top' : '') + '"><b class="ltr">' + esc(e.minute) + (e.added ? '+' + esc(e.added) : '') + "'</b><span class=\"ic\">" + EV[e.type] + '</span><span class="tx">' + nmP + extra + '</span><small class="muted">' + tname(who) + '</small></li>';
+    }).join('');
+    var recent = mo.slice(-15), mini = recent.length ? '<div class="tk-mini" aria-hidden="true">' + recent.map(function (p) { var v = Math.max(-100, Math.min(100, p.value || 0)); return '<i class="' + (v >= 0 ? 'h' : 'a') + '" style="height:' + Math.max(6, Math.abs(v)) / 2 + '%"></i>'; }).join('') + '</div>' : '';
+    var xg = m.xg ? '<span class="tk-xg">xG <b class="ltr">' + esc(m.xg.home) + '</b> : <b class="ltr">' + esc(m.xg.away) + '</b></span>' : '';
+    var state = live ? '<span class="live"><i></i>' + (m.status === 'ht' ? 'استراحة' : 'مباشر ' + (m.minute ? esc(m.minute) + "'" : '')) + '</span>' : '<span class="chip">انتهت</span>';
+    var press = side ? '<b class="tk-press ' + side + '">ضغط ' + tname(side === 'home' ? m.home : m.away) + '</b>' : '<b class="tk-press">لعب متوازن</b>';
+    return '<section class="box tk" aria-label="متتبّع المباراة"><div class="tk-head"><span class="tk-t h">' + tname(m.home) + ' <small class="tk-dir">→</small></span><div class="tk-mid">' + state + (live ? press : '') + xg + '</div><span class="tk-t a"><small>يهاجم →</small> ' + tname(m.away) + '</span></div>' +
+      pitch + mini + (tick ? '<ul class="tk-ev">' + tick + '</ul>' : '') +
+      '<div class="tk-legend muted"><span><i class="d h"></i>تسديدات ' + tname(m.home) + '</span><span><i class="d a"></i>تسديدات ' + tname(m.away) + '</span><span>الأكبر = فرصة أخطر · ⚽ هدف' + (live ? ' · يتحدّث كل 30 ثانية' : '') + '</span></div></section>';
+  }
   function momentumView(m) {
     var mo = m.momentum || [];
     if (mo.length < 5) return '';
@@ -278,7 +316,7 @@
       var ref = m.referee ? '<div class="card" style="display:flex;flex-direction:column;gap:4px"><b>الحكم: <span class="ltr">' + esc(m.referee.name) + '</span></b>' +
         (m.refereeStats ? '<small class="muted">هذا الموسم: ' + m.refereeStats.matches + ' مباراة · ' + m.refereeStats.yellow_per_match + ' بطاقة صفراء للمباراة (معدل الدوري ' + m.refereeStats.yellow_league_avg_per_match + ') · ' + m.refereeStats.red + ' حمراء · ' + m.refereeStats.penalties + ' ركلة جزاء</small>' : '') + '</div>' : '';
       var mom = momentumView(m);
-      var over = (mom ? box('زخم المباراة', mom) : '') + box('الأحداث', events) + box('الإحصائيات', stats) + (ref ? box('طاقم التحكيم', ref) : '');
+      var over = trackerView(m) + (mom ? box('زخم المباراة', mom) : '') + box('الأحداث', events) + box('الإحصائيات', stats) + (ref ? box('طاقم التحكيم', ref) : '');
       var views = [over + motmBox(m, H, A, id, fin), box('تقرير AZ SPORT', matchReport(m)), box('الدقيقة بالدقيقة', commentary(m, H, A, live, fin)), box('الأحداث', events), box('الإحصائيات', stats), box('التشكيلة', lu), box('خريطة التسديد', shotMap(m)), box('المواجهات السابقة', h2h)];
       var names = ['نظرة عامة', 'التقرير', 'الدقيقة بالدقيقة', 'الأحداث', 'الإحصائيات', 'التشكيلة', 'خريطة التسديد', 'المواجهات'];
       var area = $('tabArea'), tabsEl = $('tabs'), fresh = tabsEl.cloneNode(false); tabsEl.parentNode.replaceChild(fresh, tabsEl);
@@ -729,7 +767,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281333').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281437').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));

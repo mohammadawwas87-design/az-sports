@@ -706,3 +706,39 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .rp-hero::after{background:linear-gradient(to top,rgba(20,4,10,.92),rgba(20,4,10,.35) 50%,rgba(20,4,10,0) 75%)}
 @media (max-width:560px){.rp-hero{aspect-ratio:16/10}.rp-art>.rp-lede{font-size:15.5px}}
 @media (max-width:560px){.enc-facts{grid-template-columns:1fr 1fr}.enc-facts div{padding:8px 10px}}
+/* ===== متتبّع المباراة ===== */
+.tk{display:flex;flex-direction:column;gap:12px;padding:16px;background:linear-gradient(160deg,rgba(74,12,31,.35),var(--card) 60%)}
+.tk-head{direction:ltr;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.tk-t{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;min-width:0}.tk-t.a{justify-content:flex-end}
+.tk-t.h{color:var(--acc)}.tk-t.a{color:var(--gold)}.tk-dir{font-size:16px;opacity:.8}
+.tk-mid{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;direction:rtl}
+.tk-press{font-size:13px}.tk-press.h,.tk-press.home{color:var(--acc)}.tk-press.away{color:var(--gold)}
+.tk-xg{font-size:12px;color:var(--tx2)}
+.tk-pitch{width:100%;height:auto;display:block;border-radius:12px;direction:ltr}
+.tk-pitch .g1{fill:#163d27}.tk-pitch .g2{fill:#1a4530}
+[data-theme="light"] .tk-pitch .g1{fill:#2f7a4a}[data-theme="light"] .tk-pitch .g2{fill:#348352}
+.tk-lines rect,.tk-lines line,.tk-lines circle,.tk-lines path{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.35}
+.tk-lines .dot{fill:rgba(255,255,255,.7)}.tk-lines .goal{fill:rgba(255,255,255,.25)}
+.tk-zone.home{fill:url(#tkGrass);fill:#D24A6C}.tk-zone.away{fill:#E0B04F}
+.tk-zone{animation:tkPulse 3.2s ease-in-out infinite}
+.tk-arrow path{fill:none;stroke:#fff;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.tk-arrow{animation:tkNudge 1.6s ease-in-out infinite}
+.tk-shot circle{stroke-width:.5;fill-opacity:.25}.tk-shot.h circle{stroke:#ff8fab;fill:#D24A6C}.tk-shot.a circle{stroke:#f5d37a;fill:#E0B04F}
+.tk-shot.g circle{fill-opacity:.95;stroke:#fff;stroke-width:.6}.tk-shot text{font-size:2.6px}
+.tk-shot.new circle{animation:tkPop 1.4s ease-out 2}
+.tk-mini{display:flex;align-items:center;gap:2px;height:34px;padding:0 2px;direction:ltr;position:relative}
+.tk-mini::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed var(--line2)}
+.tk-mini i{flex:1;border-radius:2px;align-self:flex-end;transform-origin:bottom}
+.tk-mini i.h{background:var(--acc);align-self:flex-end;margin-bottom:17px}.tk-mini i.a{background:var(--gold);align-self:flex-start;margin-top:17px}
+.tk-ev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tk-ev li{display:grid;grid-template-columns:46px 26px 1fr auto;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font-size:14px}
+.tk-ev li.top{border-color:rgba(224,176,79,.55);animation:tkIn .5s ease-out}
+.tk-ev .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:12.5px}
+.tk-legend .d{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}.tk-legend .d.h{background:#D24A6C}.tk-legend .d.a{background:#E0B04F}
+@keyframes tkPulse{0%,100%{opacity:.18}50%{opacity:.38}}
+@keyframes tkNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(1.5px)}}
+@keyframes tkPop{0%{r:6;stroke-opacity:1}100%{stroke-opacity:.6}}
+@keyframes tkIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tk-zone,.tk-arrow,.tk-shot.new circle,.tk-ev li.top{animation:none}}
+@media (max-width:560px){.tk{padding:12px}.tk-t{font-size:13px}.tk-ev li{grid-template-columns:40px 22px 1fr;font-size:13px}.tk-ev li small.muted{display:none}}
