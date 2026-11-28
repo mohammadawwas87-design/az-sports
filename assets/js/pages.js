@@ -729,7 +729,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281005').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611281042').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));

@@ -16,7 +16,7 @@
 
   var AI_ON = false;
   function showEditor(r) {
-    $('login').hidden = true; $('editor').hidden = false; loadList(); loadMatches();
+    $('login').hidden = true; $('editor').hidden = false; loadList(); loadMatches(); if (window.AZRP) AZRP.init(PW);
     AI_ON = !!(r && r.ai);
     $('aiState').textContent = AI_ON ? '· مفعّل (مجاني، حتى 30 خبراً يومياً)' : '· غير مفعّل بعد: يجلب الوقائع فقط';
     $('aiBtn').disabled = !AI_ON;

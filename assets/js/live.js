@@ -220,7 +220,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611281005').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611281042').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};

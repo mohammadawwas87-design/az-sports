@@ -45,7 +45,7 @@ export default {
   async scheduled(event, env, ctx) {
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
-    else ctx.waitUntil(runAutopilot(env, ctx, false));
+    else { ctx.waitUntil(runAutopilot(env, ctx, false)); ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null)); }
   },
 
   async fetch(request, env, ctx) {
@@ -53,6 +53,11 @@ export default {
     // (ن) صفحات تُجهَّز من الخادم لمحركات البحث ومعاينة الروابط (واتساب/إكس)، ثم يكمل JavaScript كالمعتاد
     if (env.ASSETS && request.method === 'GET' && /^\/(news|match|live|player)(\.html)?$/.test(url.pathname)) {
       try { return await ssr(request, env, ctx, url); } catch (e) { return env.ASSETS.fetch(request); }
+    }
+    // تقارير AZ SPORT: الصفحة الرئيسية للقسم وصفحة كل تقرير
+    if (env.ASSETS && request.method === 'GET' && /^\/reports(\.html)?(\/.*)?$/.test(url.pathname)) {
+      if (/^\/reports\.html$/.test(url.pathname)) return Response.redirect(url.origin + '/reports', 301);
+      try { return await reportSSR(request, env, url); } catch (e) { return env.ASSETS.fetch(request); }
     }
     // على azsport.net: الموقع يُقدَّم كملفات، وكل طلبات البيانات تمر عبر /api/...
     if (url.pathname.startsWith('/api/')) url.pathname = url.pathname.slice(4);
@@ -65,6 +70,7 @@ export default {
     }
     // (28) خريطة الموقع لمحركات البحث
     if (url.pathname === '/sitemap.xml') return sitemap(env);
+    if (url.pathname === '/reports' || url.pathname === '/report') return reportsPublic(url, env);
 
     if (url.pathname === '/health') {
       return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY) });
@@ -699,6 +705,8 @@ async function sitemap(env) {
   if (env.ARTICLES) {
     const idx = JSON.parse((await env.ARTICLES.get('index')) || '[]');
     x += idx.slice(0, 300).map(a => `<url><loc>https://azsport.net/news.html?az=${encodeURIComponent(a.id)}</loc><lastmod>${(a.at || '').slice(0, 10)}</lastmod><priority>0.7</priority></url>`).join('');
+    const rps = JSON.parse((await env.ARTICLES.get('rp:index')) || '[]').filter(r => r.status === 'published');
+    x += U('reports', '0.9', 'hourly') + rps.slice(0, 400).map(r => `<url><loc>https://azsport.net/reports/${encodeURIComponent(r.slug)}</loc><lastmod>${(r.updated || r.at || '').slice(0, 10)}</lastmod><priority>0.8</priority></url>`).join('');
   }
   return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + x.replace(/&/g, '&amp;') + '</urlset>', { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }
@@ -825,6 +833,7 @@ async function newsroom(request, url, env, ctx) {
   }
   // الإدارة: كلمة السر في ترويسة X-Admin
   if (!env.ADMIN_PASSWORD || request.headers.get('X-Admin') !== env.ADMIN_PASSWORD) return json({ error: 'غير مصرّح' }, 401);
+  if (request.method === 'POST' && url.pathname.startsWith('/admin/rp/')) return reportsAdmin(request, url, env, ctx);
   if (request.method === 'POST' && url.pathname === '/admin/check') return json({ ok: true, ai: !!env.AI });
   if (request.method === 'POST' && url.pathname === '/admin/ai') return aiWrite(request, env, KV);
   if (request.method === 'POST' && url.pathname === '/admin/autopilot') return json(await runAutopilot(env, null, true));
@@ -1813,4 +1822,467 @@ function cors(res) {
   r.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   r.headers.set('Access-Control-Allow-Headers', 'Content-Type, X-Admin');
   return r;
+}
+
+/* =====================================================================
+   تقارير AZ SPORT — تقارير المباريات واللاعبين (الكتابة عبر Gemini من الخادم فقط،
+   والحقائق من مزود البيانات). التخزين: KV بمفاتيح rp:
+   ===================================================================== */
+const RP_DEF = { matchPerDay: 6, playerPerDay: 2, comps: [42, 47, 87, 55, 54, 53, 536, 519, 538, 535, 530, 73, 10216, 524, 529], auto: true, autoPublish: true, grounding: true, picks: [], dailyCap: 45 };
+const RP_W = { 42: 12, 47: 10, 87: 9, 55: 8, 54: 8, 53: 7, 536: 8, 73: 6, 10216: 5, 519: 6, 538: 5, 535: 5, 530: 5, 524: 6, 529: 6 };
+const GEM_MODELS = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+const gemKey = env => env.GEMINI_API_KEY || env.azsport || env.AZSPORT || '';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const uaeDay = (t = Date.now()) => new Date(t + 4 * 3600e3).toISOString().slice(0, 10);
+const NOCTX = { waitUntil: () => {} };
+async function rpCfg(KV) { return { ...RP_DEF, ...JSON.parse((await KV.get('rp:cfg')) || '{}') }; }
+async function rpIndex(KV) { return JSON.parse((await KV.get('rp:index')) || '[]'); }
+async function rpLog(KV, kind, msg) {
+  const L = JSON.parse((await KV.get('rp:log')) || '[]'); L.unshift({ at: new Date().toISOString(), kind, msg: String(msg).slice(0, 300) });
+  await KV.put('rp:log', JSON.stringify(L.slice(0, 40)));
+}
+function slugify(s) { return String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60); }
+
+// خدمة Gemini: مهلة، إعادة محاولة متدرجة، حد يومي، تنفيذ متسلسل (قفل بسيط)
+async function gemini(env, KV, prompt, o = {}) {
+  const key = gemKey(env); if (!key) throw new Error('مفتاح Gemini غير مضاف');
+  const cfg = await rpCfg(KV), uk = 'rp:use:' + uaeDay(), used = +((await KV.get(uk)) || 0);
+  if (used >= cfg.dailyCap) throw new Error('تم بلوغ الحد اليومي للتوليد');
+  const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: o.temp ?? 0.55, maxOutputTokens: 8192 } };
+  if (o.sys) body.systemInstruction = { parts: [{ text: o.sys }] };
+  if (o.search) body.tools = [{ google_search: {} }];
+  if (o.json) body.generationConfig.responseMimeType = 'application/json';
+  let last;
+  for (const model of GEM_MODELS) {
+    for (let i = 0; i < 3; i++) {
+      try {
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 100000);
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal: ctl.signal });
+        clearTimeout(tm);
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 429 || r.status >= 500) { last = new Error('Gemini ' + r.status); await sleep(3000 * (i + 1) * (i + 1)); continue; }
+        if (!r.ok) { last = new Error('Gemini ' + r.status + ': ' + String((j.error && j.error.message) || '').slice(0, 140)); break; }
+        await KV.put(uk, String(used + 1), { expirationTtl: 172800 });
+        const c = (j.candidates || [])[0] || {}, text = ((c.content && c.content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
+        if (!text) { last = new Error('ردّ فارغ من Gemini'); continue; }
+        const sources = ((c.groundingMetadata && c.groundingMetadata.groundingChunks) || []).map(x => x.web).filter(Boolean).map(w => ({ title: String(w.title || '').slice(0, 80), url: w.uri }));
+        return { text, sources, model };
+      } catch (e) { last = e.name === 'AbortError' ? new Error('انتهت مهلة Gemini') : e; }
+    }
+  }
+  throw last || new Error('تعذر الاتصال بـ Gemini');
+}
+function gjson(t) {
+  t = String(t || '').replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
+  try { return JSON.parse(t); } catch (e) { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} } }
+  return null;
+}
+const RP_SYS = `أنت كاتب تقارير رياضية محترف في منصة AZ SPORT العربية. تكتب بالعربية الفصحى الحديثة بأسلوب صحفي رصين وجذاب، بجمل واضحة وغير مكررة.
+قواعد صارمة:
+- استخدم فقط الحقائق والأرقام المعطاة لك. لا تخترع نتيجة أو إصابة أو تشكيلة أو إحصائية أو تصريحاً أو اسماً.
+- ميّز بوضوح بين الحقيقة والتحليل: التحليل يُكتب بصيغة تحليلية ("يبدو"، "قد"، "يُتوقع").
+- المعلومات القادمة من "بحث الأخبار" تُنسب لمصدرها ("بحسب ...")، وإن لم تتوفر اكتب "غير متوفر حتى الآن".
+- لا تذكر الذكاء الاصطناعي ولا Gemini ولا أنك نموذج. استخدم كلمة "غداً" لا "بكرة".
+- كل تقرير مختلف في زاويته وصياغته عن غيره؛ لا قوالب مكررة.
+- أعد JSON صالحاً فقط دون أي نص خارجه.`;
+
+/* ---------- بيانات المباراة من المزود ---------- */
+async function rpMatchData(id, env) {
+  const m = await tifo('match/' + id + '.json');
+  const PN = (await playerNamesAr(env)).map || {}, pn = p => (p && (PN[p.id] || p.name)) || '';
+  const comp = m.comp, st = await cached('ts', String(comp), 1800, () => fetchTifoStandings(comp), NOCTX).catch(() => null);
+  const rows = ((st && st.groups) || []).flatMap(g => g.rows || []);
+  const fx = await cached('ex-fixtures', String(comp), 21600, () => tifo(`comp/${comp}/fixtures.json`), NOCTX).catch(() => null);
+  const pl = await cached('pl', String(comp), 21600, () => fetchPlayers(String(comp)), NOCTX).catch(() => null);
+  const side = t => {
+    const row = rows.find(r => r.team && r.team.id === t.id);
+    const form = ((fx && fx.matches) || []).filter(x => x.status === 'finished' && x.id !== m.id && (x.home.id === t.id || x.away.id === t.id)).slice(-5).map(x => {
+      const home = x.home.id === t.id, my = home ? x.score.home : x.score.away, op = home ? x.score.away : x.score.home;
+      return { opp: (home ? x.away.name_ar || x.away.name : x.home.name_ar || x.home.name), oppLogo: (home ? x.away : x.home).logo, ha: home ? 'H' : 'A', score: my + '-' + op, res: my > op ? 'W' : my < op ? 'L' : 'D', date: x.kickoff_utc };
+    });
+    const keyp = [];
+    for (const [k, lab] of [['goals', 'أهداف'], ['assists', 'صناعة']]) for (const r of (((pl && pl.lists) || {})[k] || []).filter(r => r.team && r.team.id === t.id).slice(0, 2))
+      if (!keyp.some(x => x.id === r.id)) keyp.push({ id: r.id, name: PN[r.id] || r.name, stat: lab, value: r.value });
+    return { id: t.id, name: t.name_ar || t.name, en: t.name, logo: t.logo, rank: row ? row.rank : null, pts: row ? row.pts : null, played: row ? row.p : null, w: row && row.w, d: row && row.d, l: row && row.l, gf: row && row.gf, ga: row && row.ga, form, keyPlayers: keyp.slice(0, 3) };
+  };
+  const H = side(m.home), A = side(m.away);
+  const wp = (m.winprob_prematch || m.winprob || {}).p;
+  const data = {
+    matchId: m.id, comp, compName: m.comp_name_ar || '', round: m.round_ar || '', kickoff: m.kickoff_utc, status: m.status,
+    venue: m.venue ? (m.venue.name_ar || m.venue.name_en || '') + (m.venue.city ? '، ' + m.venue.city : '') : '', referee: m.referee ? m.referee.name : '',
+    home: H, away: A, winprob: wp ? wp.map(x => Math.round(x * 100)) : null,
+    h2h: m.h2h ? { summary: m.h2h.summary || null, matches: (m.h2h.matches || []).filter(x => x.score).slice(0, 5).map(x => ({ h: x.home.name_ar || x.home.name, a: x.away.name_ar || x.away.name, s: x.score.home + '-' + x.score.away, d: x.kickoff_utc || x.date || '' })) } : null
+  };
+  return { m, data, PN, pn };
+}
+function rpFactsText(d) {
+  const L = [], f = s => s.form.map(x => `${x.res === 'W' ? 'فوز' : x.res === 'L' ? 'خسارة' : 'تعادل'} ${x.score} أمام ${x.opp}`).join('، ');
+  L.push(`المباراة: ${d.home.name} ضد ${d.away.name} — ${d.compName}${d.round ? ' — ' + d.round : ''}`);
+  L.push(`الموعد: ${new Date(d.kickoff).toLocaleString('ar', { timeZone: 'Asia/Dubai', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} بتوقيت الإمارات`);
+  if (d.venue) L.push(`الملعب: ${d.venue}`); if (d.referee) L.push(`الحكم: ${d.referee}`);
+  for (const s of [d.home, d.away]) {
+    if (s.rank) L.push(`${s.name}: المركز ${s.rank} برصيد ${s.pts} نقطة من ${s.played} مباراة (${s.w} فوز، ${s.d} تعادل، ${s.l} خسارة، له ${s.gf} وعليه ${s.ga})`);
+    if (s.form.length) L.push(`آخر نتائج ${s.name}: ${f(s)}`);
+    if (s.keyPlayers.length) L.push(`أبرز لاعبي ${s.name} هذا الموسم: ` + s.keyPlayers.map(p => `${p.name} (${p.value} ${p.stat})`).join('، '));
+  }
+  if (d.h2h && d.h2h.summary) L.push(`المواجهات المباشرة: فوز ${d.home.name} ${d.h2h.summary.home_wins || 0}، تعادل ${d.h2h.summary.draws || 0}، فوز ${d.away.name} ${d.h2h.summary.away_wins || 0}`);
+  for (const x of (d.h2h && d.h2h.matches) || []) L.push(`مواجهة سابقة: ${x.h} ${x.s} ${x.a}`);
+  if (d.winprob) L.push(`نموذج احتمالات البيانات: فوز ${d.home.name} ${d.winprob[0]}%، تعادل ${d.winprob[1]}%، فوز ${d.away.name} ${d.winprob[2]}%`);
+  return L.join('\n');
+}
+async function rpImage(name, ctx) {
+  const d = await cached('scn', 'rp-' + encodeURIComponent(name), 2592000, () => clubScene(name), ctx || NOCTX).catch(() => null);
+  return d && d.image ? { image: d.image, credit: 'Wikimedia Commons' + (d.stadium ? ' — ' + d.stadium : '') } : { image: null, credit: '' };
+}
+function rpVerify(r) {
+  const issues = [], txt = JSON.stringify(r.sections || []);
+  if (r.kind === 'match') { if (!r.data || !r.data.home || !r.data.away || !r.data.home.id || !r.data.away.id) issues.push('بيانات الفريقين ناقصة'); if (!r.data || !Date.parse(r.data.kickoff)) issues.push('موعد المباراة غير مؤكد'); }
+  if (r.kind === 'player' && (!r.data || !r.data.player || !r.data.player.id)) issues.push('معرّف اللاعب غير مؤكد');
+  if (!r.title || r.title.length < 12) issues.push('العنوان ضعيف');
+  if (/الذكاء الاصطناعي|Gemini|نموذج لغوي|كنموذج/.test(txt + r.title)) issues.push('إشارة لأداة الكتابة');
+  if ((r.sections || []).filter(s => s.body && s.body.length > 40).length < 4) issues.push('المحتوى قصير');
+  return { ok: !issues.length, issues, at: new Date().toISOString() };
+}
+async function rpSave(KV, r) {
+  r.verify = rpVerify(r);
+  if (!r.verify.ok && r.status === 'published' && !r.manual) r.status = 'draft';
+  await KV.put('rp:' + r.slug, JSON.stringify(r));
+  const idx = (await rpIndex(KV)).filter(x => x.slug !== r.slug);
+  idx.unshift({ slug: r.slug, kind: r.kind, phase: r.phase, title: r.title, summary: r.summary, image: r.image, status: r.status, at: r.at, updated: r.updated, matchId: r.data && r.data.matchId || null,
+    playerId: r.data && r.data.player && r.data.player.id || null, players: r.players || [], teams: r.teams || [], comp: r.data && r.data.comp || null, compName: r.data && (r.data.compName || (r.data.match && r.data.match.comp)) || '',
+    tn: r.kind === 'match' ? [{ id: r.data.home.id, name: r.data.home.name }, { id: r.data.away.id, name: r.data.away.name }] : r.data && r.data.player ? [{ id: r.data.player.team, name: r.data.player.teamName }] : [],
+    pn: r.kind === 'player' && r.data.player ? { id: r.data.player.id, name: r.data.player.name } : null, kickoff: r.data && r.data.kickoff || null, importance: r.importance || 0, verifyOk: r.verify.ok });
+  idx.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  await KV.put('rp:index', JSON.stringify(idx.slice(0, 600)));
+  if (r.kind === 'match' && r.data && r.data.matchId) await KV.put('rp:m:' + r.data.matchId, r.slug);
+  return r;
+}
+
+/* ---------- تقرير ما قبل المباراة ---------- */
+async function rpMatchPreview(env, KV, matchId, importance, manual) {
+  const cfg = await rpCfg(KV);
+  const exist = await KV.get('rp:m:' + matchId); if (exist && !manual) return { skipped: 'موجود', slug: exist };
+  const { data } = await rpMatchData(matchId, env);
+  const facts = rpFactsText(data);
+  let research = '', sources = [];
+  if (cfg.grounding) {
+    const q = `ابحث في أحدث الأخبار الموثوقة عن مباراة ${data.home.en} ضد ${data.away.en} (${data.compName}) بتاريخ ${data.kickoff.slice(0, 10)}.
+اكتب بالعربية نقاطاً قصيرة فقط:
+1) الغيابات المؤكدة لكل فريق (إصابة أو إيقاف) مع اسم المصدر.
+2) التشكيلة المتوقعة لكل فريق إن نشرتها مصادر موثوقة، مع اسم المصدر.
+3) أهم تصريح للمدربين قبل المباراة إن وجد، مع المصدر.
+أي معلومة لم تجدها مؤكدة اكتب أمامها: غير متوفر. لا تخمّن ولا تستنتج.`;
+    try { const g = await gemini(env, KV, q, { search: true, temp: 0.2 }); research = g.text.slice(0, 3500); sources = g.sources.slice(0, 8); } catch (e) { await rpLog(KV, 'warn', 'بحث الأخبار: ' + e.message); }
+  }
+  const prompt = `اكتب تقرير ما قبل المباراة (معاينة) لـ AZ SPORT.
+بيانات مؤكدة من مزود البيانات:
+${facts}
+
+بحث الأخبار (معلومات خارجية تُنسب لمصدرها، وقد تكون غير متوفرة):
+${research || 'لا يوجد بحث متاح — اكتب في الغيابات والتشكيلة: غير متوفر حتى الآن.'}
+
+أعد JSON بهذه الحقول بالضبط:
+{"title":"عنوان صحفي جذاب ودقيق (8-14 كلمة) يذكر الفريقين","seo_title":"عنوان لمحركات البحث أقل من 65 حرفاً","meta_description":"وصف 140-160 حرفاً","summary":"سطران يلخصان المواجهة",
+"intro":"مقدمة احترافية 3-4 جمل","importance":"فقرة عن أهمية المواجهة وموقعها في الموسم",
+"form_analysis":"قراءة لترتيب الفريقين ونتائجهما الأخيرة بالأرقام المعطاة","h2h_note":"فقرة قصيرة عن المواجهات المباشرة أو فارغة إن لم تتوفر",
+"key_players":"فقرة عن أبرز اللاعبين اعتماداً على الأرقام المعطاة","absences":"الغيابات المؤكدة منسوبة لمصادرها أو: غير متوفر حتى الآن",
+"lineups":"التشكيلة المتوقعة لكل فريق منسوبة لمصدرها مع التنبيه أنها غير رسمية، أو: غير متوفرة حتى الآن",
+"tactical_home":"تحليل فني لأسلوب الفريق الأول","tactical_away":"تحليل فني لأسلوب الفريق الثاني","strengths_weaknesses":"نقاط القوة والضعف للفريقين",
+"keys":["مفتاح فوز 1","مفتاح فوز 2","مفتاح فوز 3"],"prediction":"توقع تحليلي متزن مع نتيجة مرجحة وتبريرها، مستفيداً من نموذج الاحتمالات إن وجد"}`;
+  const g = await gemini(env, KV, prompt, { sys: RP_SYS, json: true });
+  const o = gjson(g.text); if (!o || !o.title) throw new Error('تعذر قراءة نص التقرير');
+  const T = v => String(v || '').trim().slice(0, 3000);
+  const sections = [
+    { key: 'intro', h: 'مقدمة', type: 'analysis', body: T(o.intro) },
+    { key: 'importance', h: 'أهمية المواجهة', type: 'analysis', body: T(o.importance) },
+    { key: 'card', h: 'موعد المباراة والملعب', type: 'data' },
+    { key: 'form', h: 'الفريقان قبل اللقاء', type: 'data', body: T(o.form_analysis) },
+    { key: 'h2h', h: 'المواجهات المباشرة', type: 'data', body: T(o.h2h_note) },
+    { key: 'players', h: 'أبرز اللاعبين', type: 'data', body: T(o.key_players) },
+    { key: 'absences', h: 'الغيابات المؤكدة', type: 'sourced', body: T(o.absences) || 'غير متوفر حتى الآن.' },
+    { key: 'lineups', h: 'التشكيلة المتوقعة (غير رسمية)', type: 'sourced', body: T(o.lineups) || 'غير متوفرة حتى الآن.' },
+    { key: 'tactics', h: 'التحليل الفني', type: 'analysis', body: T(o.tactical_home) + '\n\n' + T(o.tactical_away) },
+    { key: 'sw', h: 'نقاط القوة والضعف', type: 'analysis', body: T(o.strengths_weaknesses) },
+    { key: 'keys', h: 'مفاتيح الفوز', type: 'analysis', list: (Array.isArray(o.keys) ? o.keys : []).slice(0, 5).map(T) },
+    { key: 'prediction', h: 'التوقع التحليلي', type: 'analysis', body: T(o.prediction) }
+  ];
+  const img = await rpImage(data.home.en);
+  const now = new Date().toISOString(), day = data.kickoff.slice(0, 10);
+  let slug = slugify(data.home.en) + '-vs-' + slugify(data.away.en) + '-' + day;
+  const prev = exist ? JSON.parse((await KV.get('rp:' + exist)) || 'null') : null;
+  if (prev) slug = prev.slug;
+  const r = {
+    slug, kind: 'match', phase: 'preview', title: T(o.title).slice(0, 160), seoTitle: T(o.seo_title).slice(0, 90), metaDesc: T(o.meta_description).slice(0, 200), summary: T(o.summary).slice(0, 400),
+    sections, data, image: img.image, imageCredit: img.credit, sources: [{ title: 'بيانات المباراة والإحصائيات: tifo.elyoxe.com', url: 'https://tifo.elyoxe.com' }].concat(sources),
+    teams: [data.home.id, data.away.id], players: [].concat(data.home.keyPlayers, data.away.keyPlayers).map(p => p.id), importance: importance || 0,
+    status: cfg.autoPublish || manual ? 'published' : 'review', at: prev ? prev.at : now, updated: now, checkedAt: now, model: g.model,
+    history: ((prev && prev.history) || []).concat([{ at: now, what: prev ? 'إعادة توليد التقرير' : 'نشر تقرير ما قبل المباراة' }])
+  };
+  return rpSave(KV, r);
+}
+
+/* ---------- التقرير النهائي بعد صافرة النهاية ---------- */
+async function rpMatchFinal(env, KV, slug) {
+  const r = JSON.parse((await KV.get('rp:' + slug)) || 'null'); if (!r || r.kind !== 'match') return { skipped: 'غير موجود' };
+  const m = await tifo('match/' + r.data.matchId + '.json');
+  if (m.status !== 'finished' && m.status !== 'awarded') return { skipped: 'لم تنته' };
+  const PN = (await playerNamesAr(env)).map || {}, pn = p => (p && (PN[p.id] || p.name)) || '';
+  const facts = factsFromMatch(m, PN);
+  const prompt = `انتهت المباراة. اكتب التقرير النهائي لـ AZ SPORT اعتماداً على هذه البيانات المؤكدة فقط:
+${facts}
+
+وللسياق، هذه كانت معاينة ما قبل المباراة (لا تكررها):
+${(r.sections.find(s => s.key === 'prediction') || {}).body || ''}
+
+أعد JSON: {"title":"عنوان نهائي جذاب يذكر النتيجة","seo_title":"أقل من 65 حرفاً","meta_description":"140-160 حرفاً","summary":"سطران",
+"recap":"ملخص الأحداث بترتيبها الزمني","performance":"تحليل أداء الفريقين بالأرقام المتاحة","stars":"أبرز اللاعبين في المباراة","turning":"أهم ما حدث ونقاط التحول","prediction_check":"جملة تقارن التوقع السابق بما حدث"}`;
+  const g = await gemini(env, KV, prompt, { sys: RP_SYS, json: true });
+  const o = gjson(g.text); if (!o || !o.title) throw new Error('تعذر قراءة التقرير النهائي');
+  const T = v => String(v || '').trim().slice(0, 3000), now = new Date().toISOString();
+  const ev = (m.events || []).map(e => ({ min: e.minute + (e.added ? '+' + e.added : ''), type: e.type, team: e.team, player: pn(e.player), pid: e.player && e.player.id, assist: e.assist ? pn(e.assist) : '' }));
+  const stats = []; const K = { BallPossesion: 'الاستحواذ %', expected_goals: 'الأهداف المتوقعة', total_shots: 'التسديدات', ShotsOnTarget: 'على المرمى', big_chance: 'فرص محققة', corners: 'الركنيات', fouls: 'الأخطاء' };
+  for (const gr of m.stats || []) for (const it of gr.items || []) if (K[it.key] && !stats.some(s => s.k === K[it.key])) stats.push({ k: K[it.key], h: it.home, a: it.away });
+  r.final = { score: m.score, ht: m.halftime_score, events: ev, stats, at: now,
+    sections: [{ key: 'recap', h: 'ملخص الأحداث', type: 'data', body: T(o.recap) }, { key: 'performance', h: 'تحليل الأداء', type: 'analysis', body: T(o.performance) },
+      { key: 'stars', h: 'أبرز اللاعبين', type: 'analysis', body: T(o.stars) }, { key: 'turning', h: 'أهم ما حدث في المواجهة', type: 'analysis', body: T(o.turning) }, { key: 'pcheck', h: 'التوقع والواقع', type: 'analysis', body: T(o.prediction_check) }] };
+  r.preTitle = r.preTitle || r.title; r.title = T(o.title).slice(0, 160); r.seoTitle = T(o.seo_title).slice(0, 90); r.metaDesc = T(o.meta_description).slice(0, 200); r.summary = T(o.summary).slice(0, 400);
+  r.phase = 'final'; r.updated = now; r.checkedAt = now; r.data.status = m.status;
+  r.players = [...new Set((r.players || []).concat(ev.map(e => e.pid).filter(Boolean)))].slice(0, 40);
+  r.history = (r.history || []).concat([{ at: now, what: 'تحويل التقرير إلى تقرير نهائي بعد صافرة النهاية' }]);
+  return rpSave(KV, r);
+}
+
+/* ---------- تقرير اللاعب ---------- */
+async function rpPlayerCandidates(env, cfg) {
+  const now = Date.now(), out = [], ARAB = ARAB_SET;
+  for (const c of cfg.comps.slice(0, 9)) {
+    const fx = await cached('ex-fixtures', String(c), 21600, () => tifo(`comp/${c}/fixtures.json`), NOCTX).catch(() => null);
+    for (const x of ((fx && fx.matches) || []).filter(x => x.status === 'finished' && now - Date.parse(x.kickoff_utc) < 40 * 3600e3 && now - Date.parse(x.kickoff_utc) > 2.5 * 3600e3)) {
+      const m = await cached('rpm', String(x.id), 86400, () => tifo('match/' + x.id + '.json'), NOCTX).catch(() => null); if (!m) continue;
+      const g = {}, a = {};
+      for (const e of m.events || []) { if (/goal/.test(e.type) && e.type !== 'own_goal' && e.player) g[e.player.id] = (g[e.player.id] || 0) + 1; if (e.assist) a[e.assist.id] = (a[e.assist.id] || 0) + 1; }
+      for (const k of ['home', 'away']) for (const p of ((m.lineups && m.lineups[k] && [].concat(m.lineups[k].starters || [], m.lineups[k].subs || [])) || [])) {
+        const rt = +p.rating || 0, gg = g[p.id] || 0, aa = a[p.id] || 0, arab = ARAB.has(nkey(p.name));
+        const score = rt * 2 + gg * 4 + aa * 2.5 + (arab ? 4 : 0) + (RP_W[c] || 4) / 2;
+        if (rt >= 8 || gg >= 2 || (arab && (gg || aa || rt >= 7.4))) out.push({ id: p.id, name: p.name, team: m[k].id, teamName: m[k].name_ar || m[k].name, matchId: m.id, comp: c, rating: rt, goals: gg, assists: aa, arab, score });
+      }
+    }
+  }
+  return out.sort((a, b) => b.score - a.score);
+}
+async function rpPlayerReport(env, KV, cand, manual) {
+  const cfg = await rpCfg(KV), PN = (await playerNamesAr(env)).map || {};
+  const p = await fetchPlayer(String(cand.id));
+  if (!p || !p.name) throw new Error('بيانات اللاعب غير متاحة');
+  const nm = await cached('nm', 'all', 86400, fetchNames, NOCTX).catch(() => ({ teams: {} })), tn = id => ((nm.teams || {})[id] || [])[1] || '';
+  const name = PN[p.id] || p.name, team = tn(p.team) || cand.teamName || '';
+  const wd = await cached('wdp2', encodeURIComponent(p.name.toLowerCase() + '|' + (p.dob || '')), 2592000, () => wdPlayerByName(p.name, p.dob || ''), NOCTX).catch(() => null);
+  let match = null;
+  if (cand.matchId) {
+    const m = await cached('rpm', String(cand.matchId), 86400, () => tifo('match/' + cand.matchId + '.json'), NOCTX).catch(() => null);
+    if (m) match = { id: m.id, home: m.home.name_ar || m.home.name, away: m.away.name_ar || m.away.name, score: m.score ? m.score.home + '-' + m.score.away : '', comp: m.comp_name_ar || '', rating: cand.rating || null, goals: cand.goals || 0, assists: cand.assists || 0, date: m.kickoff_utc };
+  }
+  const age = p.dob ? Math.floor((Date.now() - Date.parse(p.dob)) / 31557600000) : null;
+  const L = [`اللاعب: ${name}${team ? ' — لاعب ' + team : ''}${age ? '، ' + age + ' عاماً' : ''}${wd && wd.nationality ? '، الجنسية: ' + wd.nationality : ''}${p.position ? '، المركز: ' + p.position : ''}`,
+    `أرقام الموسم: ${p.goals || 0} أهداف، ${p.assists || 0} تمريرات حاسمة، ${p.minutes || 0} دقيقة${p.rating ? '، متوسط التقييم ' + p.rating : ''}${p.shots ? '، ' + p.shots + ' تسديدة' : ''}${p.chances ? '، ' + p.chances + ' فرصة مصنوعة' : ''}`];
+  if (match) L.push(`آخر مباراة: ${match.home} ${match.score} ${match.away} (${match.comp}) — سجل ${match.goals} وصنع ${match.assists}${match.rating ? ' وتقييمه ' + match.rating : ''}`);
+  const ctxF = await contextFacts(env, [{ kind: 'team', id: p.team }], PN).catch(() => []);
+  let research = '', sources = [];
+  if (cfg.grounding) {
+    try { const g = await gemini(env, KV, `ابحث في أخبار آخر 7 أيام الموثوقة عن لاعب كرة القدم ${p.name} (${team}). اكتب بالعربية نقاطاً قصيرة فقط عن: إصابة مؤكدة، عودة من إصابة، انتقال موثوق، تصريح مهم — مع اسم المصدر لكل نقطة. إن لم تجد شيئاً مؤكداً اكتب: لا جديد مؤكد.`, { search: true, temp: 0.2 }); research = g.text.slice(0, 2000); sources = g.sources.slice(0, 6); } catch (e) { await rpLog(KV, 'warn', 'بحث اللاعب: ' + e.message); }
+  }
+  const prompt = `اكتب تقرير لاعب لـ AZ SPORT بزاوية واضحة (أداء لافت، تطور المستوى، تأثير تكتيكي...).
+بيانات مؤكدة:
+${L.join('\n')}
+${ctxF.join('\n')}
+
+بحث الأخبار (يُنسب لمصدره):
+${research || 'لا يوجد'}
+
+أعد JSON: {"title":"عنوان جذاب دقيق","seo_title":"أقل من 65 حرفاً","meta_description":"140-160 حرفاً","summary":"سطران","angle":"زاوية التقرير بكلمتين",
+"intro":"مقدمة 3 جمل","performance":"أداؤه في آخر مباراة أو الأخيرة بالأرقام المعطاة","season":"قراءة أرقام موسمه","tactical":"تأثيره التكتيكي ودوره في الفريق (تحليل)","news":"المستجدات المؤكدة منسوبة لمصادرها أو فارغ","outlook":"خلاصة وما ينتظره"}`;
+  const g = await gemini(env, KV, prompt, { sys: RP_SYS, json: true });
+  const o = gjson(g.text); if (!o || !o.title) throw new Error('تعذر قراءة تقرير اللاعب');
+  const T = v => String(v || '').trim().slice(0, 3000), now = new Date().toISOString();
+  const sections = [{ key: 'intro', h: 'مقدمة', type: 'analysis', body: T(o.intro) }, { key: 'pstats', h: 'أرقام الموسم', type: 'data', body: T(o.season) },
+    { key: 'perf', h: 'الأداء الأخير', type: 'data', body: T(o.performance) }, { key: 'tactical', h: 'التأثير التكتيكي', type: 'analysis', body: T(o.tactical) }];
+  if (T(o.news) && !/لا جديد/.test(o.news)) sections.push({ key: 'news', h: 'المستجدات', type: 'sourced', body: T(o.news) });
+  sections.push({ key: 'outlook', h: 'الخلاصة', type: 'analysis', body: T(o.outlook) });
+  const r = { slug: slugify(p.name) + '-' + slugify(o.angle ? 'report' : 'report') + '-' + uaeDay(), kind: 'player', phase: 'player', title: T(o.title).slice(0, 160), seoTitle: T(o.seo_title).slice(0, 90), metaDesc: T(o.meta_description).slice(0, 200), summary: T(o.summary).slice(0, 400),
+    sections, data: { player: { id: p.id, name, en: p.name, team: p.team, teamName: team, position: p.position, age, nationality: wd && wd.nationality || '', goals: p.goals || 0, assists: p.assists || 0, minutes: p.minutes || 0, rating: p.rating || null }, match, comp: cand.comp || null },
+    image: wd && wd.image || null, imageCredit: wd && wd.image ? 'Wikimedia Commons' : '', sources: [{ title: 'إحصائيات اللاعب: tifo.elyoxe.com', url: 'https://tifo.elyoxe.com' }, { title: 'المعلومات الشخصية: Wikidata', url: 'https://www.wikidata.org' }].concat(sources),
+    teams: [p.team].filter(Boolean), players: [p.id], importance: cand.score || 0, status: cfg.autoPublish || manual ? 'published' : 'review', at: now, updated: now, checkedAt: now, model: g.model, history: [{ at: now, what: 'نشر تقرير اللاعب' }] };
+  if (await KV.get('rp:' + r.slug)) r.slug += '-' + Date.now().toString(36).slice(-4);
+  await KV.put('rp:p:' + p.id, r.slug, { expirationTtl: 6 * 86400 });
+  return rpSave(KV, r);
+}
+
+/* ---------- اختيار مباريات اليوم ---------- */
+async function rpCandidates(env, cfg) {
+  const now = Date.now(), out = [], isDerby = (a, b) => DERBIES.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  for (const c of cfg.comps) {
+    const [fx, st] = await Promise.all([cached('ex-fixtures', String(c), 21600, () => tifo(`comp/${c}/fixtures.json`), NOCTX).catch(() => null), cached('ts', String(c), 1800, () => fetchTifoStandings(c), NOCTX).catch(() => null)]);
+    if (!fx || !fx.matches) continue;
+    const rank = {}; ((st && st.groups) || []).forEach(g => (g.rows || []).forEach(r => { rank[r.team.id] = r.rank; }));
+    for (const m of fx.matches) {
+      const t = Date.parse(m.kickoff_utc); if (!(t > now + 15 * 60e3 && t < now + 30 * 3600e3) || m.status !== 'scheduled') continue;
+      const rh = rank[m.home.id] || 14, ra = rank[m.away.id] || 14, derby = isDerby(m.home.id, m.away.id);
+      out.push({ id: m.id, comp: c, kickoff: m.kickoff_utc, home: m.home.name_ar || m.home.name, away: m.away.name_ar || m.away.name, score: (RP_W[c] || 4) + (derby ? 14 : 0) + Math.max(0, 12 - rh) + Math.max(0, 12 - ra) });
+    }
+  }
+  for (const id of cfg.picks || []) { const i = out.findIndex(x => String(x.id) === String(id)); if (i >= 0) out[i].score += 1000; }
+  return out.sort((a, b) => b.score - a.score);
+}
+
+// الدورة المجدولة (كل ساعة): تقرير معاينة واحد على الأكثر + تقرير نهائي + تقرير لاعب عند الحاجة
+async function reportsCron(env, ctx, force) {
+  const KV = env.ARTICLES; if (!KV) return { error: 'لا يوجد مخزن' };
+  if (!gemKey(env)) return { skipped: 'مفتاح Gemini غير مضاف' };
+  if (await KV.get('rp:lock')) return { skipped: 'دورة أخرى قيد التشغيل' };
+  await KV.put('rp:lock', '1', { expirationTtl: 600 });
+  const cfg = await rpCfg(KV), done = [];
+  try {
+    if (!cfg.auto && !force) return { skipped: 'التوليد المجدول متوقف' };
+    const idx = await rpIndex(KV), day = uaeDay();
+    // 1) التقارير النهائية للمباريات المنتهية
+    for (const x of idx.filter(x => x.kind === 'match' && x.phase === 'preview' && x.kickoff && Date.now() - Date.parse(x.kickoff) > 2.2 * 3600e3 && Date.now() - Date.parse(x.kickoff) < 4 * 86400e3).slice(0, 2)) {
+      try { const r = await rpMatchFinal(env, KV, x.slug); done.push({ final: x.slug, r: r.skipped || 'ok' }); } catch (e) { await rpLog(KV, 'error', 'نهائي ' + x.slug + ': ' + e.message); }
+    }
+    // 2) معاينات أهم مباريات اليوم (حتى الحد اليومي)
+    const madeToday = idx.filter(x => x.kind === 'match' && x.kickoff && uaeDay(Date.parse(x.kickoff)) === day).length;
+    const cands = await rpCandidates(env, cfg);
+    let budget = force ? 2 : 1;
+    for (const c of cands) {
+      if (budget <= 0) break;
+      if (uaeDay(Date.parse(c.kickoff)) === day && madeToday + (2 - budget) >= cfg.matchPerDay && c.score < 1000) continue;
+      if (c.score < 16 && c.score < 1000) continue;
+      if (await KV.get('rp:m:' + c.id)) continue;
+      try { const r = await rpMatchPreview(env, KV, c.id, c.score); done.push({ preview: r.slug, status: r.status }); budget--; } catch (e) { await rpLog(KV, 'error', 'معاينة ' + c.home + ' × ' + c.away + ': ' + e.message); budget--; }
+    }
+    // 3) تقارير اللاعبين
+    const pToday = idx.filter(x => x.kind === 'player' && uaeDay(Date.parse(x.at)) === day).length;
+    if (pToday < cfg.playerPerDay) {
+      const cs = await rpPlayerCandidates(env, cfg);
+      for (const c of cs) { if (await KV.get('rp:p:' + c.id)) continue; try { const r = await rpPlayerReport(env, KV, c); done.push({ player: r.slug }); } catch (e) { await rpLog(KV, 'error', 'لاعب ' + c.name + ': ' + e.message); } break; }
+    }
+    if (done.length) await rpLog(KV, 'run', JSON.stringify(done).slice(0, 280));
+    return { ok: true, done };
+  } catch (e) { await rpLog(KV, 'error', 'الدورة: ' + e.message); return { error: e.message }; }
+  finally { await KV.delete('rp:lock'); }
+}
+
+/* ---------- واجهات عامة ---------- */
+async function reportsPublic(url, env) {
+  const KV = env.ARTICLES; if (!KV) return json({ reports: [] });
+  if (url.pathname === '/report') {
+    const s = (url.searchParams.get('slug') || '').slice(0, 120);
+    const r = JSON.parse((await KV.get('rp:' + s)) || 'null');
+    if (!r || r.status !== 'published') return json({ error: 'غير موجود' }, 404);
+    delete r.model; delete r.manual;
+    const idx = (await rpIndex(KV)).filter(x => x.status === 'published' && x.slug !== r.slug);
+    r.related = idx.filter(x => x.teams.some(t => r.teams.includes(t)) || (x.comp && x.comp === (r.data && r.data.comp))).slice(0, 4).map(x => ({ slug: x.slug, title: x.title, image: x.image, kind: x.kind, at: x.at }));
+    return json(r, 200, 60);
+  }
+  const P = k => url.searchParams.get(k) || '';
+  let L = (await rpIndex(KV)).filter(x => x.status === 'published');
+  if (P('kind')) L = L.filter(x => x.kind === P('kind'));
+  if (P('comp')) L = L.filter(x => String(x.comp) === P('comp'));
+  if (P('team')) L = L.filter(x => (x.teams || []).map(String).includes(P('team')));
+  if (P('player')) L = L.filter(x => (x.players || []).map(String).includes(P('player')) || String(x.playerId) === P('player'));
+  if (P('match')) L = L.filter(x => String(x.matchId) === P('match'));
+  if (P('date')) L = L.filter(x => uaeDay(Date.parse(x.kickoff || x.at)) === P('date'));
+  if (P('q')) { const q = arN(P('q')); L = L.filter(x => arN(x.title + ' ' + x.summary + ' ' + x.compName).includes(q)); }
+  if (P('sort') === 'importance') L = L.slice().sort((a, b) => (b.importance || 0) - (a.importance || 0));
+  const lim = Math.min(200, +P('limit') || 60);
+  return json({ reports: L.slice(0, lim).map(x => { const y = { ...x }; delete y.verifyOk; delete y.status; return y; }), total: L.length }, 200, 60);
+}
+
+/* ---------- لوحة إدارة التقارير ---------- */
+async function reportsAdmin(request, url, env, ctx) {
+  const KV = env.ARTICLES, b = request.method === 'POST' ? await request.json().catch(() => ({})) : {}, p = url.pathname.replace('/admin/rp/', '');
+  const S = v => String(v == null ? '' : v).replace(/<[^>]*>/g, '').trim();
+  if (p === 'list') {
+    const idx = await rpIndex(KV), day = uaeDay(), cfg = await rpCfg(KV);
+    const count = f => idx.filter(f).length;
+    let provider = 'متصل';
+    try { await cached('rp-ping', day, 600, () => tifo('index.json').then(() => ({ ok: 1 })), ctx); } catch (e) { provider = 'غير متاح'; }
+    const log = JSON.parse((await KV.get('rp:log')) || '[]');
+    return json({ stats: { today: count(x => uaeDay(Date.parse(x.at)) === day), total: idx.length, match: count(x => x.kind === 'match'), player: count(x => x.kind === 'player'),
+      drafts: count(x => x.status === 'draft'), published: count(x => x.status === 'published'), review: count(x => x.status === 'review' || !x.verifyOk), errors: log.filter(l => l.kind === 'error' && uaeDay(Date.parse(l.at)) === day).length,
+      gemini: gemKey(env) ? 'المفتاح مضاف' : 'المفتاح غير مضاف', usage: +((await KV.get('rp:use:' + day)) || 0), provider }, cfg, log: log.slice(0, 20), list: idx.slice(0, 150),
+      candidates: (await rpCandidates(env, cfg).catch(() => [])).slice(0, 25), players: await rpPlayerPool(env).catch(() => []) });
+  }
+  if (p === 'get') { const r = JSON.parse((await KV.get('rp:' + S(b.slug))) || 'null'); return r ? json(r) : json({ error: 'غير موجود' }, 404); }
+  if (p === 'status') {
+    const r = JSON.parse((await KV.get('rp:' + S(b.slug))) || 'null'); if (!r) return json({ error: 'غير موجود' }, 404);
+    if (!['published', 'draft', 'archived', 'review'].includes(b.status)) return json({ error: 'حالة غير صحيحة' }, 400);
+    r.status = b.status; r.manual = true; r.updated = new Date().toISOString(); r.history = (r.history || []).concat([{ at: r.updated, what: 'تغيير الحالة إلى ' + b.status }]);
+    return json(await rpSave(KV, r));
+  }
+  if (p === 'save') {
+    const r = JSON.parse((await KV.get('rp:' + S(b.slug))) || 'null'); if (!r) return json({ error: 'غير موجود' }, 404);
+    if (b.title) r.title = S(b.title).slice(0, 160); if (b.summary != null) r.summary = S(b.summary).slice(0, 400);
+    for (const s of [].concat(r.sections || [], (r.final && r.final.sections) || [])) if (b.sections && b.sections[s.key] != null) { if (s.list) s.list = S(b.sections[s.key]).split('\n').map(x => x.trim()).filter(Boolean).slice(0, 6); else s.body = S(b.sections[s.key]).slice(0, 4000); }
+    r.manual = true; r.updated = new Date().toISOString(); r.history = (r.history || []).concat([{ at: r.updated, what: 'تعديل يدوي من المحرر' }]);
+    return json(await rpSave(KV, r));
+  }
+  if (p === 'cfg') {
+    const c = await rpCfg(KV), n = (v, a, z) => Math.max(a, Math.min(z, +v || 0));
+    if (b.matchPerDay != null) c.matchPerDay = n(b.matchPerDay, 0, 10); if (b.playerPerDay != null) c.playerPerDay = n(b.playerPerDay, 0, 3);
+    if (b.dailyCap != null) c.dailyCap = n(b.dailyCap, 5, 200);
+    for (const k of ['auto', 'autoPublish', 'grounding']) if (b[k] != null) c[k] = !!b[k];
+    if (Array.isArray(b.comps)) c.comps = b.comps.map(Number).filter(Boolean).slice(0, 30);
+    if (Array.isArray(b.picks)) c.picks = b.picks.map(String).filter(x => /^\d+$/.test(x)).slice(0, 15);
+    await KV.put('rp:cfg', JSON.stringify(c)); return json(c);
+  }
+  if (p === 'test') {
+    try { const g = await gemini(env, KV, 'أجب بكلمة واحدة: جاهز', { temp: 0 }); return json({ ok: true, model: g.model, reply: g.text.slice(0, 40) }); } catch (e) { return json({ ok: false, error: e.message }, 502); }
+  }
+  if (p === 'gen') {
+    try {
+      if (b.match && /^\d+$/.test(String(b.match))) return json(await rpMatchPreview(env, KV, String(b.match), 50, true));
+      if (b.player && /^\d+$/.test(String(b.player))) return json(await rpPlayerReport(env, KV, { id: +b.player, score: 30 }, true));
+      if (b.final) return json(await rpMatchFinal(env, KV, S(b.final)));
+      return json({ error: 'اختر مباراة أو لاعباً' }, 400);
+    } catch (e) { await rpLog(KV, 'error', 'توليد يدوي: ' + e.message); return json({ error: e.message }, 502); }
+  }
+  if (p === 'regen') {
+    const r = JSON.parse((await KV.get('rp:' + S(b.slug))) || 'null'); if (!r) return json({ error: 'غير موجود' }, 404);
+    try {
+      if (r.kind === 'match' && r.phase === 'final') return json(await rpMatchFinal(env, KV, r.slug));
+      if (r.kind === 'match') return json(await rpMatchPreview(env, KV, String(r.data.matchId), r.importance, true));
+      await KV.delete('rp:p:' + r.data.player.id); const n = await rpPlayerReport(env, KV, { id: r.data.player.id, matchId: r.data.match && r.data.match.id, score: r.importance }, true);
+      r.status = 'archived'; await rpSave(KV, r); return json(n);
+    } catch (e) { return json({ error: e.message }, 502); }
+  }
+  if (p === 'run') return json(await reportsCron(env, ctx, true));
+  return json({ error: 'غير معروف' }, 404);
+}
+
+async function rpPlayerPool(env) {
+  const PN = (await playerNamesAr(env)).map || {}, seen = {}, out = [];
+  for (const c of [47, 87, 55, 54, 53, 536, 42]) {
+    const pl = await cached('pl', String(c), 21600, () => fetchPlayers(String(c)), NOCTX).catch(() => null); if (!pl) continue;
+    for (const r of [].concat(pl.lists.goals || [], pl.lists.assists || [], pl.rated || [])) if (r.id && !seen[r.id]) { seen[r.id] = 1; out.push({ id: r.id, name: PN[r.id] || r.name, en: r.name, team: (r.team && (r.team.name_ar || r.team.name)) || '' }); }
+  }
+  return out;
+}
+/* ---------- صفحة التقرير من الخادم (SEO) ---------- */
+async function reportSSR(request, env, url) {
+  const slug = decodeURIComponent(url.pathname.replace(/^\/reports\/?/, '')).replace(/\/$/, '').slice(0, 120);
+  const page = await env.ASSETS.fetch(new Request(url.origin + (slug ? '/report' : '/reports'), request));
+  if (!slug || page.status !== 200) return page;
+  const r = env.ARTICLES ? JSON.parse((await env.ARTICLES.get('rp:' + slug)) || 'null') : null;
+  if (!r || r.status !== 'published') return new Response(await page.text(), { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
+  const canon = 'https://azsport.net/reports/' + r.slug, img = r.image || 'https://azsport.net/assets/img/og.jpg', title = (r.seoTitle || r.title) + ' — تقارير AZ SPORT', desc = r.metaDesc || r.summary || r.title;
+  const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: r.title, description: desc, image: [img], datePublished: r.at, dateModified: r.updated, mainEntityOfPage: canon, inLanguage: 'ar',
+    author: { '@type': 'Organization', name: 'صحفيو AZ SPORT', url: 'https://azsport.net' }, publisher: { '@type': 'Organization', name: 'AZ SPORT', logo: { '@type': 'ImageObject', url: 'https://azsport.net/assets/img/logo-wide.png' } } };
+  if (r.kind === 'match') ld.about = { '@type': 'SportsEvent', name: r.data.home.name + ' × ' + r.data.away.name, startDate: r.data.kickoff, location: r.data.venue ? { '@type': 'Place', name: r.data.venue } : undefined, homeTeam: { '@type': 'SportsTeam', name: r.data.home.name }, awayTeam: { '@type': 'SportsTeam', name: r.data.away.name } };
+  const secs = [].concat((r.final && r.final.sections) || [], r.sections || []);
+  const body = '<article class="rp-ssr"><h1>' + hx(r.title) + '</h1><p class="lede">' + hx(r.summary) + '</p>' + secs.map(s => '<h2>' + hx(s.h) + '</h2>' + (s.list ? '<ul>' + s.list.map(x => '<li>' + hx(x) + '</li>').join('') + '</ul>' : s.body ? s.body.split(/\n{2,}/).map(t => '<p>' + hx(t) + '</p>').join('') : '')).join('') + '</article>';
+  const tags = `<meta name="description" content="${hx(desc)}"><link rel="canonical" href="${hx(canon)}"><meta property="og:title" content="${hx(title)}"><meta property="og:description" content="${hx(desc)}"><meta property="og:image" content="${hx(img)}"><meta property="og:url" content="${hx(canon)}"><meta property="og:type" content="article"><meta property="article:published_time" content="${hx(r.at)}"><meta property="article:modified_time" content="${hx(r.updated)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${hx(title)}"><meta name="twitter:description" content="${hx(desc)}"><meta name="twitter:image" content="${hx(img)}"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  const out = new HTMLRewriter().on('title', { element(e) { e.setInnerContent(title); } }).on('head', { element(e) { e.append(tags, { html: true }); } })
+    .on('#rpMain', { element(e) { e.setInnerContent(body, { html: true }); } }).transform(page);
+  const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=60'); h.delete('ETag');
+  return new Response(out.body, { status: 200, headers: h });
 }

@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://images.fotmob.com">
 <link rel="dns-prefetch" href="https://upload.wikimedia.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202611281005">
+<link rel="stylesheet" href="assets/css/style.css?v=202611281042">
 </head>
 <body>
 <main class="wrap">
@@ -29,6 +29,31 @@
     </form>
   </section>
   <div id="editor" hidden style="display:flex;flex-direction:column;gap:16px">
+    <section class="box" id="rpAdmin" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="font-size:24px;flex:1">إدارة تقارير AZ SPORT</h1><a class="btn ghost" href="reports" target="_blank">فتح القسم</a></div>
+      <div class="rpa-stats" id="rpaStats"><p class="muted">جارٍ التحميل…</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn ghost" type="button" id="rpaTest">اختبار الاتصال بخدمة الكتابة</button><button class="btn ghost" type="button" id="rpaRun">شغّل دورة الإنتاج الآن</button><small id="rpaMsg" class="muted" aria-live="polite"></small></div>
+      <details class="rpa-d" open><summary>إنشاء تقرير</summary>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><select id="rpaMatch" class="inp" style="flex:1;min-width:240px"><option value="">— اختر مباراة من أهم مباريات الساعات القادمة —</option></select><button class="btn" type="button" id="rpaGenM">تقرير مباراة</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;position:relative"><input id="rpaPQ" class="inp" style="flex:1;min-width:200px" placeholder="ابحث باسم اللاعب (عربي أو إنجليزي) أو اكتب رقمه"><button class="btn" type="button" id="rpaGenP">تقرير لاعب</button><div id="rpaPRes" class="rpa-res"></div></div>
+      </details>
+      <details class="rpa-d"><summary>إعدادات الإنتاج</summary>
+        <form id="rpaCfg" class="rpa-cfg">
+          <label>تقارير المباريات يومياً<input class="inp" type="number" min="0" max="10" name="matchPerDay"></label>
+          <label>تقارير اللاعبين يومياً<input class="inp" type="number" min="0" max="3" name="playerPerDay"></label>
+          <label>الحد اليومي لطلبات الكتابة<input class="inp" type="number" min="5" max="200" name="dailyCap"></label>
+          <label>البطولات ذات الأولوية (أرقام تيفو بفواصل)<input class="inp" name="comps"></label>
+          <label>مباريات مثبّتة يدوياً (أرقام بفواصل)<input class="inp" name="picks"></label>
+          <label class="rpa-ck"><input type="checkbox" name="auto"> التوليد المجدول مفعّل</label>
+          <label class="rpa-ck"><input type="checkbox" name="autoPublish"> النشر التلقائي (بدون مراجعة)</label>
+          <label class="rpa-ck"><input type="checkbox" name="grounding"> البحث في الأخبار للغيابات والتشكيلات</label>
+          <button class="btn" type="submit">حفظ الإعدادات</button>
+        </form>
+      </details>
+      <div id="rpaEdit" hidden></div>
+      <div><h2 style="font-size:17px;margin-bottom:8px">التقارير</h2><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px" id="rpaTabs"></div><div id="rpaList" class="rpa-list"></div></div>
+      <details class="rpa-d"><summary>سجل الإنتاج والأخطاء</summary><div id="rpaLog" class="muted" style="font-size:13px;margin-top:8px"></div></details>
+    </section>
     <section class="box" style="padding:24px"><h1 style="font-size:28px">خبر جديد</h1>
       <p class="muted" style="margin:6px 0 0">اكتب الخبر بأسلوب AZ SPORT. الصور يجب أن تكون ملككم أو مرخّصة لكم، واذكر مصدرها.</p></section>
     <section class="box" style="display:flex;flex-direction:column;gap:12px">
@@ -57,8 +82,8 @@
     <section class="box"><h2 style="font-size:18px;margin-bottom:10px">الأخبار المنشورة</h2><div id="list"></div></section>
   </div>
 </main>
-<script src="assets/js/config.js?v=202611281005"></script><script src="assets/js/app.js?v=202611281005"></script><script src="assets/js/search.js?v=202611281005"></script><script src="assets/js/live.js?v=202611281005"></script><script src="assets/js/pages.js?v=202611281005"></script>
-<script src="assets/js/admin.js?v=202611281005"></script>
+<script src="assets/js/config.js?v=202611281042"></script><script src="assets/js/app.js?v=202611281042"></script><script src="assets/js/search.js?v=202611281042"></script><script src="assets/js/live.js?v=202611281042"></script><script src="assets/js/pages.js?v=202611281042"></script>
+<script src="assets/js/admin-reports.js?v=202611281042"></script><script src="assets/js/admin.js?v=202611281042"></script>
 <script>AZ.mount('news');</script>
 </body>
 </html>
