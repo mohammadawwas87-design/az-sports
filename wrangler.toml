@@ -18,3 +18,7 @@ crons = ["5 * * * *"]
 
 [observability]
 enabled = true
+
+# الموقع نفسه يُقدَّم من Cloudflare مع الخزنة (azsport.net)
+[assets]
+directory = "./"
