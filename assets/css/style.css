@@ -558,3 +558,7 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
   .logo-new{height:32px}.logo .slogan{font-size:9.5px}
 }
 @media (prefers-reduced-motion:reduce){.hdr::after{animation:none}.hdr .nav a,.hdr .ibtn,.hdr .search,.sports .pill{transition:none}}
+.logo{width:max-content;align-items:center}
+.logo .slogan{text-align:center}
+@media (max-width:1180px){.hdr .nav{-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}}
+@media (max-width:760px){.logo{align-items:flex-start}.logo .slogan{text-align:start}}
