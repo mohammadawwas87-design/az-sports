@@ -147,7 +147,7 @@ export default {
     }
     if (url.pathname === '/digest-facts') {
       const kind = url.searchParams.get('kind'), comp = +(url.searchParams.get('comp') || 47);
-      if (kind === 'round' && WEEKLY_COMPS.includes(comp)) return json((await roundFacts(comp)) || { error: 'لا نتائج كافية' });
+      if (kind === 'round' && WEEKLY_COMPS.includes(comp)) return json((await roundFacts(comp, Math.min(10, +(url.searchParams.get('back') || 0)))) || { error: 'لا نتائج كافية' });
       if (kind === 'arabs' && env.ARTICLES) return json((await arabsFacts(env.ARTICLES, (await playerNamesAr()).map || {}, false)) || { error: 'لا بيانات' });
       return json({ error: 'طلب غير صحيح' }, 400);
     }
@@ -766,8 +766,8 @@ async function autopilot(env, ctx, force, limit) {
 /* ---------- (19) ملخص الأسبوع لكل دوري كبير و(20) نشرة العرب في أوروبا — كل يوم إثنين ---------- */
 const WEEKLY_COMPS = [47, 87, 55, 54, 53];
 function uaeNow() { return new Date(Date.now() + 4 * 3600e3); }
-async function roundFacts(comp) {
-  const t = today(), days = [-4, -3, -2, -1, 0].map(n => shift(t, n));
+async function roundFacts(comp, back) {
+  const t = shift(today(), -(back || 0)), days = [-4, -3, -2, -1, 0].map(n => shift(t, n));
   const files = await Promise.all(days.map(d => tifo('all/' + d.replace(/-/g, '') + '.json').catch(() => ({ leagues: [] }))));
   let name = '', res = [];
   for (const f of files) for (const l of f.leagues || []) if (l.id === comp) {
