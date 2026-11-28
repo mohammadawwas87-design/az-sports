@@ -500,8 +500,8 @@ select.inp{appearance:auto}
 .sheet.acc .sheet-in{max-width:440px;width:100%}
 button.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:4px}
 /* (من محمد) هوية رياضية في الهيدر: خطوط ملعب خفيفة جداً + إضاءة ناعمة بطيئة — CSS فقط (transform/opacity) لا تؤثر على السرعة */
-.hdr{isolation:isolate;overflow:hidden}
+.hdr{isolation:isolate}
 .hdr::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(../img/pitch.svg) center/cover no-repeat;opacity:.07}
-.hdr::after{content:"";position:absolute;z-index:-1;pointer-events:none;top:-60%;left:-30%;width:70%;height:220%;background:radial-gradient(closest-side,rgba(224,176,79,.22),rgba(224,176,79,0));opacity:.55;will-change:transform;animation:azGlow 22s ease-in-out infinite alternate}
-@keyframes azGlow{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(80%,6%,0) scale(1.15)}100%{transform:translate3d(150%,-4%,0) scale(1)}}
+.hdr::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40% 140% at 50% 50%,rgba(224,176,79,.20),rgba(224,176,79,0) 70%) no-repeat;background-size:70% 100%;opacity:.6;animation:azGlow 24s ease-in-out infinite alternate}
+@keyframes azGlow{0%{background-position:-40% 0}100%{background-position:140% 0}}
 @media (prefers-reduced-motion:reduce){.hdr::after{animation:none}}
