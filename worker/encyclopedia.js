@@ -184,8 +184,11 @@ export async function importCompetition(env, c, jobId) {
   const byYear = {}; for (const s of seasons) { const k = s.y1 + '-' + s.y2; if (!byYear[k] || s.winners.length > byYear[k].winners.length) byYear[k] = s; }
   seasons.splice(0, seasons.length, ...Object.values(byYear));
   let tableUsed = 0;
+  const yr0 = new Date().getUTCFullYear();
   for (const s of seasons) {
-    const T = s.table; if (!T) continue;
+    // جداول المواسم الحديثة في Wikidata قد تكون لقطة منتصف الموسم؛ نعتمد الترتيب النهائي للمواسم المنتهية منذ سنتين فأكثر فقط
+    const T = s.table; if (!T || (s.y2 || s.y1) > yr0 - 2) continue;
+    if (!(T[1] && new Set(T[1]).size === 1)) continue;
     const one = k => (T[k] && new Set(T[k]).size === 1) ? T[k][0] : null;
     const champs = [...new Set(s.winners.filter(x => x.rk == null || x.rk === 1).map(x => x.w))];
     if (one(1) && champs.length === 1 && one(1) !== champs[0]) { s.tableMismatch = true; continue; } // تعارض بين مصدرين داخل Wikidata: لا نستكمل
