@@ -674,7 +674,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280253').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280254').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
@@ -1278,6 +1278,7 @@
       main.innerHTML = note('جارٍ تجهيز اللعبة…');
       Promise.all([U.loadNames(), loadPlayers()].concat(comps.map(function (c) { return get('/players?comp=' + c).catch(function () { return null; }); }))).then(function (r) {
         r.slice(2).forEach(function (pl, i) { if (!pl) return; (pl.lists.goals_assists || pl.lists.goals || []).slice(0, 15).forEach(function (x) { if (x.id && !pool.some(function (y) { return y.id === x.id; })) pool.push({ id: x.id, name: x.name, team: x.team, comp: comps[i], ga: x.value, matches: x.matches, minutes: x.minutes, g: (pl.lists.goals.find(function (y) { return y.id === x.id; }) || {}).value || 0, a: (pl.lists.assists.find(function (y) { return y.id === x.id; }) || {}).value || 0 }); }); });
+        pool = pool.filter(function (p) { return PNAMES && PNAMES[p.id]; });   // لاعبون بأسماء عربية فقط
         if (pool.length < 8) { main.innerHTML = note('تعذّر تجهيز اللعبة الآن.'); return; }
         round();
       });
@@ -1325,7 +1326,7 @@
         el.querySelectorAll('.cd').forEach(function (c) {
           var s = Math.max(0, Math.floor((new Date(c.dataset.t) - Date.now()) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), mi = Math.floor(s % 3600 / 60), se = s % 60;
           var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
-          c.textContent = s ? (d ? d + 'ي ' : '') + p2(h) + ':' + p2(mi) + ':' + p2(se) : 'الآن';
+          c.innerHTML = s ? (d ? '<small class="cdd">بعد ' + (d === 1 ? 'يوم' : d === 2 ? 'يومين' : d + ' أيام') + ' و</small>' : '') + '<span class="ltr">' + p2(h) + ':' + p2(mi) + ':' + p2(se) + '</span>' : 'الآن';
         });
       }
       tick(); setInterval(tick, 1000);

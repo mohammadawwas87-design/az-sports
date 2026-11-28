@@ -468,3 +468,5 @@ select.inp{appearance:auto}
 .bigm-row b{text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .bigm .cd{font-family:'Cairo';font-size:22px;font-weight:800;color:#E0B04F;white-space:nowrap}
 .bigm small.muted{color:rgba(255,255,255,.8)}
+.bigm .cd{display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.bigm .cdd{font-family:inherit;font-size:12px;font-weight:600;color:#fff;opacity:.85}
