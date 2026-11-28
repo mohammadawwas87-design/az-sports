@@ -1692,7 +1692,7 @@ async function accounts(request, url, env, ctx) {
     return json({ ok: true });
   }
   if (p === '/push/key') return json({ key: (await vapidKeys(KV)).pub }, 200, 3600);
-  if (p === '/push/recent') return json({ events: JSON.parse((await (await caches.default.match(new Request('https://az-sports-cache/push-recent')))?.text().catch(() => '[]')) || '[]') }, 200, 0);
+  if (p === '/push/recent') return json({ events: JSON.parse((await KV.get('precent')) || '[]') }, 200, 0);
   if (p === '/push/sub' && request.method === 'POST') {
     const sub = body.subscription, teams = (Array.isArray(body.teams) ? body.teams : []).map(Number).filter(Boolean).slice(0, 20);
     if (!sub || !/^https:\/\//.test(sub.endpoint || '')) return json({ error: 'اشتراك غير صالح' }, 400);
@@ -1702,30 +1702,32 @@ async function accounts(request, url, env, ctx) {
     for (const t of add) { const L = JSON.parse((await KV.get('ps:t:' + t)) || '[]').filter(x => x.endpoint !== sub.endpoint); L.push(lite); await KV.put('ps:t:' + t, JSON.stringify(L.slice(-2000))); }
     for (const t of rem) { const L = JSON.parse((await KV.get('ps:t:' + t)) || '[]').filter(x => x.endpoint !== sub.endpoint); await KV.put('ps:t:' + t, JSON.stringify(L)); }
     if (add.length || rem.length) await KV.put('psub:' + sid, JSON.stringify(teams));
+    if (add.length) { const all = new Set(JSON.parse((await KV.get('ps:all')) || '[]')); const n = all.size; add.forEach(t => all.add(t)); if (all.size !== n) await KV.put('ps:all', JSON.stringify([...all])); }
     return json({ ok: true, teams: teams.length });
   }
   return json({ error: 'غير موجود' }, 404);
 }
 // كل دقيقة: نقارن نتائج المباريات الحية بآخر لقطة (في ذاكرة Cloudflare المؤقتة، بلا كتابات KV) ونرسل إشعاراً لمتابعي الفريقين عند كل هدف
 async function goalWatch(env, ctx) {
-  if (!env.ARTICLES) return;
+  const KV = env.ARTICLES; if (!KV) return;
+  const followed = new Set(JSON.parse((await KV.get('ps:all')) || '[]')); if (!followed.size) return;   // لا مشتركين = لا عمل
   const lv = await tifo('all/live.json').catch(() => null); if (!lv || !lv.matches) return;
-  const cache = caches.default, snapKey = new Request('https://az-sports-cache/goal-snap'), recKey = new Request('https://az-sports-cache/push-recent');
-  const prev = JSON.parse((await (await cache.match(snapKey))?.text().catch(() => '{}')) || '{}'), snap = {}, events = [];
-  for (const m of lv.matches) {
-    if (!m.home || m.home[2] == null) continue;
+  const mine = lv.matches.filter(m => m.home && m.home[2] != null && (followed.has(+m.home[0]) || followed.has(+m.away[0])));
+  const prev = JSON.parse((await KV.get('gsnap')) || '{}'), snap = {}, events = [];
+  for (const m of mine) {
     const sc = m.home[2] + '-' + (m.away[2] ?? 0); snap[m.id] = sc;
-    if (prev[m.id] != null && prev[m.id] !== sc && (+m.home[2] + +(m.away[2] || 0)) > prev[m.id].split('-').reduce((a, b) => a + +b, 0))
-      events.push({ id: m.id, teams: [m.home[0], m.away[0]], text: `هدف! ${m.home[1]} ${m.home[2]} - ${m.away[2] ?? 0} ${m.away[1]}`, url: '/match?id=tf' + m.id, at: Date.now() });
+    const tot = s => String(s).split('-').reduce((a, b) => a + +b, 0);
+    if (prev[m.id] != null && prev[m.id] !== sc && tot(sc) > tot(prev[m.id]))
+      events.push({ id: m.id, teams: [+m.home[0], +m.away[0]], text: `هدف! ${m.home[1]} ${m.home[2]} - ${m.away[2] ?? 0} ${m.away[1]}`, url: '/match?id=tf' + m.id, at: Date.now() });
   }
-  ctx.waitUntil(cache.put(snapKey, new Response(JSON.stringify(snap), { headers: { 'Cache-Control': 'public, max-age=3600' } })));
+  if (JSON.stringify(snap) !== JSON.stringify(prev)) await KV.put('gsnap', JSON.stringify(snap), { expirationTtl: 86400 });   // كتابة فقط عند التغيير
   if (!events.length) return;
-  const rec = JSON.parse((await (await cache.match(recKey))?.text().catch(() => '[]')) || '[]');
-  await cache.put(recKey, new Response(JSON.stringify(events.concat(rec).slice(0, 30)), { headers: { 'Cache-Control': 'public, max-age=86400' } }));
-  const v = await vapidKeys(env.ARTICLES), sent = new Set();
+  const rec = JSON.parse((await KV.get('precent')) || '[]');
+  await KV.put('precent', JSON.stringify(events.concat(rec).slice(0, 30)), { expirationTtl: 172800 });
+  const v = await vapidKeys(KV), sent = new Set();
   for (const ev of events) for (const t of ev.teams) {
-    const L = JSON.parse((await env.ARTICLES.get('ps:t:' + t)) || '[]');
-    for (const s of L) { if (sent.has(s.endpoint)) continue; sent.add(s.endpoint); await sendPush(s, v).catch(() => 0); }
+    const L = JSON.parse((await KV.get('ps:t:' + t)) || '[]');
+    for (const sub of L) { if (sent.has(sub.endpoint)) continue; sent.add(sub.endpoint); await sendPush(sub, v).catch(() => 0); }
   }
 }
 
