@@ -508,10 +508,11 @@
   // صورة الخبر الخاصة بـ AZ SPORT: بطاقة عنابية فيها شعارا الفريقين والنتيجة
   function newsCardArt(c, big) {
     if (!c) return '';
-    if (c.kind === 'digest') return '<div class="az-art digest' + (big ? ' big' : '') + '"><span class="az-comp">' + esc(c.comp || '') + '</span><b class="az-dig">' + esc(c.label || 'ملخص الأسبوع') + '</b><img class="az-mark" src="assets/img/logo-128.jpg" alt=""></div>';
+    if (c.kind === 'digest') return '<div class="az-art digest scene' + (big ? ' big' : '') + '" data-scene="' + (c.lead || '') + '"><span class="az-comp">' + esc(c.comp || '') + '</span><b class="az-dig">' + esc(c.label || 'ملخص الأسبوع') + '</b><img class="az-mark" src="assets/img/logo-128.jpg" alt=""></div>';
+    var lg = function (t) { return t.logo || (t.id ? 'https://images.fotmob.com/image_resources/logo/teamlogo/' + t.id + '.png' : ''); };
     var mid = c.score ? '<b class="ltr sc">' + c.score.home + ' - ' + c.score.away + '</b>' : '<b class="sc">' + new Date(c.kickoff).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }) + '</b>';
-    return '<div class="az-art' + (big ? ' big' : '') + '"><span class="az-comp">' + esc(c.comp || '') + (c.kind === 'preview' ? ' · معاينة' : '') + '</span>' +
-      '<div class="az-row"><span class="az-t">' + img(c.home.logo, big ? 84 : 54) + '<b>' + esc(c.home.name) + '</b></span>' + mid + '<span class="az-t">' + img(c.away.logo, big ? 84 : 54) + '<b>' + esc(c.away.name) + '</b></span></div>' +
+    return '<div class="az-art scene' + (big ? ' big' : '') + '" data-scene="' + (c.home && c.home.id || '') + '"><span class="az-comp">' + esc(c.comp || '') + (c.kind === 'preview' ? ' · معاينة' : c.kind === 'report' ? ' · تقرير' : '') + '</span>' +
+      '<div class="az-row"><span class="az-t">' + img(lg(c.home), big ? 84 : 54) + '<b>' + esc(c.home.name) + '</b></span>' + mid + '<span class="az-t">' + img(lg(c.away), big ? 84 : 54) + '<b>' + esc(c.away.name) + '</b></span></div>' +
       '<img class="az-mark" src="assets/img/logo-128.jpg" alt=""></div>';
   }
   function azStories() {
@@ -650,7 +651,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280149').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280226').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
@@ -1030,6 +1031,27 @@
     });
   }
   if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (x) { if (x.nodeType === 1 && (x.hasAttribute('data-lbl') || x.querySelector('[data-lbl]'))) fillLabels(x.parentNode || x); }); }); }).observe(document.documentElement, { childList: true, subtree: true });
+
+  // خلفية بطاقة الخبر: صورة ملعب صاحب الأرض من ويكيميديا كومنز (رخص حرة) — صورة مختلفة لكل مباراة
+  var SCN = {};
+  function fillScenes(root) {
+    if (!U.API) return;
+    (root || document).querySelectorAll('[data-scene]').forEach(function (el) {
+      var id = el.getAttribute('data-scene'); el.removeAttribute('data-scene'); if (!id) return;
+      (SCN[id] = SCN[id] || get('/scene?id=' + id).catch(function () { return {}; })).then(function (d) {
+        if (!d || !d.image) return;
+        var src = el.classList.contains('big') ? d.image : d.image.replace('width=900', 'width=600');
+        var im = new Image(); im.referrerPolicy = 'no-referrer';
+        im.onload = function () {
+          el.style.backgroundImage = 'linear-gradient(180deg,rgba(42,8,18,.55),rgba(42,8,18,.88)),url("' + src + '")';
+          el.classList.add('has-scene');
+          if (d.stadium && !el.querySelector('.az-cap')) el.insertAdjacentHTML('beforeend', '<small class="az-cap">' + esc(d.stadium) + ' · ويكيميديا كومنز</small>');
+        };
+        im.src = src;
+      });
+    });
+  }
+  if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (x) { if (x.nodeType === 1 && (x.hasAttribute('data-scene') || x.querySelector('[data-scene]'))) fillScenes(x.parentNode || x); }); }); }).observe(document.documentElement, { childList: true, subtree: true });
 
   // صور اللاعبين في القوائم (ويكيميديا كومنز) — تُجلب بعد ظهور القائمة
   var PPC = {};

@@ -180,6 +180,17 @@ export default {
       const d = await cached('qz', day, 86400, () => dailyQuiz(day, env), ctx);
       return d.error ? json(d, 502) : json(d, 200, 1800);
     }
+    // صورة ملعب النادي (ويكيميديا كومنز) لخلفية بطاقات الأخبار
+    if (url.pathname === '/scene') {
+      const id = url.searchParams.get('id') || '';
+      if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
+      const d = await cached('scn', id, 2592000, async () => {
+        const nm = await cached('nm', 'all', 86400, fetchNames, ctx), t = (nm.teams || {})[id];
+        if (!t) return { image: null };
+        return clubScene(t[0]);
+      }, ctx);
+      return json(d, 200, 86400);
+    }
     if (url.pathname === '/onthisday') {
       // لاعبون وُلدوا في مثل هذا اليوم (ويكي داتا) — بتوقيت الإمارات
       const md = url.searchParams.get('md') || new Date(Date.now() + 4 * 3600e3).toISOString().slice(5, 10);
@@ -543,6 +554,14 @@ async function dailyQuiz(day, env) {
   }
   const opts = shuffle(rows.slice(0, 4).map(tn), n);
   return { day, q: `من يتصدر ترتيب ${lname} الآن؟`, options: opts, answer: opts.indexOf(tn(rows[0])), explain: `${tn(rows[0])} في الصدارة برصيد ${nPts(rows[0].pts)}.`, link: 'competition.html?tifo=' + comp };
+}
+async function clubScene(name) {
+  const q = n => `SELECT ?img ?vLabel WHERE { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${esq(n)}"; mwapi:language "en". ?c wikibase:apiOutputItem mwapi:item. } ?c wdt:P31/wdt:P279* wd:Q476028; wdt:P115 ?v. ?v wdt:P18 ?img. SERVICE wikibase:label { bd:serviceParam wikibase:language "ar,en". } } LIMIT 1`;
+  let rows = await sparql(q(name)).catch(() => []);
+  if (!rows.length) rows = await sparql(q(name.replace(/^(FC|AC|AS|SS|SSC|US|RC|CD|CF|UD|SD|RCD|OGC|VfB|VfL|TSG|1\. ?FC)\s+/i, '').replace(/\s+(FC|CF|AFC|SC)$/i, ''))).catch(() => []);
+  if (!rows.length) return { image: null };
+  const file = decodeURIComponent(rows[0].img.value.split('/').pop());
+  return { image: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=900', stadium: rows[0].vLabel ? rows[0].vLabel.value : null, credit: 'Wikimedia Commons' };
 }
 async function sparql(q) {
   const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q), { headers: { ...WD_UA, Accept: 'application/sparql-results+json' } });
@@ -927,7 +946,7 @@ async function weekly(env, KV, PN, budget) {
     const f = await roundFacts(comp).catch(() => null); if (!f) continue;
     const g = await generate(env, KV, f.facts, 'digest'); if (g.error) continue;
     const id = 'w' + comp + '-' + wk;
-    await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'digest', comp: f.name, label: 'ملخص الأسبوع' }, imageCredit: '', category: 'ملخص الجولة',
+    await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'digest', comp: f.name, label: 'ملخص الأسبوع', lead: f.teams[0] && f.teams[0].id }, imageCredit: '', category: 'ملخص الجولة',
       author: 'غرفة أخبار AZ SPORT', auto: true, sources: [], tags: f.teams, at: now, updated: now });
     out.push(id);
   }
