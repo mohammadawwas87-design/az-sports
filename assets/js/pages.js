@@ -300,7 +300,7 @@
     Promise.all([get('/xleague?l=' + lg), get('/xleague?l=' + lg + '&kind=scoreboard').catch(function () { return { matches: [] }; })]).then(function (r) {
       var d = r[0], sb = r[1]; document.title = d.name + ' — AZ SPORT';
       $('compTitle').innerHTML = AZ.icon('cup', 40) + '<span>' + esc(d.name) + '</span>';
-      var tn = function (t) { return esc(t.name_ar || t.name); };
+      var tn = function (t) { return t.name_ar ? esc(t.name_ar) : lbl('club', t.name); };
       var tables = d.groups.map(function (g) {
         return (g.name && d.groups.length > 1 ? '<h3 style="font-size:15px;margin:14px 0 8px">' + esc(g.name) + '</h3>' : '') + '<div class="tbl-wrap"><table><thead><tr><th>المركز</th><th style="text-align:right">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>له</th><th>عليه</th><th>الفارق</th><th>النقاط</th></tr></thead><tbody>' +
           g.rows.map(function (x) { return '<tr><td><span class="pos"' + (x.color ? ' style="border-color:' + esc(x.color) + '"' : '') + '>' + (x.rank || '') + '</span></td><td class="t"><span style="display:flex;align-items:center;gap:8px">' + img(x.team.logo, 22) + tn(x.team) + '</span></td><td>' + x.p + '</td><td>' + x.w + '</td><td>' + x.d + '</td><td>' + x.l + '</td><td>' + x.gf + '</td><td>' + x.ga + '</td><td class="ltr">' + (x.gd > 0 ? '+' : '') + x.gd + '</td><td><b>' + x.pts + '</b></td></tr>'; }).join('') + '</tbody></table></div>';
@@ -725,7 +725,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280721').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611280744').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));

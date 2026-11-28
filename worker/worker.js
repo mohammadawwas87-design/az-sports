@@ -188,7 +188,7 @@ export default {
     // (27) تعريب الملاعب والمدربين
     if (url.pathname === '/label') {
       const kind = url.searchParams.get('kind'), name = (url.searchParams.get('name') || '').trim().slice(0, 80);
-      if (!name || !['venue', 'coach'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
+      if (!name || !['venue', 'coach', 'club'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
       const d = await cached('lb2-' + kind, encodeURIComponent(name.toLowerCase()), 2592000, () => wdLabel(kind, name), ctx);
       return json(d, 200, 86400);
     }
@@ -620,7 +620,7 @@ async function xLeague(lg, kind, ctx) {
   if (kind === 'standings') {
     const groups = (j.children || [j]).map(g => ({ name: g.name || '', rows: ((g.standings && g.standings.entries) || []).map(e => {
       const st = {}; (e.stats || []).forEach(x => { st[x.name] = x.value; });
-      return { rank: st.rank || null, team: { name: e.team.displayName, name_ar: ar(e.team.displayName) || ar(e.team.shortDisplayName), logo: (e.team.logos || [])[0] && e.team.logos[0].href },
+      return { rank: st.rank || null, team: { name: e.team.displayName, name_ar: ar(e.team.displayName) || ar(e.team.shortDisplayName), logo: ((e.team.logos || [])[0] && e.team.logos[0].href) || (e.team.id ? `https://a.espncdn.com/i/teamlogos/soccer/500/${e.team.id}.png` : null) },
         p: st.gamesPlayed, w: st.wins, d: st.ties, l: st.losses, gf: st.pointsFor, ga: st.pointsAgainst, gd: st.pointDifferential, pts: st.points, note: e.note ? e.note.description : null, color: e.note ? e.note.color : null };
     }).sort((a, b) => (a.rank || 99) - (b.rank || 99)) }));
     return { league: lg, name: XLEAGUES[lg], season: j.seasons ? '' : (j.children && j.children[0] && j.children[0].standings && j.children[0].standings.seasonDisplayName) || '', groups, credit: 'ESPN' };
@@ -675,8 +675,8 @@ async function wdLabel(kind, name) {
   return r;
 }
 async function wdLabel1(kind, name) {
-  const cls = kind === 'venue' ? 'wd:Q483110' : 'wd:Q628099';   // ملعب كرة قدم / مدرب كرة قدم
-  const prop = kind === 'venue' ? 'wdt:P31/wdt:P279*' : 'wdt:P106';
+  const cls = kind === 'venue' ? 'wd:Q483110' : kind === 'club' ? 'wd:Q476028' : 'wd:Q628099';   // ملعب كرة قدم / مدرب كرة قدم
+  const prop = kind === 'venue' || kind === 'club' ? 'wdt:P31/wdt:P279*' : 'wdt:P106';
   const rows = await sparql(`SELECT ?ar ?sl WHERE { ?p rdfs:label "${esq(name)}"@en; ${prop} ${cls}; wikibase:sitelinks ?sl; rdfs:label ?ar. FILTER(LANG(?ar) = "ar") } ORDER BY DESC(?sl) LIMIT 1`).catch(() => []);
   const ar = rows[0] && rows[0].ar.value;
   return { name, ar: ar && /[\u0600-\u06FF]/.test(ar) ? ar.replace(/\s*\(.*\)$/, '') : null };
