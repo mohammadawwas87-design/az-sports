@@ -980,7 +980,7 @@ async function pressArticle(env, KV, PN) {
   const L = ['التصنيف: ' + c.cat, 'المعلومة كما نشرتها وسائل الإعلام:'];
   srcs.forEach(x => L.push(`- «${x.title || s.title}» (المصدر: ${x.name})`));
   if (s.summary) L.push('ملخص: ' + s.summary);
-  L.push('الجهات المذكورة: ' + c.ents.map(e => (e.kind === 'player' ? 'اللاعب ' : 'نادي/منتخب ') + e.name).join('، '));
+  L.push('الجهات المذكورة: ' + c.ents.map(e => (e.kind === 'player' ? 'اللاعب ' : '') + e.name).join('، '));
   if (s.kind === 'transfer' || c.cat === 'انتقالات') L.push('مرحلة الخبر: ' + ({ rumour: 'شائعة غير مؤكدة', talks: 'مفاوضات', agreed: 'اتفاق مبدئي', official: 'رسمي' }[s.stage] || 'غير مؤكد'));
   const g = await generate(env, KV, L.join('\n'), 'press');
   if (g.error) return { error: g.error, status: g.status };
