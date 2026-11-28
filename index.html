@@ -7,7 +7,7 @@
 <meta name="description" content="AZ SPORTS: المنصة العربية لكرة القدم — نتائج مباشرة، مباريات اليوم وأمس وبكرة، ترتيب الدوريات، الهدافون، الفرق، اللاعبون والأخبار.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202611271755">
+<link rel="stylesheet" href="assets/css/style.css?v=202611271802">
 </head>
 <body>
 <main class="wrap">
@@ -72,20 +72,15 @@
           <a class="card" href="competition.html?code=BL1" style="display:flex;gap:12px;align-items:center"><span class="tag">BL</span><span style="flex:1;font-weight:600">الدوري الألماني</span><small class="muted">ألمانيا</small></a>
           <a class="card" href="competition.html?code=FL1" style="display:flex;gap:12px;align-items:center"><span class="tag">L1</span><span style="flex:1;font-weight:600">الدوري الفرنسي</span><small class="muted">فرنسا</small></a>
           <a class="card" href="competition.html?code=CL" style="display:flex;gap:12px;align-items:center"><span class="tag">UCL</span><span style="flex:1;font-weight:600">دوري أبطال أوروبا</span><small class="muted">أوروبا</small></a>
-          <a class="card" href="competition.html?league=307" style="display:flex;gap:12px;align-items:center"><span class="tag">SPL</span><span style="flex:1;font-weight:600">دوري روشن السعودي</span><small class="muted">السعودية</small></a>
+          <a class="card" href="competition.html?tifo=536" style="display:flex;gap:12px;align-items:center"><span class="tag">SPL</span><span style="flex:1;font-weight:600">دوري روشن السعودي</span><small class="muted">السعودية</small></a>
         </div>
       </section>
     </aside>
   </div>
 
   <section class="box" id="arabs" aria-labelledby="arH">
-    <div class="sec-h"><div><h2 id="arH">العرب في الملاعب</h2><span class="muted" style="font-size:13px">تابع أداء اللاعبين العرب في أندية العالم</span></div><a href="#">كل اللاعبين</a></div>
-    <div class="grid g-auto">
-      <div class="card"><b>[اسم اللاعب]</b><div class="muted" style="font-size:12px">مصر · [النادي]</div></div>
-      <div class="card"><b>[اسم اللاعب]</b><div class="muted" style="font-size:12px">المغرب · [النادي]</div></div>
-      <div class="card"><b>[اسم اللاعب]</b><div class="muted" style="font-size:12px">الجزائر · [النادي]</div></div>
-      <div class="card"><b>[اسم اللاعب]</b><div class="muted" style="font-size:12px">تونس · [النادي]</div></div>
-    </div>
+    <div class="sec-h"><div><h2 id="arH">العرب في الملاعب</h2><span class="muted" style="font-size:13px">أرقام اللاعبين العرب هذا الموسم</span></div><a href="arabs.html">كل اللاعبين العرب</a></div>
+    <div id="arabsHome" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px"><p class="muted">جارٍ التحميل…</p></div>
   </section>
 
   <section id="news" aria-labelledby="nwH">
@@ -99,10 +94,10 @@
   </section>
 
 </main>
-<script src="assets/js/config.js?v=202611271755"></script>
-<script src="assets/js/app.js?v=202611271755"></script>
-<script src="assets/js/live.js?v=202611271755"></script>
-<script src="assets/js/pages.js?v=202611271755"></script>
-<script>AZ.mount('home'); AZ.home(AZLive.init()); AZPages.news('newsBox', 6);</script>
+<script src="assets/js/config.js?v=202611271802"></script>
+<script src="assets/js/app.js?v=202611271802"></script>
+<script src="assets/js/live.js?v=202611271802"></script>
+<script src="assets/js/pages.js?v=202611271802"></script>
+<script>AZ.mount('home'); AZ.home(AZLive.init()); AZPages.news('newsBox', 6); AZPages.arabs('arabsHome', 6);</script>
 </body>
 </html>

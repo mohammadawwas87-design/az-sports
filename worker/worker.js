@@ -16,6 +16,11 @@
  *   GET /players?comp=47          → الهدافون والصناع والأعلى تقييماً           (تيفو)
  *   GET /player?id=737066         → ملف اللاعب وسجل مبارياته                  (تيفو)
  *   GET /names                    → أسماء الأندية بالعربي لتكميل قاموسنا       (تيفو)
+ *   GET /tmatch?id=1000021474     → المباراة كاملة: أحداث، تشكيلة، xG، خريطة تسديد (تيفو)
+ *   GET /tteam?id=101919          → النادي: التشكيلة والمباريات والانتقالات      (تيفو)
+ *   GET /tstandings?comp=536      → جدول الترتيب بأسماء عربية                    (تيفو)
+ *   GET /arabs                    → اللاعبون العرب في أوروبا وأرقامهم            (تيفو)
+ *   GET /transfers                → الصفقات والإشاعات                           (تيفو)
  *   GET /health                   → فحص أن الخزنة تعمل والمفاتيح موجودة
  *
  * شرط تيفو: رابط ظاهر إلى tifo.elyoxe.com قرب بياناتهم، وعدم الطلب أسرع من كل 10 ثوانٍ.
@@ -95,6 +100,25 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 1800);
     }
 
+    if (url.pathname === '/tmatch' || url.pathname === '/tteam' || url.pathname === '/tstandings') {
+      const id = url.searchParams.get('id') || url.searchParams.get('comp') || '';
+      if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
+      if (url.pathname === '/tmatch') return tifoMatch(id, ctx);
+      const [tag, ttl, fn] = url.pathname === '/tteam' ? ['tt', 21600, () => fetchTifoTeam(id)] : ['ts', 1800, () => fetchTifoStandings(id)];
+      const d = await cached(tag, id, ttl, fn, ctx);
+      return d.error ? json(d, /404/.test(d.error) ? 404 : 502) : json(d, 200, 600);
+    }
+
+    if (url.pathname === '/arabs') {
+      const d = await cached('ar', 'all', 43200, fetchArabs, ctx);
+      return d.error ? json(d, 502) : json(d, 200, 3600);
+    }
+
+    if (url.pathname === '/transfers') {
+      const d = await cached('tr', 'all', 3600, fetchTransfers, ctx);
+      return d.error ? json(d, 502) : json(d, 200, 900);
+    }
+
     if (url.pathname === '/names') {
       const d = await cached('nm', 'all', 86400, fetchNames, ctx);
       return d.error ? json(d, 502) : json(d, 200, 43200);
@@ -145,6 +169,107 @@ async function fetchPlayer(id) {
   const matches = (log && log.matches || []).slice(0, 15).map(m => Object.fromEntries(f.filter(k => k !== 'stats').map((k, i) => [k, m[f.indexOf(k)]])));
   return { id: p.id, name: p.name, team: p.team, position: p.position, number: p.number, dob: p.dob, season: p.season,
     minutes: p.minutes, rating: p.rating, goals: p.goals, assists: p.assists, shots: p.shots, chances: p.chances_created, matches, credit: 'tifo.elyoxe.com' };
+}
+
+/* ---------- تيفو: المباراة كاملة ---------- */
+async function tifoMatch(id, ctx) {
+  const cache = caches.default, key = new Request('https://az-sports-cache/tm/' + id);
+  const hit = await cache.match(key);
+  if (hit) return cors(new Response(hit.body, hit));
+  let m;
+  try { m = await tifo('match/' + id + '.json'); } catch (e) { return json({ error: String(e.message) }, /404/.test(e.message) ? 404 : 502); }
+  const shots = [];
+  for (const [pid, p] of Object.entries(m.shotmap || {})) for (const x of p.shots || [])
+    shots.push({ pid: +pid, name: p.name, team: p.team, min: x.minute, xg: x.xg, x: x.x, y: x.y, res: x.result, sit: x.situation, body: x.body });
+  const data = {
+    id: m.id, comp: m.comp, compName: m.comp_name_ar, round: m.round_ar, kickoff: m.kickoff_utc, status: m.status, detail: m.status_detail, minute: m.minute,
+    score: m.score, ht: m.halftime_score, pens: m.penalties, home: m.home, away: m.away, xg: m.xg,
+    venue: m.venue ? { name: m.venue.name_ar || m.venue.name_en, city: m.venue.city } : null,
+    referee: m.referee ? { name: m.referee.name, yellowPer: m.referee.source_stats?.yellow_per_match } : null,
+    attendance: m.attendance, events: m.events || [], lineups: m.lineups, stats: m.stats || [], shots,
+    h2h: m.h2h ? { summary: m.h2h.summary, matches: (m.h2h.matches || []).filter(x => x.score).slice(0, 6) } : null,
+    winprob: (m.winprob_prematch || m.winprob || {}).p || null, momentum: m.momentum || null, credit: 'tifo.elyoxe.com'
+  };
+  const ttl = m.status === 'finished' || m.status === 'awarded' ? 604800 : m.status === 'live' ? 30 : 3600;
+  const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return cors(out);
+}
+
+/* ---------- تيفو: النادي ---------- */
+async function fetchTifoTeam(id) {
+  const t = await tifo('team/' + id + '.json');
+  const now = Date.now(), fx = t.fixtures || [];
+  const past = fx.filter(f => new Date(f.kickoff_utc) < now && f.score).slice(-8).reverse();
+  const next = fx.filter(f => new Date(f.kickoff_utc) >= now).slice(0, 6);
+  const slim = f => ({ id: f.id, comp: f.comp, stage: f.stage, kickoff: f.kickoff_utc, status: f.status, score: f.score, home: f.home, away: f.away });
+  return {
+    id: t.id, name: t.name, name_ar: t.name_ar, logo: t.logo, country: t.country, primary_comp: t.primary_comp, venue: t.venue, coach: t.coach,
+    squad: (t.squad || []).map(g => ({ group: g.group, players: (g.players || []).map(p => ({ id: p.id, name: p.name, number: p.number, position: p.position, country: p.country, age: p.age, value: p.market_value_eur, goals: p.goals, assists: p.assists, injury: p.injury })) })),
+    past: past.map(slim), next: next.map(slim),
+    transfers: t.transfers ? { in: (t.transfers.in || []).slice(0, 12), out: (t.transfers.out || []).slice(0, 12) } : null,
+    credit: 'tifo.elyoxe.com'
+  };
+}
+
+/* ---------- تيفو: الترتيب ---------- */
+async function fetchTifoStandings(comp) {
+  const s = await tifo('comp/' + comp + '/standings.json');
+  return {
+    comp: s.comp, season: s.season,
+    groups: (s.groups || []).map(g => ({ name: g.name, rows: (g.rows || []).map(r => ({ rank: r.rank, team: r.team, p: r.played, w: r.won, d: r.drawn, l: r.lost, gf: r.gf, ga: r.ga, gd: r.gd, pts: r.pts, form: r.form, zone: r.zone ? { label: r.zone.label, color: r.zone.color } : null, live: r.live })) })),
+    credit: 'tifo.elyoxe.com'
+  };
+}
+
+/* ---------- تيفو: العرب في الملاعب الأوروبية ---------- */
+const ARAB_PLAYERS = ['Mohamed Salah', 'Omar Marmoush', 'Achraf Hakimi', 'Noussair Mazraoui', 'Brahim Díaz', 'Abdessamad Ezzalzouli', 'Abde Ezzalzouli', 'Bilal El Khannouss',
+  'Eliesse Ben Seghir', 'Amine Gouiri', 'Mohamed Amoura', 'Rayan Aït-Nouri', 'Ismaël Bennacer', 'Hannibal', 'Hannibal Mejbri', 'Ellyes Skhiri', 'Sofyan Amrabat', 'Nayef Aguerd',
+  'Azzedine Ounahi', 'Amine Adli', 'Ilias Akhomach', 'Youcef Atal', 'Farès Chaïbi', 'Ramy Bensebaini', 'Aïssa Mandi', 'Ismael Saibari', 'Chemsdine Talbi', 'Zakaria Aboukhlal',
+  'Ilias Chair', 'Amine Harit', 'Anass Zaroury', 'Mohamed Belloumi', 'Farès Ghedjemis', 'Rafik Belghali', 'Yacine Adli', 'Adam Ounas', 'Badredine Bouanani', 'Ibrahim Maza',
+  'Anis Hadj Moussa', 'Jaouen Hadjam', 'Hicham Boudaoui', 'Nadhir Benbouali', 'Ilan Kebbal', 'Himad Abdelli', 'Mostafa Mohamed', 'Mohamed Abdelmonem', 'Montassar Talbi',
+  'Ali Abdi', 'Elias Achouri', 'Oussama Targhalline', 'Amir Richardson', 'Hamza Igamane', 'Abdelkahar Kadri', 'Nabil Bentaleb', 'Neil El Aynaoui', 'Sofiane Diop', 'Adam Aznou',
+  'Chadi Riad', 'Achraf Dari', 'Yunis Abdelhamid', 'Romain Saïss', 'Othmane Maamma', 'Yassir Zabiri', 'Gessime Yassine', 'Ayyoub Bouaddi', 'Maghnes Akliouche', 'Houssem Aouar',
+  'Yassine Bounou', 'Riyad Mahrez', 'Youssef En-Nesyri', 'Saïd Benrahma', 'Abdessamad Ezzalzouli', 'Oussama El Azzouzi', 'Ayoub El Kaabi', 'Soufiane Rahimi', 'Hakim Ziyech',
+  'Amine Sbaï', 'Samir El Mourabet', 'Ibrahim Salah', 'Zakaria El Ouahdi', 'Bilal Nadir', 'Mohamed Ali Ben Romdhane', 'Aïssa Laïdouni', 'Hamza Rafia', 'Yan Valery',
+  'Mohamed Kanno', 'Aymen Dahmen', 'Ali Maâloul', 'Dylan Bronn', 'Hazem Mastouri', 'Ahmed Hegazi', 'Trezeguet', 'Omar Kamal', 'Ibrahim Adel', 'Marwan Attia', 'Emam Ashour',
+  'Mahmoud Hassan', 'Mohamed Hany', 'Mohamed Elneny', 'Abdallah El Said', 'Mousa Al-Taamari', 'Yazan Al-Naimat', 'Ali Olwan', 'Mohanad Ali', 'Aymen Hussein', 'Zidane Iqbal',
+  'Ali Al-Hamadi', 'Akram Afif', 'Almoez Ali', 'Salem Al-Dawsari', 'Firas Al-Buraikan', 'Saud Abdulhamid', 'Musab Al-Juwayr', 'Marwane Saâdane', 'Ismail Saibari'];
+
+function nkey(s) { return (s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, ''); }
+const ARAB_SET = new Set(ARAB_PLAYERS.map(nkey));
+const BIG = [[47, 'الدوري الإنجليزي'], [87, 'الدوري الإسباني'], [55, 'الدوري الإيطالي'], [54, 'الدوري الألماني'], [53, 'الدوري الفرنسي'], [42, 'دوري أبطال أوروبا'], [536, 'دوري روشن السعودي'], [535, 'الدوري القطري'], [538, 'الدوري الإماراتي']];
+
+async function fetchArabs() {
+  const out = new Map();
+  const lists = await Promise.all(BIG.map(([c]) => tifo(`comp/${c}/players.json`).catch(() => null)));
+  lists.forEach((pl, i) => {
+    if (!pl || !pl.players) return;
+    for (const [id, p] of Object.entries(pl.players)) {
+      if (!ARAB_SET.has(nkey(p.name))) continue;
+      const v = k => p.stats?.[k]?.value ?? 0;
+      const row = out.get(id) || { id: +id, name: p.name, team: p.team, comps: [], minutes: 0, goals: 0, assists: 0 };
+      row.comps.push(BIG[i][1]); row.minutes += p.minutes || 0; row.goals += v('goals'); row.assists += v('goal_assist');
+      if (p.stats?.rating?.value) row.rating = p.stats.rating.value;
+      out.set(id, row);
+    }
+  });
+  const players = [...out.values()].sort((a, b) => (b.goals + b.assists) - (a.goals + a.assists) || b.minutes - a.minutes);
+  return { players, credit: 'tifo.elyoxe.com' };
+}
+
+/* ---------- تيفو: الانتقالات والإشاعات ---------- */
+const STAGE_AR = { rumour: 'إشاعة', talks: 'مفاوضات', agreed: 'اتفاق', official: 'رسمي' };
+async function fetchTransfers() {
+  const [all, ru] = await Promise.all([tifo('transfers/all.json'), tifo('transfers/rumours.json').catch(() => ({ rumours: [] }))]);
+  const club = id => { const c = (all.clubs || {})[id]; return c ? { id: +id, name: c[0], name_ar: c[1] } : { id }; };
+  const moves = (all.moves || []).map(m => ({ date: m[0], pid: m[1], name: m[2], from: { id: m[3], name_ar: m[4] }, to: { id: m[5], name: m[6] }, fee: m[7], feeType: m[8], pos: m[11] }))
+    .sort((a, b) => (b.fee || 0) - (a.fee || 0)).slice(0, 60);
+  moves.forEach(m => { const t = club(m.to.id); if (t.name_ar) m.to.name_ar = t.name_ar; });
+  const rumours = (ru.rumours || []).filter(r => r.named && r.out !== 'no' && (r.to || r.from)).sort((a, b) => (b.last || '').localeCompare(a.last || '')).slice(0, 80)
+    .map(r => ({ pid: r.pid, name: r.name, from: r.from ? { id: r.from[0], name_ar: r.from[1] } : null, to: r.to ? { id: r.to[0], name_ar: r.to[1] } : null,
+      stage: STAGE_AR[r.stage] || 'إشاعة', prob: r.prob, fee: r.fee, done: r.out === 'done', last: r.last, story: (r.stories || []).find(x => x[1] && /[\u0600-\u06FF]/.test(x[1])) || null }));
+  return { since: all.since, moves, rumours, credit: 'tifo.elyoxe.com' };
 }
 
 async function fetchNames() {

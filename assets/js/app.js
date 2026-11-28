@@ -49,13 +49,13 @@
   // ---------- الهيدر والفوتر المشتركان ----------
   function header(active) {
     var links = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['competition.html?code=PL', 'البطولات', 'comps'],
-      ['team.html', 'الفرق', 'teams'], ['players.html', 'اللاعبون', 'players'], ['news.html', 'الأخبار', 'news']];
+      ['team.html', 'الفرق', 'teams'], ['players.html', 'اللاعبون', 'players'], ['arabs.html', 'العرب', 'arabs'], ['transfers.html', 'الانتقالات', 'transfers'], ['news.html', 'الأخبار', 'news']];
     var nav = links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' class="on" aria-current="page"' : '') + '>' + l[1] + '</a>'; }).join('') +
       '<a href="predictions.html" class="hot' + (active === 'pred' ? ' on' : '') + '">التوقعات</a>';
     // شريط البطولات السريع (كرة القدم فقط)
-    var quick = [['competition.html?league=307', 'دوري روشن'], ['competition.html?code=PL', 'الإنجليزي'], ['competition.html?code=PD', 'الإسباني'], ['competition.html?code=CL', 'أبطال أوروبا'],
-      ['competition.html?code=SA', 'الإيطالي'], ['competition.html?code=BL1', 'الألماني'], ['competition.html?code=FL1', 'الفرنسي'], ['competition.html?league=233', 'المصري'],
-      ['competition.html?league=301', 'الإماراتي'], ['competition.html?league=305', 'القطري'], ['competition.html?league=200', 'المغربي'], ['players.html', 'الهدافون']];
+    var quick = [['competition.html?tifo=536', 'دوري روشن'], ['competition.html?code=PL', 'الإنجليزي'], ['competition.html?code=PD', 'الإسباني'], ['competition.html?code=CL', 'أبطال أوروبا'],
+      ['competition.html?code=SA', 'الإيطالي'], ['competition.html?code=BL1', 'الألماني'], ['competition.html?code=FL1', 'الفرنسي'], ['competition.html?tifo=519', 'المصري'],
+      ['competition.html?tifo=538', 'الإماراتي'], ['competition.html?tifo=535', 'القطري'], ['competition.html?tifo=530', 'المغربي'], ['arabs.html', 'العرب في الملاعب'], ['transfers.html', 'الانتقالات'], ['players.html', 'الهدافون']];
     return '<header class="hdr"><div class="wrap hdr-top">' +
       '<a class="logo" href="index.html" aria-label="AZ SPORTS الرئيسية">' + LOGO + '<span><span class="logo-word"><b>AZ</b><span>SPORTS</span></span><small>A Football Platform by AZ Systems</small></span></a>' +
       '<nav class="nav" aria-label="التنقل الرئيسي">' + nav + '</nav>' +
@@ -70,8 +70,8 @@
     var b = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['predictions.html', 'توقعاتي', 'pred'], ['team.html', 'الفرق', 'teams'], ['#', 'المزيد', 'more']];
     return '<footer class="ftr"><div class="wrap">' +
       '<div class="col" style="max-width:320px"><span class="logo-word"><b>AZ</b><span>SPORTS</span></span><span style="line-height:1.8">المنصة العربية لكرة القدم: النتائج المباشرة، المباريات، البطولات، الفرق، اللاعبون والأخبار في مكان واحد.</span></div>' +
-      '<div class="col"><b>الصفحات</b><a href="index.html#today">المباريات</a><a href="competition.html?code=PL">البطولات</a><a href="players.html">اللاعبون</a><a href="news.html">الأخبار</a><a href="predictions.html">التوقعات</a></div>' +
-      '<div class="col"><b>البطولات</b><a href="competition.html?league=307">دوري روشن السعودي</a><a href="competition.html?code=PL">الدوري الإنجليزي</a><a href="competition.html?code=PD">الدوري الإسباني</a><a href="competition.html?code=CL">دوري أبطال أوروبا</a></div>' +
+      '<div class="col"><b>الصفحات</b><a href="index.html#today">المباريات</a><a href="competition.html?code=PL">البطولات</a><a href="players.html">اللاعبون</a><a href="arabs.html">العرب في الملاعب</a><a href="transfers.html">الانتقالات</a><a href="news.html">الأخبار</a><a href="predictions.html">التوقعات</a></div>' +
+      '<div class="col"><b>البطولات</b><a href="competition.html?tifo=536">دوري روشن السعودي</a><a href="competition.html?code=PL">الدوري الإنجليزي</a><a href="competition.html?code=PD">الدوري الإسباني</a><a href="competition.html?code=CL">دوري أبطال أوروبا</a></div>' +
       '<div class="col"><b>قانوني</b><a href="#">سياسة الخصوصية</a><a href="#">شروط الاستخدام</a></div></div>' +
       '<div class="copy">© 2026 AZ SPORTS — A Football Platform by AZ Systems · البيانات: API-Football، football-data.org، <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a></div></footer>' +
       '<nav class="bnav" aria-label="التنقل السفلي">' + b.map(function (x) { return '<a href="' + x[0] + '"' + (x[2] === active ? ' class="on"' : '') + '>' + x[1] + '</a>'; }).join('') + '</nav>';

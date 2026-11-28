@@ -70,7 +70,7 @@
   function row(m) {
     var st = status(m), started = m.score.home != null;
     var mid = started ? (m.score.home + ' - ' + m.score.away) : hm(m.utcDate);
-    var href = String(m.id).indexOf('af') === 0 ? 'match.html?id=' + m.id : '#';
+    var href = /^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '#';
     return '<a class="mrow" href="' + href + '"><span class="st-' + st[0] + '">' + st[1] + '</span>' +
       '<span class="h" style="display:flex;align-items:center;gap:8px;justify-content:flex-end">' + esc(ar(m.home)) + crest(m.home) + '</span>' +
       '<b class="s score">' + mid + '</b>' +
@@ -104,7 +104,9 @@
       var code = fdCode(c), title = esc(compName(c));
       var afId = c.tifo != null ? (known(c) || {}).af : c.id;
       var arab = afId != null && known(c) && [307, 233, 301, 305, 200, 202, 186].indexOf(afId) >= 0;
-      var link = code ? 'competition.html?code=' + code : arab ? 'competition.html?league=' + afId : '';
+      // الدوريات العربية: ترتيب تيفو (عربي ومجاني)؛ الكبرى: football-data
+      var AF2TF = { 307: 536, 233: 519, 301: 538, 305: 535, 200: 530, 202: 544, 186: 516 };
+      var link = arab ? 'competition.html?tifo=' + AF2TF[afId] : code ? 'competition.html?code=' + code : c.tifo != null && known(c) ? 'competition.html?tifo=' + c.tifo : '';
       if (link) title = '<a href="' + link + '">' + title + ' <small class="muted">· الترتيب ‹</small></a>';
       return '<div><div class="comp-h">' + (c.emblem ? '<img src="' + esc(c.emblem) + '" alt="" width="22" height="22" loading="lazy" style="object-fit:contain">' : '') + title + '</div>' +
         groups[k].sort(function (a, b) { return a.utcDate < b.utcDate ? -1 : 1; }).map(row).join('') + '</div>';
@@ -144,7 +146,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611271755').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611271802').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};
