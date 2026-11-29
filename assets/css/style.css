@@ -850,3 +850,4 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 .box{border-radius:var(--r-box)}
 .card.is-key,.box.is-key{border-color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.card,a.card:hover{transition:none;transform:none}}
+.enc-team img[src*="flagcdn"]{border-radius:4px;object-fit:cover;height:16px;width:24px}
