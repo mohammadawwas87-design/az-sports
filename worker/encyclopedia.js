@@ -316,7 +316,7 @@ export async function importCompetition(env, c, jobId) {
 // دورة مجدولة: دفعة واحدة آمنة (قفل + نقطة استكمال + إعادة محاولة متدرجة)
 export async function encCron(env, force, onlyKey) {
   if (onlyKey) return encCron1(env, force, onlyKey);
-  const out = []; for (let i = 0; i < 3; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
+  const out = []; for (let i = 0; i < 1; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
   return out.length === 1 ? out[0] : { ok: true, runs: out.length, received: out.reduce((a, r) => a + (r.received || 0), 0), accepted: out.reduce((a, r) => a + (r.accepted || 0), 0) };
 }
 async function encCron1(env, force, onlyKey) {

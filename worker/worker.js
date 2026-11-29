@@ -48,7 +48,10 @@ export default {
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
-    else { ctx.waitUntil(runAutopilot(env, ctx, false)); ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null)); ctx.waitUntil(encCron(env, false).catch(() => null)); }
+    // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
+    else if (event.cron === '35 * * * *') ctx.waitUntil(encCron(env, false).catch(() => null));
+    else if (event.cron === '20 * * * *') ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
+    else ctx.waitUntil(runAutopilot(env, ctx, false));
   },
 
   async fetch(request, env, ctx) {

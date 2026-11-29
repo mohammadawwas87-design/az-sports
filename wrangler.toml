@@ -25,7 +25,7 @@ database_id = "92ee3169-9ecd-4117-a3cf-c21107fbe7a1"
 name = "MAILER"
 
 [triggers]
-crons = ["5 * * * *", "* * * * *"]
+crons = ["5 * * * *", "* * * * *", "20 * * * *", "35 * * * *"]
 
 [observability]
 enabled = true
