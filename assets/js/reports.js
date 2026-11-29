@@ -139,7 +139,7 @@
   function watch(r) {
     var k = Date.parse(r.data.kickoff), t = null;
     function tick() {
-      get('/tmatch?id=' + r.data.matchId).then(function (m) {
+      get('/tmatch?id=' + r.data.matchId + '&t=' + Math.floor(Date.now() / 30000)).then(function (m) {
         var el = $('rpLive'); if (el) el.innerHTML = liveBox(r, m);
         if (m.status === 'live' || m.status === 'ht') t = setTimeout(tick, 30000);
         else if (m.status === 'scheduled' && k - Date.now() < 3 * 3600e3) t = setTimeout(tick, Math.max(30000, Math.min(k - Date.now(), 600000)));

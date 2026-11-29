@@ -1033,7 +1033,7 @@
 
   // للوحة التحرير: مسودة تقرير نصية من بيانات مباراة
   function reportDraft(id) {
-    return Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tmatch?id=' + id); }).then(function (m) {
+    return Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tmatch?id=' + id + '&t=' + Math.floor(Date.now() / 30000)); }).then(function (m) {
       var div = document.createElement('div'); div.innerHTML = matchReport(m);
       var ps = [].slice.call(div.querySelectorAll('p:not(.byline)')).map(function (p) { return p.textContent; });
       var H = m.home.name_ar || m.home.name, A = m.away.name_ar || m.away.name;
