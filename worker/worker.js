@@ -1751,6 +1751,17 @@ async function sendPush(sub, v) {
   const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: `vapid t=${unsigned}.${b64u(sig)}, k=${v.pub}`, TTL: '300', Urgency: 'high', 'Content-Length': '0' } });
   return r.status;
 }
+// إنهاء الدخول الاجتماعي: إنشاء الحساب أو ربطه، ثم رمز مؤقت لمرة واحدة يستبدله الموقع بجلسة
+async function socialDone(KV, home, email, g, cookie, path) {
+  let u = JSON.parse((await KV.get('u:' + email)) || 'null');
+  if (!u) { const salt = b64u(crypto.getRandomValues(new Uint8Array(16))); u = { name: String(g.name || email.split('@')[0]).slice(0, 40), salt, hash: b64u(crypto.getRandomValues(new Uint8Array(32))), favs: [], preds: {}, at: new Date().toISOString(), via: g.provider }; }
+  u[g.provider] = String(g.sub || ''); if (g.photo && !u.photo) u.gphoto = String(g.photo).slice(0, 400);
+  await KV.put('u:' + email, JSON.stringify(u));
+  const token = b64u(crypto.getRandomValues(new Uint8Array(24))), code = b64u(crypto.getRandomValues(new Uint8Array(18)));
+  await KV.put('s:' + token, email, { expirationTtl: 7776000 });
+  await KV.put('gc:' + code, token, { expirationTtl: 120 });
+  return new Response(null, { status: 302, headers: { Location: home + '#glogin=' + code, 'Set-Cookie': `${cookie}=; Path=${path}; Max-Age=0; HttpOnly; Secure; SameSite=Lax`, 'Cache-Control': 'no-store' } });
+}
 async function accounts(request, url, env, ctx) {
   const KV = env.ARTICLES, p = url.pathname, body = request.method === 'POST' ? await request.json().catch(() => ({})) : {};
   const clean = x => String(x || '').trim().toLowerCase().slice(0, 120);
@@ -1790,15 +1801,36 @@ async function accounts(request, url, env, ctx) {
     let g = null; try { g = JSON.parse(new TextDecoder().decode(ub64u(String(tr.id_token || '').split('.')[1] || ''))); } catch (e) {}
     // الرمز وصل مباشرة من خادم جوجل عبر اتصال مشفّر؛ نتحقق من الجهة والمُصدر وتأكيد البريد
     if (!g || g.aud !== env.GOOGLE_CLIENT_ID || !/^(https:\/\/)?accounts\.google\.com$/.test(g.iss) || !g.email || g.email_verified === false || g.exp * 1000 < Date.now()) return back('تعذّر التحقق من حساب جوجل');
-    const email = clean(g.email);
-    let u = JSON.parse((await KV.get('u:' + email)) || 'null');
-    if (!u) { const salt = b64u(crypto.getRandomValues(new Uint8Array(16))); u = { name: String(g.name || email.split('@')[0]).slice(0, 40), salt, hash: b64u(crypto.getRandomValues(new Uint8Array(32))), favs: [], preds: {}, at: new Date().toISOString(), via: 'google' }; }
-    u.google = String(g.sub || ''); if (g.picture && !u.photo) u.gphoto = String(g.picture).slice(0, 300);
-    await KV.put('u:' + email, JSON.stringify(u));
-    const token = b64u(crypto.getRandomValues(new Uint8Array(24))), code = b64u(crypto.getRandomValues(new Uint8Array(18)));
-    await KV.put('s:' + token, email, { expirationTtl: 7776000 });
-    await KV.put('gc:' + code, token, { expirationTtl: 120 });
-    return new Response(null, { status: 302, headers: { Location: home + '#glogin=' + code, 'Set-Cookie': 'az_gs=; Path=/auth/google; Max-Age=0; HttpOnly; Secure; SameSite=Lax', 'Cache-Control': 'no-store' } });
+    return socialDone(KV, home, clean(g.email), { name: g.name, photo: g.picture, provider: 'google', sub: g.sub }, 'az_gs', '/auth/google');
+  }
+  // الدخول بحساب فيسبوك (OAuth). المعرّف والسر في إعدادات Cloudflare فقط: FACEBOOK_APP_ID و FACEBOOK_APP_SECRET
+  if (p === '/auth/facebook' || p === '/auth/facebook/callback') {
+    const home = url.origin + '/', back = m => Response.redirect(home + '#glogin-error=' + encodeURIComponent(m), 302);
+    if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET) return back('الدخول بفيسبوك غير مفعّل بعد');
+    const redirect = url.origin + '/auth/facebook/callback', V = 'https://graph.facebook.com/v21.0';
+    if (p === '/auth/facebook') {
+      const st = b64u(crypto.getRandomValues(new Uint8Array(18)));
+      const q = new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, redirect_uri: redirect, response_type: 'code', scope: 'public_profile,email', state: st });
+      return new Response(null, { status: 302, headers: { Location: 'https://www.facebook.com/v21.0/dialog/oauth?' + q, 'Set-Cookie': `az_fs=${st}; Path=/auth/facebook; Max-Age=600; HttpOnly; Secure; SameSite=Lax`, 'Cache-Control': 'no-store' } });
+    }
+    const ck = ((request.headers.get('Cookie') || '').match(/(?:^|;\s*)az_fs=([\w-]+)/) || [])[1];
+    if (!ck || ck !== url.searchParams.get('state')) return back('انتهت صلاحية المحاولة، حاول مرة أخرى');
+    if (!url.searchParams.get('code')) return back('لم يكتمل الدخول بفيسبوك');
+    const tk = await fetch(V + '/oauth/access_token?' + new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET, redirect_uri: redirect, code: url.searchParams.get('code') })).then(r => r.json()).catch(() => ({}));
+    if (!tk.access_token) return back('تعذّر التحقق من حساب فيسبوك');
+    // نتأكد أن الرمز صادر لتطبيقنا نفسه قبل قراءة الملف
+    const dbg = await fetch(V + '/debug_token?' + new URLSearchParams({ input_token: tk.access_token, access_token: env.FACEBOOK_APP_ID + '|' + env.FACEBOOK_APP_SECRET })).then(r => r.json()).catch(() => ({}));
+    if (!dbg.data || !dbg.data.is_valid || String(dbg.data.app_id) !== String(env.FACEBOOK_APP_ID)) return back('تعذّر التحقق من حساب فيسبوك');
+    const me = await fetch(V + '/me?' + new URLSearchParams({ fields: 'id,name,email,picture.type(large)', access_token: tk.access_token })).then(r => r.json()).catch(() => ({}));
+    if (!me.id) return back('تعذّر قراءة حساب فيسبوك');
+    // بعض حسابات فيسبوك مسجلة برقم هاتف بلا بريد: نربطها بمعرّف فيسبوك
+    const email = me.email ? clean(me.email) : 'fb-' + String(me.id).replace(/\D/g, '') + '@facebook.azsport';
+    return socialDone(KV, home, email, { name: me.name, photo: me.picture && me.picture.data && me.picture.data.url, provider: 'facebook', sub: me.id }, 'az_fs', '/auth/facebook');
+  }
+  // طلب حذف بيانات مستخدم فيسبوك (مطلوب من فيسبوك): نوضح طريقة الحذف ونستقبل الطلب
+  if (p === '/auth/facebook/delete' && request.method === 'POST') {
+    const code = b64u(crypto.getRandomValues(new Uint8Array(9)));
+    return json({ url: url.origin + '/privacy#delete', confirmation_code: code });
   }
   if (p === '/auth/google/claim' && request.method === 'POST') {
     const c = String(body.code || ''); if (!/^[\w-]{16,40}$/.test(c)) return json({ error: 'رمز غير صالح' }, 400);
@@ -1808,7 +1840,7 @@ async function accounts(request, url, env, ctx) {
     if (!u) return json({ error: 'تعذّر الدخول' }, 401);
     return json({ token, name: u.name, email, favs: u.favs || [], preds: u.preds || {}, onboarded: !!u.onboarded });
   }
-  if (p === '/auth/google/status') return json({ enabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) }, 200, 300);
+  if (p === '/auth/google/status') return json({ enabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), facebook: Boolean(env.FACEBOOK_APP_ID && env.FACEBOOK_APP_SECRET) }, 200, 300);
   if (p === '/auth/logout' && request.method === 'POST') {
     const a = await authUser(request, KV); if (a) await KV.delete('s:' + a.token);
     return json({ ok: true });

@@ -789,3 +789,5 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;font-weight:700;text-decoration:none}
 .gbtn:hover{background:#f7f8f8!important}
 .or-line{text-align:center;display:block}
+.fbbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#1877F2!important;color:#fff!important;border:0!important;font-weight:700;text-decoration:none}
+.fbbtn:hover{background:#166FE5!important}
