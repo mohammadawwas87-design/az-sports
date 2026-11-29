@@ -889,8 +889,12 @@
         $('pInfo').innerHTML = infoChips(i, true);
       }).catch(function () {});
       var kpi = function (l, v) { return '<div class="kpi"><small>' + l + '</small><b>' + (v == null ? '—' : v) + '</b></div>'; };
+      // ملخص الموسم من المزود قد يتأخر عن سجل المباريات؛ نعرض الأحدث (مجموع سجل المباريات) إن كان أكبر
+      var L = p.matches || [], sum = function (k) { return L.reduce(function (a, m) { return a + (+m[k] || 0); }, 0); };
+      var lm = sum('minutes'), useLog = L.length && lm > (+p.minutes || 0);
+      if (useLog) { p.minutes = lm; p.goals = sum('goals'); p.assists = sum('assists'); var rs = L.filter(function (m) { return m.rating != null; }); if (rs.length) p.rating = (rs.reduce(function (a, m) { return a + (+m.rating); }, 0) / rs.length).toFixed(2); p.shots = null; p.chances = null; }
       var stats = '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">' +
-        kpi('الدقائق', p.minutes) + kpi('الأهداف', p.goals) + kpi('الصناعة', p.assists) + kpi('التسديدات', p.shots) + kpi('الفرص المصنوعة', p.chances) + kpi('التقييم', p.rating) + '</div>';
+        kpi('الدقائق', p.minutes) + kpi('الأهداف', p.goals) + kpi('الصناعة', p.assists) + (p.shots != null ? kpi('التسديدات', p.shots) : '') + (p.chances != null ? kpi('الفرص المصنوعة', p.chances) : '') + kpi(useLog ? 'متوسط التقييم' : 'التقييم', p.rating) + '</div>' + (useLog ? '<small class="muted" style="display:block;margin-top:8px">مجموع آخر ' + L.length + ' مباراة بكل البطولات، لأن الملخص الرسمي لم يُحدَّث بعد.</small>' : '');
       var log = p.matches.length ? p.matches.map(function (m) {
         var opp = tteam({ id: m.opp });
         var d = String(m.date || '').slice(5).replace('-', '/');
