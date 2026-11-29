@@ -859,3 +859,4 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 .ftr .col b{font-size:15px;margin-bottom:4px;padding-bottom:6px;border-bottom:2px solid var(--brand);align-self:flex-start}
 @media (max-width:900px){.ftr .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.ftr .col-brand{grid-column:1/-1}}
 @media (max-width:520px){.ftr .wrap{grid-template-columns:1fr 1fr}.ftr .col-pages{grid-column:1/-1}}
+.ftr .col a.ltr{font-size:13px;overflow-wrap:anywhere;align-self:flex-start}
