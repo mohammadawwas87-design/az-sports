@@ -562,7 +562,7 @@
     var res = has && tid !== -1 ? (sc.home === sc.away ? 'D' : ((sc.home > sc.away) === me ? 'W' : 'L')) : null;
     var side = function (t, cls) { return '<span class="fx-t ' + cls + (t.id == tid ? ' me' : '') + '">' + (cls === 'h' ? '<span class="fx-n">' + tname(t) + '</span>' + img(t.logo, 20) : img(t.logo, 20) + '<span class="fx-n">' + tname(t) + '</span>') + '</span>'; };
     return '<a class="fxr" href="match.html?id=tf' + f.id + '"><small class="muted fx-d">' + new Date(f.kickoff).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small>' +
-      side(f.home, 'h') + (has ? '<b class="score ltr fx-s">' + sc.away + ' - ' + sc.home + '</b>' : '<b class="st-ns fx-s">' + U.hm(f.kickoff) + '</b>') + side(f.away, 'a') +
+      side(f.home, 'h') + (has ? '<b class="score ltr fx-s">' + sc.away + ' - ' + sc.home + '</b>' : (Date.now() > Date.parse(f.kickoff) && Date.now() - Date.parse(f.kickoff) < 108e5 ? '<b class="st-live fx-s">مباشر</b>' : '<b class="st-ns fx-s">' + U.hm(f.kickoff) + '</b>')) + side(f.away, 'a') +
       (res ? '<span class="frm ' + res + '">' + { W: 'ف', D: 'ت', L: 'خ' }[res] + '</span>' : '<span></span>') + '</a>';
   }
   function tifoTeamPage(tid, nameEn) {
