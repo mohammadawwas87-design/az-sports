@@ -195,13 +195,14 @@ html,body{margin:0;height:100%;background:#050304;font-family:Cairo,system-ui,sa
     var ph = (t % BEAT) / BEAT, beat = document.getElementById('beat');
     beat.style.opacity = cls.contains('bar-in') ? (0.18 + 0.35 * Math.max(0, 1 - ph * 3)).toFixed(3) : '0';
     beat.style.transform = 'scaleX(' + (0.92 + 0.08 * Math.max(0, 1 - ph * 3)).toFixed(3) + ')';
-    if (!audio.paused) raf = requestAnimationFrame(tick);
   }
+  function loop() { tick(); if (!audio.paused) raf = requestAnimationFrame(loop); }
+  setInterval(function () { if (!audio.paused) tick(); }, 120);
   function reset() { cancelAnimationFrame(raf); done = {}; list.innerHTML = ''; ['show', 'intro-out', 'bar-in', 'outro', 'fade'].forEach(function (c) { cls.remove(c); }); }
-  function play() { reset(); document.getElementById('start').style.display = 'none'; audio.currentTime = 0; audio.play().then(function () { raf = requestAnimationFrame(tick); }).catch(function () { document.getElementById('start').style.display = 'flex'; }); }
+  function play() { reset(); document.getElementById('start').style.display = 'none'; audio.currentTime = 0; audio.play().then(function () { raf = requestAnimationFrame(loop); }).catch(function () { document.getElementById('start').style.display = 'flex'; }); }
   document.getElementById('go').addEventListener('click', play);
   document.getElementById('replay').addEventListener('click', play);
-  audio.addEventListener('play', function () { raf = requestAnimationFrame(tick); });
+  audio.addEventListener('play', function () { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); });
 })();
 </script>
 </body>
