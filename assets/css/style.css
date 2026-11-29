@@ -851,3 +851,11 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 .card.is-key,.box.is-key{border-color:var(--gold)}
 @media (prefers-reduced-motion:reduce){.card,a.card:hover{transition:none;transform:none}}
 .enc-team img[src*="flagcdn"]{border-radius:4px;object-fit:cover;height:16px;width:24px}
+
+/* تصميم 8: الفوتر بأربعة أعمدة منظّمة */
+.ftr .wrap{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:28px 32px;align-items:start}
+.ftr .col-pages .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.ftr .col a{color:var(--tx2);text-decoration:none;line-height:1.5}
+.ftr .col b{font-size:15px;margin-bottom:4px;padding-bottom:6px;border-bottom:2px solid var(--brand);align-self:flex-start}
+@media (max-width:900px){.ftr .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.ftr .col-brand{grid-column:1/-1}}
+@media (max-width:520px){.ftr .wrap{grid-template-columns:1fr 1fr}.ftr .col-pages{grid-column:1/-1}}
