@@ -861,3 +861,7 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 @media (max-width:520px){.ftr .wrap{grid-template-columns:1fr 1fr}.ftr .col-pages{grid-column:1/-1}}
 .ftr .col a.ltr{font-size:13px;overflow-wrap:anywhere;align-self:flex-start}
 #comps .pc-logo{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:#fff;flex:none}#comps .pc-logo img{object-fit:contain}
+
+/* تصميم 9: أرقام العدّادات بعرض ثابت حتى لا تهتز، وتباين أوضح للنص الثانوي في الوضع الفاتح */
+.bigm .cd,.sp-mid small,.score{font-variant-numeric:tabular-nums}
+[data-theme="light"] .muted{color:#5E4F55}

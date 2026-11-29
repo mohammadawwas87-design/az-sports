@@ -108,7 +108,9 @@
   function countdown(iso) {
     var m = Math.round((new Date(iso) - Date.now()) / 60000);
     if (m <= 0) return 'تبدأ الآن';
-    return 'بعد ' + (m >= 60 ? Math.floor(m / 60) + ' س ' : '') + (m % 60) + ' د';
+    // نفس صيغة عدّاد «قمم الأسبوع»: أيام ثم ساعات ثم دقائق
+    var d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    return 'بعد ' + (d ? d + (d === 1 ? ' يوم' : d === 2 ? ' يومين' : d <= 10 ? ' أيام' : ' يوماً') + ' و' : '') + (h ? h + ' س ' : '') + (d ? '' : mm + ' د');
   }
   // (8) فلتر المباريات و(6) مباريات فرقي
   function favIds() { var l = (window.AZ && AZ.favs) ? AZ.favs.all() : []; var o = {}; l.forEach(function (t) { o[t.id] = 1; }); return o; }
