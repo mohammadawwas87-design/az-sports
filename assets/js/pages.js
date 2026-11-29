@@ -893,7 +893,7 @@
       var log = p.matches.length ? p.matches.map(function (m) {
         var opp = tteam({ id: m.opp });
         var d = String(m.date || '').slice(5).replace('-', '/');
-        return '<div class="plog"><small class="muted ltr pl-d">' + esc(d) + '</small><span class="pl-o">' + (opp.logo ? img(opp.logo, 20) : '') + '<span>' + esc(opp.ar || '—') + '</span></span><b class="ltr score pl-s">' + m['for'] + '-' + m.against + '</b>' +
+        return '<div class="plog"><small class="muted ltr pl-d">' + esc(d) + '</small><span class="pl-o">' + img(opp.logo || (m.opp ? 'https://images.fotmob.com/image_resources/logo/teamlogo/' + m.opp + '.png' : ''), 20) + '<span>' + esc(opp.ar || '—') + '</span></span><b class="ltr score pl-s">' + m['for'] + '-' + m.against + '</b>' +
           '<span class="pl-x">' + (m.goals ? '<span class="tag">' + AZ.icon('goal', 12) + ' ' + m.goals + '</span>' : '') + (m.assists ? '<span class="tag">' + AZ.icon('assist', 12) + ' ' + m.assists + '</span>' : '') + '<small class="muted">' + m.minutes + "'</small></span>" +
           '<b class="pl-r">' + (m.rating == null ? '—' : m.rating) + '</b></div>';
       }).join('') : note('لا مباريات مسجلة هذا الموسم.');
