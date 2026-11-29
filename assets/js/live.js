@@ -179,11 +179,13 @@
       var em = c.emblem || (tfId ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + tfId + '.png' : '');
       var nLive = ms.filter(function (m) { return status(m)[0] === 'live'; }).length;
       var open = fold[k] != null ? fold[k] === 1 : (state.page === 'live' || nLive > 0 || (typeof i === 'number' && i < 4 && !!known(c)));
-      return '<details class="cgrp" data-k="' + esc(k) + '"' + (open ? ' open' : '') + '><summary class="comp-h">' + (em ? '<img class="comp-logo" src="' + esc(em) + '" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">' : '') +
-        '<span class="cg-t">' + title + '</span>' + (nLive ? '<span class="cg-live">● ' + nLive + ' مباشر</span>' : '') + '<span class="cg-n">' + nMatches(ms.length) + '</span>' +
-        (link ? '<a class="cg-st" href="' + link + '">الترتيب</a>' : '') + '<span class="cg-chev" aria-hidden="true"></span></summary>' +
+      var page = tfId ? 'competition.html?tifo=' + tfId : link;
+      var head = (em ? '<img class="comp-logo" src="' + esc(em) + '" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">' : '') + '<span class="cg-t">' + title + '</span>';
+      return '<details class="cgrp" data-k="' + esc(k) + '"' + (open ? ' open' : '') + '><summary class="comp-h">' + (page ? '<a class="cg-go" href="' + page + '" title="صفحة البطولة">' + head + '</a>' : head) + (nLive ? '<span class="cg-live">● ' + nLive + ' مباشر</span>' : '') + '<span class="cg-n">' + nMatches(ms.length) + '</span>' +
+        (link ? '<a class="cg-st" href="' + link + '">الترتيب</a>' : '') + '<span class="cg-chev" role="button" aria-label="طي أو فتح المجموعة"></span></summary>' +
         ms.sort(smartCmp).map(row).join('') + '</details>';
     }
+    if (!box.dataset.cl) { box.dataset.cl = 1; box.addEventListener('click', function (e) { var sm = e.target.closest && e.target.closest('summary.comp-h'); if (!sm) return; if (e.target.closest('a')) return; if (!e.target.closest('.cg-chev')) e.preventDefault(); }); }
     if (!box.dataset.fold) { box.dataset.fold = 1; box.addEventListener('toggle', function (e) { var d = e.target; if (!d.classList || !d.classList.contains('cgrp')) return; try { var F2 = JSON.parse(localStorage.getItem('az-fold') || '{}'); F2[d.dataset.k] = d.open ? 1 : 0; localStorage.setItem('az-fold', JSON.stringify(F2)); } catch (x) {} }, true); }
     var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
     box.innerHTML = (favRows.length ? '<div><div class="comp-h" style="color:var(--gold)">★ مباريات فرقي</div>' + favRows.map(row).join('') + '</div>' : '') + (main.length ? main.map(function (k, i) { return block(k, i); }).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +

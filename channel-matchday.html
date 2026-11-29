@@ -109,7 +109,6 @@ html,body{margin:0;height:100%;background:#050304;font-family:Cairo,system-ui,sa
 </div>
 <div id="beat"></div>
 <div id="list"></div>
-<div id="pg"></div>
 
 <div id="outro">
 <div class="logoBox"><div class="logo" data-logo></div></div>
@@ -120,6 +119,7 @@ html,body{margin:0;height:100%;background:#050304;font-family:Cairo,system-ui,sa
 </div></div>
 <div id="ctl"><button type="button" id="replay" class="sec">إعادة التشغيل</button></div>
 <audio id="music" src="assets/channel/matchday-theme.mp3" preload="auto"></audio>
+<audio id="whistle" src="assets/channel/whistle.mp3" preload="auto"></audio>
 
 <script>
 (function () {
@@ -173,7 +173,6 @@ html,body{margin:0;height:100%;background:#050304;font-family:Cairo,system-ui,sa
   function showPage(p, t0) {
     var pg = pages[p]; if (!pg) return;
     list.innerHTML = pg.map(card).join('');
-    document.getElementById('pg').textContent = 'صفحة ' + (p + 1) + ' من ' + pages.length;
     var cs = list.querySelectorAll('.card');
     cs.forEach(function (c, i) { setTimeout(function () { c.classList.add('in'); }, Math.round(i * BEAT * 2 * 1000)); });
   }
@@ -182,7 +181,7 @@ html,body{margin:0;height:100%;background:#050304;font-family:Cairo,system-ui,sa
     var t = audio.currentTime;
     at(0.46, 'intro', function () { cls.add('show'); });
     at(2.6, 'introOut', function () { cls.add('intro-out'); });
-    at(2.95, 'bar', function () { cls.add('bar-in'); });
+    at(2.95, 'bar', function () { cls.add('bar-in'); var w = document.getElementById('whistle'); w.currentTime = 0; w.volume = .85; w.play().catch(function () {}); });
     at(3.05, 'p1', function () { showPage(0); });
     if (pages.length > 1) {
       at(14.4, 'p1out', hidePage);

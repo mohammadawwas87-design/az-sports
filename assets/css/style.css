@@ -937,3 +937,9 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 
 .rp-ev li.sys{text-align:center;justify-content:center;list-style:none;border-top:1px dashed var(--line);padding-top:6px}
 @media (max-width:480px){.cg-t{white-space:normal;overflow:visible;line-height:1.35;font-size:14px}}
+
+/* رأس مجموعة البطولة: الشعار والاسم رابط لصفحة البطولة، والسهم وحده يطوي */
+.comp-h .cg-go{display:flex;align-items:center;gap:8px;flex:1;min-width:0;color:inherit;text-decoration:none}
+.comp-h .cg-go:hover .cg-t{color:var(--gold,#e0b04f);text-decoration:underline}
+.comp-h{cursor:default}
+.comp-h .cg-chev{cursor:pointer;position:relative}.comp-h .cg-chev::after{content:"";position:absolute;inset:-16px}
