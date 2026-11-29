@@ -151,9 +151,10 @@
     var liveBox = document.getElementById('live');
     if (liveBox && state.date === ymd(new Date())) {
       liveBox.innerHTML = liveOnes.length ? liveOnes.map(function (m) {
-        return '<div class="lcard"><div class="top"><span>' + esc(compName(m.competition)) + '</span><span style="color:var(--bad);font-weight:700">● ' + status(m)[1] + '</span></div>' +
+        var href = /^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '';
+        return (href ? '<a class="lcard" href="' + href + '" aria-label="' + esc(ar(m.home) + ' ضد ' + ar(m.away)) + '">' : '<div class="lcard">') + '<div class="top"><span>' + esc(compName(m.competition)) + '</span><span style="color:var(--bad);font-weight:700">● ' + status(m)[1] + '</span></div>' +
           // المضيف يميناً، النتيجة بالمنتصف، الضيف يساراً
-          '<div class="lc-row"><span class="lc-t">' + crest(m.home) + '<b>' + esc(ar(m.home)) + '</b></span><b class="score ltr lc-s">' + (m.score.away ?? 0) + ' - ' + (m.score.home ?? 0) + '</b><span class="lc-t">' + crest(m.away) + '<b>' + esc(ar(m.away)) + '</b></span></div></div>';
+          '<div class="lc-row"><span class="lc-t">' + crest(m.home) + '<b>' + esc(ar(m.home)) + '</b></span><b class="score ltr lc-s">' + (m.score.away ?? 0) + ' - ' + (m.score.home ?? 0) + '</b><span class="lc-t">' + crest(m.away) + '<b>' + esc(ar(m.away)) + '</b></span></div>' + (href ? '</a>' : '</div>');
       }).join('') : '<p class="muted" style="margin:0">لا توجد مباريات مباشرة حالياً</p>';
     }
     if (!mine.length) { box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">' + (f === 'fav' ? (Object.keys(F).length ? 'لا مباريات لفرقك في هذا التاريخ.' : 'أضف فرقك المفضلة بالضغط على ★ في صفحة أي نادٍ.') : f === 'all' ? 'لا توجد مباريات في هذا التاريخ.' : state.page === 'live' ? 'لا توجد مباريات مباشرة الآن. <a href="index.html#today">مباريات اليوم ‹</a>' : 'لا مباريات بهذا التصنيف الآن.') + '</p>'; return; }
