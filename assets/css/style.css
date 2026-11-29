@@ -865,3 +865,11 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 /* تصميم 9: أرقام العدّادات بعرض ثابت حتى لا تهتز، وتباين أوضح للنص الثانوي في الوضع الفاتح */
 .bigm .cd,.sp-mid small,.score{font-variant-numeric:tabular-nums}
 [data-theme="light"] .muted{color:#5E4F55}
+
+/* صفحة اللاعب: سجل المباريات بشبكة ثابتة لا تنكسر على الجوال */
+.plog{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto 38px;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.plog:last-child{border-bottom:0}
+.plog .pl-o{display:flex;align-items:center;gap:6px;min-width:0}.plog .pl-o span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plog .pl-x{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+.plog .pl-r{text-align:center;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.plog{grid-template-columns:38px minmax(0,1fr) auto 34px}.plog .pl-x{grid-column:2/4;grid-row:2;justify-content:flex-start}}

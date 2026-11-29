@@ -30,7 +30,7 @@
     U.loadNames().then(function () { return get('/match?id=' + encodeURIComponent(id)); }).then(function (m) {
       var H = m.home, A = m.away, st = U.status(m), started = m.score.home != null;
       var title = U.ar(H) + ' × ' + U.ar(A);
-      document.title = title + ' — AZ SPORTS';
+      document.title = title + ' — AZ SPORT';
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = title;
       var when = new Date(m.utcDate);
       document.querySelector('.hero').innerHTML =
@@ -280,7 +280,7 @@
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tmatch?id=' + id); }).then(function (m) {
       var H = m.home, A = m.away, live = m.status === 'live', fin = m.status === 'finished' || m.status === 'awarded';
       var title = (H.name_ar || H.name) + ' × ' + (A.name_ar || A.name);
-      document.title = title + ' — AZ SPORTS';
+      document.title = title + ' — AZ SPORT';
       canon('https://azsport.net/match.html?id=tf' + id);
       jsonLd({ '@context': 'https://schema.org', '@type': 'SportsEvent', name: title, sport: 'Soccer', startDate: m.kickoff, inLanguage: 'ar', url: 'https://azsport.net/match.html?id=tf' + id,
         eventStatus: m.status === 'postponed' ? 'https://schema.org/EventPostponed' : 'https://schema.org/EventScheduled', homeTeam: { '@type': 'SportsTeam', name: H.name_ar || H.name, logo: H.logo }, awayTeam: { '@type': 'SportsTeam', name: A.name_ar || A.name, logo: A.logo },
@@ -381,7 +381,7 @@
     main.innerHTML = note('جارٍ التحميل…');
     U.loadNames().then(function () { return get(league ? '/standings?league=' + encodeURIComponent(league) : '/standings?code=' + code); }).then(function (d) {
       var name = U.compName(league ? d.competition : { code: code, name: d.competition.name });
-      document.title = name + ' — AZ SPORTS';
+      document.title = name + ' — AZ SPORT';
       $('compTitle').innerHTML = img(d.competition.emblem, 48) + '<span>' + esc(name) + '</span>' + (d.season ? '<small class="muted">موسم ' + d.season + '/' + (+d.season + 1) + '</small>' : '');
       var tables = d.tables.map(function (t) {
         return (t.group ? '<h3 style="font-size:15px;margin:14px 0 8px">' + esc(t.group.replace('GROUP_', 'المجموعة ')) + '</h3>' : '') +
@@ -514,7 +514,7 @@
     if (!U.API || !name) return false;
     U.loadNames().then(function () { return get('/team?name=' + encodeURIComponent(name)); }).then(function (t) {
       var arName = U.ar({ name: name });
-      document.title = arName + ' — ملف الفريق — AZ SPORTS';
+      document.title = arName + ' — ملف الفريق — AZ SPORT';
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = arName;
       document.querySelector('h1').textContent = arName;
       document.querySelector('h1 + .ltr').textContent = t.name || name;
@@ -546,7 +546,7 @@
   function tifoTeamPage(tid, nameEn) {
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tteam?id=' + tid); }).then(function (t) {
       var ar = t.name_ar || t.name;
-      document.title = ar + ' — ملف النادي — AZ SPORTS';
+      document.title = ar + ' — ملف النادي — AZ SPORT';
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = ar;
       document.querySelector('h1').textContent = ar;
       document.querySelector('h1 + .ltr').textContent = t.name || '';
@@ -756,7 +756,7 @@
     main.className = 'article'; main.removeAttribute('style');
     main.innerHTML = note('جارٍ التحميل…');
     function show(n, all) {
-      document.title = n.title + ' — AZ SPORTS';
+      document.title = n.title + ' — AZ SPORT';
       var tags = (n.tags || []).map(function (t) {
         var en = t.kind === 'team' && U.tifoTeam(t.id) ? '&name=' + encodeURIComponent(U.tifoTeam(t.id).name) : '';
         var href = t.kind === 'team' ? 'team.html?tid=' + t.id + en : t.kind === 'player' ? 'player.html?id=' + t.id : '#';
@@ -812,7 +812,7 @@
     main.innerHTML = note('جارٍ التحميل…');
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/players?comp=' + comp); }).then(function (d) {
       var title = (TIFO_COMPS.find(function (c) { return c[0] === comp; }) || [0, ''])[1];
-      document.title = 'اللاعبون — ' + title + ' — AZ SPORTS';
+      document.title = 'اللاعبون — ' + title + ' — AZ SPORT';
       function list(rows, unit) {
         return rows.length ? rows.map(function (r, i) {
           var t = tteam(r.team);
@@ -876,7 +876,7 @@
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/player?id=' + encodeURIComponent(id)); }).then(function (p) {
       var t = tteam({ id: p.team });
       var arName = PNAMES[p.id];
-      document.title = (arName || p.name) + ' — AZ SPORTS';
+      document.title = (arName || p.name) + ' — AZ SPORT';
       var age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
       $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + avatar(arName || p.name, 96) +
         '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px">' + esc(arName || p.name) + '</h1>' + (arName ? '<span class="muted ltr">' + esc(p.name) + '</span>' : '') + '</div>' +
@@ -892,9 +892,10 @@
         kpi('الدقائق', p.minutes) + kpi('الأهداف', p.goals) + kpi('الصناعة', p.assists) + kpi('التسديدات', p.shots) + kpi('الفرص المصنوعة', p.chances) + kpi('التقييم', p.rating) + '</div>';
       var log = p.matches.length ? p.matches.map(function (m) {
         var opp = tteam({ id: m.opp });
-        return '<div class="lrow"><small class="muted ltr" style="width:90px">' + esc(m.date) + '</small><span style="flex:1">ضد ' + esc(opp.ar || '—') + ' <b class="ltr score">' + m['for'] + ' - ' + m.against + '</b></span>' +
-          '<small class="muted">' + m.minutes + "'</small>" + (m.goals ? '<span class="tag">' + AZ.icon('goal', 13) + ' ' + m.goals + '</span>' : '') + (m.assists ? '<span class="tag">' + AZ.icon('assist', 13) + ' ' + m.assists + '</span>' : '') +
-          '<b style="width:40px;text-align:center">' + (m.rating == null ? '—' : m.rating) + '</b></div>';
+        var d = String(m.date || '').slice(5).replace('-', '/');
+        return '<div class="plog"><small class="muted ltr pl-d">' + esc(d) + '</small><span class="pl-o">' + (opp.logo ? img(opp.logo, 20) : '') + '<span>' + esc(opp.ar || '—') + '</span></span><b class="ltr score pl-s">' + m['for'] + '-' + m.against + '</b>' +
+          '<span class="pl-x">' + (m.goals ? '<span class="tag">' + AZ.icon('goal', 12) + ' ' + m.goals + '</span>' : '') + (m.assists ? '<span class="tag">' + AZ.icon('assist', 12) + ' ' + m.assists + '</span>' : '') + '<small class="muted">' + m.minutes + "'</small></span>" +
+          '<b class="pl-r">' + (m.rating == null ? '—' : m.rating) + '</b></div>';
       }).join('') : note('لا مباريات مسجلة هذا الموسم.');
       main.innerHTML = box('إحصائيات الموسم ' + esc(p.season || ''), stats) + '<div id="pNewsWrap"></div>' + box('آخر المباريات', log) + credit();
       tagNews('pNewsWrap', 'player:' + p.id, 'أخبار ' + (arName || p.name));
