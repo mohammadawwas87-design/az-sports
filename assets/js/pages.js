@@ -557,7 +557,7 @@
       var size = 0, val = 0; (t.squad || []).forEach(function (g) { (g.players || []).forEach(function (p) { size++; val += p.value || 0; }); });
       if (size) chips.push('عدد اللاعبين: ' + size); if (val) chips.push('القيمة السوقية: ' + money(val));
       document.querySelector('h1').parentNode.nextElementSibling.innerHTML = chips.map(function (c) { return '<span class="chip">' + c + '</span>'; }).join('');
-      var form = t.past.slice(0, 5).reverse().map(function (f) { var me = f.home.id == tid, sc = f.score; var r = sc.home === sc.away ? 'D' : ((sc.home > sc.away) === me ? 'W' : 'L'); return '<span class="frm ' + r + '">' + { W: 'ف', D: 'ت', L: 'خ' }[r] + '</span>'; }).join('');
+      var form = t.past.slice(0, 5).reverse().map(function (f) { var me = f.home.id == tid, sc = f.score; var r = sc.home === sc.away ? 'D' : ((sc.home > sc.away) === me ? 'W' : 'L'); var op = me ? f.away : f.home; return '<span class="frm ' + r + '" title="' + esc((op.name_ar || op.name || '') + ' ' + (me ? sc.home + '-' + sc.away : sc.away + '-' + sc.home)) + '">' + { W: 'ف', D: 'ت', L: 'خ' }[r] + '</span>'; }).join('');
       $('form').innerHTML = form || '<small class="muted">—</small>';
       var fav = $('favBtn');
       if (fav) {
