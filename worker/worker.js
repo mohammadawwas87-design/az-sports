@@ -2311,20 +2311,54 @@ ${research || 'لا يوجد'}
 }
 
 /* ---------- اختيار مباريات اليوم ---------- */
-async function rpCandidates(env, cfg) {
-  const now = Date.now(), out = [], isDerby = (a, b) => DERBIES.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
-  for (const c of cfg.comps) {
-    const [fx, st] = await Promise.all([cached('ex-fixtures', String(c), 21600, () => tifo(`comp/${c}/fixtures.json`), NOCTX).catch(() => null), cached('ts', String(c), 1800, () => fetchTifoStandings(c), NOCTX).catch(() => null)]);
-    if (!fx || !fx.matches) continue;
-    const rank = {}; ((st && st.groups) || []).forEach(g => (g.rows || []).forEach(r => { rank[r.team.id] = r.rank; }));
-    for (const m of fx.matches) {
-      const t = Date.parse(m.kickoff_utc); if (!(t > now + 15 * 60e3 && t < now + 30 * 3600e3) || m.status !== 'scheduled') continue;
-      const rh = rank[m.home.id] || 14, ra = rank[m.away.id] || 14, derby = isDerby(m.home.id, m.away.id);
-      out.push({ id: m.id, comp: c, kickoff: m.kickoff_utc, home: m.home.name_ar || m.home.name, away: m.away.name_ar || m.away.name, score: (RP_W[c] || 4) + (derby ? 14 : 0) + Math.max(0, 12 - rh) + Math.max(0, 12 - ra) });
+/* مسح المباريات على دفعات صغيرة: كل دورة تقرأ 4 بطولات فقط (طلبان لكل بطولة) وتحفظ الخلاصة في المخزن،
+   حتى لا تتجاوز الدورة حد الطلبات الفرعية (كان المسح الكامل يستهلك الحد قبل كتابة أي تقرير). */
+async function rpScan(KV, cfg, per = 4) {
+  const S = JSON.parse((await KV.get('rp:scan')) || '{"c":{},"i":0,"pc":[],"seen":[]}'), now = Date.now();
+  const comps = cfg.comps, out = { comps: [], matches: 0 };
+  for (let k = 0; k < Math.min(per, comps.length); k++) {
+    const c = comps[(S.i + k) % comps.length];
+    try {
+      const fx = await tifo(`comp/${c}/fixtures.json`);
+      const st = await tifo(`comp/${c}/standings.json`).catch(() => null);
+      const rank = {}; ((st && st.groups) || []).forEach(g => (g.rows || []).forEach(r => { if (r.team) rank[r.team.id] = r.rank; }));
+      const ms = (fx.matches || []).filter(m => { const t = Date.parse(m.kickoff_utc); return t > now - 44 * 3600e3 && t < now + 40 * 3600e3; })
+        .map(m => ({ id: m.id, k: m.kickoff_utc, s: m.status, h: m.home.id, a: m.away.id, hn: m.home.name_ar || m.home.name, an: m.away.name_ar || m.away.name, rh: rank[m.home.id] || 0, ra: rank[m.away.id] || 0 }));
+      S.c[c] = { at: now, ms }; out.comps.push(c); out.matches += ms.length;
+    } catch (e) { out.err = (out.err || '') + c + ':' + e.message + ' '; }
+  }
+  S.i = (S.i + per) % Math.max(1, comps.length);
+  // مرشحو تقارير اللاعبين: نقرأ حتى 3 مباريات منتهية جديدة في كل دورة
+  let budget = 3; const seen = new Set(S.seen || []);
+  for (const [c, v] of Object.entries(S.c)) for (const m of v.ms) {
+    if (budget <= 0) break; const t = Date.parse(m.k);
+    if (m.s !== 'finished' || seen.has(m.id) || now - t > 40 * 3600e3 || now - t < 2.5 * 3600e3) continue;
+    budget--; seen.add(m.id);
+    const d = await tifo('match/' + m.id + '.json').catch(() => null); if (!d) continue;
+    const g = {}, a = {};
+    for (const e of d.events || []) { if (/goal/.test(e.type) && e.type !== 'own_goal' && e.player) g[e.player.id] = (g[e.player.id] || 0) + 1; if (e.assist) a[e.assist.id] = (a[e.assist.id] || 0) + 1; }
+    for (const side of ['home', 'away']) for (const p of ((d.lineups && d.lineups[side] && [].concat(d.lineups[side].starters || [], d.lineups[side].subs || [])) || [])) {
+      const rt = +p.rating || 0, gg = g[p.id] || 0, aa = a[p.id] || 0, arab = ARAB_SET.has(nkey(p.name));
+      if (rt >= 8 || gg >= 2 || (arab && (gg || aa || rt >= 7.4))) S.pc.push({ id: p.id, name: p.name, team: d[side].id, teamName: d[side].name_ar || d[side].name, matchId: d.id, comp: +c, rating: rt, goals: gg, assists: aa, arab, at: t, score: rt * 2 + gg * 4 + aa * 2.5 + (arab ? 4 : 0) + (RP_W[c] || 4) / 2 });
     }
+  }
+  S.seen = [...seen].slice(-300); S.pc = S.pc.filter(x => now - x.at < 44 * 3600e3).slice(-80);
+  await KV.put('rp:scan', JSON.stringify(S));
+  return out;
+}
+async function rpCandidates(env, cfg) {
+  const S = JSON.parse((await env.ARTICLES.get('rp:scan')) || '{"c":{}}'), now = Date.now(), out = [], isDerby = (a, b) => DERBIES.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  for (const c of cfg.comps) for (const m of ((S.c[c] || {}).ms || [])) {
+    const t = Date.parse(m.k); if (!(t > now + 15 * 60e3 && t < now + 30 * 3600e3) || m.s !== 'scheduled') continue;
+    const rh = m.rh || 14, ra = m.ra || 14;
+    out.push({ id: m.id, comp: c, kickoff: m.k, home: m.hn, away: m.an, score: (RP_W[c] || 4) + (isDerby(m.h, m.a) ? 14 : 0) + Math.max(0, 12 - rh) + Math.max(0, 12 - ra) });
   }
   for (const id of cfg.picks || []) { const i = out.findIndex(x => String(x.id) === String(id)); if (i >= 0) out[i].score += 1000; }
   return out.sort((a, b) => b.score - a.score);
+}
+async function rpPlayerCandidatesKV(KV) {
+  const S = JSON.parse((await KV.get('rp:scan')) || '{"pc":[]}');
+  return (S.pc || []).slice().sort((a, b) => b.score - a.score);
 }
 
 // الدورة المجدولة (كل ساعة): تقرير معاينة واحد على الأكثر + تقرير نهائي + تقرير لاعب عند الحاجة
@@ -2335,28 +2369,38 @@ async function reportsCron(env, ctx, force) {
   const cfg = await rpCfg(KV), done = [];
   try {
     if (!cfg.auto && !force) return { skipped: 'التوليد المجدول متوقف' };
+    const scan = await rpScan(KV, cfg).catch(e => ({ err: e.message }));
     const idx = await rpIndex(KV), day = uaeDay();
-    // 1) التقارير النهائية للمباريات المنتهية
-    for (const x of idx.filter(x => x.kind === 'match' && x.phase === 'preview' && x.kickoff && Date.now() - Date.parse(x.kickoff) > 2.2 * 3600e3 && Date.now() - Date.parse(x.kickoff) < 4 * 86400e3).slice(0, 2)) {
+    let job = false; // مهمة ثقيلة واحدة فقط في كل دورة (نهائي ← معاينة ← لاعب)
+    // 1) التقرير النهائي لمباراة انتهت
+    for (const x of idx.filter(x => x.kind === 'match' && x.phase === 'preview' && x.kickoff && Date.now() - Date.parse(x.kickoff) > 2.2 * 3600e3 && Date.now() - Date.parse(x.kickoff) < 4 * 86400e3).slice(0, 1)) {
+      job = true;
       try { const r = await rpMatchFinal(env, KV, x.slug); done.push({ final: x.slug, r: r.skipped || 'ok' }); } catch (e) { await rpLog(KV, 'error', 'نهائي ' + x.slug + ': ' + e.message); }
     }
-    // 2) معاينات أهم مباريات اليوم (حتى الحد اليومي)
-    const madeToday = idx.filter(x => x.kind === 'match' && x.kickoff && uaeDay(Date.parse(x.kickoff)) === day).length;
-    const cands = await rpCandidates(env, cfg);
-    let budget = force ? 2 : 1;
-    for (const c of cands) {
-      if (budget <= 0) break;
-      if (uaeDay(Date.parse(c.kickoff)) === day && madeToday + (2 - budget) >= cfg.matchPerDay && c.score < 1000) continue;
-      if (c.score < 16 && c.score < 1000) continue;
-      if (await KV.get('rp:m:' + c.id)) continue;
-      try { const r = await rpMatchPreview(env, KV, c.id, c.score); done.push({ preview: r.slug, status: r.status }); budget--; } catch (e) { await rpLog(KV, 'error', 'معاينة ' + c.home + ' × ' + c.away + ': ' + e.message); budget--; }
+    // 2) معاينة أهم مباراة قادمة (حتى الحد اليومي)
+    const cands = job ? [] : await rpCandidates(env, cfg);
+    if (!job) {
+      const madeToday = idx.filter(x => x.kind === 'match' && x.kickoff && uaeDay(Date.parse(x.kickoff)) === day).length;
+      for (const c of cands) {
+        if (uaeDay(Date.parse(c.kickoff)) === day && madeToday >= cfg.matchPerDay && c.score < 1000) continue;
+        if (c.score < 16) continue;
+        if (await KV.get('rp:m:' + c.id)) continue;
+        job = true;
+        try { const r = await rpMatchPreview(env, KV, c.id, c.score); done.push({ preview: r.slug, status: r.status }); } catch (e) { await rpLog(KV, 'error', 'معاينة ' + c.home + ' × ' + c.away + ': ' + e.message); }
+        break;
+      }
     }
-    // 3) تقارير اللاعبين
-    const pToday = idx.filter(x => x.kind === 'player' && uaeDay(Date.parse(x.at)) === day).length;
-    if (pToday < cfg.playerPerDay) {
-      const cs = await rpPlayerCandidates(env, cfg);
-      for (const c of cs) { if (await KV.get('rp:p:' + c.id)) continue; try { const r = await rpPlayerReport(env, KV, c); done.push({ player: r.slug }); } catch (e) { await rpLog(KV, 'error', 'لاعب ' + c.name + ': ' + e.message); } break; }
+    // 3) تقرير لاعب
+    if (!job) {
+      const pToday = idx.filter(x => x.kind === 'player' && uaeDay(Date.parse(x.at)) === day).length;
+      if (pToday < cfg.playerPerDay) for (const c of await rpPlayerCandidatesKV(KV)) {
+        if (await KV.get('rp:p:' + c.id)) continue; job = true;
+        try { const r = await rpPlayerReport(env, KV, c); done.push({ player: r.slug }); } catch (e) { await rpLog(KV, 'error', 'لاعب ' + c.name + ': ' + e.message); }
+        break;
+      }
     }
+    if (scan.err) await rpLog(KV, 'error', 'المسح: ' + scan.err);
+    if (!done.length) await rpLog(KV, 'idle', 'مسح ' + (scan.comps || []).length + ' بطولات، ' + cands.length + ' مباراة مرشحة — لا مهمة جديدة الآن');
     if (done.length) await rpLog(KV, 'run', JSON.stringify(done).slice(0, 280));
     return { ok: true, done };
   } catch (e) { await rpLog(KV, 'error', 'الدورة: ' + e.message); return { error: e.message }; }
