@@ -468,6 +468,7 @@ async function pageHub(env) {
     env.DB.prepare(`SELECT e.*, COUNT(*) t FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.kind='champion' AND a.trust IN ('confirmed','reliable') GROUP BY e.id ORDER BY t DESC LIMIT 12`).all(),
     env.DB.prepare(`SELECT s.slug,s.label,s.updated_at,c.name_ar FROM seasons s JOIN entities c ON c.id=s.competition_id WHERE s.status IN ('complete','partial') ORDER BY s.updated_at DESC, s.y1 DESC LIMIT 8`).all()
   ]);
+  { const seen = new Set(); comps.results = comps.results.filter(c => { const k = D(c).key || c.id; if (seen.has(k)) return false; seen.add(k); return true; }); }
   const cards = comps.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '">' + compLogo(c, 48) + '<b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة/موسم</span></a>'; }).join('');
   const sections = [['البطولات', '/encyclopedia/competitions'], ['الأندية', '/encyclopedia/clubs'], ['المنتخبات', '/encyclopedia/national-teams'], ['سجل الإنجازات والأرقام القياسية', '/encyclopedia/records'], ['المواسم والأرشيف', '/encyclopedia/competitions']];
   const html = crumbs([['موسوعة AZ SPORT']]) +
@@ -482,6 +483,7 @@ async function pageHub(env) {
 }
 async function pageCompList(env) {
   const r = await env.DB.prepare(`SELECT e.*, (SELECT COUNT(*) FROM seasons s WHERE s.competition_id=e.id) ns, (SELECT MIN(y1) FROM seasons s WHERE s.competition_id=e.id) first FROM entities e WHERE kind='competition' ORDER BY ns DESC`).all();
+  { const seen = new Set(); r.results = r.results.filter(c => { const k = D(c).key || c.id; if (seen.has(k)) return false; seen.add(k); return true; }); } // بطولة واحدة لكل مفتاح (الأغنى بالنسخ)
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات']]) + '<h1 class="enc-h1">البطولات</h1><div class="enc-grid">' + r.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '">' + compLogo(c, 48) + '<b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة' + (c.first ? ' منذ ' + c.first : '') + '</span></a>'; }).join('') + '</div>' + srcNote();
   return { title: 'البطولات — موسوعة AZ SPORT', desc: 'كل البطولات في موسوعة AZ SPORT مع تاريخها ونسخها وأبطالها.', html, index: r.results.length > 0 };
 }
