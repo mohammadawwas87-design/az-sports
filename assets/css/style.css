@@ -791,3 +791,24 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .or-line{text-align:center;display:block}
 .fbbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#1877F2!important;color:#fff!important;border:0!important;font-weight:700;text-decoration:none}
 .fbbtn:hover{background:#166FE5!important}
+
+/* تصميم 5: كروت أخبار موحدة */
+.ncard{display:flex;flex-direction:column;gap:8px;padding:10px;text-decoration:none}
+.ncard .n-media{display:block;position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:linear-gradient(140deg,var(--brand),var(--brand2))}
+.ncard .n-media>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.ncard .n-media .az-art{position:absolute;inset:0;min-height:0;border:0;border-radius:0;padding:8px}
+.ncard .n-media .az-art .sc{font-size:24px}
+.n-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.n-title{font-size:15.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.n-src{margin-top:auto}
+.nside{display:flex!important;flex-direction:row!important;gap:12px;align-items:center;padding:10px;text-decoration:none}
+.nside .n-thumb{flex:none;width:104px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(140deg,var(--brand),var(--brand2))}
+.nside .n-thumb>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nside .n-body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nside .n-title{font-size:14.5px}
+.n-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px}
+.n-ph img{filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+.ncard .n-media .n-ph img{width:44px;height:auto}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.ncard:focus-visible,.nside:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:480px){.nside .n-thumb{width:88px}}

@@ -635,21 +635,27 @@
       return (d.articles || []).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, tags: a.tags || [], at: a.at, source: { name: 'AZ SPORT', url: 'news.html?az=' + a.id }, category: a.category }; });
     }).catch(function () { return []; });
   }
+  // (تصميم 5) كروت أخبار موحّدة: وسائط بنسبة ثابتة، ثم التصنيف والتوقيت، ثم العنوان (3 أسطر كحد أقصى)، ثم المصدر
+  function nTag(n) { return n.az ? (n.category ? esc(n.category) : 'AZ SPORT') : (KIND[n.kind] || 'أخبار'); }
+  function nThumb(n) {
+    if (n.image) return '<img src="' + esc(n.image) + '" alt="" loading="lazy">';
+    var c = n.card || {}, lg = function (t) { return t && (t.logo || (t.id ? 'https://images.fotmob.com/image_resources/logo/teamlogo/' + t.id + '.png' : '')); };
+    var a = c.home ? lg(c.home) : c.team ? lg(c.team) : '', b = c.away ? lg(c.away) : '';
+    return '<span class="n-ph">' + (a ? img(a, 34) : '') + (b ? img(b, 34) : '') + (!a && !b ? '<img src="assets/img/logo-128.jpg" alt="" width="34" height="38">' : '') + '</span>';
+  }
   function newsCard(n) {
-    return '<a class="card" href="' + nhref(n) + '" style="display:flex;flex-direction:column;gap:8px">' + (!n.image && n.card ? newsCardArt(n.card) : '') +
-      (n.image ? '<img src="' + esc(n.image) + '" alt="" loading="lazy" style="width:100%;height:150px;object-fit:cover;border-radius:10px">' : '') +
-      '<span style="display:flex;gap:8px;align-items:center">' + (n.az ? azBadge(n) : '<span class="tag">' + (KIND[n.kind] || 'أخبار') + '</span>') + '<small class="muted">' + ago(n.at) + '</small></span>' +
-      '<b style="font-size:16px;line-height:1.6">' + esc(n.title) + '</b>' +
-      '<small class="muted">' + esc(n.source.name) + '</small></a>';
+    return '<a class="card ncard" href="' + nhref(n) + '"><span class="n-media">' + (n.image ? '<img src="' + esc(n.image) + '" alt="" loading="lazy">' : n.card ? newsCardArt(n.card) : nThumb(n)) + '</span>' +
+      '<span class="n-meta"><span class="tag' + (n.az ? ' excl' : '') + '">' + nTag(n) + '</span><small class="muted">' + ago(n.at) + '</small></span>' +
+      '<b class="n-title">' + esc(n.title) + '</b><small class="muted n-src">' + esc(n.source.name) + '</small></a>';
   }
   function newsHero(list) {
     var lead = list[0], rest = list.slice(1, 5), more = list.slice(5);
     return '<div class="news-hero"><a class="lead" href="' + nhref(lead) + '"' + (lead.image ? ' style="background-image:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.85)),url(\'' + esc(lead.image) + '\')"' : '') + '>' +
       (!lead.image && lead.card ? newsCardArt(lead.card, true) : '') + '<span class="tag" style="align-self:flex-start;background:var(--gold);color:#2A0812;border:0">' + (lead.az ? 'حصري AZ SPORT' : KIND[lead.kind] || 'أخبار') + '</span><b>' + esc(lead.title) + '</b><small>' + esc(lead.source.name) + ' · ' + ago(lead.at) + '</small></a>' +
       '<div class="side">' + rest.map(function (n) {
-        return '<a class="card" href="' + nhref(n) + '" style="display:flex;flex-direction:column;gap:6px">' + azBadge(n) + '<b style="line-height:1.6">' + esc(n.title) + '</b><small class="muted">' + (n.az ? 'AZ SPORT' : KIND[n.kind] || 'أخبار') + ' · ' + esc(n.source.name) + ' · ' + ago(n.at) + '</small></a>';
+        return '<a class="card nside" href="' + nhref(n) + '"><span class="n-thumb">' + nThumb(n) + '</span><span class="n-body"><span class="n-meta"><span class="tag' + (n.az ? ' excl' : '') + '">' + nTag(n) + '</span><small class="muted">' + ago(n.at) + '</small></span><b class="n-title">' + esc(n.title) + '</b></span></a>';
       }).join('') + '</div></div>' +
-      (more.length ? '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px">' + more.map(newsCard).join('') + '</div>' : '');
+      (more.length ? '<div class="grid ngrid" style="margin-top:12px">' + more.map(newsCard).join('') + '</div>' : '');
   }
   function news(boxId, limit, team, mode) {
     var box_ = $(boxId); if (!box_) return;
