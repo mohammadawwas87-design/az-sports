@@ -2313,6 +2313,15 @@ async function rpImage(name, ctx) {
   const d = await cached('scn', 'rp-' + encodeURIComponent(name), 2592000, () => clubScene(name), ctx || NOCTX).catch(() => null);
   return d && d.image ? { image: d.image, credit: 'Wikimedia Commons' + (d.stadium ? ' — ' + d.stadium : '') } : { image: null, credit: '' };
 }
+async function rpVenueImage(name, ctx) {
+  const d = await cached('scn', 'vn-' + encodeURIComponent(name), 2592000, async () => {
+    const rows = await sparql(`SELECT ?img ?vLabel WHERE { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${esq(name)}"; mwapi:language "en". ?v wikibase:apiOutputItem mwapi:item. } ?v wdt:P31/wdt:P279* wd:Q1076486; wdt:P18 ?img. SERVICE wikibase:label { bd:serviceParam wikibase:language "ar,en". } } LIMIT 1`).catch(() => []);
+    if (!rows.length) return { image: null };
+    const file = decodeURIComponent(rows[0].img.value.split('/').pop());
+    return { image: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=900', stadium: rows[0].vLabel ? rows[0].vLabel.value : null };
+  }, ctx || NOCTX).catch(() => null);
+  return d && d.image ? { image: d.image, credit: 'Wikimedia Commons' + (d.stadium ? ' — ' + d.stadium : '') } : { image: null, credit: '' };
+}
 function rpVerify(r) {
   const issues = [], txt = JSON.stringify(r.sections || []);
   if (r.kind === 'match') { if (!r.data || !r.data.home || !r.data.away || !r.data.home.id || !r.data.away.id) issues.push('بيانات الفريقين ناقصة'); if (!r.data || !Date.parse(r.data.kickoff)) issues.push('موعد المباراة غير مؤكد'); }
@@ -2343,7 +2352,7 @@ async function rpSave(KV, r) {
 async function rpMatchPreview(env, KV, matchId, importance, manual) {
   const cfg = await rpCfg(KV);
   const exist = await KV.get('rp:m:' + matchId); if (exist && !manual) return { skipped: 'موجود', slug: exist };
-  const { data } = await rpMatchData(matchId, env);
+  const { m: rawM, data } = await rpMatchData(matchId, env);
   const facts = rpFactsText(data);
   let research = '', sources = [];
   if (cfg.grounding) {
@@ -2393,7 +2402,10 @@ ${research || 'لا توجد معلومات موثقة عن الغيابات أ�
     { key: 'keys', h: 'مفاتيح الفوز', type: 'analysis', list: (Array.isArray(o.keys) ? o.keys : []).slice(0, 5).map(T) },
     { key: 'prediction', h: 'التوقع التحليلي', type: 'analysis', body: T(o.prediction) }
   ];
-  const img = await rpImage(data.home.en);
+  // صورة الغلاف: ملعب المضيف ← ملعب الضيف ← ملعب المباراة نفسه (صور ويكيميديا المرخّصة فقط، بلا أشخاص)
+  let img = await rpImage(data.home.en);
+  if (!img.image) img = await rpImage(data.away.en);
+  if (!img.image && rawM && rawM.venue && rawM.venue.name_en) img = await rpVenueImage(rawM.venue.name_en);
   const now = new Date().toISOString(), day = data.kickoff.slice(0, 10);
   let slug = slugify(data.home.en) + '-vs-' + slugify(data.away.en) + '-' + day;
   const prev = exist ? JSON.parse((await KV.get('rp:' + exist)) || 'null') : null;
