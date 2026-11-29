@@ -271,6 +271,8 @@
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b class="ltr score" style="font-size:34px">' + esc(sc) + '</b>' + st + '</div><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + lg(m.away) + '<h2 style="font-size:17px;margin:0">' + esc(m.away.name) + '</h2></div></div>';
       if (tabs) { tabs.innerHTML = ''; tabs.hidden = true; tabs.style.display = 'none'; }
       if (area) area.innerHTML = '<section class="box"><p class="muted" style="margin:0">التفاصيل الكاملة (الأحداث والإحصائيات والتشكيلة) غير متاحة لهذه المباراة من مصدر البيانات. النتيجة تتحدّث تلقائياً.</p></section>';
+      // لا معنى لاستطلاع «من سيفوز؟» بعد صافرة النهاية
+      if (fin) { var pv = document.querySelector('[aria-labelledby="vtH"]'); if (pv) pv.remove(); }
       if (live) setTimeout(function () { basicMatch(id); }, 60000);
     });
   }
