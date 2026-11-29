@@ -69,6 +69,8 @@
   }
   function crest(t) {
     if (!t.crest && t.tid != null && TIFO_TEAMS[t.tid]) t.crest = TIFO_TEAMS[t.tid].logo;
+    // أي فريق له رقم في مزود البيانات (أندية ومنتخبات، رجال وسيدات) نعرض شعاره الرسمي؛ وإن تعذّر يبقى الدرع الافتراضي
+    if (!t.crest && t.tid != null && /^\d+$/.test(String(t.tid))) t.crest = 'https://images.fotmob.com/image_resources/logo/teamlogo/' + t.tid + '.png';
     return '<img src="' + esc(t.crest || 'assets/img/shield.svg') + '" alt="" width="24" height="24" loading="lazy" style="object-fit:contain;flex:none" onerror="this.onerror=null;this.src=\'assets/img/shield.svg\'">';
   }
   function row(m) {
