@@ -69,10 +69,11 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v4') { schemaReady = true; return true; }
+  if (ver === 'v5') { schemaReady = true; return true; }
+  if (ver === 'v4') { await encV5(env); schemaReady = true; return true; }
   if (ver === 'v1') await env.DB.prepare('ALTER TABLE achievements ADD COLUMN value TEXT').run().catch(() => null);
   if (ver === 'v1' || ver === 'v2') await env.DB.prepare('CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, until INTEGER)').run();
-  if (ver === 'v1' || ver === 'v2' || ver === 'v3') { await encV4(env); schemaReady = true; return true; }
+  if (ver === 'v1' || ver === 'v2' || ver === 'v3') { await encV4(env); await encV5(env); schemaReady = true; return true; }
   await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
   const t = now();
   await env.DB.batch([
@@ -81,7 +82,7 @@ export async function encSchema(env) {
     env.DB.prepare(`INSERT OR IGNORE INTO data_sources (id,name,type,url,provides,method,license,terms,rate_limit,status,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind('openfootball', 'OpenFootball', 'open-data', 'https://github.com/openfootball', 'نتائج تاريخية', 'ملفات', 'CC0 لمعظم المستودعات (يُتحقق لكل مجموعة)', '—', '—', 'planned', 'مرحلة لاحقة: نتائج المباريات التاريخية')
   ]);
   await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
-  await encV4(env);
+  await encV4(env); await encV5(env);
   schemaReady = true; return true;
 }
 // v4: ويكيبيديا مصدراً ثانياً للأبطال الناقصين + إعادة استيراد البطولات العربية الناقصة أولاً
@@ -92,6 +93,18 @@ async function encV4(env) {
     env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope IN ('gulf-cup','arab-cup','egyptian-premier-league')`).bind(t)
   ]);
   if (env.ARTICLES) await env.ARTICLES.put('enc:schema', 'v4');
+}
+
+// v5: تنظيف نسخ كأس العرب غير الموجودة في القائمة الرسمية (مثل 1982) وإعادة استيرادها مع القائمة المراجعة
+async function encV5(env) {
+  const ed = CURATED['arab-cup'].editions.join(',');
+  const cid = "(SELECT id FROM entities WHERE kind='competition' AND json_extract(data,'$.key')='arab-cup')";
+  await env.DB.batch([
+    env.DB.prepare(`DELETE FROM achievements WHERE season_id IN (SELECT id FROM seasons WHERE competition_id=${cid} AND y1 NOT IN (${ed}))`),
+    env.DB.prepare(`DELETE FROM seasons WHERE competition_id=${cid} AND y1 NOT IN (${ed})`),
+    env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='arab-cup'`).bind(now())
+  ]);
+  if (env.ARTICLES) await env.ARTICLES.put('enc:schema', 'v5');
 }
 
 /* ---------- أقفال في D1 بدل KV (حصة كتابات KV المجانية صغيرة) ---------- */
@@ -213,6 +226,26 @@ async function wpFill(c, seasons) {
   return n;
 }
 
+// قائمة مُراجعة يدوياً لأبطال نسخ بعض البطولات، من صفحة قائمة النهائيات في ويكيبيديا (مصدرها RSSSF) — تملأ البطل الناقص فقط ولا تغيّر بطلاً مسجلاً
+const CURATED = {
+  'arab-cup': {
+    page: 'List of FIFA Arab Cup finals',
+    editions: [1963, 1964, 1966, 1985, 1988, 1992, 1998, 2002, 2009, 2012, 2021, 2025],
+    champions: { 1963: 'Tunisia national football team', 1964: 'Iraq national football team', 1966: 'Iraq national football team', 1985: 'Iraq national football team', 1988: 'Iraq national football team', 1992: 'Egypt national football team', 1998: 'Saudi Arabia national football team', 2002: 'Saudi Arabia national football team', 2012: 'Morocco national football team', 2021: 'Algeria national football team', 2025: 'Morocco national football team' }
+  }
+};
+async function curatedFill(c, seasons) {
+  const K = CURATED[c.key]; if (!K) return 0;
+  const miss = seasons.filter(s => K.champions[s.y1] && !s.winners.some(x => x.rk == null || x.rk === 1));
+  if (!miss.length) return 0;
+  const titles = [...new Set(miss.map(s => K.champions[s.y1]))];
+  const r = await wpApi({ action: 'query', prop: 'pageprops', ppprop: 'wikibase_item', redirects: '1', titles: titles.join('|') });
+  const q = r.query || {}, map = {}; (q.pages || []).forEach(p => { if (p.pageprops && p.pageprops.wikibase_item) map[p.title] = p.pageprops.wikibase_item; });
+  const via = t => { let x = t; for (const n of q.normalized || []) if (n.from === x) x = n.to; for (const n of q.redirects || []) if (n.from === x) x = n.to; return x; };
+  let n = 0; for (const s of miss) { const w = map[via(K.champions[s.y1])]; if (w) { s.winners.push({ w, rk: 1, viaWiki: K.page }); n++; } }
+  return n;
+}
+
 export async function importCompetition(env, c, jobId) {
   const t0 = now(), counts = { received: 0, accepted: 0, rejected: 0, review: 0, errors: 0 };
   const Q = await resolveComp(c);
@@ -262,6 +295,7 @@ export async function importCompetition(env, c, jobId) {
     const m = String(s.label).match(/(\d{4})\s*[–\-\/]\s*(\d{2,4})/) || String(s.label).match(/(\d{4})/);
     let y1 = m ? +m[1] : (s.start ? +s.start.slice(0, 4) : null), y2 = m && m[2] ? (m[2].length === 2 ? Math.floor(y1 / 100) * 100 + +m[2] : +m[2]) : (s.end ? +s.end.slice(0, 4) : y1);
     if (y2 && y1 && y2 < y1) y2 += 100;
+    if (/_nt$/.test(c.type) && y2 && y1 && y2 - y1 > 1) y2 = y1;
     return { ...s, y1, y2 };
   }).filter(s => s.y1 && s.y1 > 1850 && s.y1 <= new Date().getUTCFullYear() && (/\d{4}/.test(s.label) || s.start));
   // استكمال من النهائي (سنة النهائي = سنة نهاية الموسم) ومنع ازدواج النسخة نفسها
@@ -281,7 +315,8 @@ export async function importCompetition(env, c, jobId) {
     if (one(2) && !s.winners.some(x => x.rk === 2)) { s.winners.push({ w: one(2), rk: 2, viaTable: true }); tableUsed++; }
     if (c.type === 'league' && one(3) && !s.winners.some(x => x.rk === 3)) s.winners.push({ w: one(3), rk: 3, viaTable: true });
   }
-  const wpUsed = await wpFill(c, seasons).catch(() => { counts.errors++; return 0; });
+  if (CURATED[c.key]) { const ed = new Set(CURATED[c.key].editions); for (let i = seasons.length - 1; i >= 0; i--) if (!ed.has(seasons[i].y1)) seasons.splice(i, 1); }
+  const wpUsed = await wpFill(c, seasons).catch(() => { counts.errors++; return 0; }) + await curatedFill(c, seasons).catch(() => { counts.errors++; return 0; });
   counts.received = seasons.length;
 
   // أنواع الفائزين (نادٍ/منتخب) — نرفض اللاعبين والجوائز الفردية
