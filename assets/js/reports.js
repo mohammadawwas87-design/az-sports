@@ -98,18 +98,21 @@
   }
   var EVI = function (t) { return /own/.test(t) ? '⚽ (عكسي)' : /goal|pen/.test(t) && !/miss/.test(t) ? '⚽' : /red|second/.test(t) ? '🟥' : /yellow/.test(t) ? '🟨' : /sub/.test(t) ? '🔁' : /miss/.test(t) ? '✖' : '•'; };
   var SK = { BallPossesion: 'الاستحواذ %', expected_goals: 'الأهداف المتوقعة', total_shots: 'التسديدات', ShotsOnTarget: 'على المرمى', big_chance: 'فرص محققة', corners: 'الركنيات', fouls: 'الأخطاء' };
+  // أسماء اللاعبين بالعربي: قاموسنا اليدوي أولاً ثم أسماء ويكي داتا
+  var PN = {}; (function () { Promise.all([fetch('/assets/data/players-ar.json?v=202611292010').then(function (r) { return r.json(); }).catch(function () { return {}; }), fetch(API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (x) { Object.keys(x[1] || {}).forEach(function (k) { PN[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { PN[k] = x[0][k]; }); }); })();
+  var EVT = { half: 'نهاية الشوط الأول', halftime: 'نهاية الشوط الأول', fulltime: 'نهاية المباراة', added_time: 'وقت بدل ضائع' };
   function liveBox(r, m) {
     var D = r.data, H = D.home, A = D.away, st = m ? m.status : (r.phase === 'final' ? 'finished' : 'scheduled');
     var live = st === 'live' || st === 'ht', done = st === 'finished' || st === 'awarded' || r.phase === 'final';
     var sc = m && m.score && (live || done) ? m.score : r.final && r.final.score;
     var mid = sc ? '<b class="rp-score ltr">' + esc(sc.away) + ' - ' + esc(sc.home) + '</b>' : '<b class="rp-vs">×</b>';
     var state = live ? '<span class="live"><i></i>' + (st === 'ht' ? 'استراحة' : 'مباشر ' + esc(m.minute ? m.minute + "'" : '')) + '</span>' : done ? '<span class="rp-badge b-ft">انتهت</span>' : '<span class="rp-badge b-pre" id="rpCd">' + esc(dt(D.kickoff, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</span>';
-    var evs = (m && (live || done) ? (m.events || []).map(function (e) { return { min: e.minute + (e.added ? '+' + e.added : ''), type: e.type, team: e.team, player: e.player && e.player.name, pid: e.player && e.player.id }; }) : (r.final && r.final.events) || []);
+    var evs = (m && (live || done) ? (m.events || []).map(function (e) { return { min: e.minute + (e.added ? '+' + e.added : ''), type: e.type, team: e.team, player: e.player ? (PN[e.player.id] || e.player.name) : (EVT[e.type] ? EVT[e.type] + (e.type === 'added_time' && e.value ? ' +' + e.value : '') : ''), pid: e.player && e.player.id, sys: !e.player }; }).filter(function (e) { return e.player; }) : (r.final && r.final.events) || []);
     var stats = [];
     if (m && (live || done)) (m.stats || []).forEach(function (g) { (g.items || []).forEach(function (it) { if (SK[it.key] && !stats.some(function (s) { return s.k === SK[it.key]; })) stats.push({ k: SK[it.key], h: it.home, a: it.away }); }); });
     else if (r.final) stats = r.final.stats || [];
     return '<div class="rp-sb' + (live ? ' is-live' : '') + '"><div class="rp-sbt">' + pic(H.logo, H.name, 'rp-logo lg') + '<b>' + teamLink(H) + '</b></div><div class="rp-sbm">' + mid + state + '</div><div class="rp-sbt">' + pic(A.logo, A.name, 'rp-logo lg') + '<b>' + teamLink(A) + '</b></div></div>' +
-      (evs.length ? '<ul class="rp-ev">' + evs.map(function (e) { return '<li class="' + (e.team === 'away' ? 'aw' : 'hm') + '"><b class="ltr">' + esc(e.min) + "'</b> " + EVI(e.type || '') + ' ' + (e.pid ? '<a href="player.html?id=' + esc(e.pid) + '">' + esc(e.player || '') + '</a>' : esc(e.player || '')) + '</li>'; }).join('') + '</ul>' : '') +
+      (evs.length ? '<ul class="rp-ev">' + evs.map(function (e) { return e.sys ? '<li class="sys"><small class="muted">' + esc(e.player) + '</small></li>' : '<li class="' + (e.team === 'away' ? 'aw' : 'hm') + '"><b class="ltr">' + esc(e.min) + "'</b> " + EVI(e.type || '') + ' ' + (e.pid ? '<a href="player.html?id=' + esc(e.pid) + '">' + esc(e.player || '') + '</a>' : esc(e.player || '')) + '</li>'; }).join('') + '</ul>' : '') +
       (stats.length ? '<div class="rp-stats">' + stats.map(function (s) { var h = parseFloat(s.h) || 0, a = parseFloat(s.a) || 0, p = h + a ? Math.round(h / (h + a) * 100) : 50; return '<div><span class="ltr">' + esc(s.h) + '</span><small>' + esc(s.k) + '</small><span class="ltr">' + esc(s.a) + '</span><i style="--p:' + p + '%"></i></div>'; }).join('') + '</div>' : '') +
       (live ? '<small class="muted rp-upd">تتحدث تلقائياً كل 30 ثانية · المصدر: مزود البيانات</small>' : '');
   }
