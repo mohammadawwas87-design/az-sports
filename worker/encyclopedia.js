@@ -449,8 +449,9 @@ const badge = (k, map) => '<span class="enc-st st-' + hx(k) + '">' + hx((map || 
 const srcNote = extra => '<section class="enc-src"><h2>المصادر والترخيص</h2><p>البيانات التاريخية من <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (رخصة CC0)، وأسماء الأندية العربية وشعاراتها من مزود البيانات <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">tifo.elyoxe.com</a>. ' + (extra || '') + '</p><p class="muted">لا تعني «مكتمل وفق المصادر المتاحة» أن كل معلومة تاريخية معروفة، بل أن البيانات المتاحة من المصادر المعتمدة عولجت وتحقق منها النظام.</p></section>';
 // شعار البطولة: الحالي الرسمي فقط (مزود البيانات ← Wikidata P154 ← أيقونة كأس بهوية الموقع)
 const TROPHY = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#E0B04F" stroke-width="1.8" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg>';
+const LOGO_ID = { 'fa-cup': 132, 'copa-del-rey': 138, 'coppa-italia': 141, 'dfb-pokal': 209, 'coupe-de-france': 134, 'copa-america': 44, 'afc-asian-cup': 290, 'africa-cup-of-nations': 289, 'uefa-euro': 50, 'fifa-world-cup': 77, 'fifa-club-world-cup': 78, 'afc-champions-league': 525 };
 function compLogo(c, size) {
-  const d = D(c), k = ENC_COMPS.find(x => x.key === d.key), tid = d.tifo || (k && k.tifo);
+  const d = D(c), k = ENC_COMPS.find(x => x.key === d.key), tid = d.tifo || (k && k.tifo) || LOGO_ID[d.key];
   const src = tid ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + tid + '.png' : wlogo(d.wlogo);
   return '<span class="enc-clogo" style="width:' + size + 'px;height:' + size + 'px">' + (src ? '<img src="' + hx(src) + '" alt="" width="' + (size - 8) + '" height="' + (size - 8) + '" loading="lazy" onerror="this.remove()">' : TROPHY) + '</span>';
 }
