@@ -779,8 +779,8 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .cg-live{font-size:12px;font-weight:700;color:var(--bad);white-space:nowrap}
 .cg-st{font-size:12px;font-weight:700;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--tx);text-decoration:none;white-space:nowrap}
 .cg-st:hover{border-color:var(--gold);color:var(--gold)}
-.cg-chev{width:8px;height:8px;border-inline-start:2px solid var(--tx2);border-bottom:2px solid var(--tx2);transform:rotate(-45deg);transition:transform .2s;flex:none;margin-inline-start:2px}
-.cgrp[open]>summary .cg-chev{transform:rotate(135deg)}
+.cg-chev{width:8px;height:8px;border-right:2px solid var(--tx2);border-bottom:2px solid var(--tx2);transform:rotate(135deg);transition:transform .2s;flex:none;margin:0 4px}
+.cgrp[open]>summary .cg-chev{transform:rotate(45deg) translate(-2px,-2px)}
 .cgrp:not([open])>summary{opacity:.92}
 .st-pp{color:var(--warn);font-weight:700;font-size:13px}
 @media (max-width:480px){.cg-n{display:none}}
