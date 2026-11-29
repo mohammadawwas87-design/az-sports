@@ -1865,11 +1865,19 @@ async function accounts(request, url, env, ctx) {
     const ck = ((request.headers.get('Cookie') || '').match(/(?:^|;\s*)az_gs=([\w.-]+)/) || [])[1];
     if (!(await oaValid(env, url.searchParams.get('state'), ck))) return back('انتهت صلاحية المحاولة، حاول مرة أخرى');
     if (!url.searchParams.get('code')) return back('لم يكتمل الدخول بجوجل');
+    // الجوال قد يفتح رابط العودة مرتين (تطبيق جوجل + المتصفح): الرمز يُستخدم مرة واحدة، فنعيد النتيجة نفسها للطلب الثاني
+    const ckey = 'oc:' + await sha(url.searchParams.get('code')), prev = await KV.get(ckey);
+    if (prev) return Response.redirect(prev, 302);
     const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirect, grant_type: 'authorization_code' }) }).then(r => r.json()).catch(() => ({}));
     let g = null; try { g = JSON.parse(new TextDecoder().decode(ub64u(String(tr.id_token || '').split('.')[1] || ''))); } catch (e) {}
     // الرمز وصل مباشرة من خادم جوجل عبر اتصال مشفّر؛ نتحقق من الجهة والمُصدر وتأكيد البريد
-    if (!g || g.aud !== env.GOOGLE_CLIENT_ID || !/^(https:\/\/)?accounts\.google\.com$/.test(g.iss) || !g.email || g.email_verified === false || g.exp * 1000 < Date.now()) return back('تعذّر التحقق من حساب جوجل');
-    return socialDone(KV, home, clean(g.email), { name: g.name, photo: g.picture, provider: 'google', sub: g.sub }, 'az_gs', '/auth/google');
+    if (!g || g.aud !== env.GOOGLE_CLIENT_ID || !/^(https:\/\/)?accounts\.google\.com$/.test(g.iss) || !g.email || g.email_verified === false || g.exp * 1000 < Date.now()) {
+      await KV.put('auth:last', JSON.stringify({ at: new Date().toISOString(), p: 'google', err: tr.error || (g ? 'claims' : 'no_id_token'), d: String(tr.error_description || '').slice(0, 120) }), { expirationTtl: 86400 }).catch(() => {});
+      return back('تعذّر التحقق من حساب جوجل');
+    }
+    const done = await socialDone(KV, home, clean(g.email), { name: g.name, photo: g.picture, provider: 'google', sub: g.sub }, 'az_gs', '/auth/google');
+    const loc = done.headers.get('Location'); if (loc) await KV.put(ckey, loc, { expirationTtl: 120 }).catch(() => {});
+    return done;
   }
   // الدخول بحساب فيسبوك (OAuth). المعرّف والسر في إعدادات Cloudflare فقط: FACEBOOK_APP_ID و FACEBOOK_APP_SECRET
   if (p === '/auth/facebook' || p === '/auth/facebook/callback') {
@@ -1884,6 +1892,8 @@ async function accounts(request, url, env, ctx) {
     const ck = ((request.headers.get('Cookie') || '').match(/(?:^|;\s*)az_fs=([\w.-]+)/) || [])[1];
     if (!(await oaValid(env, url.searchParams.get('state'), ck))) return back('انتهت صلاحية المحاولة، حاول مرة أخرى');
     if (!url.searchParams.get('code')) return back('لم يكتمل الدخول بفيسبوك');
+    const fkey = 'oc:' + await sha(url.searchParams.get('code')), fprev = await KV.get(fkey);
+    if (fprev) return Response.redirect(fprev, 302);
     const tk = await fetch(V + '/oauth/access_token?' + new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET, redirect_uri: redirect, code: url.searchParams.get('code') })).then(r => r.json()).catch(() => ({}));
     if (!tk.access_token) return back('تعذّر التحقق من حساب فيسبوك');
     // نتأكد أن الرمز صادر لتطبيقنا نفسه قبل قراءة الملف
@@ -1893,7 +1903,9 @@ async function accounts(request, url, env, ctx) {
     if (!me.id) return back('تعذّر قراءة حساب فيسبوك');
     // بعض حسابات فيسبوك مسجلة برقم هاتف بلا بريد: نربطها بمعرّف فيسبوك
     const email = me.email ? clean(me.email) : 'fb-' + String(me.id).replace(/\D/g, '') + '@facebook.azsport';
-    return socialDone(KV, home, email, { name: me.name, photo: me.picture && me.picture.data && me.picture.data.url, provider: 'facebook', sub: me.id }, 'az_fs', '/auth/facebook');
+    const fdone = await socialDone(KV, home, email, { name: me.name, photo: me.picture && me.picture.data && me.picture.data.url, provider: 'facebook', sub: me.id }, 'az_fs', '/auth/facebook');
+    const floc = fdone.headers.get('Location'); if (floc) await KV.put(fkey, floc, { expirationTtl: 120 }).catch(() => {});
+    return fdone;
   }
   // طلب حذف بيانات مستخدم فيسبوك (مطلوب من فيسبوك): نوضح طريقة الحذف ونستقبل الطلب
   if (p === '/auth/facebook/delete' && request.method === 'POST') {
@@ -1908,7 +1920,7 @@ async function accounts(request, url, env, ctx) {
     if (!u) return json({ error: 'تعذّر الدخول' }, 401);
     return json({ token, name: u.name, email, favs: u.favs || [], preds: u.preds || {}, onboarded: !!u.onboarded });
   }
-  if (p === '/auth/google/status') return json({ enabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), facebook: Boolean(env.FACEBOOK_APP_ID && env.FACEBOOK_APP_SECRET) }, 200, 300);
+  if (p === '/auth/google/status') return json({ enabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET), facebook: Boolean(env.FACEBOOK_APP_ID && env.FACEBOOK_APP_SECRET), last: url.searchParams.has('diag') ? JSON.parse((await KV.get('auth:last')) || 'null') : undefined }, 200, url.searchParams.has('diag') ? 0 : 300);
   if (p === '/auth/logout' && request.method === 'POST') {
     const a = await authUser(request, KV); if (a) await KV.delete('s:' + a.token);
     return json({ ok: true });
