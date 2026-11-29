@@ -943,3 +943,9 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 .comp-h .cg-go:hover .cg-t{color:var(--gold,#e0b04f);text-decoration:underline}
 .comp-h{cursor:default}
 .comp-h .cg-chev{cursor:pointer;position:relative}.comp-h .cg-chev::after{content:"";position:absolute;inset:-16px}
+
+/* الوضع الفاتح: نوافذ الحساب والقوائم المنبثقة كانت بخلفية داكنة ثابتة فتختفي الأزرار */
+[data-theme="light"] .sheet-in{background:var(--bg2);color:var(--tx);box-shadow:0 -8px 30px rgba(74,12,31,.12)}
+[data-theme="light"] .sheet-in a{background:var(--acc-soft);color:var(--tx)}
+[data-theme="light"] .sheet-in .btn.ghost{border-color:var(--line2);color:var(--tx);background:var(--bg2)}
+[data-theme="light"] .sheet-in .btn.ghost:hover{background:var(--acc-soft)}

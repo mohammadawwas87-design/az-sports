@@ -71,7 +71,7 @@ html,body{margin:0;height:100%;background:#050304;font-family:Cairo,system-ui,sa
 .mid{text-align:center;padding-top:14px}
 .mid b{display:block;font-size:52px;font-weight:900;color:#e0b04f;direction:ltr;letter-spacing:1px;line-height:1}
 .mid small{display:block;font-size:13px;color:#d9c3c9;margin-top:6px;font-weight:700}
-.sc{position:absolute;bottom:12px;font-size:14px;color:#e9d9df;font-weight:600;max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .6s ease 1.1s}
+.sc{position:absolute;bottom:10px;font-size:13px;line-height:1.35;color:#e9d9df;font-weight:600;max-width:37%;max-height:36px;overflow:hidden;opacity:0;transition:opacity .6s ease 1.1s}
 .sc.h{right:110px}.sc.a{left:110px;text-align:left}
 .card.in .sc{opacity:.9}
 .team span{transition:color .8s ease}
@@ -151,9 +151,18 @@ html,body{margin:0;height:100%;background:#050304;font-family:Cairo,system-ui,sa
 
   var pages = [];
   var FT = { finished: 1, FINISHED: 1, AWARDED: 1 };
+  // كل الهدافين بدون استثناء، واللاعب الذي سجّل أكثر من هدف يظهر مرة واحدة مع كل دقائقه
   function goalsOf(m, side) {
-    return (m.ev || []).filter(function (e) { return /goal|pen/.test(e.type || '') && !/miss/.test(e.type || '') && e.team === side; })
-      .map(function (e) { var n = (e.player && (PN[e.player.id] || e.player.name)) || ''; return esc(n.split(' ').slice(-1)[0] || n) + ' ' + e.minute + "'" + (/own/.test(e.type) ? ' (عكسي)' : /pen/.test(e.type) ? ' (جزاء)' : ''); }).join('، ');
+    var by = [], idx = {};
+    (m.ev || []).forEach(function (e) {
+      var ty = e.type || '';
+      if (!/goal|pen/.test(ty) || /miss/.test(ty) || e.team !== side) return;
+      var full = (e.player && (PN[e.player.id] || e.player.name)) || '';
+      var key = (e.player && e.player.id) || full;
+      if (idx[key] == null) { idx[key] = by.length; by.push({ n: full.split(' ').slice(-1)[0] || full, m: [] }); }
+      by[idx[key]].m.push(e.minute + (e.added ? '+' + e.added : '') + "'" + (/own/.test(ty) ? ' عكسي' : /pen/.test(ty) ? ' جزاء' : ''));
+    });
+    return by.map(function (g) { return esc(g.n) + ' ' + g.m.join('، '); }).join(' · ');
   }
   function card(m) {
     var sh = m.score.home, sa = m.score.away, w = sh > sa ? ' win-h' : sa > sh ? ' win-a' : '';

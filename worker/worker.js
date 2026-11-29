@@ -1619,7 +1619,7 @@ const PHR = [[/women'?s world cup qualification/i, 'تصفيات كأس العا
   [/concacaf/i, 'الكونكاكاف'], [/conmebol/i, 'أمريكا الجنوبية'], [/\buefa\b/i, 'أوروبا'], [/\bafc\b/i, 'آسيا'], [/\bcaf\b/i, 'أفريقيا'], [/\bofc\b/i, 'أوقيانوسيا']];
 function countryAr(cc) { const c2 = cc && (cc.length === 2 ? cc : CC3[String(cc).toUpperCase()]); if (!c2) return ''; try { return new Intl.DisplayNames(['ar'], { type: 'region' }).of(c2) || ''; } catch (e) { return ''; } }
 function arComp(ar, en, cc) {
-  if (ar && !/[A-Za-z]/.test(ar)) return /^دوري الدرجة/.test(ar) && cc && countryAr(cc) ? ar + ' (' + countryAr(cc) + ')' : ar;
+  if (ar && !/[A-Za-z]/.test(ar)) return /^دوري الدرجة (الأولى|الثانية|الثالثة|الرابعة)$/.test(ar.trim()) && cc && countryAr(cc) ? ar + ' (' + countryAr(cc) + ')' : ar;
   const src = ar || en || ''; if (!src) return '';
   let t = src; const out = [];
   for (const [re, w] of PHR) if (re.test(t)) { out.push(w); t = t.replace(re, ' '); }
