@@ -343,7 +343,8 @@ export default {
 /* ---------- تيفو: الأخبار واللاعبون والأسماء العربية ---------- */
 async function tifo(path) {
   // ملفات المباريات تتغير كل دقيقة: لا نسمح لذاكرة Cloudflare أن تحتفظ بها أكثر من 15 ثانية
-  const r = await fetch(`${TIFO}/${path}`, { headers: { 'User-Agent': 'AZ-SPORTS (+https://azsport.net/)' }, cf: /^(match|live|matches)/.test(path) ? { cacheTtl: 15, cacheEverything: true } : undefined });
+  const live = /^(match|live|matches)/.test(path), u = `${TIFO}/${path}` + (live ? (path.includes('?') ? '&' : '?') + '_=' + Math.floor(Date.now() / 15000) : '');
+  const r = await fetch(u, { headers: { 'User-Agent': 'AZ-SPORTS (+https://azsport.net/)' }, cf: live ? { cacheTtl: 15, cacheEverything: true } : undefined });
   if (!r.ok) throw new Error('تيفو ' + r.status);
   return r.json();
 }
