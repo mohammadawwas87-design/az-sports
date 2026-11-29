@@ -5,7 +5,7 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var RN = null; try { RN = new Intl.DisplayNames(['ar'], { type: 'region' }); } catch (e) {}
-  function cname(c) { if (!c || c === 'XX' || c === 'T1') return 'غير معروف'; try { return RN ? RN.of(c) : c; } catch (e) { return c; } }
+  function cname(c) { if (!c || c === 'XX' || c === 'T1') return 'غير معروف'; if (c === 'IL') return 'الكيان الإسرائيلي المحتل'; try { return RN ? RN.of(c) : c; } catch (e) { return c; } }
   function flag(c) { return /^[A-Z]{2}$/.test(c || '') && c !== 'XX' && c !== 'T1' ? String.fromCodePoint.apply(null, c.split('').map(function (x) { return 127397 + x.charCodeAt(0); })) : '🌐'; }
   function n(x) { return Number(x || 0).toLocaleString('ar-EG'); }
   function pct(a, b) { if (!b) return a ? '<b style="color:var(--ok)">جديد</b>' : '—'; var d = Math.round((a - b) / b * 100); return '<b style="color:' + (d >= 0 ? 'var(--ok)' : 'var(--bad)') + '">' + (d >= 0 ? '▲ ' : '▼ ') + Math.abs(d) + '%</b>'; }

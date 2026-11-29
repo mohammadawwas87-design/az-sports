@@ -54,7 +54,17 @@ export default {
     else ctx.waitUntil(runAutopilot(env, ctx, false));
   },
 
+  // سياسة التسمية في AZ SPORT (قرار المالك): لا يظهر اسم «إسرائيل» في أي محتوى يقدّمه الخادم
   async fetch(request, env, ctx) {
+    const res = await this.fetch0(request, env, ctx);
+    const ct = res.headers.get('Content-Type') || '';
+    if (!/json|text\/html/.test(ct) || res.status === 304 || !res.body) return res;
+    const txt = await res.text(), fixed = namePolicy(txt);
+    if (fixed === txt) return new Response(txt, res);
+    const h = new Headers(res.headers); h.delete('Content-Length'); h.delete('ETag');
+    return new Response(fixed, { status: res.status, statusText: res.statusText, headers: h });
+  },
+  async fetch0(request, env, ctx) {
     const url = new URL(request.url);
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // موسوعة AZ SPORT (صفحات مبنية من الخادم)
@@ -2015,6 +2025,9 @@ async function ssr(request, env, ctx, url) {
   return new Response(out.body, { status: 200, headers: h });
 }
 
+function namePolicy(s) {
+  return String(s).replace(/(^|[^\u0600-\u06FF])(?:الكيان الإسرائيلي المحتل|إسرائيل|اسرائيل)(?![\u0600-\u06FF])/g, '$1الكيان الإسرائيلي المحتل').replace(/\bIsrael\b/g, 'Israeli occupation entity');
+}
 function json(obj, status = 200, maxAge = 0) {
   const h = { 'Content-Type': 'application/json; charset=utf-8' };
   if (maxAge) h['Cache-Control'] = `public, max-age=${maxAge}`;
