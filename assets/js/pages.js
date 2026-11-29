@@ -542,11 +542,12 @@
   var GROUP_AR = { players: 'اللاعبون (حسب الدقائق)', keepers: 'حراس المرمى', defenders: 'المدافعون', midfielders: 'لاعبو الوسط', attackers: 'المهاجمون', forwards: 'المهاجمون', coach: 'الجهاز الفني' };
   function money(v) { return v ? (v >= 1e6 ? (v / 1e6).toFixed(1) + ' مليون €' : Math.round(v / 1e3) + ' ألف €') : '—'; }
   function fxRow(f, tid) {
-    var me = f.home.id == tid, opp = me ? f.away : f.home, sc = f.score;
-    var res = sc && sc.home != null ? (sc.home === sc.away ? 'D' : ((sc.home > sc.away) === me ? 'W' : 'L')) : null;
-    return '<a class="lrow" href="match.html?id=tf' + f.id + '"><small class="muted" style="width:96px">' + new Date(f.kickoff).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small>' +
-      '<span style="flex:1;display:flex;align-items:center;gap:8px">' + (me ? 'ضد' : 'في ضيافة') + ' ' + img(opp.logo, 20) + tname(opp) + '</span>' +
-      (sc && sc.home != null ? '<b class="score ltr">' + sc.home + ' - ' + sc.away + '</b>' + (res ? '<span class="frm ' + res + '">' + { W: 'ف', D: 'ت', L: 'خ' }[res] + '</span>' : '') : '<b class="st-ns">' + U.hm(f.kickoff) + '</b>') + '</a>';
+    var me = f.home.id == tid, sc = f.score, has = sc && sc.home != null;
+    var res = has ? (sc.home === sc.away ? 'D' : ((sc.home > sc.away) === me ? 'W' : 'L')) : null;
+    var side = function (t, cls) { return '<span class="fx-t ' + cls + (t.id == tid ? ' me' : '') + '">' + (cls === 'h' ? '<span class="fx-n">' + tname(t) + '</span>' + img(t.logo, 20) : img(t.logo, 20) + '<span class="fx-n">' + tname(t) + '</span>') + '</span>'; };
+    return '<a class="fxr" href="match.html?id=tf' + f.id + '"><small class="muted fx-d">' + new Date(f.kickoff).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small>' +
+      side(f.home, 'h') + (has ? '<b class="score ltr fx-s">' + sc.away + ' - ' + sc.home + '</b>' : '<b class="st-ns fx-s">' + U.hm(f.kickoff) + '</b>') + side(f.away, 'a') +
+      (res ? '<span class="frm ' + res + '">' + { W: 'ف', D: 'ت', L: 'خ' }[res] + '</span>' : '<span></span>') + '</a>';
   }
   function tifoTeamPage(tid, nameEn) {
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tteam?id=' + tid); }).then(function (t) {

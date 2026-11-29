@@ -926,3 +926,11 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 .pitch.pro .pitch-p small{font-size:11px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .pitch.pro .pitch-p:hover .pp-tok{transform:scale(1.06)}
 @media (max-width:420px){.pitch.pro .pp-tok{width:44px;height:44px}.pitch.pro .pp-tok img{width:24px;height:24px}.pitch.pro .pitch-p{max-width:78px}}
+
+/* team fixtures: home right, score centre, away left */
+.fxr{display:grid;grid-template-columns:64px minmax(0,1fr) 64px minmax(0,1fr) 26px;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);color:inherit;text-decoration:none;transition:background .18s}
+.fxr:hover{background:rgba(155,42,78,.12)}.fxr:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.fx-t{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600}.fx-t.h{justify-content:flex-end}.fx-t.a{justify-content:flex-start}
+.fx-t.me{color:var(--gold)}.fx-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fx-t img{flex:0 0 auto}
+.fx-s{text-align:center;font-variant-numeric:tabular-nums}.fx-d{font-size:12px}
+@media(max-width:480px){.fxr{grid-template-columns:44px minmax(0,1fr) 52px minmax(0,1fr) 22px;gap:6px;padding:9px 8px;font-size:13px}.fx-d{font-size:11px}}
