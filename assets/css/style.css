@@ -877,5 +877,6 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 @media (max-width:480px){
   #compMain .tbl-wrap table:has(thead th:nth-child(11)) th:nth-child(n+4):nth-child(-n+8),#compMain .tbl-wrap table:has(thead th:nth-child(11)) td:nth-child(n+4):nth-child(-n+8),
   #compMain .tbl-wrap table:has(thead th:nth-child(11)) th:nth-child(11),#compMain .tbl-wrap table:has(thead th:nth-child(11)) td:nth-child(11){display:none}
+  #compMain .tbl-wrap table:has(thead th:nth-child(11)){min-width:0!important;width:100%}
   #compMain .tbl-wrap table:has(thead th:nth-child(11)) td:nth-child(10){font-weight:800}
 }
