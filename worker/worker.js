@@ -403,7 +403,8 @@ async function tifoMatch(id, ctx) {
     winprob: (m.winprob_prematch || m.winprob || {}).p || null, winprobLive: m.winprob && m.winprob.p || null, momentum: m.momentum || null,
     firsts: m.firsts || [], highlights: m.highlights || null, refereeStats: m.referee ? m.referee.source_stats || null : null, credit: 'tifo.elyoxe.com'
   };
-  const ttl = m.status === 'finished' || m.status === 'awarded' ? 604800 : m.status === 'live' ? 30 : 3600;
+  const ko = Date.parse(m.kickoff_utc) || 0, near = Date.now() > ko - 9e5 && Date.now() < ko + 108e5;
+  const ttl = m.status === 'finished' || m.status === 'awarded' ? 604800 : (m.status === 'live' || near) ? 30 : 3600;
   const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });
   ctx.waitUntil(cache.put(key, out.clone()));
   return cors(out);

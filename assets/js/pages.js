@@ -277,7 +277,7 @@
     });
   }
   function tifoMatchPage(id) {
-    Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tmatch?id=' + id); }).then(function (m) {
+    Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tmatch?id=' + id + (window.__azLive ? '&t=' + Date.now() : '')); }).then(function (m) {
       var fin = m.status === 'finished' || m.status === 'awarded', ht = /^(ht|halftime|break|paused)$/i.test(m.status || '');
       // حالة المباراة: «مباشر/استراحة» حتى لو تأخر المزوّد في تحديث الحالة (بدأت فعلاً ولها نتيجة شوط أول أو دقيقة)
       var started = !fin && m.status !== 'postponed' && m.status !== 'cancelled' && Date.now() > Date.parse(m.kickoff) && (m.minute || m.ht || (m.score && m.score.home != null));
@@ -349,7 +349,11 @@
       AZ.tabs(fresh, names, function (i) { window.__azTab = i; area.innerHTML = views[i] + credit(); lazyPhotos(area); });
       if (cur) { var b = fresh.querySelectorAll('.tab')[cur]; if (b) b.click(); } else { area.innerHTML = views[0] + credit(); lazyPhotos(area); }
       if (!window.__azWatch) { window.__azWatch = 1; watchBox(id); }
-      if (window.AZPoll) AZPoll(H.name_ar || H.name, A.name_ar || A.name);
+      if (window.AZPoll && !window.__azPolled) { window.__azPolled = 1; AZPoll(H.name_ar || H.name, A.name_ar || A.name); }
+      // تحديث تلقائي كل 30 ثانية أثناء المباراة (ومن قبل البداية بربع ساعة حتى 3 ساعات بعدها) حتى تنتهي
+      var ko = Date.parse(m.kickoff), near = Date.now() > ko - 9e5 && Date.now() < ko + 108e5;
+      clearTimeout(window.__azLive); window.__azLive = 0;
+      if (!fin && (live || near)) window.__azLive = setTimeout(function () { tifoMatchPage(id); }, 30000);
       // مجريات حية: تحديث كل 30 ثانية بدون إعادة تحميل الصفحة
       if (live) setTimeout(function () { tifoMatchPage(id); }, 30000);
     }).catch(function () { basicMatch(id); });
