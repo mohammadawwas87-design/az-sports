@@ -356,7 +356,7 @@
       if (!fin && (live || near)) window.__azLive = setTimeout(function () { tifoMatchPage(id); }, 30000);
       // مجريات حية: تحديث كل 30 ثانية بدون إعادة تحميل الصفحة
       if (live) setTimeout(function () { tifoMatchPage(id); }, 30000);
-    }).catch(function () { basicMatch(id); });
+    }).catch(function (e) { if (window.console) console.error('tifoMatchPage', e); basicMatch(id); });
     return true;
   }
 
