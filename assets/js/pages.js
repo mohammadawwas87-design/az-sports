@@ -286,6 +286,7 @@
         eventStatus: m.status === 'postponed' ? 'https://schema.org/EventPostponed' : 'https://schema.org/EventScheduled', homeTeam: { '@type': 'SportsTeam', name: H.name_ar || H.name, logo: H.logo }, awayTeam: { '@type': 'SportsTeam', name: A.name_ar || A.name, logo: A.logo },
         location: m.venue && m.venue.name ? { '@type': 'Place', name: m.venue.name, address: m.venue.city || '' } : undefined, superEvent: m.compName ? { '@type': 'SportsEvent', name: m.compName } : undefined });
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = title;
+      if (fin) { var pv0 = document.querySelector('[aria-labelledby="vtH"]'); if (pv0) pv0.remove(); }
       var when = new Date(m.kickoff), stTxt = live ? 'مباشر' + (m.minute ? ' ' + m.minute + "'" : '') : fin ? 'انتهت' : m.status === 'postponed' ? 'مؤجلة' : 'لم تبدأ';
       var wp = m.winprob ? '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:13px"><span class="chip">فوز ' + tname(H) + ' ' + Math.round(m.winprob[0] * 100) + '%</span><span class="chip">تعادل ' + Math.round(m.winprob[1] * 100) + '%</span><span class="chip">فوز ' + tname(A) + ' ' + Math.round(m.winprob[2] * 100) + '%</span></div>' : '';
       document.querySelector('.hero').innerHTML =
