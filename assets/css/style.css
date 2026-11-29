@@ -896,3 +896,10 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
   .hero .row .team h2{font-size:16px!important;margin:0}
   .hero .big{font-size:38px}
 }
+
+/* بطاقات «مباشر الآن»: المضيف يميناً والنتيجة بالمنتصف والضيف يساراً */
+.lcard .lc-row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
+.lcard .lc-t{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.lcard .lc-t b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.lcard .lc-t img{width:34px!important;height:34px!important}
+.lcard .lc-s{font-size:24px;font-weight:800;white-space:nowrap}
