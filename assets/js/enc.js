@@ -25,7 +25,7 @@
       el.hidden = false;
       el.innerHTML = '<div class="sec-h" style="margin:0 0 10px"><h2 style="font-size:18px">التاريخ والألقاب</h2><a href="' + esc(d.url) + '">الملف الكامل في الموسوعة</a></div>' +
         '<div class="enc-mini">' + d.titles.map(function (g) { return '<a href="/encyclopedia/competition/' + esc(g.slug) + '"><b>' + g.champion.length + '</b><span>' + esc(g.comp) + '</span>' + (g.runner_up.length ? '<small>وصيف ' + g.runner_up.length + '</small>' : '') + '</a>'; }).join('') + '</div>' +
-        (d.founded ? '<small class="muted">تأسس عام ' + esc(d.founded) + ' · المصدر: Wikidata</small>' : '<small class="muted">المصدر: Wikidata</small>');
+        '<small class="muted">' + (d.founded ? 'تأسس عام ' + esc(d.founded) + ' · ' : '') + (d.stadium ? 'الملعب: ' + esc(d.stadium) + ' · ' : '') + 'المصدر: Wikidata</small>';
     }).catch(function () {});
   }
   function comp(id, tifoId) {

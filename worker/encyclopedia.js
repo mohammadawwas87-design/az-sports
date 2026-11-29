@@ -238,7 +238,7 @@ export async function importCompetition(env, c, jobId) {
   const wIds = [...new Set(seasons.flatMap(s => s.winners.map(x => x.w)))];
   const W = wIds.length ? await wdGet(wIds, 'claims|labels|aliases') : {};
   const kindOf = e => { const t = claims(e, 'P31').map(v => v.id); if (t.some(x => NT_TYPES.has(x)) || /national .*team/i.test(lab(e, 'en'))) return 'national_team'; if (t.some(x => CLUB_TYPES.has(x)) || /\b(F\.?C|C\.?F|club|S\.?C|A\.?C|calcio|united|city|athletic|real|sporting)\b/i.test(lab(e, 'en'))) return 'club'; return null; };
-  const ctry = [...new Set(wIds.flatMap(id => claims(W[id], 'P17').map(v => v.id).slice(0, 1)))];
+  const ctry = [...new Set(wIds.flatMap(id => claims(W[id], 'P17').map(v => v.id).slice(0, 1).concat(claims(W[id], 'P115').map(v => v.id).slice(0, 1))))];
   const C = ctry.length ? await wdGet(ctry, 'labels') : {};
   const TI = (await tifoIndex().catch(() => ({ idx: {} }))).idx || {};
   const entityOf = {}, plan = [], revq = [];
@@ -249,8 +249,8 @@ export async function importCompetition(env, c, jobId) {
     let tifoId = null, nameAr = lab(e, 'ar') || null;
     if (cands.length === 1) { tifoId = cands[0][0]; if (cands[0][1]) nameAr = cands[0][1]; }
     else if (cands.length > 1) { counts.review++; revq.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('tifo-match', id, JSON.stringify({ name: lab(e, 'en'), candidates: cands.map(x => x[0]) }), now())); }
-    const inc = (claims(e, 'P571')[0] || {}).time, cq = (claims(e, 'P17')[0] || {}).id;
-    plan.push({ id, k, e, tifoId, extra: { name_ar: nameAr, data: { founded: inc ? inc.slice(1, 5) : null, country: cq ? (lab(C[cq], 'ar') || lab(C[cq], 'en')) : null, tifo: tifoId } } });
+    const inc = (claims(e, 'P571')[0] || {}).time, cq = (claims(e, 'P17')[0] || {}).id, vq = k === 'club' ? (claims(e, 'P115')[0] || {}).id : null;
+    plan.push({ id, k, e, tifoId, extra: { name_ar: nameAr, data: { founded: inc ? inc.slice(1, 5) : null, country: cq ? (lab(C[cq], 'ar') || lab(C[cq], 'en')) : null, stadium: vq && C[vq] ? (lab(C[vq], 'ar') || lab(C[vq], 'en')) : null, stadiumWd: vq || null, tifo: tifoId } } });
     entityOf[id] = true;
   }
   const yrS = new Date().getUTCFullYear();
@@ -369,7 +369,7 @@ export async function encApi(url, env) {
     const tid = q('tid'); if (!/^\d+$/.test(tid)) return json({ error: 'رقم غير صحيح' }, 400);
     const e = await env.DB.prepare(`SELECT e.* FROM external_ids x JOIN entities e ON e.id=x.entity_id WHERE x.source='tifo' AND x.ext_id=?`).bind(tid).first();
     if (!e) return json({ found: false }, 200, 3600);
-    return json({ found: true, url: entUrl(e), name: nm(e), founded: D(e).founded, titles: await titlesOf(env, e.id) }, 200, 3600);
+    return json({ found: true, url: entUrl(e), name: nm(e), founded: D(e).founded, stadium: D(e).stadium || null, titles: await titlesOf(env, e.id) }, 200, 3600);
   }
   if (p === 'comp') {
     const e = await env.DB.prepare(`SELECT e.slug FROM external_ids x JOIN entities e ON e.id=x.entity_id WHERE x.source='tifo-comp' AND x.ext_id=?`).bind(q('tifo')).first();
@@ -468,7 +468,7 @@ async function pageTeam(env, kind, slug) {
   const e = await entityBySlug(env, [kind], slug); if (!e) return null;
   const d = D(e), T = await titlesOf(env, e.id);
   const total = T.reduce((a, g) => a + g.champion.length, 0);
-  const facts = [['الاسم بالإنجليزية', e.name_en], ['سنة التأسيس', d.founded], ['الدولة', d.country], ['إجمالي الألقاب في الموسوعة', total]].filter(x => x[1]);
+  const facts = [['الاسم بالإنجليزية', e.name_en], ['سنة التأسيس', d.founded], ['الدولة', d.country], ['الملعب', d.stadium], ['إجمالي الألقاب في الموسوعة', total]].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [kind === 'club' ? 'الأندية' : 'المنتخبات', kind === 'club' ? '/encyclopedia/clubs' : '/encyclopedia/national-teams'], [nm(e)]]) +
     '<header class="enc-head">' + (d.tifo ? '<img src="' + logo(d.tifo) + '" alt="" width="64" height="64">' : '') + '<h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (d.tifo ? '<a class="btn ghost" href="/team.html?tid=' + d.tifo + '&name=' + encodeURIComponent(e.name_en || '') + '">صفحة ' + (kind === 'club' ? 'النادي' : 'المنتخب') + ' الحالية</a>' : '') + '</header>' +
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + hx(f[1]) + '</dd></div>').join('') + '</dl>' +
