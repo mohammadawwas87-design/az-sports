@@ -40,7 +40,7 @@ export const ENC_COMPS = [
 ];
 const TYPE_AR = { league: 'دوري محلي', cup: 'كأس محلية', continental_club: 'بطولة قارية للأندية', continental_nt: 'بطولة قارية للمنتخبات', world_nt: 'بطولة عالمية للمنتخبات', world_club: 'بطولة عالمية للأندية', regional_nt: 'بطولة إقليمية للمنتخبات' };
 const KIND_AR = { champion: 'البطل', runner_up: 'الوصيف', third: 'المركز الثالث', top_scorer: 'الهدّاف' };
-const ST_AR = { complete: 'مكتمل وفق المصادر المتاحة', partial: 'بيانات جزئية', in_progress: 'جارٍ', conflict: 'متعارض — قيد المراجعة', unverified: 'متعذر التحقق' };
+const ST_AR = { complete: 'مكتمل وفق المصادر المتاحة', partial: 'بيانات جزئية', in_progress: 'جارٍ', conflict: 'متعارض — قيد المراجعة', unverified: 'متعذر التحقق', cancelled: 'أُلغيت هذه النسخة' };
 const TRUST_AR = { confirmed: 'مؤكد', reliable: 'موثوق', review: 'بحاجة إلى مراجعة', conflict: 'متعارض', unverified: 'غير موثق' };
 const NT_TYPES = new Set(['Q6979593', 'Q1194951', 'Q2736']); // منتخب وطني لكرة القدم
 const CLUB_TYPES = new Set(['Q476028', 'Q103229495', 'Q15944511', 'Q847017', 'Q4498974', 'Q28140340', 'Q1478437']);
@@ -69,7 +69,8 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v5') { schemaReady = true; return true; }
+  if (ver === 'v6') { schemaReady = true; return true; }
+  if (ver === 'v5') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='arab-cup'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v6'); schemaReady = true; return true; }
   if (ver === 'v4') { await encV5(env); schemaReady = true; return true; }
   if (ver === 'v1') await env.DB.prepare('ALTER TABLE achievements ADD COLUMN value TEXT').run().catch(() => null);
   if (ver === 'v1' || ver === 'v2') await env.DB.prepare('CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, until INTEGER)').run();
@@ -104,7 +105,7 @@ async function encV5(env) {
     env.DB.prepare(`DELETE FROM seasons WHERE competition_id=${cid} AND y1 NOT IN (${ed})`),
     env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='arab-cup'`).bind(now())
   ]);
-  if (env.ARTICLES) await env.ARTICLES.put('enc:schema', 'v5');
+  if (env.ARTICLES) await env.ARTICLES.put('enc:schema', 'v6');
 }
 
 /* ---------- أقفال في D1 بدل KV (حصة كتابات KV المجانية صغيرة) ---------- */
@@ -231,6 +232,7 @@ const CURATED = {
   'arab-cup': {
     page: 'List of FIFA Arab Cup finals',
     editions: [1963, 1964, 1966, 1985, 1988, 1992, 1998, 2002, 2009, 2012, 2021, 2025],
+    cancelled: [2009],
     champions: { 1963: 'Tunisia national football team', 1964: 'Iraq national football team', 1966: 'Iraq national football team', 1985: 'Iraq national football team', 1988: 'Iraq national football team', 1992: 'Egypt national football team', 1998: 'Saudi Arabia national football team', 2002: 'Saudi Arabia national football team', 2012: 'Morocco national football team', 2021: 'Algeria national football team', 2025: 'Morocco national football team' }
   }
 };
@@ -365,7 +367,7 @@ export async function importCompetition(env, c, jobId) {
     const recent = c.type === 'league' && (s.y2 || s.y1) > yr - 2;
     const runner = recent ? [] : [...new Set(teams.filter(x => x.rk === 2).map(x => x.w))], third = recent ? [] : [...new Set(teams.filter(x => x.rk === 3).map(x => x.w))];
     const label = s.y2 && s.y2 !== s.y1 ? s.y1 + '/' + s.y2 : String(s.y1);
-    const status = conflict ? 'conflict' : champ ? (runner.length === 1 ? 'complete' : 'partial') : (s.y2 >= yr ? 'in_progress' : 'unverified');
+    const status = ((CURATED[c.key] || {}).cancelled || []).includes(s.y1) ? 'cancelled' : conflict ? 'conflict' : champ ? (runner.length === 1 ? 'complete' : 'partial') : (s.y2 >= yr ? 'in_progress' : 'unverified');
     let slug = sOwn[s.wd] || c.key + '-' + (s.y2 && s.y2 !== s.y1 ? s.y1 + '-' + s.y2 : s.y1);
     if (!sOwn[s.wd] && usedSlug.has(slug)) { slug += '-' + s.wd.toLowerCase(); counts.review++; stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('season-dup', s.wd, JSON.stringify({ slug, label: s.label }), now())); }
     usedSlug.add(slug);
