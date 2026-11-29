@@ -298,7 +298,7 @@
         '<div class="row"><div class="team">' + img(H.logo, 96) + '<h2 style="font-size:22px">' + tlink(H) + '</h2><small class="muted">المضيف</small></div>' +
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' + (live ? '<span class="live"><i></i>' + stTxt + '</span>' : '<span class="muted">' + stTxt + '</span>') +
         '<b class="score big ltr">' + (m.score && m.score.home != null ? m.score.away + ' - ' + m.score.home : U.hm(m.kickoff)) + '</b>' +
-        (m.ht ? '<small class="muted">الشوط الأول <span class="ltr">' + m.ht.away + ' - ' + m.ht.home + '</span></small>' : '') + (m.xg ? '<small class="muted ltr">xG ' + m.xg.away + ' - ' + m.xg.home + '</small>' : '') + '</div>' +
+        (m.ht ? '<small class="muted">الشوط الأول <span class="ltr">' + m.ht.away + ' - ' + m.ht.home + '</span></small>' : '') + (m.xg ? '<small class="muted ltr">xG ' + m.xg.away + ' - ' + m.xg.home + '</small>' : '') + (live ? '<small class="muted" style="font-size:11px">يتحدّث تلقائياً · آخر تحديث ' + new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small>' : '') + '</div>' +
         '<div class="team">' + img(A.logo, 96) + '<h2 style="font-size:22px">' + tlink(A) + '</h2><small class="muted">الضيف</small></div></div>' + wp + '<div style="display:flex;justify-content:center">' + AZ.shareBar(title, location.href) + '</div>';
 
       var evs = live ? m.events.slice().reverse() : m.events;   // في المباشر: الأحدث أولاً

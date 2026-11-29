@@ -342,7 +342,8 @@ export default {
 
 /* ---------- تيفو: الأخبار واللاعبون والأسماء العربية ---------- */
 async function tifo(path) {
-  const r = await fetch(`${TIFO}/${path}`, { headers: { 'User-Agent': 'AZ-SPORTS (+https://azsport.net/)' } });
+  // ملفات المباريات تتغير كل دقيقة: لا نسمح لذاكرة Cloudflare أن تحتفظ بها أكثر من 15 ثانية
+  const r = await fetch(`${TIFO}/${path}`, { headers: { 'User-Agent': 'AZ-SPORTS (+https://azsport.net/)' }, cf: /^(match|live|matches)/.test(path) ? { cacheTtl: 15, cacheEverything: true } : undefined });
   if (!r.ok) throw new Error('تيفو ' + r.status);
   return r.json();
 }
@@ -1738,6 +1739,14 @@ async function pwHash(pw, salt) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
   return b64u(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: ub64u(salt), iterations: 60000 }, k, 256));
 }
+// حالة OAuth موقّعة: تعمل حتى لو ضاع الكوكي (فتح الدخول في تطبيق فيسبوك أو متصفح آخر على الجوال)
+async function oaState(env) { const n = b64u(crypto.getRandomValues(new Uint8Array(12))), t = Date.now().toString(36); return n + '.' + t + '.' + await sha(n + '|' + t + '|' + (env.ADMIN_PASSWORD || env.GOOGLE_CLIENT_SECRET || '')); }
+async function oaValid(env, st, ck) {
+  if (!st) return false; if (ck && ck === st) return true;
+  const [n, t, g] = String(st).split('.'); if (!n || !t || !g) return false;
+  if (Date.now() - parseInt(t, 36) > 900000) return false;
+  return g === await sha(n + '|' + t + '|' + (env.ADMIN_PASSWORD || env.GOOGLE_CLIENT_SECRET || ''));
+}
 async function sha(s) { return b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))).slice(0, 32); }
 async function authUser(request, KV) {
   const t = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
@@ -1849,12 +1858,12 @@ async function accounts(request, url, env, ctx) {
     if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return back('الدخول بجوجل غير مفعّل بعد');
     const redirect = url.origin + '/auth/google/callback';
     if (p === '/auth/google') {
-      const st = b64u(crypto.getRandomValues(new Uint8Array(18)));
+      const st = await oaState(env);
       const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirect, response_type: 'code', scope: 'openid email profile', state: st, prompt: 'select_account' });
       return new Response(null, { status: 302, headers: { Location: 'https://accounts.google.com/o/oauth2/v2/auth?' + q, 'Set-Cookie': `az_gs=${st}; Path=/auth/google; Max-Age=600; HttpOnly; Secure; SameSite=Lax`, 'Cache-Control': 'no-store' } });
     }
-    const ck = ((request.headers.get('Cookie') || '').match(/(?:^|;\s*)az_gs=([\w-]+)/) || [])[1];
-    if (!ck || ck !== url.searchParams.get('state')) return back('انتهت صلاحية المحاولة، حاول مرة أخرى');
+    const ck = ((request.headers.get('Cookie') || '').match(/(?:^|;\s*)az_gs=([\w.-]+)/) || [])[1];
+    if (!(await oaValid(env, url.searchParams.get('state'), ck))) return back('انتهت صلاحية المحاولة، حاول مرة أخرى');
     if (!url.searchParams.get('code')) return back('لم يكتمل الدخول بجوجل');
     const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirect, grant_type: 'authorization_code' }) }).then(r => r.json()).catch(() => ({}));
     let g = null; try { g = JSON.parse(new TextDecoder().decode(ub64u(String(tr.id_token || '').split('.')[1] || ''))); } catch (e) {}
@@ -1868,12 +1877,12 @@ async function accounts(request, url, env, ctx) {
     if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET) return back('الدخول بفيسبوك غير مفعّل بعد');
     const redirect = url.origin + '/auth/facebook/callback', V = 'https://graph.facebook.com/v21.0';
     if (p === '/auth/facebook') {
-      const st = b64u(crypto.getRandomValues(new Uint8Array(18)));
+      const st = await oaState(env);
       const q = new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, redirect_uri: redirect, response_type: 'code', scope: 'public_profile,email', state: st });
       return new Response(null, { status: 302, headers: { Location: 'https://www.facebook.com/v21.0/dialog/oauth?' + q, 'Set-Cookie': `az_fs=${st}; Path=/auth/facebook; Max-Age=600; HttpOnly; Secure; SameSite=Lax`, 'Cache-Control': 'no-store' } });
     }
-    const ck = ((request.headers.get('Cookie') || '').match(/(?:^|;\s*)az_fs=([\w-]+)/) || [])[1];
-    if (!ck || ck !== url.searchParams.get('state')) return back('انتهت صلاحية المحاولة، حاول مرة أخرى');
+    const ck = ((request.headers.get('Cookie') || '').match(/(?:^|;\s*)az_fs=([\w.-]+)/) || [])[1];
+    if (!(await oaValid(env, url.searchParams.get('state'), ck))) return back('انتهت صلاحية المحاولة، حاول مرة أخرى');
     if (!url.searchParams.get('code')) return back('لم يكتمل الدخول بفيسبوك');
     const tk = await fetch(V + '/oauth/access_token?' + new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET, redirect_uri: redirect, code: url.searchParams.get('code') })).then(r => r.json()).catch(() => ({}));
     if (!tk.access_token) return back('تعذّر التحقق من حساب فيسبوك');
