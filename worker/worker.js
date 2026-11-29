@@ -1,5 +1,5 @@
 import { EmailMessage } from 'cloudflare:email';
-import { encInit, encCron, encSSR, encApi, encAdmin, encSitemap } from './encyclopedia.js';
+import { encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
 /**
  * AZ SPORTS — الخزنة الوسيطة (Cloudflare Worker)
  *
@@ -826,19 +826,18 @@ async function newsroom(request, url, env, ctx) {
     // دفعة أخبار متنوعة: خبر واحد لكل طلب، 6 كحد أقصى يومياً، ضمن حصة الذكاء الاصطناعي
     const dk = 'mixk:' + new Date().toISOString().slice(0, 10), n = +((await KV.get(dk)) || 0);
     if (n >= 6) return json({ skipped: 'الحد اليومي للدفعة' });
-    if (await KV.get('kick:lock')) return json({ skipped: 'جارٍ التشغيل' });
-    await KV.put('kick:lock', '1', { expirationTtl: 90 }); await KV.put(dk, String(n + 1), { expirationTtl: 172800 });
+    if (!(await dbLock(env, 'kick', 90))) return json({ skipped: 'جارٍ التشغيل' });
+    await KV.put(dk, String(n + 1), { expirationTtl: 172800 });
     const r = await runAutopilot(env, ctx, true, 1, { mode: 'news' });
-    await KV.delete('kick:lock');
+    await dbUnlock(env, 'kick');
     return json(r);
   }
   if (request.method === 'GET' && url.pathname === '/autopilot-kick') {
     const idx = JSON.parse((await KV.get('index')) || '[]');
     if (idx.length >= 3) return json({ skipped: 'الإطلاق الأول اكتمل', count: idx.length }, 200);
-    if (await KV.get('kick:lock')) return json({ skipped: 'جارٍ التشغيل، أعد الفحص بعد دقيقة' }, 200);
-    await KV.put('kick:lock', '1', { expirationTtl: 90 });
+    if (!(await dbLock(env, 'kick', 90))) return json({ skipped: 'جارٍ التشغيل، أعد الفحص بعد دقيقة' }, 200);
     const r = await runAutopilot(env, ctx, true, 1);
-    await KV.delete('kick:lock');
+    await dbUnlock(env, 'kick');
     return json(r);
   }
   if (request.method === 'GET' && url.pathname === '/img') {
@@ -2329,8 +2328,7 @@ async function rpCandidates(env, cfg) {
 async function reportsCron(env, ctx, force) {
   const KV = env.ARTICLES; if (!KV) return { error: 'لا يوجد مخزن' };
   if (!gemKey(env)) return { skipped: 'مفتاح Gemini غير مضاف' };
-  if (await KV.get('rp:lock')) return { skipped: 'دورة أخرى قيد التشغيل' };
-  await KV.put('rp:lock', '1', { expirationTtl: 600 });
+  if (!(await dbLock(env, 'rp', 600))) return { skipped: 'دورة أخرى قيد التشغيل' };
   const cfg = await rpCfg(KV), done = [];
   try {
     if (!cfg.auto && !force) return { skipped: 'التوليد المجدول متوقف' };
@@ -2359,7 +2357,7 @@ async function reportsCron(env, ctx, force) {
     if (done.length) await rpLog(KV, 'run', JSON.stringify(done).slice(0, 280));
     return { ok: true, done };
   } catch (e) { await rpLog(KV, 'error', 'الدورة: ' + e.message); return { error: e.message }; }
-  finally { await KV.delete('rp:lock'); }
+  finally { await dbUnlock(env, 'rp'); }
 }
 
 /* ---------- واجهات عامة ---------- */

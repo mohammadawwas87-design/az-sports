@@ -60,6 +60,7 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS ix_ach_entity ON achievements(entity_id, kind)`,
   `CREATE INDEX IF NOT EXISTS ix_ach_comp ON achievements(competition_id, kind)`,
   `CREATE TABLE IF NOT EXISTS import_jobs (id TEXT PRIMARY KEY, source TEXT NOT NULL, scope TEXT NOT NULL, priority INTEGER DEFAULT 5, status TEXT DEFAULT 'pending', cursor TEXT, attempts INTEGER DEFAULT 0, received INTEGER DEFAULT 0, accepted INTEGER DEFAULT 0, rejected INTEGER DEFAULT 0, review INTEGER DEFAULT 0, errors INTEGER DEFAULT 0, started_at TEXT, finished_at TEXT, next_run TEXT, last_error TEXT)`,
+  `CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, until INTEGER)`,
   `CREATE TABLE IF NOT EXISTS import_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, job_id TEXT, at TEXT, level TEXT, msg TEXT)`,
   `CREATE TABLE IF NOT EXISTS data_conflicts (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, ref TEXT, detail TEXT, status TEXT DEFAULT 'open', note TEXT, created_at TEXT, resolved_at TEXT, UNIQUE(kind, ref))`,
   `CREATE TABLE IF NOT EXISTS data_review_queue (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT, ref TEXT, detail TEXT, status TEXT DEFAULT 'open', note TEXT, created_at TEXT, resolved_at TEXT, UNIQUE(kind, ref))`
@@ -68,10 +69,12 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v2') { schemaReady = true; return true; }
+  if (ver === 'v3') { schemaReady = true; return true; }
+  if (ver === 'v2') { await env.DB.prepare('CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, until INTEGER)').run(); await env.ARTICLES.put('enc:schema', 'v3'); schemaReady = true; return true; }
   if (ver === 'v1') { // ترقية آمنة: إضافة عمود القيمة (عدد الأهداف للهداف) دون المساس بالبيانات
     await env.DB.prepare('ALTER TABLE achievements ADD COLUMN value TEXT').run().catch(() => null);
-    await env.ARTICLES.put('enc:schema', 'v2'); schemaReady = true; return true;
+    await env.DB.prepare('CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, until INTEGER)').run();
+    await env.ARTICLES.put('enc:schema', 'v3'); schemaReady = true; return true;
   }
   await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
   const t = now();
@@ -81,10 +84,18 @@ export async function encSchema(env) {
     env.DB.prepare(`INSERT OR IGNORE INTO data_sources (id,name,type,url,provides,method,license,terms,rate_limit,status,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind('openfootball', 'OpenFootball', 'open-data', 'https://github.com/openfootball', 'نتائج تاريخية', 'ملفات', 'CC0 لمعظم المستودعات (يُتحقق لكل مجموعة)', '—', '—', 'planned', 'مرحلة لاحقة: نتائج المباريات التاريخية')
   ]);
   await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
-  if (env.ARTICLES) await env.ARTICLES.put('enc:schema', 'v2');
+  if (env.ARTICLES) await env.ARTICLES.put('enc:schema', 'v3');
   schemaReady = true; return true;
 }
 
+/* ---------- أقفال في D1 بدل KV (حصة كتابات KV المجانية صغيرة) ---------- */
+export async function dbLock(env, k, ttlSec) {
+  if (!env.DB) return true; await encSchema(env); const n = Date.now();
+  await env.DB.prepare('DELETE FROM locks WHERE k=? AND until<?').bind(k, n).run();
+  const r = await env.DB.prepare('INSERT OR IGNORE INTO locks (k, until) VALUES (?, ?)').bind(k, n + ttlSec * 1000).run();
+  return r.meta.changes === 1;
+}
+export async function dbUnlock(env, k) { if (env.DB) await env.DB.prepare('DELETE FROM locks WHERE k=?').bind(k).run(); }
 /* ---------- أدوات ---------- */
 const slugify = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 70);
 const qv = (b, k) => b[k] && b[k].value;
@@ -312,8 +323,7 @@ async function encCron1(env, force, onlyKey) {
   if (!env.DB) return { skipped: 'قاعدة الموسوعة غير مربوطة' };
   await encSchema(env);
   const KV = env.ARTICLES;
-  if (KV && await KV.get('enc:lock')) return { skipped: 'دفعة أخرى قيد التشغيل' };
-  if (KV) await KV.put('enc:lock', '1', { expirationTtl: 300 });
+  if (!(await dbLock(env, 'enc', 300))) return { skipped: 'دفعة أخرى قيد التشغيل' };
   try {
     const t = now();
     const job = onlyKey ? await env.DB.prepare('SELECT * FROM import_jobs WHERE scope=?').bind(onlyKey).first()
@@ -332,7 +342,7 @@ async function encCron1(env, force, onlyKey) {
       await log(env, job.id, 'error', e.message);
       return { error: e.message, job: job.id };
     }
-  } finally { if (KV) await KV.delete('enc:lock'); }
+  } finally { await dbUnlock(env, 'enc'); }
 }
 
 /* ---------- قراءات مشتركة ---------- */
