@@ -152,7 +152,7 @@ html,body{margin:0;height:100%;background:#050304;font-family:Cairo,system-ui,sa
   var pages = [];
   var FT = { finished: 1, FINISHED: 1, AWARDED: 1 };
   function goalsOf(m, side) {
-    return (m.ev || []).filter(function (e) { return /goal|pen/.test(e.type || '') && !/miss/.test(e.type || '') && e.team === (/own/.test(e.type || '') ? (side === 'home' ? 'away' : 'home') : side); })
+    return (m.ev || []).filter(function (e) { return /goal|pen/.test(e.type || '') && !/miss/.test(e.type || '') && e.team === side; })
       .map(function (e) { var n = (e.player && (PN[e.player.id] || e.player.name)) || ''; return esc(n.split(' ').slice(-1)[0] || n) + ' ' + e.minute + "'" + (/own/.test(e.type) ? ' (عكسي)' : /pen/.test(e.type) ? ' (جزاء)' : ''); }).join('، ');
   }
   function card(m) {
