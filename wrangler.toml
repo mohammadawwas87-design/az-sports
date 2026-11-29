@@ -35,4 +35,4 @@ enabled = true
 directory = "./"
 binding = "ASSETS"
 # صفحات تُجهَّز من الخادم (عنوان ووصف ومعاينة الروابط ونص أولي) قبل أن تصل للزائر
-run_worker_first = ["/news", "/news.html", "/match", "/match.html", "/live", "/live.html", "/player", "/player.html", "/reports", "/reports.html", "/reports/*", "/encyclopedia", "/encyclopedia.html", "/encyclopedia/*"]
+run_worker_first = ["/news", "/news.html", "/match", "/match.html", "/live", "/live.html", "/player", "/player.html", "/reports", "/reports.html", "/reports/*", "/encyclopedia", "/encyclopedia.html", "/encyclopedia/*", "/auth/*"]

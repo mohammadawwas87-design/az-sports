@@ -1773,6 +1773,42 @@ async function accounts(request, url, env, ctx) {
     await KV.put('s:' + token, email, { expirationTtl: 7776000 });
     return json({ token, name: u.name, email, favs: u.favs || [], preds: u.preds || {} });
   }
+  // الدخول بحساب جوجل (OAuth). المعرّف والسر في إعدادات Cloudflare فقط: GOOGLE_CLIENT_ID و GOOGLE_CLIENT_SECRET
+  if (p === '/auth/google' || p === '/auth/google/callback') {
+    const home = url.origin + '/', back = m => Response.redirect(home + '#glogin-error=' + encodeURIComponent(m), 302);
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return back('الدخول بجوجل غير مفعّل بعد');
+    const redirect = url.origin + '/auth/google/callback';
+    if (p === '/auth/google') {
+      const st = b64u(crypto.getRandomValues(new Uint8Array(18)));
+      const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: redirect, response_type: 'code', scope: 'openid email profile', state: st, prompt: 'select_account' });
+      return new Response(null, { status: 302, headers: { Location: 'https://accounts.google.com/o/oauth2/v2/auth?' + q, 'Set-Cookie': `az_gs=${st}; Path=/auth/google; Max-Age=600; HttpOnly; Secure; SameSite=Lax`, 'Cache-Control': 'no-store' } });
+    }
+    const ck = ((request.headers.get('Cookie') || '').match(/(?:^|;\s*)az_gs=([\w-]+)/) || [])[1];
+    if (!ck || ck !== url.searchParams.get('state')) return back('انتهت صلاحية المحاولة، حاول مرة أخرى');
+    if (!url.searchParams.get('code')) return back('لم يكتمل الدخول بجوجل');
+    const tr = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code'), client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: redirect, grant_type: 'authorization_code' }) }).then(r => r.json()).catch(() => ({}));
+    let g = null; try { g = JSON.parse(new TextDecoder().decode(ub64u(String(tr.id_token || '').split('.')[1] || ''))); } catch (e) {}
+    // الرمز وصل مباشرة من خادم جوجل عبر اتصال مشفّر؛ نتحقق من الجهة والمُصدر وتأكيد البريد
+    if (!g || g.aud !== env.GOOGLE_CLIENT_ID || !/^(https:\/\/)?accounts\.google\.com$/.test(g.iss) || !g.email || g.email_verified === false || g.exp * 1000 < Date.now()) return back('تعذّر التحقق من حساب جوجل');
+    const email = clean(g.email);
+    let u = JSON.parse((await KV.get('u:' + email)) || 'null');
+    if (!u) { const salt = b64u(crypto.getRandomValues(new Uint8Array(16))); u = { name: String(g.name || email.split('@')[0]).slice(0, 40), salt, hash: b64u(crypto.getRandomValues(new Uint8Array(32))), favs: [], preds: {}, at: new Date().toISOString(), via: 'google' }; }
+    u.google = String(g.sub || ''); if (g.picture && !u.photo) u.gphoto = String(g.picture).slice(0, 300);
+    await KV.put('u:' + email, JSON.stringify(u));
+    const token = b64u(crypto.getRandomValues(new Uint8Array(24))), code = b64u(crypto.getRandomValues(new Uint8Array(18)));
+    await KV.put('s:' + token, email, { expirationTtl: 7776000 });
+    await KV.put('gc:' + code, token, { expirationTtl: 120 });
+    return new Response(null, { status: 302, headers: { Location: home + '#glogin=' + code, 'Set-Cookie': 'az_gs=; Path=/auth/google; Max-Age=0; HttpOnly; Secure; SameSite=Lax', 'Cache-Control': 'no-store' } });
+  }
+  if (p === '/auth/google/claim' && request.method === 'POST') {
+    const c = String(body.code || ''); if (!/^[\w-]{16,40}$/.test(c)) return json({ error: 'رمز غير صالح' }, 400);
+    const token = await KV.get('gc:' + c); if (!token) return json({ error: 'انتهت صلاحية الدخول، حاول مرة أخرى' }, 410);
+    await KV.delete('gc:' + c);
+    const email = await KV.get('s:' + token), u = email && JSON.parse((await KV.get('u:' + email)) || 'null');
+    if (!u) return json({ error: 'تعذّر الدخول' }, 401);
+    return json({ token, name: u.name, email, favs: u.favs || [], preds: u.preds || {}, onboarded: !!u.onboarded });
+  }
+  if (p === '/auth/google/status') return json({ enabled: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) }, 200, 300);
   if (p === '/auth/logout' && request.method === 'POST') {
     const a = await authUser(request, KV); if (a) await KV.delete('s:' + a.token);
     return json({ ok: true });

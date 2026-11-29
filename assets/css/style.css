@@ -784,3 +784,8 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .cgrp:not([open])>summary{opacity:.92}
 .st-pp{color:var(--warn);font-weight:700;font-size:13px}
 @media (max-width:480px){.cg-n{display:none}}
+
+/* زر الدخول بجوجل */
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#1f1f1f!important;border:1px solid #dadce0!important;font-weight:700;text-decoration:none}
+.gbtn:hover{background:#f7f8f8!important}
+.or-line{text-align:center;display:block}
