@@ -873,3 +873,9 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 .plog .pl-x{display:flex;gap:4px;align-items:center;justify-content:flex-end}
 .plog .pl-r{text-align:center;font-variant-numeric:tabular-nums}
 @media (max-width:420px){.plog{grid-template-columns:38px minmax(0,1fr) auto 34px}.plog .pl-x{grid-column:2/4;grid-row:2;justify-content:flex-start}}
+/* جدول الترتيب على الجوال: المركز، الفريق، لعب، الفارق، النقاط فقط — بلا تمرير جانبي */
+@media (max-width:480px){
+  #compMain .tbl-wrap table:has(thead th:nth-child(11)) th:nth-child(n+4):nth-child(-n+8),#compMain .tbl-wrap table:has(thead th:nth-child(11)) td:nth-child(n+4):nth-child(-n+8),
+  #compMain .tbl-wrap table:has(thead th:nth-child(11)) th:nth-child(11),#compMain .tbl-wrap table:has(thead th:nth-child(11)) td:nth-child(11){display:none}
+  #compMain .tbl-wrap table:has(thead th:nth-child(11)) td:nth-child(10){font-weight:800}
+}
