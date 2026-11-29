@@ -389,7 +389,12 @@ async function fetchPlayer(id) {
 async function tifoMatch(id, ctx) {
   const cache = caches.default, key = new Request('https://az-sports-cache/tm/' + id);
   const hit = await cache.match(key);
-  if (hit) return cors(new Response(hit.body, hit));
+  if (hit) {
+    // نسخة محفوظة لمباراة جارية أو قريبة الموعد لا نثق بها: نجلب من جديد
+    const hd = await hit.clone().json().catch(() => null), hk = hd && Date.parse(hd.kickoff) || 0;
+    const hot = hd && hd.status !== 'finished' && hd.status !== 'awarded' && Date.now() > hk - 9e5 && Date.now() < hk + 108e5;
+    if (!hot) return cors(new Response(hit.body, hit));
+  }
   let m;
   try { m = await tifo('match/' + id + '.json'); } catch (e) { return json({ error: String(e.message) }, /404/.test(e.message) ? 404 : 502); }
   // ملف المباراة التفصيلي قد يتأخر في بعض المناطق؛ ملف «المباشر الآن» أسرع تحديثاً، فنأخذ منه الحالة والدقيقة والنتيجة
@@ -417,9 +422,10 @@ async function tifoMatch(id, ctx) {
     firsts: m.firsts || [], highlights: m.highlights || null, refereeStats: m.referee ? m.referee.source_stats || null : null, credit: 'tifo.elyoxe.com'
   };
   const ko = Date.parse(m.kickoff_utc) || 0, near = Date.now() > ko - 9e5 && Date.now() < ko + 108e5;
-  const ttl = m.status === 'finished' || m.status === 'awarded' ? 604800 : (m.status === 'live' || near) ? 30 : 3600;
-  const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });
-  ctx.waitUntil(cache.put(key, out.clone()));
+  const fin = m.status === 'finished' || m.status === 'awarded', hot = !fin && (m.status === 'live' || near);
+  // المباراة الجارية: بلا أي تخزين (لا في المتصفح ولا في Cloudflare) حتى لا تظهر نتيجة قديمة
+  const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': hot ? 'no-store, max-age=0' : `public, max-age=${fin ? 604800 : 3600}`, ...(hot ? { 'CDN-Cache-Control': 'no-store' } : {}) } });
+  if (!hot) ctx.waitUntil(cache.put(key, out.clone()));
   return cors(out);
 }
 

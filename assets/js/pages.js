@@ -277,7 +277,7 @@
     });
   }
   function tifoMatchPage(id) {
-    Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tmatch?id=' + id + (window.__azLive ? '&t=' + Date.now() : '')); }).then(function (m) {
+    Promise.all([U.loadNames(), loadPlayers()]).then(function () { return fetch(U.API + '/tmatch?id=' + id + '&t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { if (d.error) throw new Error(d.error); return d; }); }).then(function (m) {
       var fin = m.status === 'finished' || m.status === 'awarded', ht = /^(ht|halftime|break|paused)$/i.test(m.status || '');
       // حالة المباراة: «مباشر/استراحة» حتى لو تأخر المزوّد في تحديث الحالة (بدأت فعلاً ولها نتيجة شوط أول أو دقيقة)
       var started = !fin && m.status !== 'postponed' && m.status !== 'cancelled' && Date.now() > Date.parse(m.kickoff) && (m.minute || m.ht || (m.score && m.score.home != null));
