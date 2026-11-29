@@ -900,11 +900,13 @@
   }
 
   /* ================= العرب في الملاعب ================= */
+  // (تصميم 6) كرت لاعب عربي موحّد: شعار النادي، الاسم (سطر واحد)، النادي والبطولة، ثم ثلاث خانات ثابتة للأرقام
   function arabRow(x) {
     var t = tteam({ id: x.team });
-    return '<a class="card" href="player.html?id=' + x.id + '" style="display:flex;gap:12px;align-items:center">' + img(t.logo, 40) +
-      '<span style="flex:1;display:flex;flex-direction:column;gap:4px"><b>' + pname(x.id, x.name) + '</b><small class="muted">' + esc(t.ar || '') + ' · ' + esc(x.comps.join('، ')) + '</small></span>' +
-      '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end"><span class="tag">' + AZ.icon('goal', 13) + ' ' + x.goals + '</span><span class="tag">' + AZ.icon('assist', 13) + ' ' + x.assists + '</span>' + (x.rating ? '<span class="tag">★ ' + x.rating + '</span>' : '') + '</span></a>';
+    var st = function (v, l) { return '<span class="ar-st"><b>' + (v == null || v === '' ? '—' : esc(String(v))) + '</b><small>' + l + '</small></span>'; };
+    return '<a class="card arcard" href="player.html?id=' + x.id + '"><span class="ar-logo">' + img(t.logo, 40) + '</span>' +
+      '<span class="ar-who"><b>' + pname(x.id, x.name) + '</b><small class="muted">' + esc(t.ar || '') + (x.comps && x.comps.length ? ' · ' + esc(x.comps.join('، ')) : '') + '</small></span>' +
+      '<span class="ar-stats">' + st(x.goals, 'أهداف') + st(x.assists, 'صناعة') + st(x.rating, 'تقييم') + '</span></a>';
   }
   function arabs(boxId, limit) {
     var box_ = $(boxId); if (!box_) return;

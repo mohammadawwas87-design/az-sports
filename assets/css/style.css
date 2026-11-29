@@ -827,3 +827,16 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .st-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .st-bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.st-bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 @media (max-width:700px){.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.st-grid{grid-template-columns:1fr}}
+
+/* تصميم 6: كروت اللاعبين العرب الموحدة */
+.arcard{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:76px;padding:12px;text-decoration:none}
+.arcard .ar-logo{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:var(--bg2)}
+.arcard .ar-who{display:flex;flex-direction:column;gap:4px;min-width:0}
+.arcard .ar-who b,.arcard .ar-who small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arcard .ar-stats{display:grid;grid-template-columns:repeat(3,44px);gap:6px}
+.arcard .ar-st{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.arcard .ar-st b{font-family:'Cairo';font-size:16px;line-height:1.1}
+.arcard .ar-st small{font-size:10.5px;color:var(--tx2)}
+.arcard:hover{border-color:var(--gold)}
+.arcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (max-width:380px){.arcard .ar-stats{grid-template-columns:repeat(3,38px)}}
