@@ -493,4 +493,15 @@
   }
 
   window.AZ = { club: club, shareBar: shareBar, icon: icon, favs: favs, renderFavs: renderFavs, mount: mount, home: home, match: match, team: team, predictions: predictions, tabs: tabs, badge: badge };
+
+  // عدّاد الزيارات (بلا ملفات تتبع): مشاهدة واحدة لكل صفحة، ويُستثنى وضع الإدارة
+  (function () {
+    try {
+      var API = window.AZ_CONFIG && AZ_CONFIG.API_BASE; if (!API || /admin/.test(location.pathname) || navigator.webdriver) return;
+      var seen = localStorage.getItem('az-seen'); if (!seen) localStorage.setItem('az-seen', '1');
+      var body = JSON.stringify({ p: location.pathname + location.search, r: document.referrer || '', n: seen ? 0 : 1 });
+      if (navigator.sendBeacon) navigator.sendBeacon(API + '/hit', new Blob([body], { type: 'text/plain' }));
+      else fetch(API + '/hit', { method: 'POST', body: body, keepalive: true }).catch(function () {});
+    } catch (e) {}
+  })();
 })();

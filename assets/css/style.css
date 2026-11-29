@@ -812,3 +812,18 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ncard:focus-visible,.nside:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (max-width:480px){.nside .n-thumb{width:88px}}
+
+/* لوحة الزيارات */
+.st-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.st-kpis>div{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg2)}
+.st-kpis b{font-size:26px;font-family:'Cairo'}
+.st-days{display:flex;align-items:flex-end;gap:6px;height:170px;padding:8px 0;overflow-x:auto}
+.st-days>div{flex:1;min-width:26px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px}
+.st-days i{display:block;width:70%;background:linear-gradient(180deg,var(--gold),var(--brand));border-radius:6px 6px 0 0}
+.st-days span{color:var(--tx2)}
+.st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.st-grid h3,#statsAdmin h3{font-size:16px;margin:6px 0}
+.st-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.st-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}.st-bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+@media (max-width:700px){.st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.st-grid{grid-template-columns:1fr}}

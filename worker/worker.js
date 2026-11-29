@@ -86,6 +86,7 @@ export default {
     if (url.pathname.startsWith('/enc/')) return encApi(url, env);
     if ((url.pathname === '/desks' || url.pathname === '/desk') && env.ARTICLES) return desksPublic(url, env);
     if (url.pathname === '/contact' && request.method === 'POST') return contactForm(request, env);
+    if (url.pathname === '/hit' && request.method === 'POST') return statsHit(request, env);
 
     if (url.pathname === '/health') {
       return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY), writer: Boolean(gemKey(env)) });
@@ -852,6 +853,7 @@ async function newsroom(request, url, env, ctx) {
   if (!env.ADMIN_PASSWORD || request.headers.get('X-Admin') !== env.ADMIN_PASSWORD) return json({ error: 'غير مصرّح' }, 401);
   if (request.method === 'POST' && url.pathname.startsWith('/admin/rp/')) return reportsAdmin(request, url, env, ctx);
   if (request.method === 'POST' && url.pathname.startsWith('/admin/enc/')) return encAdmin(request, url, env);
+  if (request.method === 'POST' && url.pathname === '/admin/stats') return statsAdmin(env, await request.json().catch(() => ({})));
   if (request.method === 'POST' && url.pathname === '/admin/desks') {
     const b = await request.json().catch(() => ({})), o = JSON.parse((await KV.get('desks:cfg')) || '{}');
     if (b.save && typeof b.save === 'object') for (const d of DESKS_DEF) { const v = b.save[d.id]; if (!v) continue; o[d.id] = { name: String(v.name || d.name).replace(/<[^>]*>/g, '').slice(0, 60), title: String(v.title || d.title).replace(/<[^>]*>/g, '').slice(0, 60), scope: String(v.scope || d.scope).replace(/<[^>]*>/g, '').slice(0, 200), active: v.active !== false }; }
@@ -1752,6 +1754,52 @@ async function sendPush(sub, v) {
   return r.status;
 }
 // إنهاء الدخول الاجتماعي: إنشاء الحساب أو ربطه، ثم رمز مؤقت لمرة واحدة يستبدله الموقع بجلسة
+/* ---------- إحصاءات الزيارات (D1): صف لكل مشاهدة صفحة، بلا عنوان IP مخزّن — بصمة يومية مشفّرة فقط ---------- */
+let statsReady = false;
+async function statsSchema(env) {
+  if (statsReady || !env.DB) return !!env.DB;
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS hits (id INTEGER PRIMARY KEY AUTOINCREMENT, day TEXT, at INTEGER, country TEXT, path TEXT, ref TEXT, device TEXT, vid TEXT, newv INTEGER)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS hits_day ON hits(day)')
+  ]);
+  statsReady = true; return true;
+}
+const BOT_UA = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|lighthouse|headless|python|curl|wget|monitor|uptime/i;
+async function statsHit(request, env) {
+  if (!env.DB) return new Response(null, { status: 204 });
+  const ua = request.headers.get('User-Agent') || '';
+  if (BOT_UA.test(ua)) return new Response(null, { status: 204 });
+  const b = await request.json().catch(() => ({}));
+  const path = String(b.p || '/').split('#')[0].slice(0, 120);
+  let ref = ''; try { const h = new URL(String(b.r || '')).hostname.replace(/^www\./, ''); if (h && !/azsport\.net$/.test(h)) ref = h.slice(0, 60); } catch (e) {}
+  const day = uaeDay(), ip = request.headers.get('CF-Connecting-IP') || '';
+  const vid = (await sha(day + '|' + ip + '|' + ua + '|' + (env.ADMIN_PASSWORD || 'az'))).slice(0, 16);
+  const device = /iPad|Tablet/i.test(ua) ? 'tablet' : /Mobi|Android|iPhone/i.test(ua) ? 'mobile' : 'desktop';
+  const country = (request.cf && request.cf.country) || 'XX';
+  await statsSchema(env);
+  await env.DB.prepare('INSERT INTO hits (day,at,country,path,ref,device,vid,newv) VALUES (?,?,?,?,?,?,?,?)').bind(day, Date.now(), country, path, ref, device, vid, b.n ? 1 : 0).run();
+  return new Response(null, { status: 204, headers: { 'Access-Control-Allow-Origin': '*' } });
+}
+async function statsAdmin(env, b) {
+  if (!env.DB) return json({ error: 'قاعدة البيانات غير مربوطة' }, 503);
+  await statsSchema(env);
+  const days = Math.min(90, Math.max(1, +b.days || 7)), now = Date.now();
+  const from = uaeDay(now - (days - 1) * 86400e3), prevFrom = uaeDay(now - (2 * days - 1) * 86400e3);
+  const q = (sql, ...a) => env.DB.prepare(sql).bind(...a).all().then(r => r.results);
+  const [daily, countries, pages, refs, devices, tot, prev] = await Promise.all([
+    q('SELECT day, COUNT(*) views, COUNT(DISTINCT vid) visitors FROM hits WHERE day>=? GROUP BY day ORDER BY day', from),
+    q('SELECT country, COUNT(*) views, COUNT(DISTINCT vid) visitors FROM hits WHERE day>=? GROUP BY country ORDER BY visitors DESC LIMIT 25', from),
+    q('SELECT path, COUNT(*) views FROM hits WHERE day>=? GROUP BY path ORDER BY views DESC LIMIT 15', from),
+    q("SELECT CASE WHEN ref='' THEN 'مباشر' ELSE ref END ref, COUNT(*) views FROM hits WHERE day>=? GROUP BY 1 ORDER BY views DESC LIMIT 12", from),
+    q('SELECT device, COUNT(DISTINCT vid) visitors FROM hits WHERE day>=? GROUP BY device', from),
+    q('SELECT COUNT(*) views, COUNT(DISTINCT vid || day) visitors, SUM(newv) newv FROM hits WHERE day>=?', from),
+    q('SELECT COUNT(*) views, COUNT(DISTINCT vid || day) visitors FROM hits WHERE day>=? AND day<?', prevFrom, from)
+  ]);
+  const live = await q('SELECT COUNT(DISTINCT vid) n FROM hits WHERE at>?', now - 5 * 60e3);
+  // تنظيف: نحتفظ بآخر 400 يوم فقط
+  if (Math.random() < 0.05) await env.DB.prepare('DELETE FROM hits WHERE day<?').bind(uaeDay(now - 400 * 86400e3)).run();
+  return json({ days, from, total: tot[0], prev: prev[0], live: live[0].n, daily, countries, pages, refs, devices });
+}
 async function socialDone(KV, home, email, g, cookie, path) {
   let u = JSON.parse((await KV.get('u:' + email)) || 'null');
   if (!u) { const salt = b64u(crypto.getRandomValues(new Uint8Array(16))); u = { name: String(g.name || email.split('@')[0]).slice(0, 40), salt, hash: b64u(crypto.getRandomValues(new Uint8Array(32))), favs: [], preds: {}, at: new Date().toISOString(), via: g.provider }; }
