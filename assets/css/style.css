@@ -886,3 +886,13 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 .enc-clogo img{object-fit:contain}
 .enc-card .enc-clogo{margin-bottom:8px}
 .enc-head .enc-clogo{border-radius:18px}
+
+/* رأس المباراة: المضيف يميناً، النتيجة والحالة بالمنتصف، الضيف يساراً — على كل المقاسات */
+.hero .row{display:grid!important;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;width:100%;flex-wrap:nowrap}
+.hero .row .team{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
+.hero .row .team h2{overflow-wrap:anywhere}
+@media (max-width:520px){
+  .hero .row .team img{width:64px!important;height:64px!important}
+  .hero .row .team h2{font-size:16px!important;margin:0}
+  .hero .big{font-size:38px}
+}

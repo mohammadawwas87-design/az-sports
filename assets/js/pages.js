@@ -278,7 +278,10 @@
   }
   function tifoMatchPage(id) {
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tmatch?id=' + id); }).then(function (m) {
-      var H = m.home, A = m.away, live = m.status === 'live', fin = m.status === 'finished' || m.status === 'awarded';
+      var fin = m.status === 'finished' || m.status === 'awarded', ht = /^(ht|halftime|break|paused)$/i.test(m.status || '');
+      // حالة المباراة: «مباشر/استراحة» حتى لو تأخر المزوّد في تحديث الحالة (بدأت فعلاً ولها نتيجة شوط أول أو دقيقة)
+      var started = !fin && m.status !== 'postponed' && m.status !== 'cancelled' && Date.now() > Date.parse(m.kickoff) && (m.minute || m.ht || (m.score && m.score.home != null));
+      var H = m.home, A = m.away, live = m.status === 'live' || ht || !!started;
       var title = (H.name_ar || H.name) + ' × ' + (A.name_ar || A.name);
       document.title = title + ' — AZ SPORT';
       canon('https://azsport.net/match.html?id=tf' + id);
@@ -287,7 +290,7 @@
         location: m.venue && m.venue.name ? { '@type': 'Place', name: m.venue.name, address: m.venue.city || '' } : undefined, superEvent: m.compName ? { '@type': 'SportsEvent', name: m.compName } : undefined });
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = title;
       if (fin) { var pv0 = document.querySelector('[aria-labelledby="vtH"]'); if (pv0) pv0.remove(); }
-      var when = new Date(m.kickoff), stTxt = live ? 'مباشر' + (m.minute ? ' ' + m.minute + "'" : '') : fin ? 'انتهت' : m.status === 'postponed' ? 'مؤجلة' : 'لم تبدأ';
+      var when = new Date(m.kickoff), stTxt = ht ? 'استراحة بين الشوطين' : live ? 'مباشر' + (m.minute ? ' ' + m.minute + "'" : '') : fin ? 'انتهت' : m.status === 'postponed' ? 'مؤجلة' : 'لم تبدأ';
       var wp = m.winprob ? '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:13px"><span class="chip">فوز ' + tname(H) + ' ' + Math.round(m.winprob[0] * 100) + '%</span><span class="chip">تعادل ' + Math.round(m.winprob[1] * 100) + '%</span><span class="chip">فوز ' + tname(A) + ' ' + Math.round(m.winprob[2] * 100) + '%</span></div>' : '';
       document.querySelector('.hero').innerHTML =
         '<div class="muted" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:14px"><b style="color:var(--tx)">' + esc(m.compName || '') + (m.round ? ' — ' + esc(m.round) : '') + '</b>' +
