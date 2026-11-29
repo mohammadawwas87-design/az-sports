@@ -860,3 +860,4 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 @media (max-width:900px){.ftr .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.ftr .col-brand{grid-column:1/-1}}
 @media (max-width:520px){.ftr .wrap{grid-template-columns:1fr 1fr}.ftr .col-pages{grid-column:1/-1}}
 .ftr .col a.ltr{font-size:13px;overflow-wrap:anywhere;align-self:flex-start}
+#comps .pc-logo{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:#fff;flex:none}#comps .pc-logo img{object-fit:contain}
