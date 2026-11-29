@@ -768,3 +768,19 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .soc a{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--tx)}
 .soc a:hover,.soc a:focus-visible{border-color:var(--gold);color:var(--gold)}
 .contact-card .soc{margin-top:0}
+
+/* تصميم 4: مجموعات البطولات القابلة للطي + حالات المباريات */
+.cgrp{border-top:1px solid var(--line)}
+.cgrp>summary{list-style:none;cursor:pointer;user-select:none}
+.cgrp>summary::-webkit-details-marker{display:none}
+.cgrp>summary:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.cg-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cg-n{font-size:12px;font-weight:600;color:var(--tx2);white-space:nowrap}
+.cg-live{font-size:12px;font-weight:700;color:var(--bad);white-space:nowrap}
+.cg-st{font-size:12px;font-weight:700;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--tx);text-decoration:none;white-space:nowrap}
+.cg-st:hover{border-color:var(--gold);color:var(--gold)}
+.cg-chev{width:8px;height:8px;border-inline-start:2px solid var(--tx2);border-bottom:2px solid var(--tx2);transform:rotate(-45deg);transition:transform .2s;flex:none;margin-inline-start:2px}
+.cgrp[open]>summary .cg-chev{transform:rotate(135deg)}
+.cgrp:not([open])>summary{opacity:.92}
+.st-pp{color:var(--warn);font-weight:700;font-size:13px}
+@media (max-width:480px){.cg-n{display:none}}

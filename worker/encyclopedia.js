@@ -69,13 +69,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v3') { schemaReady = true; return true; }
-  if (ver === 'v2') { await env.DB.prepare('CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, until INTEGER)').run(); await env.ARTICLES.put('enc:schema', 'v3'); schemaReady = true; return true; }
-  if (ver === 'v1') { // ترقية آمنة: إضافة عمود القيمة (عدد الأهداف للهداف) دون المساس بالبيانات
-    await env.DB.prepare('ALTER TABLE achievements ADD COLUMN value TEXT').run().catch(() => null);
-    await env.DB.prepare('CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, until INTEGER)').run();
-    await env.ARTICLES.put('enc:schema', 'v3'); schemaReady = true; return true;
-  }
+  if (ver === 'v4') { schemaReady = true; return true; }
+  if (ver === 'v1') await env.DB.prepare('ALTER TABLE achievements ADD COLUMN value TEXT').run().catch(() => null);
+  if (ver === 'v1' || ver === 'v2') await env.DB.prepare('CREATE TABLE IF NOT EXISTS locks (k TEXT PRIMARY KEY, until INTEGER)').run();
+  if (ver === 'v1' || ver === 'v2' || ver === 'v3') { await encV4(env); schemaReady = true; return true; }
   await env.DB.batch(SCHEMA.map(s => env.DB.prepare(s)));
   const t = now();
   await env.DB.batch([
@@ -84,8 +81,17 @@ export async function encSchema(env) {
     env.DB.prepare(`INSERT OR IGNORE INTO data_sources (id,name,type,url,provides,method,license,terms,rate_limit,status,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind('openfootball', 'OpenFootball', 'open-data', 'https://github.com/openfootball', 'نتائج تاريخية', 'ملفات', 'CC0 لمعظم المستودعات (يُتحقق لكل مجموعة)', '—', '—', 'planned', 'مرحلة لاحقة: نتائج المباريات التاريخية')
   ]);
   await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
-  if (env.ARTICLES) await env.ARTICLES.put('enc:schema', 'v3');
+  await encV4(env);
   schemaReady = true; return true;
+}
+// v4: ويكيبيديا مصدراً ثانياً للأبطال الناقصين + إعادة استيراد البطولات العربية الناقصة أولاً
+async function encV4(env) {
+  const t = now();
+  await env.DB.batch([
+    env.DB.prepare(`INSERT OR IGNORE INTO data_sources (id,name,type,url,provides,method,license,terms,rate_limit,status,notes) VALUES (?,?,?,?,?,?,?,?,?,?,?)`).bind('wikipedia', 'Wikipedia (English)', 'encyclopedia', 'https://en.wikipedia.org', 'بطل النسخة من صندوق معلومات صفحتها حين لا يذكره Wikidata', 'MediaWiki API', 'CC BY-SA 4.0 (نأخذ الحقيقة فقط مع رابط الصفحة)', 'إسناد برابط الصفحة', 'طلبان لكل بطولة في الدفعة', 'active', 'مصدر ثانٍ: يملأ بطلاً غير مسجل فقط ولا يغيّر بطلاً مسجلاً'),
+    env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope IN ('gulf-cup','arab-cup','egyptian-premier-league')`).bind(t)
+  ]);
+  if (env.ARTICLES) await env.ARTICLES.put('enc:schema', 'v4');
 }
 
 /* ---------- أقفال في D1 بدل KV (حصة كتابات KV المجانية صغيرة) ---------- */
@@ -164,6 +170,49 @@ async function tifoIndex() {
 }
 
 /* ---------- محرك الاستيراد: بطولة واحدة في كل دفعة ---------- */
+/* ---------- المصدر الثاني: صناديق معلومات ويكيبيديا لصفحات النسخ نفسها (للأبطال غير المسجلين فقط) ---------- */
+const FB3 = { KUW: 'Kuwait', KSA: 'Saudi Arabia', IRQ: 'Iraq', QAT: 'Qatar', UAE: 'United Arab Emirates', OMA: 'Oman', BHR: 'Bahrain', YEM: 'Yemen', EGY: 'Egypt', MAR: 'Morocco', TUN: 'Tunisia', ALG: 'Algeria', JOR: 'Jordan', SYR: 'Syria', LIB: 'Lebanon', LBN: 'Lebanon', PLE: 'Palestine', LBY: 'Libya', SUD: 'Sudan', SDN: 'Sudan', MTN: 'Mauritania', IRN: 'Iran', JPN: 'Japan', KOR: 'South Korea', AUS: 'Australia', CHN: 'China', NGA: 'Nigeria', GHA: 'Ghana', CMR: 'Cameroon', CIV: 'Ivory Coast', SEN: 'Senegal', ZAM: 'Zambia', RSA: 'South Africa' };
+const FBN = new Set(Object.values(FB3));
+async function wpApi(params) {
+  const u = 'https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', ...params });
+  const r = await fetch(u, { headers: { 'User-Agent': 'AZ-SPORT encyclopedia (+https://azsport.net/sources)' } });
+  if (!r.ok) throw new Error('Wikipedia ' + r.status); return r.json();
+}
+export function wpChampion(content, nt) {
+  const m = String(content || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '').match(/\|\s*(?:champions?|winners?)\s*=([^\n]*)/i);
+  if (!m) return null; const v = m[1].split(/\|\s*[a-z_ -]+\s*=/i)[0].trim();
+  const L = v.match(/\[\[([^\]|#]+)/), F = v.match(/\{\{\s*(?:fb|fbw|fb-rt|fbu|flagicon|flagcountry|flag|nft)\s*\|\s*([A-Za-z]{3})\b/i);
+  let title = null;
+  if (L) title = L[1].trim();
+  else if (F) title = FB3[F[1].toUpperCase()] ? FB3[F[1].toUpperCase()] + ' national football team' : null;
+  else if (/^\W*([A-Z]{3})\W*$/.test(v) && FB3[v.match(/([A-Z]{3})/)[1]]) title = FB3[v.match(/([A-Z]{3})/)[1]] + ' national football team';
+  else { const p = v.replace(/\{\{[^}]*\}\}/g, '').replace(/'{2,3}/g, '').trim(); if (/^[A-Za-z][A-Za-z .'-]{2,40}$/.test(p) && !/^(tbd|tba|n\/a|none|cancelled|abandoned)$/i.test(p)) title = nt ? p + ' national football team' : p; }
+  if (nt && title && FBN.has(title)) title += ' national football team';
+  return title;
+}
+async function wpFill(c, seasons) {
+  const yr = new Date().getUTCFullYear(), nt = /_nt$/.test(c.type);
+  const miss = seasons.filter(s => (s.y2 || s.y1) < yr && !s.winners.some(x => x.rk == null || x.rk === 1));
+  if (!miss.length) return 0;
+  const SL = await wdGet(miss.map(s => s.wd).slice(0, 50), 'sitelinks');
+  const tt = {}; for (const s of miss) { const t = (((SL[s.wd] || {}).sitelinks || {}).enwiki || {}).title; if (t) tt[t] = s; }
+  const titles = Object.keys(tt).slice(0, 50); if (!titles.length) return 0;
+  const d = await wpApi({ action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', rvsection: '0', titles: titles.join('|') });
+  const want = {};
+  for (const pg of (d.query && d.query.pages) || []) {
+    const s = tt[pg.title], main = (((pg.revisions || [])[0] || {}).slots || {}).main; if (!s || !main) continue;
+    const title = wpChampion(main.content, nt);
+    if (title) (want[title] = want[title] || []).push({ s, page: pg.title });
+  }
+  const wt = Object.keys(want); if (!wt.length) return 0;
+  const r = await wpApi({ action: 'query', prop: 'pageprops', ppprop: 'wikibase_item', redirects: '1', titles: wt.slice(0, 50).join('|') });
+  const q = r.query || {}, map = {}; (q.pages || []).forEach(p => { if (p.pageprops && p.pageprops.wikibase_item) map[p.title] = p.pageprops.wikibase_item; });
+  const via = t => { let x = t; for (const n of q.normalized || []) if (n.from === x) x = n.to; for (const n of q.redirects || []) if (n.from === x) x = n.to; return x; };
+  let n = 0;
+  for (const [t, arr] of Object.entries(want)) { const w = map[via(t)]; if (!w) continue; for (const { s, page } of arr) { s.winners.push({ w, rk: 1, viaWiki: page }); n++; } }
+  return n;
+}
+
 export async function importCompetition(env, c, jobId) {
   const t0 = now(), counts = { received: 0, accepted: 0, rejected: 0, review: 0, errors: 0 };
   const Q = await resolveComp(c);
@@ -232,6 +281,7 @@ export async function importCompetition(env, c, jobId) {
     if (one(2) && !s.winners.some(x => x.rk === 2)) { s.winners.push({ w: one(2), rk: 2, viaTable: true }); tableUsed++; }
     if (c.type === 'league' && one(3) && !s.winners.some(x => x.rk === 3)) s.winners.push({ w: one(3), rk: 3, viaTable: true });
   }
+  const wpUsed = await wpFill(c, seasons).catch(() => { counts.errors++; return 0; });
   counts.received = seasons.length;
 
   // أنواع الفائزين (نادٍ/منتخب) — نرفض اللاعبين والجوائز الفردية
@@ -284,14 +334,14 @@ export async function importCompetition(env, c, jobId) {
     let slug = sOwn[s.wd] || c.key + '-' + (s.y2 && s.y2 !== s.y1 ? s.y1 + '-' + s.y2 : s.y1);
     if (!sOwn[s.wd] && usedSlug.has(slug)) { slug += '-' + s.wd.toLowerCase(); counts.review++; stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('season-dup', s.wd, JSON.stringify({ slug, label: s.label }), now())); }
     usedSlug.add(slug);
-    const srcs = JSON.stringify([{ title: 'Wikidata ' + s.wd, url: 'https://www.wikidata.org/wiki/' + s.wd }].concat(s.final ? [{ title: 'Wikidata (النهائي) ' + s.final, url: 'https://www.wikidata.org/wiki/' + s.final }] : [])), t = now();
+    const wiki = (s.winners.find(x => x.viaWiki && x.w === champ) || {}).viaWiki, srcs = JSON.stringify([{ title: 'Wikidata ' + s.wd, url: 'https://www.wikidata.org/wiki/' + s.wd }].concat(s.final ? [{ title: 'Wikidata (النهائي) ' + s.final, url: 'https://www.wikidata.org/wiki/' + s.final }] : []).concat(wiki ? [{ title: 'Wikipedia: ' + wiki, url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(wiki.replace(/ /g, '_')) }] : [])), t = now();
     stS.push(env.DB.prepare(`INSERT INTO seasons (competition_id,label,y1,y2,slug,wd,status,sources,checked_at,created_at,updated_at) SELECT id,?,?,?,?,?,?,?,?,?,? FROM entities WHERE wd=?
       ON CONFLICT(wd) DO UPDATE SET label=excluded.label, y1=excluded.y1, y2=excluded.y2, status=excluded.status, sources=excluded.sources, checked_at=excluded.checked_at, updated_at=excluded.updated_at`).bind(label, s.y1, s.y2, slug, s.wd, status, srcs, t, t, t, Q));
-    stA.push(env.DB.prepare("DELETE FROM achievements WHERE source='wikidata' AND season_id=(SELECT id FROM seasons WHERE wd=?)").bind(s.wd));
-    const add = (w, kind, pos, trust) => stA.push(env.DB.prepare(`INSERT OR IGNORE INTO achievements (season_id,competition_id,entity_id,kind,position,category,trust,source,sources,checked_at,created_at)
-      SELECT (SELECT id FROM seasons WHERE wd=?), (SELECT id FROM entities WHERE wd=?), (SELECT id FROM entities WHERE wd=?), ?,?,?,?,?,?,?,?`).bind(s.wd, Q, w, kind, pos, 'official', trust, 'wikidata', srcs, t, t));
+    stA.push(env.DB.prepare("DELETE FROM achievements WHERE source IN ('wikidata','wikipedia') AND season_id=(SELECT id FROM seasons WHERE wd=?)").bind(s.wd));
+    const add = (w, kind, pos, trust, src) => stA.push(env.DB.prepare(`INSERT OR IGNORE INTO achievements (season_id,competition_id,entity_id,kind,position,category,trust,source,sources,checked_at,created_at)
+      SELECT (SELECT id FROM seasons WHERE wd=?), (SELECT id FROM entities WHERE wd=?), (SELECT id FROM entities WHERE wd=?), ?,?,?,?,?,?,?,?`).bind(s.wd, Q, w, kind, pos, 'official', trust, src || 'wikidata', srcs, t, t));
     if (conflict) { counts.review++; champs.forEach(w => add(w, 'champion', 1, 'conflict')); stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_conflicts (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('season-champion', s.wd, JSON.stringify({ season: c.ar + ' ' + label, candidates: champs }), t)); }
-    else if (champ) { add(champ, 'champion', 1, 'reliable'); counts.accepted++; }
+    else if (champ) { add(champ, 'champion', 1, 'reliable', wiki ? 'wikipedia' : 'wikidata'); counts.accepted++; }
     if (s.tableMismatch) { counts.review++; stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('table-mismatch', s.wd, JSON.stringify({ season: c.ar + ' ' + label, note: 'البطل في الترتيب النهائي يختلف عن البطل المسجل' }), t)); }
     for (const x of (s.scorers || []).filter(x => x.en)) stA.push(env.DB.prepare(`INSERT OR IGNORE INTO achievements (season_id,competition_id,entity_id,kind,position,value,category,trust,source,sources,checked_at,created_at)
       SELECT (SELECT id FROM seasons WHERE wd=?), (SELECT id FROM entities WHERE wd=?), (SELECT id FROM entities WHERE wd=?), 'top_scorer', 1, ?, 'official', 'reliable', 'wikidata', ?, ?, ?`).bind(s.wd, Q, x.p, x.g != null ? String(x.g) : null, srcs, t, t));
@@ -304,11 +354,11 @@ export async function importCompetition(env, c, jobId) {
   const keep = JSON.stringify(seasons.map(x => x.wd));
   const gone = await env.DB.prepare('SELECT COUNT(*) n FROM seasons WHERE competition_id=(SELECT id FROM entities WHERE wd=?) AND wd NOT IN (SELECT value FROM json_each(?))').bind(Q, keep).first();
   if (gone && gone.n) {
-    await env.DB.batch([env.DB.prepare("DELETE FROM achievements WHERE source='wikidata' AND season_id IN (SELECT id FROM seasons WHERE competition_id=(SELECT id FROM entities WHERE wd=?) AND wd NOT IN (SELECT value FROM json_each(?)))").bind(Q, keep),
+    await env.DB.batch([env.DB.prepare("DELETE FROM achievements WHERE source IN ('wikidata','wikipedia') AND season_id IN (SELECT id FROM seasons WHERE competition_id=(SELECT id FROM entities WHERE wd=?) AND wd NOT IN (SELECT value FROM json_each(?)))").bind(Q, keep),
       env.DB.prepare('DELETE FROM seasons WHERE competition_id=(SELECT id FROM entities WHERE wd=?) AND wd NOT IN (SELECT value FROM json_each(?)) AND id NOT IN (SELECT season_id FROM achievements)').bind(Q, keep)]);
     await log(env, jobId, 'info', `${c.ar}: أزيلت ${gone.n} نسخة غير صالحة من استيراد سابق (أدوار تمهيدية أو مكررات)`);
   }
-  await log(env, jobId, 'info', `${c.ar}: ${tableUsed} وصيفاً من الترتيب النهائي · ${counts.received} موسماً، ${counts.accepted} بطلاً معتمداً، ${counts.review} للمراجعة، ${counts.rejected} مرفوضاً`);
+  await log(env, jobId, 'info', `${c.ar}: ${wpUsed} بطلاً من ويكيبيديا (مصدر ثانٍ) · ${tableUsed} وصيفاً من الترتيب النهائي · ${counts.received} موسماً، ${counts.accepted} بطلاً معتمداً، ${counts.review} للمراجعة، ${counts.rejected} مرفوضاً`);
   await env.DB.prepare("UPDATE data_sources SET last_fetch=?, last_status='ok' WHERE id='wikidata'").bind(now()).run();
   return { ...counts, started: t0 };
 }

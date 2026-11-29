@@ -61,9 +61,9 @@
       case 'IN_PLAY': return ['live', 'مباشر' + (m.minute ? ' ' + m.minute + "'" : '')];
       case 'PAUSED': return ['live', 'استراحة'];
       case 'FINISHED': case 'AWARDED': return ['ft', 'انتهت'];
-      case 'POSTPONED': return ['ft', 'مؤجلة'];
-      case 'SUSPENDED': return ['ft', 'معلّقة'];
-      case 'CANCELLED': return ['ft', 'ملغاة'];
+      case 'POSTPONED': return ['pp', 'مؤجلة'];
+      case 'SUSPENDED': return ['pp', 'معلّقة'];
+      case 'CANCELLED': return ['pp', 'ملغاة'];
       default: return ['ns', 'لم تبدأ'];
     }
   }
@@ -161,24 +161,31 @@
     var favRows = f === 'fav' ? [] : mine.filter(function (m) { return isFav(m, F); });
     main.sort(function (a, b) { var x = known(groups[a][0].competition), y = known(groups[b][0].competition); return (x ? x.rank : 999) - (y ? y.rank : 999); });
     other.sort(function (a, b) { var ca = groups[a][0].competition, cb = groups[b][0].competition, d = nameRank(ca.name) - nameRank(cb.name); return d || (compName(ca) < compName(cb) ? -1 : 1); });
-    function block(k) {
-      var c = groups[k][0].competition;
+    var fold = {}; try { fold = JSON.parse(localStorage.getItem('az-fold') || '{}'); } catch (e) {}
+    function nMatches(n) { return n === 1 ? 'مباراة' : n === 2 ? 'مباراتان' : n <= 10 ? n + ' مباريات' : n + ' مباراة'; }
+    // (تصميم 4) كل بطولة مجموعة قابلة للطي: الكبرى والمباشرة مفتوحة، مع عدد المباريات ورابط الترتيب
+    function block(k, i) {
+      var c = groups[k][0].competition, ms = groups[k];
       var title = esc(compName(c));
       // كل جداول الترتيب من تيفو (أسماء عربية)
       var AF2TF = { 39: 47, 140: 87, 135: 55, 78: 54, 61: 53, 2: 42, 3: 73, 848: 10216, 307: 536, 233: 519, 301: 538, 305: 535, 200: 530, 202: 544, 186: 516, 17: 525, 12: 526, 1: 77, 4: 50, 6: 289, 7: 290, 88: 57, 40: 48 };
       var tfId = c.tifo != null ? c.tifo : c.id != null ? AF2TF[c.id] : null;
       var link = tfId && known(c) ? 'competition.html?tifo=' + tfId : fdCode(c) ? 'competition.html?code=' + fdCode(c) : '';
-      if (link) title = '<a href="' + link + '">' + title + ' <small class="muted">· الترتيب ‹</small></a>';
-      var em = c.emblem || (tfId ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + tfId + '.png' : (c.tifo ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + c.tifo + '.png' : ''));
-      return '<div><div class="comp-h">' + (em ? '<img class="comp-logo" src="' + esc(em) + '" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">' : '') + title + '</div>' +
-        groups[k].sort(smartCmp).map(row).join('') + '</div>';
+      var em = c.emblem || (tfId ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + tfId + '.png' : '');
+      var nLive = ms.filter(function (m) { return status(m)[0] === 'live'; }).length;
+      var open = fold[k] != null ? fold[k] === 1 : (state.page === 'live' || nLive > 0 || (typeof i === 'number' && i < 4 && !!known(c)));
+      return '<details class="cgrp" data-k="' + esc(k) + '"' + (open ? ' open' : '') + '><summary class="comp-h">' + (em ? '<img class="comp-logo" src="' + esc(em) + '" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">' : '') +
+        '<span class="cg-t">' + title + '</span>' + (nLive ? '<span class="cg-live">● ' + nLive + ' مباشر</span>' : '') + '<span class="cg-n">' + nMatches(ms.length) + '</span>' +
+        (link ? '<a class="cg-st" href="' + link + '">الترتيب</a>' : '') + '<span class="cg-chev" aria-hidden="true"></span></summary>' +
+        ms.sort(smartCmp).map(row).join('') + '</details>';
     }
+    if (!box.dataset.fold) { box.dataset.fold = 1; box.addEventListener('toggle', function (e) { var d = e.target; if (!d.classList || !d.classList.contains('cgrp')) return; try { var F2 = JSON.parse(localStorage.getItem('az-fold') || '{}'); F2[d.dataset.k] = d.open ? 1 : 0; localStorage.setItem('az-fold', JSON.stringify(F2)); } catch (x) {} }, true); }
     var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
-    box.innerHTML = (favRows.length ? '<div><div class="comp-h" style="color:var(--gold)">★ مباريات فرقي</div>' + favRows.map(row).join('') + '</div>' : '') + (main.length ? main.map(block).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +
+    box.innerHTML = (favRows.length ? '<div><div class="comp-h" style="color:var(--gold)">★ مباريات فرقي</div>' + favRows.map(row).join('') + '</div>' : '') + (main.length ? main.map(function (k, i) { return block(k, i); }).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +
       (other.length ? '<div style="padding:12px 18px"><button class="pill" id="moreComps">بطولات أخرى حول العالم (' + otherCount + (otherCount >= 3 && otherCount <= 10 ? ' مباريات)' : ' مباراة)') + '</button></div><div id="moreBox"></div>' : '') +
       '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: ' + esc(data.source || '').replace('تيفو', '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>') + ' · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
     var more = document.getElementById('moreComps');
-    if (more) more.onclick = function () { document.getElementById('moreBox').innerHTML = other.map(block).join(''); more.parentNode.remove(); };
+    if (more) more.onclick = function () { document.getElementById('moreBox').innerHTML = other.map(function (k) { return block(k, 99); }).join(''); more.parentNode.remove(); };
   }
 
   // (4) هيكل تحميل بدل النص
