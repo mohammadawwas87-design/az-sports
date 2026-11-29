@@ -441,10 +441,11 @@
       var ps = r.players.filter(function (p) { return p.role === role; });
       return ps.length ? '<div class="pitch-line">' + ps.map(function (p) {
         var t = tteam({ id: p.team });
-        return '<a class="pitch-p" href="player.html?id=' + p.id + '">' + avatar(PNAMES[p.id] || p.name, 42) + '<b>' + pname(p.id, p.name) + '</b><small>' + esc(t.ar || '') + ' · ★ ' + p.rating + '</small></a>';
+        var lg = t.logo || (p.team ? 'https://images.fotmob.com/image_resources/logo/teamlogo/' + p.team + '.png' : '');
+        return '<a class="pitch-p" href="player.html?id=' + p.id + '"><span class="pp-tok">' + (lg ? '<img src="' + esc(lg) + '" alt="" width="30" height="30" loading="lazy" onerror="this.remove()">' : '') + '<i class="pp-rt' + (+p.rating >= 9 ? ' top' : '') + '">' + esc(p.rating) + '</i></span><b>' + pname(p.id, p.name) + '</b><small>' + esc(t.ar || '') + '</small></a>';
       }).join('') + '</div>' : '';
     }).join('');
-    return '<p class="muted" style="margin:0 0 10px">أفضل 11 لاعباً في الجولة ' + esc(last) + ' حسب التقييم · الخطة ' + esc(r.formation || '') + '</p><div class="pitch">' + lines + '</div>';
+    return '<p class="muted" style="margin:0 0 10px">أفضل 11 لاعباً في الجولة ' + esc(last) + ' حسب التقييم · الخطة ' + esc(r.formation || '') + '</p><div class="pitch pro"><span class="pm pm-half"></span><span class="pm pm-circle"></span><span class="pm pm-spot"></span><span class="pm pm-box top"></span><span class="pm pm-box bot"></span><span class="pm pm-six top"></span><span class="pm pm-six bot"></span><span class="pm pm-arc top"></span><span class="pm pm-arc bot"></span>' + lines + '</div>';
   }
   function tifoCompetition(comp) {
     var main = $('compMain');
