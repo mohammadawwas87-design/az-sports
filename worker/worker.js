@@ -392,6 +392,17 @@ async function tifoMatch(id, ctx) {
   if (hit) return cors(new Response(hit.body, hit));
   let m;
   try { m = await tifo('match/' + id + '.json'); } catch (e) { return json({ error: String(e.message) }, /404/.test(e.message) ? 404 : 502); }
+  // ملف المباراة التفصيلي قد يتأخر في بعض المناطق؛ ملف «المباشر الآن» أسرع تحديثاً، فنأخذ منه الحالة والدقيقة والنتيجة
+  if (m.status !== 'finished' && Math.abs(Date.now() - Date.parse(m.kickoff_utc)) < 108e5) {
+    const lv = await tifo('all/live.json').catch(() => null), l = lv && (lv.matches || []).find(x => String(x.id) === String(id));
+    if (l) {
+      const lm = parseInt(l.minute) || 0, mm = parseInt(m.minute) || 0, ls = l.home && l.home[2] != null ? { home: l.home[2], away: l.away[2] ?? 0 } : null;
+      if (lm >= mm || l.minute === 'HT' || (ls && (!m.score || ls.home + ls.away > (m.score.home || 0) + (m.score.away || 0)))) {
+        m.status = l.status === 'ht' || l.minute === 'HT' ? 'ht' : l.status || m.status; if (l.minute && l.minute !== 'HT') m.minute = l.minute;
+        if (ls) m.score = ls; m.stale = mm < lm - 2;
+      }
+    }
+  }
   const shots = [];
   for (const [pid, p] of Object.entries(m.shotmap || {})) for (const x of p.shots || [])
     shots.push({ pid: +pid, name: p.name, team: p.team, min: x.minute, xg: x.xg, x: x.x, y: x.y, res: x.result, sit: x.situation, body: x.body });
@@ -400,7 +411,7 @@ async function tifoMatch(id, ctx) {
     score: m.score, ht: m.halftime_score, pens: m.penalties, home: m.home, away: m.away, xg: m.xg,
     venue: m.venue ? { name: m.venue.name_ar || m.venue.name_en, city: m.venue.city } : null,
     referee: m.referee ? { name: m.referee.name, yellowPer: m.referee.source_stats?.yellow_per_match } : null,
-    attendance: m.attendance, events: m.events || [], lineups: m.lineups, stats: m.stats || [], shots,
+    attendance: m.attendance, stale: !!m.stale, events: m.events || [], lineups: m.lineups, stats: m.stats || [], shots,
     h2h: m.h2h ? { summary: m.h2h.summary, matches: (m.h2h.matches || []).filter(x => x.score).slice(0, 6) } : null,
     winprob: (m.winprob_prematch || m.winprob || {}).p || null, winprobLive: m.winprob && m.winprob.p || null, momentum: m.momentum || null,
     firsts: m.firsts || [], highlights: m.highlights || null, refereeStats: m.referee ? m.referee.source_stats || null : null, credit: 'tifo.elyoxe.com'
