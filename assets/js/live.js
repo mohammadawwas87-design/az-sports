@@ -75,7 +75,7 @@
   }
   function row(m) {
     var st = status(m), started = m.score.home != null;
-    var mid = started ? (m.score.home + ' - ' + m.score.away) : hm(m.utcDate);
+    var mid = started ? (m.score.away + ' - ' + m.score.home) : hm(m.utcDate); // ltr: الضيف يساراً والمضيف يميناً بمحاذاة الفريقين
     var href = /^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '#';
     return '<a class="mrow" href="' + href + '"><span class="st-' + st[0] + '">' + st[1] + '</span>' +
       '<span class="h" style="display:flex;align-items:center;gap:8px;justify-content:flex-end">' + esc(ar(m.home)) + crest(m.home) + '</span>' +
@@ -101,7 +101,7 @@
     function team(t) { crest(t); return '<span class="sp-t">' + (t.crest ? '<img src="' + esc(t.crest) + '" alt="" width="88" height="88">' : '') + '<b>' + esc(ar(t)) + '</b></span>'; }
     el.innerHTML = '<a class="spot' + (live ? ' is-live' : '') + '" href="' + href + '">' +
       '<span class="sp-head">' + (live ? '<span class="live"><i></i>' + esc(st[1]) + '</span>' : '<span class="tag" style="background:var(--gold);color:#2A0812;border:0">المباراة الأبرز اليوم</span>') + '<span>' + esc(compName(pick.competition)) + '</span></span>' +
-      '<span class="sp-row">' + team(pick.home) + '<span class="sp-mid">' + (pick.score.home != null ? '<b class="ltr">' + pick.score.home + ' - ' + pick.score.away + '</b>' : '<b>' + hm(pick.utcDate) + '</b><small>' + countdown(pick.utcDate) + '</small>') + '</span>' + team(pick.away) + '</span>' +
+      '<span class="sp-row">' + team(pick.home) + '<span class="sp-mid">' + (pick.score.home != null ? '<b class="ltr">' + pick.score.away + ' - ' + pick.score.home + '</b>' : '<b>' + hm(pick.utcDate) + '</b><small>' + countdown(pick.utcDate) + '</small>') + '</span>' + team(pick.away) + '</span>' +
       '<span class="sp-cta">' + (live ? 'تابع المباراة مباشرة ‹' : 'مركز المباراة ‹') + '</span></a>';
     el.hidden = false;
   }
@@ -120,7 +120,7 @@
     var fm = all.filter(function (m) { return isFav(m, F); }).sort(function (a, b) {
       var la = a.status === 'IN_PLAY' || a.status === 'PAUSED', lb = b.status === 'IN_PLAY' || b.status === 'PAUSED'; return (lb - la) || (a.utcDate < b.utcDate ? -1 : 1); });
     el.innerHTML = fm.slice(0, 3).map(function (m) {
-      var st = status(m), live = st[0] === 'live', mid = m.score.home != null ? m.score.home + ' - ' + m.score.away : hm(m.utcDate);
+      var st = status(m), live = st[0] === 'live', mid = m.score.home != null ? m.score.away + ' - ' + m.score.home : hm(m.utcDate);
       return '<a class="card" href="' + (/^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '#') + '" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' +
         '<span style="font-size:12px;font-weight:700;color:' + (live ? 'var(--bad)' : 'var(--tx2)') + '">' + (live ? '● فريقك يلعب الآن — ' : '') + esc(st[1]) + ' · ' + esc(compName(m.competition)) + '</span>' +
         '<span style="display:flex;justify-content:space-between;font-weight:700;gap:8px"><span>' + esc(ar(m.home)) + ' × ' + esc(ar(m.away)) + '</span><span class="score ltr">' + mid + '</span></span></a>';

@@ -102,7 +102,7 @@
     var D = r.data, H = D.home, A = D.away, st = m ? m.status : (r.phase === 'final' ? 'finished' : 'scheduled');
     var live = st === 'live' || st === 'ht', done = st === 'finished' || st === 'awarded' || r.phase === 'final';
     var sc = m && m.score && (live || done) ? m.score : r.final && r.final.score;
-    var mid = sc ? '<b class="rp-score ltr">' + esc(sc.home) + ' - ' + esc(sc.away) + '</b>' : '<b class="rp-vs">×</b>';
+    var mid = sc ? '<b class="rp-score ltr">' + esc(sc.away) + ' - ' + esc(sc.home) + '</b>' : '<b class="rp-vs">×</b>';
     var state = live ? '<span class="live"><i></i>' + (st === 'ht' ? 'استراحة' : 'مباشر ' + esc(m.minute ? m.minute + "'" : '')) + '</span>' : done ? '<span class="rp-badge b-ft">انتهت</span>' : '<span class="rp-badge b-pre" id="rpCd">' + esc(dt(D.kickoff, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</span>';
     var evs = (m && (live || done) ? (m.events || []).map(function (e) { return { min: e.minute + (e.added ? '+' + e.added : ''), type: e.type, team: e.team, player: e.player && e.player.name, pid: e.player && e.player.id }; }) : (r.final && r.final.events) || []);
     var stats = [];
