@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://images.fotmob.com">
 <link rel="dns-prefetch" href="https://upload.wikimedia.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202611281633">
+<link rel="stylesheet" href="assets/css/style.css?v=202611281653">
 </head>
 <body>
 <main class="wrap info-page">
@@ -29,6 +29,7 @@
     <h1>تواصل معنا</h1>
     <p class="lede">يسعدنا سماع ملاحظاتك واستفساراتك وطلبات التصحيح والتعاون.</p>
     <div class="contact-card"><span>البريد الرسمي</span><a class="ltr" href="mailto:contact@azsport.net">contact@azsport.net</a></div>
+    <div class="contact-card"><span>تابعنا</span><div class="soc"><a href="https://www.instagram.com/azsportnet/" target="_blank" rel="noopener me" aria-label="AZ SPORT على إنستغرام"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>إنستغرام</span></a><a href="https://www.facebook.com/profile.php?id=61597099977904" target="_blank" rel="noopener me" aria-label="AZ SPORT على فيسبوك"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H7v4h2v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg><span>فيسبوك</span></a></div></div>
     <form id="contactForm" class="contact-form" novalidate>
       <label>الاسم<input class="inp" name="name" required maxlength="80" autocomplete="name"></label>
       <label>بريدك الإلكتروني<input class="inp" name="email" type="email" required maxlength="120" autocomplete="email"></label>
@@ -43,7 +44,7 @@
   </article>
   <nav class="info-nav" aria-label="صفحات الموقع التعريفية"><a href="about.html">من نحن</a><a href="newsroom.html">غرفة التحرير</a><a href="editorial-policy.html">سياسة النشر والتحرير</a><a href="corrections.html">تصحيح الأخطاء</a><a href="sources.html">مصادر البيانات</a><a href="privacy.html">الخصوصية</a><a href="terms.html">شروط الاستخدام</a><a href="contact.html">تواصل معنا</a></nav>
 </main>
-<script src="assets/js/config.js?v=202611281633"></script><script src="assets/js/app.js?v=202611281633"></script><script src="assets/js/search.js?v=202611281633"></script><script src="assets/js/live.js?v=202611281633"></script><script src="assets/js/pages.js?v=202611281633"></script>
+<script src="assets/js/config.js?v=202611281653"></script><script src="assets/js/app.js?v=202611281653"></script><script src="assets/js/search.js?v=202611281653"></script><script src="assets/js/live.js?v=202611281653"></script><script src="assets/js/pages.js?v=202611281653"></script>
 <script>AZ.mount('more');
 (function(){var f=document.getElementById('contactForm'),m=document.getElementById('contactMsg');f.addEventListener('submit',function(e){e.preventDefault();var d=Object.fromEntries(new FormData(f));if(!d.name||!d.email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)||(d.message||'').trim().length<5){m.style.color='var(--bad)';m.textContent='يرجى تعبئة الاسم والبريد الصحيح والرسالة.';return;}var b=f.querySelector('button');b.disabled=true;m.style.color='';m.textContent='جارٍ الإرسال…';fetch(AZ_CONFIG.API_BASE+'/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||'');return j;});}).then(function(){f.reset();m.style.color='var(--ok)';m.textContent='وصلتنا رسالتك ✓ سنرد عليك على بريدك قريباً.';}).catch(function(x){m.style.color='var(--bad)';m.textContent=(x.message||'تعذر الإرسال')+' — يمكنك مراسلتنا مباشرة على contact@azsport.net';}).finally(function(){b.disabled=false;});});})();</script>
 </body>
