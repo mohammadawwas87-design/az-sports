@@ -880,3 +880,9 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
   #compMain .tbl-wrap table:has(thead th:nth-child(11)){min-width:0!important;width:100%}
   #compMain .tbl-wrap table:has(thead th:nth-child(11)) td:nth-child(10){font-weight:800}
 }
+
+/* شعارات البطولات في الموسوعة */
+.enc-clogo{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:14px;background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.enc-clogo img{object-fit:contain}
+.enc-card .enc-clogo{margin-bottom:8px}
+.enc-head .enc-clogo{border-radius:18px}

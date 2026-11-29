@@ -226,7 +226,7 @@ export async function importCompetition(env, c, jobId) {
     await log(env, jobId, 'info', `${c.ar}: تصحيح معرّف البطولة من ${old.wd} إلى ${Q}`);
   }
   const cs = await freeSlugs(env, [[Q, c.key]]);
-  const cst = entityStmts(env, 'competition', Q, compE, { name_ar: c.ar, data: { key: c.key, type: c.type, scope: c.scope, org: c.org, tifo: c.tifo || null, inception: inception ? inception.slice(1, 5) : null } }, cs[Q]);
+  const cst = entityStmts(env, 'competition', Q, compE, { name_ar: c.ar, data: { key: c.key, type: c.type, scope: c.scope, org: c.org, tifo: c.tifo || null, wlogo: String(claims(compE, 'P154')[0] || '').slice(0, 200) || null, inception: inception ? inception.slice(1, 5) : null } }, cs[Q]);
   if (c.tifo) cst.push(env.DB.prepare('INSERT OR IGNORE INTO external_ids (entity_id,source,ext_id,created_at) SELECT id,?,?,? FROM entities WHERE wd=?').bind('tifo-comp', String(c.tifo), now(), Q));
   await env.DB.batch(cst);
 
@@ -447,6 +447,13 @@ async function titlesOf(env, entityId) {
 const crumbs = L => '<nav class="enc-crumbs" aria-label="مسار التنقل"><a href="/">الرئيسية</a>' + L.map(x => x[1] ? '<span>/</span><a href="' + x[1] + '">' + hx(x[0]) + '</a>' : '<span>/</span><b>' + hx(x[0]) + '</b>').join('') + '</nav>';
 const badge = (k, map) => '<span class="enc-st st-' + hx(k) + '">' + hx((map || ST_AR)[k] || k) + '</span>';
 const srcNote = extra => '<section class="enc-src"><h2>المصادر والترخيص</h2><p>البيانات التاريخية من <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (رخصة CC0)، وأسماء الأندية العربية وشعاراتها من مزود البيانات <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">tifo.elyoxe.com</a>. ' + (extra || '') + '</p><p class="muted">لا تعني «مكتمل وفق المصادر المتاحة» أن كل معلومة تاريخية معروفة، بل أن البيانات المتاحة من المصادر المعتمدة عولجت وتحقق منها النظام.</p></section>';
+// شعار البطولة: الحالي الرسمي فقط (مزود البيانات ← Wikidata P154 ← أيقونة كأس بهوية الموقع)
+const TROPHY = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#E0B04F" stroke-width="1.8" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4"/></svg>';
+function compLogo(c, size) {
+  const d = D(c), k = ENC_COMPS.find(x => x.key === d.key), tid = d.tifo || (k && k.tifo);
+  const src = tid ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + tid + '.png' : wlogo(d.wlogo);
+  return '<span class="enc-clogo" style="width:' + size + 'px;height:' + size + 'px">' + (src ? '<img src="' + hx(src) + '" alt="" width="' + (size - 8) + '" height="' + (size - 8) + '" loading="lazy" onerror="this.remove()">' : TROPHY) + '</span>';
+}
 function teamChip(row) {
   if (!row) return '<span class="muted">—</span>';
   const d = D(row), lg = logo(d.tifo) || (row.kind === 'national_team' ? flagOf(row) : null) || wlogo(d.wlogo);
@@ -460,7 +467,7 @@ async function pageHub(env) {
     env.DB.prepare(`SELECT e.*, COUNT(*) t FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.kind='champion' AND a.trust IN ('confirmed','reliable') GROUP BY e.id ORDER BY t DESC LIMIT 12`).all(),
     env.DB.prepare(`SELECT s.slug,s.label,s.updated_at,c.name_ar FROM seasons s JOIN entities c ON c.id=s.competition_id WHERE s.status IN ('complete','partial') ORDER BY s.updated_at DESC, s.y1 DESC LIMIT 8`).all()
   ]);
-  const cards = comps.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '"><b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة/موسم</span></a>'; }).join('');
+  const cards = comps.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '">' + compLogo(c, 48) + '<b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة/موسم</span></a>'; }).join('');
   const sections = [['البطولات', '/encyclopedia/competitions'], ['الأندية', '/encyclopedia/clubs'], ['المنتخبات', '/encyclopedia/national-teams'], ['سجل الإنجازات والأرقام القياسية', '/encyclopedia/records'], ['المواسم والأرشيف', '/encyclopedia/competitions']];
   const html = crumbs([['موسوعة AZ SPORT']]) +
     '<header class="enc-hero"><h1>موسوعة AZ SPORT</h1><p>مرجع عربي موثّق لتاريخ كرة القدم: البطولات ونسخها، الأبطال والوصفاء، وسجل إنجازات الأندية والمنتخبات — كل معلومة مسجلة مرة واحدة، مرتبطة بمصدرها، وتظهر في كل صفحة تخصها.</p>' +
@@ -474,7 +481,7 @@ async function pageHub(env) {
 }
 async function pageCompList(env) {
   const r = await env.DB.prepare(`SELECT e.*, (SELECT COUNT(*) FROM seasons s WHERE s.competition_id=e.id) ns, (SELECT MIN(y1) FROM seasons s WHERE s.competition_id=e.id) first FROM entities e WHERE kind='competition' ORDER BY ns DESC`).all();
-  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات']]) + '<h1 class="enc-h1">البطولات</h1><div class="enc-grid">' + r.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '"><b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة' + (c.first ? ' منذ ' + c.first : '') + '</span></a>'; }).join('') + '</div>' + srcNote();
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات']]) + '<h1 class="enc-h1">البطولات</h1><div class="enc-grid">' + r.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '">' + compLogo(c, 48) + '<b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة' + (c.first ? ' منذ ' + c.first : '') + '</span></a>'; }).join('') + '</div>' + srcNote();
   return { title: 'البطولات — موسوعة AZ SPORT', desc: 'كل البطولات في موسوعة AZ SPORT مع تاريخها ونسخها وأبطالها.', html, index: r.results.length > 0 };
 }
 async function pageComp(env, slug) {
@@ -494,7 +501,7 @@ async function pageComp(env, slug) {
   const first = ss.results.length ? ss.results[ss.results.length - 1] : null;
   const facts = [['النوع', TYPE_AR[d.type]], ['النطاق', d.scope], ['الجهة المنظمة', d.org], ['تاريخ التأسيس', d.inception], ['أول نسخة في الأرشيف', first && first.label], ['عدد النسخ المسجلة', ss.results.length], ['حالة الأرشيف', done + ' من ' + ss.results.length + ' نسخة موثقة الأبطال']].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات', '/encyclopedia/competitions'], [nm(c)]]) +
-    '<header class="enc-head"><h1 class="enc-h1">' + hx(nm(c)) + '</h1>' + (c.name_en ? '<p class="muted ltr">' + hx(c.name_en) + '</p>' : '') + (d.tifo ? '<a class="btn ghost" href="/competition.html?tifo=' + d.tifo + '">الموسم الحالي: الترتيب والنتائج</a>' : '') + '</header>' +
+    '<header class="enc-head">' + compLogo(c, 72) + '<h1 class="enc-h1">' + hx(nm(c)) + '</h1>' + (c.name_en ? '<p class="muted ltr">' + hx(c.name_en) + '</p>' : '') + (d.tifo ? '<a class="btn ghost" href="/competition.html?tifo=' + d.tifo + '">الموسم الحالي: الترتيب والنتائج</a>' : '') + '</header>' +
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + hx(f[1]) + '</dd></div>').join('') + '</dl>' +
     (top.results.length ? '<section><h2>الأكثر تتويجاً</h2><div class="enc-rank">' + top.results.map((e, i) => '<div><b class="n">' + (i + 1) + '</b>' + teamChip(e) + '<b class="enc-num">' + e.t + '</b><small class="muted">لقباً</small></div>').join('') + '</div></section>' : '') +
     '<section><h2>سجل الأبطال والنسخ</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الموسم</th><th>البطل</th><th>الوصيف</th>' + (hasThird ? '<th>الثالث</th>' : '') + (hasSc ? '<th>الهدّاف</th>' : '') + '<th>الحالة</th></tr></thead><tbody>' +
