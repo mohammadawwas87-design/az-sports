@@ -509,7 +509,7 @@ export async function encApi(url, env) {
   if (p === 'search') {
     const s = q('q').trim().slice(0, 60); if (s.length < 2) return json({ results: [] });
     const n = normName(s);
-    const r = await env.DB.prepare(`SELECT DISTINCT e.id,e.kind,e.slug,e.name_ar,e.name_en,e.data FROM aliases a JOIN entities e ON e.id=a.entity_id WHERE a.norm LIKE ? AND e.deleted_at IS NULL LIMIT 20`).bind('%' + n + '%').all();
+    const r = await env.DB.prepare(`SELECT DISTINCT e.id,e.kind,e.slug,e.name_ar,e.name_en,e.data FROM entities e WHERE e.deleted_at IS NULL AND (e.id IN (SELECT entity_id FROM aliases WHERE norm LIKE ?) OR e.name_ar LIKE ?) LIMIT 20`).bind('%' + n + '%', '%' + s + '%').all();
     const se = await env.DB.prepare(`SELECT s.slug,s.label,e.name_ar FROM seasons s JOIN entities e ON e.id=s.competition_id WHERE (e.name_ar LIKE ? OR e.name_en LIKE ?) AND s.label LIKE ? LIMIT 6`).bind('%' + s.replace(/\d.*/, '').trim() + '%', '%' + s.replace(/\d.*/, '').trim() + '%', '%' + ((s.match(/\d{4}/) || [''])[0]) + '%').all();
     return json({ results: r.results.map(e => ({ kind: e.kind, name: nm(e), url: entUrl(e), logo: logo(D(e).tifo) })).concat(/\d{4}/.test(s) ? se.results.map(x => ({ kind: 'season', name: x.name_ar + ' ' + x.label, url: '/encyclopedia/season/' + x.slug })) : []) }, 200, 300);
   }
