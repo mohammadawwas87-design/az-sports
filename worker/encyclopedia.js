@@ -69,8 +69,11 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v9') { schemaReady = true; return true; }
-  if (ver === 'v8') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, next_run=? WHERE scope='arab-cup'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v9'); schemaReady = true; return true; }
+  if (ver === 'v10') { schemaReady = true; return true; }
+  if (ver === 'v9') { // أسماء منتخبات الرجال = اسم الدولة (تصحيح ربط خاطئ بأسماء أندية من تيفو)
+    await env.DB.prepare(`UPDATE entities SET name_ar=json_extract(data,'$.country') WHERE kind='national_team' AND json_extract(data,'$.country') IS NOT NULL AND json_extract(data,'$.country')<>'' AND name_ar<>json_extract(data,'$.country') AND lower(COALESCE(name_en,'')) NOT LIKE '%women%' AND lower(COALESCE(name_en,'')) NOT LIKE '%under%' AND lower(COALESCE(name_en,'')) NOT LIKE '%olympic%' AND lower(COALESCE(name_en,'')) NOT LIKE '%u-2%' AND lower(COALESCE(name_en,'')) NOT LIKE '%u2%' AND lower(COALESCE(name_en,'')) NOT LIKE '%youth%' AND json_extract(data,'$.country') GLOB '*[ء-ي]*'`).run();
+    await env.ARTICLES.put('enc:schema', 'v10'); schemaReady = true; return true; }
+  if (ver === 'v8') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, next_run=? WHERE scope='arab-cup'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v10'); schemaReady = true; return true; }
   if (ver === 'v7' || ver === 'v6') { await encV8(env); schemaReady = true; return true; }
   if (ver === 'v5') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='arab-cup'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v6'); schemaReady = true; return true; }
   if (ver === 'v4') { await encV5(env); schemaReady = true; return true; }
@@ -368,6 +371,9 @@ export async function importCompetition(env, c, jobId) {
     if (cands.length === 1) { tifoId = cands[0][0]; if (cands[0][1]) nameAr = cands[0][1]; }
     else if (cands.length > 1) { counts.review++; revq.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('tifo-match', id, JSON.stringify({ name: lab(e, 'en'), candidates: cands.map(x => x[0]) }), now())); }
     const inc = (claims(e, 'P571')[0] || {}).time, cq = (claims(e, 'P17')[0] || {}).id, vq = k === 'club' ? (curClaim(e, 'P115') || {}).id : null;
+    // المنتخب الأول يُسمّى باسم دولته دائماً، ولا يُقبل ربط تيفو إذا كان اسمه العربي لا يحمل اسم الدولة (مثل ربط الأردن بنادٍ اسمه «ليبورتيدي»)
+    if (k === 'national_team' && cq && lab(C[cq], 'ar') && !/women|under|u-?\d\d|olympic|youth|b team/i.test(lab(e, 'en'))) {
+      const ca = lab(C[cq], 'ar'); if (tifoId && cands[0][1] && !arN(cands[0][1]).includes(arN(ca))) tifoId = null; nameAr = ca; }
     plan.push({ id, k, e, tifoId, extra: { name_ar: nameAr, data: { founded: inc ? inc.slice(1, 5) : null, country: cq ? (lab(C[cq], 'ar') || lab(C[cq], 'en')) : null, stadium: vq && C[vq] ? (lab(C[vq], 'ar') || lab(C[vq], 'en')) : null, stadiumWd: vq || null, tifo: tifoId, wlogo: String(claims(e, 'P154')[0] || '').slice(0, 200) || null } } });
     entityOf[id] = true;
   }
