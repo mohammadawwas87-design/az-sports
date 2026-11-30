@@ -1750,7 +1750,7 @@ async function fetchTifoDay(date) {
     matches.push({
       id: 'tf' + m.id, utcDate: m.utc, status: st, minute: m.minute && m.minute !== 'HT' ? m.minute : null,
       competition: { code: 'TF' + l.id, tifo: l.id, name: arComp(l.name_ar, l.name, l.cc), country: l.cc },
-      home: { name: arTeam(m.home[1]), tid: m.home[0] }, away: { name: arTeam(m.away[1]), tid: m.away[0] },
+      home: { name: TID_AR[m.home[0]] || arTeam(m.home[1]), tid: m.home[0] }, away: { name: TID_AR[m.away[0]] || arTeam(m.away[1]), tid: m.away[0] },
       score: { home: started ? m.home[2] ?? null : null, away: started ? m.away[2] ?? null : null }
     });
   }
