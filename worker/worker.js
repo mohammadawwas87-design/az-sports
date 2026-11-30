@@ -1282,7 +1282,25 @@ async function deskRun(env, D) {
   const tk = 'dk:total:' + uaeDay(); if (+((await env.ARTICLES.get(tk)) || 0) >= DESK_DAY_CAP) return { skipped: 'الحد اليومي الكلي' };
   const KV = env.ARTICLES, M = await classMaps().catch(() => ({ team: {} })), PN = (await playerNamesAr(env)).map || {};
   const inLeague = (ents, st) => ents.some(e => e.kind === 'team' && D.comps.includes(M.team[e.id])) || !!(D.match && D.match.test((st.title || '') + ' ' + (st.summary || '')));
-  const r = await pressArticle(env, KV, PN, { only: inLeague, region: D.key, gen: { key, cap: Math.ceil(24 / D.every), capKey: 'dk:' + D.key + ':' + uaeDay() } });
+  const gen = { key, cap: Math.ceil(24 / D.every), capKey: 'dk:' + D.key + ':' + uaeDay() };
+  let r = await pressArticle(env, KV, PN, { only: inLeague, region: D.key, gen });
+  // بديل من بياناتنا حين لا يوجد خبر صحفي جديد للدوري: ملخص نتائج الأيام الأخيرة والترتيب (مرة كل 3 أيام لكل غرفة)
+  if (!r && D.comps.length) {
+    const dk = 'dk:dig:' + D.key + ':' + Math.floor(Date.now() / 2592e5);
+    if (!(await KV.get(dk))) {
+      const f = await roundFacts(D.comps[0]).catch(() => null);
+      if (f) {
+        await KV.put(dk, '1', { expirationTtl: 345600 });
+        const g = await generate(env, KV, f.facts, 'digest', gen);
+        if (!g.error) {
+          const now = new Date().toISOString(), id = 'd' + D.key + '-' + uaeDay();
+          await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card: { kind: 'digest', comp: f.name, label: 'حصاد الجولة', lead: f.teams[0] && f.teams[0].id }, imageCredit: '', category: 'ملخص الجولة',
+            author: 'صحفيو AZ SPORT', auto: true, region: D.key, desk: 'arab', sources: [], tags: f.teams.concat([{ kind: 'comp', id: D.comps[0] }]), at: now, updated: now }, env);
+          r = { id };
+        } else r = { error: g.error };
+      }
+    }
+  }
   if (r && r.id) await KV.put(tk, String(+((await KV.get(tk)) || 0) + 1), { expirationTtl: 172800 });
   await KV.put('dk:last:' + D.key, JSON.stringify({ at: new Date().toISOString(), r: r ? (r.error ? { error: String(r.error).slice(0, 160) } : { id: r.id }) : 'لا خبر جديد' }), { expirationTtl: 604800 });
   return r;
