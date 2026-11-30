@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>تجربة بث قناة AZ SPORT</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;font-family:Cairo,system-ui,sans-serif;color:#fff;overflow:hidden}
+#tv{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#screen{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;background:#000;overflow:hidden}
+#screen iframe,#screen video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;transition:opacity .45s}
+#screen .on{opacity:1}
+/* انتقال بين الفقرات: وميض بهوية القناة */
+#wipe{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 60% at 50% 50%,#0d3266,#020814);display:flex;align-items:center;justify-content:center;transition:opacity .35s}
+#wipe b{font-size:6vw;font-weight:900;letter-spacing:1px;background:linear-gradient(180deg,#fff1c2,#f2c75c 50%,#b8862b);-webkit-background-clip:text;color:transparent}
+#wipe.on{opacity:1}
+#bug{position:absolute;top:2.2%;left:2%;font-size:1.3vw;font-weight:900;opacity:.85;z-index:5;text-shadow:0 2px 8px #000}
+#bug i{font-style:normal;background:#c8102e;border-radius:4px;padding:0 .5em;margin-left:.4em;font-size:.8em}
+#start{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(60% 60% at 50% 45%,#0d3266,#020814)}
+#start button{font:900 22px Cairo,sans-serif;color:#140d02;background:linear-gradient(180deg,#fff1c2,#f2c75c 50%,#d79f36);border:0;border-radius:12px;padding:14px 44px;cursor:pointer}
+#now{position:fixed;bottom:12px;right:14px;z-index:8;font-size:13px;opacity:.6}
+</style>
+</head>
+<body>
+<div id="tv"><div id="screen">
+ <iframe id="f1" allow="autoplay"></iframe>
+ <video id="v1" playsinline preload="auto"></video>
+ <div id="wipe"><b>AZ SPORT</b></div>
+ <div id="bug">AZ SPORT<i>مباشر</i></div>
+</div></div>
+<div id="start"><div style="font-size:30px;font-weight:900">تجربة بث قناة AZ SPORT</div><div style="opacity:.75">مباريات اليوم ← ذاكرة الكرة ← نتائج المباريات</div><button id="go">تشغيل البث</button></div>
+<div id="now"></div>
+<script>
+// قائمة البث: صفحات الفقرات الحية (تُشغَّل داخل إطار) والحلقات المسجلة (فيديو)
+const LIST=[
+ {t:'page',src:'channel-matchday.html',dur:30.5,name:'مباريات اليوم'},
+ {t:'video',src:'assets/channel/memory/ep01.mp4',name:'ذاكرة الكرة · الحلقة 1'},
+ {t:'page',src:'channel-results.html',dur:45.5,name:'نتائج المباريات'}
+];
+const F=document.getElementById('f1'),V=document.getElementById('v1'),W=document.getElementById('wipe'),N=document.getElementById('now');
+let i=-1,timer=null;
+const wipe=ms=>new Promise(r=>{W.classList.add('on');setTimeout(()=>{r();setTimeout(()=>W.classList.remove('on'),450)},ms)});
+async function next(){
+ clearTimeout(timer);i=(i+1)%LIST.length;const it=LIST[i];
+ await wipe(700);
+ F.classList.remove('on');V.classList.remove('on');V.pause();
+ N.textContent='الآن: '+it.name;
+ if(it.t==='video'){F.src='about:blank';V.src=it.src;V.currentTime=0;V.classList.add('on');V.play().catch(()=>{});V.onended=next;return}
+ F.onload=()=>{try{const d=F.contentDocument;
+   const st=d.createElement('style');st.textContent='#replay,#start{display:none!important}';d.head.appendChild(st);
+   const go=d.getElementById('go');if(go)go.click();}catch(e){}
+  F.classList.add('on');timer=setTimeout(next,it.dur*1000)};
+ F.src=it.src+(it.src.includes('?')?'&':'?')+'tv=1';
+}
+document.getElementById('go').onclick=()=>{document.getElementById('start').style.display='none';next()};
+</script>
+</body>
+</html>
