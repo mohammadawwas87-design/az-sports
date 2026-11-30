@@ -288,7 +288,7 @@ export default {
     // الدوري الأول لدولة ما في API-Football (لبطولات لا يغطيها تيفو)؛ محفوظ 30 يوماً
     // حالة غرف التحرير (بلا أسرار: هل المفتاح مضاف، وآخر تشغيل، واستهلاك اليوم)
     if (url.pathname === '/aidesks') {
-      const out = []; for (const D of DESKS) out.push({ key: D.key, name: D.name, every: D.every, keyAdded: !!env[D.env], secretName: D.env, ready: !!env[D.env] && D.comps.length > 0,
+      const out = []; for (const D of DESKS) out.push({ key: D.key, name: D.name, every: D.every, keyAdded: !!env[D.env], secretName: D.env, ready: !!env[D.env] && (D.comps.length > 0 || !!D.match),
         today: +((await env.ARTICLES.get('dk:' + D.key + ':' + uaeDay())) || 0), cap: Math.ceil(24 / D.every), last: JSON.parse((await env.ARTICLES.get('dk:last:' + D.key)) || 'null') });
       return json({ desks: out }, 200, 60);
     }
@@ -1265,13 +1265,14 @@ const DESKS = [
   { key: 'saudi', name: 'الدوري السعودي', env: 'GEMINI_KEY_SAUDI', comps: [536], every: 1 },
   { key: 'egypt', name: 'الدوري المصري', env: 'GEMINI_KEY_EGYPT', comps: [519], every: 1 },
   { key: 'uae', name: 'الدوري الإماراتي', env: 'GEMINI_KEY_UAE', comps: [538], every: 2 },
-  { key: 'jordan', name: 'الدوري الأردني', env: 'GEMINI_KEY_JORDAN', comps: [], every: 2 }
+  { key: 'jordan', name: 'الدوري الأردني', env: 'GEMINI_KEY_JORDAN', comps: [], every: 2, // أندية الأردن في Tifo بمعرّفات مصدر آخر، فنطابق بالنص
+    match: /الأردن|الوحدات|الحسين إربد|الرمثا|السلط|البقعة|الفيصلي الأردني|سحاب|معان/ }
 ];
 async function deskRun(env, D) {
-  const key = env[D.env]; if (!key || !D.comps.length) return { skipped: true };
+  const key = env[D.env]; if (!key || !(D.comps.length || D.match)) return { skipped: true };
   if (uaeNow().getUTCHours() % D.every) return { skipped: true };
   const KV = env.ARTICLES, M = await classMaps().catch(() => ({ team: {} })), PN = (await playerNamesAr(env)).map || {};
-  const inLeague = ents => ents.some(e => e.kind === 'team' && D.comps.includes(M.team[e.id]));
+  const inLeague = (ents, st) => ents.some(e => e.kind === 'team' && D.comps.includes(M.team[e.id])) || !!(D.match && D.match.test((st.title || '') + ' ' + (st.summary || '')));
   const r = await pressArticle(env, KV, PN, { only: inLeague, gen: { key, cap: Math.ceil(24 / D.every), capKey: 'dk:' + D.key + ':' + uaeDay() } });
   await KV.put('dk:last:' + D.key, JSON.stringify({ at: new Date().toISOString(), r: r ? (r.error ? { error: String(r.error).slice(0, 160) } : { id: r.id }) : 'لا خبر جديد' }), { expirationTtl: 604800 });
   return r;
@@ -1282,7 +1283,7 @@ async function pressPick(KV, only) {
   for (const s of n.stories || []) {
     if (s.title_lang !== 'ar' || !s.title || PRESS_BAN.test(s.title) || s.kind === 'match') continue;
     const ents = (s.entities || []).filter(e => e.kind === 'team' || e.kind === 'player');
-    if (!ents.length || (only && !only(ents))) continue;
+    if (!ents.length || (only && !only(ents, s))) continue;
     const cat = pressCat(s);
     const pri = ({ 'انتقالات': 0, 'إصابات': 0, 'منتخبات': 0.5, 'تصريحات وآراء': 1, 'رسمي': 1, 'أخبار الأندية': 2 })[cat] - Math.min(2, (s.sources || []).length - 1) * 0.6;
     list.push({ s, cat, ents, pri });
