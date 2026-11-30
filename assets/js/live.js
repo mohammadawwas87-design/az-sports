@@ -49,7 +49,13 @@
     var stop = ' fc cf afc sc ac club cd ud rcd ssc as ss sv vfb vfl tsg rc ca sd ogc losc aj us usl ea bsc kaa krc kv kvc rsc raal fcv oh if ff de the calcio 1 04 05 07 98 96 ';
     return s.split(/\s+/).filter(function (w) { return w && stop.indexOf(' ' + w + ' ') < 0; }).join(' ');
   }
-  function ar(t) { return NAMES[norm(t.name)] || NAMES[norm(t.short)] || t.short || t.name || '—'; }
+  // يحفظ لاحقة «(سيدات)» أو «تحت NN» عند ترجمة اسم النادي من القاموس
+  function ar(t) {
+    var n = t.name || '', sfx = ((n.match(/(\(سيدات\)|تحت \d+)\s*$/) || [''])[0]);
+    var r = NAMES[norm(n)] || NAMES[norm(t.short)];
+    if (!r) return t.short || n || '—';
+    return sfx && r.indexOf(sfx) < 0 ? r + ' ' + sfx : r;
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function addDays(s, n) { var d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
@@ -235,7 +241,7 @@
   var TIFO_TEAMS = {}, namesP = null;
   function loadNames() {
     if (namesP) return namesP;
-    var local = fetch('assets/data/teams-ar.json?v=202611281653').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
+    var local = fetch('assets/data/teams-ar.json?v=202611300720').then(function (r) { return r.json(); }).then(function (n) { NAMES = n; }).catch(function () {});
     var tifo = API ? fetch(API + '/names').then(function (r) { return r.json(); }).catch(function () { return {}; }) : Promise.resolve({});
     namesP = Promise.all([local, tifo]).then(function (x) {
       var t = (x[1] && x[1].teams) || {};
