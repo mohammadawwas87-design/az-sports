@@ -69,11 +69,8 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v7') { schemaReady = true; return true; }
-  if (ver === 'v6') { // كأس الملك السعودي كانت تُطابق خطأً عنصر كأس ملك إسبانيا في Wikidata
-    await env.DB.prepare(`UPDATE entities SET name_ar='كأس ملك إسبانيا' WHERE wd='Q483794'`).run();
-    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, next_run=? WHERE scope='king-cup-saudi'`).bind(now()).run();
-    await env.ARTICLES.put('enc:schema', 'v7'); schemaReady = true; return true; }
+  if (ver === 'v8') { schemaReady = true; return true; }
+  if (ver === 'v7' || ver === 'v6') { await encV8(env); schemaReady = true; return true; }
   if (ver === 'v5') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='arab-cup'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v6'); schemaReady = true; return true; }
   if (ver === 'v4') { await encV5(env); schemaReady = true; return true; }
   if (ver === 'v1') await env.DB.prepare('ALTER TABLE achievements ADD COLUMN value TEXT').run().catch(() => null);
@@ -101,6 +98,24 @@ async function encV4(env) {
 }
 
 // v5: تنظيف نسخ كأس العرب غير الموجودة في القائمة الرسمية (مثل 1982) وإعادة استيرادها مع القائمة المراجعة
+// v8: فصل كأس الملك السعودي عن كأس ملك إسبانيا بعد أن اختلطت نسخ البطولتين تحت كيان واحد
+async function encV8(env) {
+  const DB = env.DB, t = now(), E = await DB.prepare(`SELECT id FROM entities WHERE slug='copa-del-rey' AND kind='competition'`).first();
+  if (E) {
+    const other = await DB.prepare(`SELECT id FROM entities WHERE wd='Q483794' AND id<>?`).bind(E.id).first();
+    await DB.prepare(`UPDATE entities SET ${other ? '' : "wd='Q483794', "}name_ar='كأس ملك إسبانيا', name_en='Copa del Rey', updated_at=? WHERE id=?`).bind(t, E.id).run();
+    await DB.prepare(`UPDATE entities SET wd=NULL WHERE wd='Q1187210' AND id=?`).bind(E.id).run();
+    await DB.prepare(`INSERT OR IGNORE INTO entities (kind,slug,wd,name_ar,name_en,data,status,trust,created_at,updated_at) VALUES ('competition','king-cup-saudi','Q1187210','كأس خادم الحرمين الشريفين','King Cup of Champions','{}','published','reliable',?,?)`).bind(t, t).run();
+    const S = await DB.prepare(`SELECT id FROM entities WHERE slug='king-cup-saudi'`).first();
+    if (S) {
+      const ids = (await DB.prepare(`SELECT DISTINCT s.id FROM seasons s JOIN achievements a ON a.season_id=s.id JOIN entities w ON w.id=a.entity_id WHERE s.competition_id=? AND w.data LIKE '%السعودية%'`).bind(E.id).all()).results.map(r => r.id);
+      for (let i = 0; i < ids.length; i += 50) { const ch = ids.slice(i, i + 50), q = ch.map(() => '?').join(',');
+        await DB.batch([DB.prepare(`UPDATE seasons SET competition_id=? WHERE id IN (${q})`).bind(S.id, ...ch), DB.prepare(`UPDATE achievements SET competition_id=? WHERE season_id IN (${q})`).bind(S.id, ...ch)]); }
+    }
+  }
+  await DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, next_run=? WHERE scope IN ('copa-del-rey','king-cup-saudi')`).bind(t).run();
+  await env.ARTICLES.put('enc:schema', 'v8');
+}
 async function encV5(env) {
   const ed = CURATED['arab-cup'].editions.join(',');
   const cid = "(SELECT id FROM entities WHERE kind='competition' AND json_extract(data,'$.key')='arab-cup')";
