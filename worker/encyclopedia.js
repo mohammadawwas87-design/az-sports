@@ -328,7 +328,7 @@ export async function importCompetition(env, c, jobId) {
   const wIds = [...new Set(seasons.flatMap(s => s.winners.map(x => x.w)))];
   const W = wIds.length ? await wdGet(wIds, 'claims|labels|aliases') : {};
   const kindOf = e => { const t = claims(e, 'P31').map(v => v.id); if (t.some(x => NT_TYPES.has(x)) || /national .*team/i.test(lab(e, 'en'))) return 'national_team'; if (t.some(x => CLUB_TYPES.has(x)) || /\b(F\.?C|C\.?F|club|S\.?C|A\.?C|calcio|united|city|athletic|real|sporting)\b/i.test(lab(e, 'en'))) return 'club'; return null; };
-  const ctry = [...new Set(wIds.flatMap(id => claims(W[id], 'P17').map(v => v.id).slice(0, 1).concat(claims(W[id], 'P115').map(v => v.id).slice(0, 1))))];
+  const ctry = [...new Set(wIds.flatMap(id => claims(W[id], 'P17').map(v => v.id).slice(0, 1).concat([(curClaim(W[id], 'P115') || {}).id].filter(Boolean))))];
   const C = ctry.length ? await wdGet(ctry, 'labels') : {};
   const TI = (await tifoIndex().catch(() => ({ idx: {} }))).idx || {};
   const entityOf = {}, plan = [], revq = [];
