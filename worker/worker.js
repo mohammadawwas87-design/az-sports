@@ -1607,10 +1607,16 @@ async function fetchAFStandings(league, env) {
 
 /* ---------- ملف الفريق (TheSportsDB) ---------- */
 async function fetchTeam(name) {
-  const res = await fetch(`${TSDB_BASE}/searchteams.php?t=${encodeURIComponent(name)}`);
-  if (!res.ok) return { error: 'TheSportsDB ' + res.status };
-  const d = await res.json();
-  const t = (d.teams || []).find(x => x.strSport === 'Soccer') || (d.teams || [])[0];
+  // نجرب صيغاً بديلة للاسم (بلا شرطات، مع FC أو بدونها) لأن أسماء المزودين تختلف
+  const alts = [...new Set([name, name.replace(/-/g, ' '), 'FC ' + name.replace(/-/g, ' '), name.replace(/^(FC|FK|CF|SC|AC)\s+|\s+(FC|FK)$/gi, '')])].slice(0, 4);
+  let t = null, res;
+  for (const n of alts) {
+    res = await fetch(`${TSDB_BASE}/searchteams.php?t=${encodeURIComponent(n)}`);
+    if (!res.ok) return { error: 'TheSportsDB ' + res.status };
+    const d = await res.json();
+    t = (d.teams || []).find(x => x.strSport === 'Soccer') || null;
+    if (t) break;
+  }
   if (!t) return { error: 'الفريق غير موجود' };
   return {
     name: t.strTeam, founded: t.intFormedYear, stadium: t.strStadium, capacity: t.intStadiumCapacity, location: t.strLocation,
