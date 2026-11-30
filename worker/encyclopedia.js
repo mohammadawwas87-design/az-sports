@@ -577,10 +577,37 @@ async function pageTeam(env, kind, slug) {
   const facts = [['الاسم بالإنجليزية', e.name_en], ['سنة التأسيس', d.founded], ['الدولة', d.country], ['الملعب', d.stadium], ['إجمالي الألقاب في الموسوعة', total]].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [kind === 'club' ? 'الأندية' : 'المنتخبات', kind === 'club' ? '/encyclopedia/clubs' : '/encyclopedia/national-teams'], [nm(e)]]) +
     '<header class="enc-head">' + ((logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) ? '<img src="' + (logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) + '" alt="" width="64" height="64" style="object-fit:contain">' : '') + '<h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (d.tifo ? '<a class="btn ghost" href="/team.html?tid=' + d.tifo + '&name=' + encodeURIComponent(e.name_en || '') + '">صفحة ' + (kind === 'club' ? 'النادي' : 'المنتخب') + ' الحالية</a>' : '') + '</header>' +
-    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + hx(f[1]) + '</dd></div>').join('') + '</dl>' +
+    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الملعب' && /^Q\d+$/.test(d.stadiumWd || '') ? '<a href="/encyclopedia/stadium/' + d.stadiumWd + '">' + hx(f[1]) + '</a>' : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
     '<section><h2>سجل الإنجازات</h2>' + (T.length ? T.map(g => '<div class="enc-tg"><h3><a href="/encyclopedia/competition/' + hx(g.slug) + '">' + hx(g.comp) + '</a></h3>' +
       ['champion', 'runner_up', 'third'].filter(k => g[k].length).map(k => '<div class="enc-tr-row"><b>' + KIND_AR[k] + ' (' + g[k].length + ')</b><div class="enc-chips">' + g[k].map(x => '<a href="/encyclopedia/season/' + hx(x.slug) + '">' + hx(x.label) + '</a>').join('') + '</div></div>').join('') + '</div>').join('') : '<p class="muted">لا توجد إنجازات موثقة في البطولات المؤرشفة حالياً.</p>') + '</section>' + srcNote();
   return { title: 'تاريخ ' + nm(e) + ' وسجل ألقابه — موسوعة AZ SPORT', desc: `${nm(e)}${d.founded ? ' (تأسس ' + d.founded + ')' : ''}: ${total} لقباً موثقاً في البطولات المؤرشفة، مع كل المواسم والمصادر.`, html, index: T.length > 0, ld: { '@type': 'SportsTeam', name: nm(e), alternateName: e.name_en, foundingDate: d.founded || undefined, sport: 'كرة القدم' } };
+}
+// صفحة الملعب: بيانات Wikidata (الاسم، المدينة، الدولة، السعة، الافتتاح، الأندية المستضيفة)
+async function stadiumData(q) {
+  const lab = (v, l) => `OPTIONAL{${v} rdfs:label ?${l} FILTER(lang(?${l})="ar")}`;
+  const r = await sparql(`SELECT (SAMPLE(?ar) AS ?nar) (SAMPLE(?en) AS ?nen) (SAMPLE(?cityAr) AS ?city) (SAMPLE(?cnAr) AS ?country) (MAX(?cap) AS ?capacity) (MIN(?op) AS ?opened) (SAMPLE(?img) AS ?image) (GROUP_CONCAT(DISTINCT STRAFTER(STR(?o),"entity/");separator="|") AS ?occ) WHERE {
+    OPTIONAL{wd:${q} rdfs:label ?ar FILTER(lang(?ar)="ar")} OPTIONAL{wd:${q} rdfs:label ?en FILTER(lang(?en)="en")}
+    OPTIONAL{wd:${q} wdt:P131 ?c. ${lab('?c', 'cityAr')}} OPTIONAL{wd:${q} wdt:P17 ?cn. ${lab('?cn', 'cnAr')}}
+    OPTIONAL{wd:${q} wdt:P1083 ?cap} OPTIONAL{{wd:${q} wdt:P1619 ?op} UNION {wd:${q} wdt:P571 ?op}} OPTIONAL{wd:${q} wdt:P18 ?img} OPTIONAL{wd:${q} wdt:P466 ?o} }`);
+  const b = r[0] || {}, v = k => b[k] && b[k].value;
+  if (!v('nar') && !v('nen')) return { name: null };
+  return { name: v('nar') || v('nen'), en: v('nen') || '', city: v('city') || '', country: v('country') || '', capacity: v('capacity') ? Math.round(+v('capacity')) : null,
+    opened: v('opened') ? v('opened').slice(0, 4).replace(/^\+/, '') : null, image: v('image') ? v('image').replace('http://', 'https://') + '?width=1000' : null, occ: (v('occ') || '').split('|').filter(Boolean).slice(0, 12) };
+}
+async function pageStadium(env, q) {
+  if (!/^Q\d{1,10}$/.test(q)) return null;
+  const d = await cached('stad', q, 2592000, () => stadiumData(q), { waitUntil: () => {} }).catch(() => null);
+  if (!d || !d.name) return null;
+  const occ = d.occ.length ? (await env.DB.prepare(`SELECT * FROM entities WHERE wd IN (${d.occ.map(() => '?').join(',')}) AND deleted_at IS NULL`).bind(...d.occ).all()).results : [];
+  const facts = [['الاسم بالإنجليزية', d.en], ['المدينة', d.city], ['الدولة', d.country], ['السعة', d.capacity ? d.capacity.toLocaleString('en-US') + ' متفرج' : null], ['سنة الافتتاح', d.opened]].filter(x => x[1]);
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['الملاعب'], [d.name]]) +
+    '<header class="enc-head"><h1 class="enc-h1">' + hx(d.name) + '</h1></header>' +
+    (d.image ? '<figure class="enc-fig"><img src="' + hx(d.image) + '" alt="' + hx(d.name) + '" loading="lazy"><figcaption class="muted">صورة: ويكيميديا كومنز</figcaption></figure>' : '') +
+    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + hx(f[1]) + '</dd></div>').join('') + '</dl>' +
+    (occ.length ? '<section><h2>الأندية والمنتخبات المستضيفة</h2><div class="enc-chips">' + occ.map(e => '<a href="' + entUrl(e) + '">' + hx(nm(e)) + '</a>').join('') + '</div></section>' : '') +
+    srcNote('صفحة هذا الملعب في <a href="https://www.wikidata.org/wiki/' + q + '" target="_blank" rel="noopener">Wikidata</a>.');
+  return { title: d.name + (d.city ? ' في ' + d.city : '') + ' — ملاعب موسوعة AZ SPORT', desc: `${d.name}${d.city ? '، ' + d.city : ''}${d.country ? '، ' + d.country : ''}${d.capacity ? '. السعة ' + d.capacity.toLocaleString('en-US') + ' متفرج' : ''}${d.opened ? '، افتُتح عام ' + d.opened : ''}.`, html, index: facts.length >= 2,
+    ld: { '@type': 'StadiumOrArena', name: d.name, alternateName: d.en || undefined, maximumAttendeeCapacity: d.capacity || undefined } };
 }
 async function pagePlayer(env, slug) {
   const e = await entityBySlug(env, ['player'], slug); if (!e) return null;
@@ -618,6 +645,7 @@ export async function encSSR(request, env, url) {
   else if (a === 'club' && b) P = await pageTeam(env, 'club', b);
   else if (a === 'national-team' && b) P = await pageTeam(env, 'national_team', b);
   else if (a === 'player' && b) P = await pagePlayer(env, b);
+  else if (a === 'stadium' && b) P = await pageStadium(env, b);
   else if (a === 'clubs') P = await pageTeamList(env, 'club');
   else if (a === 'national-teams') P = await pageTeamList(env, 'national_team');
   else if (a === 'records') P = await pageRecords(env);
