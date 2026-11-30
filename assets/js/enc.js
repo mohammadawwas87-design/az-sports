@@ -21,8 +21,9 @@
   function team(id, tid) {
     var el = $(id); if (!el || !/^\d+$/.test(String(tid || ''))) return;
     fetch(API + '/enc/team?tid=' + tid).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.found || !(d.titles || []).length) return;
+      if (!d.found) return;
       el.hidden = false;
+      if (!(d.titles || []).length) { el.innerHTML = '<a class="rp-banner" href="' + esc(d.url) + '"><span class="rp-badge b-pre">موسوعة AZ SPORT</span><b>' + esc(d.name || '') + ' في الموسوعة</b>' + (d.founded ? '<small class="muted">تأسس عام ' + esc(d.founded) + '</small>' : '') + '</a>'; return; }
       el.innerHTML = '<div class="sec-h" style="margin:0 0 10px"><h2 style="font-size:18px">التاريخ والألقاب</h2><a href="' + esc(d.url) + '">الملف الكامل في الموسوعة</a></div>' +
         '<div class="enc-mini">' + d.titles.map(function (g) { return '<a href="/encyclopedia/competition/' + esc(g.slug) + '"><b>' + g.champion.length + '</b><span>' + esc(g.comp) + '</span>' + (g.runner_up.length ? '<small>وصيف ' + g.runner_up.length + '</small>' : '') + '</a>'; }).join('') + '</div>' +
         '<small class="muted">' + (d.founded ? 'تأسس عام ' + esc(d.founded) + ' · ' : '') + (d.stadium ? 'الملعب: ' + esc(d.stadium) + ' · ' : '') + 'المصدر: Wikidata</small>';
