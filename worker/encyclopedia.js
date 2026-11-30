@@ -35,7 +35,7 @@ export const ENC_COMPS = [
   { key: 'coppa-italia', en: 'Coppa Italia', ar: 'كأس إيطاليا', type: 'cup', scope: 'إيطاليا', org: 'FIGC', pr: 2 },
   { key: 'dfb-pokal', en: 'DFB-Pokal', ar: 'كأس ألمانيا', type: 'cup', scope: 'ألمانيا', org: 'DFB', pr: 2 },
   { key: 'coupe-de-france', en: 'Coupe de France', ar: 'كأس فرنسا', type: 'cup', scope: 'فرنسا', org: 'FFF', pr: 2 },
-  { key: 'king-cup-saudi', en: "King's Cup", ar: 'كأس خادم الحرمين الشريفين', type: 'cup', scope: 'السعودية', org: 'SAFF', pr: 2, hint: 'Saudi' },
+  { key: 'king-cup-saudi', en: "King's Cup", ar: 'كأس خادم الحرمين الشريفين', type: 'cup', scope: 'السعودية', org: 'SAFF', pr: 2, hint: 'Saudi', qid: 'Q1187210' },
   { key: 'fifa-club-world-cup', en: 'FIFA Club World Cup', ar: 'كأس العالم للأندية', type: 'world_club', scope: 'العالم', org: 'FIFA', pr: 2 }
 ];
 const TYPE_AR = { league: 'دوري محلي', cup: 'كأس محلية', continental_club: 'بطولة قارية للأندية', continental_nt: 'بطولة قارية للمنتخبات', world_nt: 'بطولة عالمية للمنتخبات', world_club: 'بطولة عالمية للأندية', regional_nt: 'بطولة إقليمية للمنتخبات' };
