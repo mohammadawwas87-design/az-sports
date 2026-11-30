@@ -599,7 +599,7 @@ function intro(e, kind, d, T, total, fed) {
   if (kind === 'club') parts.push(n + ' نادٍ لكرة القدم' + (d.country ? ' من ' + d.country : '') + (d.founded ? '، تأسس عام ' + d.founded : '') + (d.stadium ? '، ويستضيف مبارياته على ' + d.stadium : '') + '.');
   else parts.push((/^منتخب/.test(n) ? n : 'منتخب ' + n) + ' يمثّل ' + (d.country || 'بلاده') + ' في مباريات كرة القدم الدولية' + (fed && fed.q ? '، ويتبع ' + fed.name : '') + '.');
   if (total) { const top = T.slice().sort((a, b) => b.champion.length - a.champion.length)[0];
-    parts.push('يملك في أرشيف الموسوعة ' + (total === 1 ? 'لقباً واحداً موثقاً' : total === 2 ? 'لقبين موثقين' : total + (total <= 10 ? ' ألقاب موثقة' : ' لقباً موثقاً')) + (top && top.champion.length ? '، أكثرها في ' + top.comp + ' (' + top.champion.length + ')' : '') + '.'); }
+    parts.push('يملك في أرشيف الموسوعة ' + (total === 1 ? 'لقباً واحداً موثقاً' : total === 2 ? 'لقبين موثقين' : total + (total <= 10 ? ' ألقاب موثقة' : ' لقباً موثقاً')) + (top && top.champion.length > 1 ? '، أكثرها في ' + top.comp + ' (' + top.champion.length + ')' : '') + '.'); }
   return '<p class="enc-intro">' + hx(parts.join(' ')) + '</p>';
 }
 async function pageTeam(env, kind, slug) {
