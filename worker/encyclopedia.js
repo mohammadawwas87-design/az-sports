@@ -69,7 +69,11 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v6') { schemaReady = true; return true; }
+  if (ver === 'v7') { schemaReady = true; return true; }
+  if (ver === 'v6') { // كأس الملك السعودي كانت تُطابق خطأً عنصر كأس ملك إسبانيا في Wikidata
+    await env.DB.prepare(`UPDATE entities SET name_ar='كأس ملك إسبانيا' WHERE wd='Q483794'`).run();
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, next_run=? WHERE scope='king-cup-saudi'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v7'); schemaReady = true; return true; }
   if (ver === 'v5') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='arab-cup'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v6'); schemaReady = true; return true; }
   if (ver === 'v4') { await encV5(env); schemaReady = true; return true; }
   if (ver === 'v1') await env.DB.prepare('ALTER TABLE achievements ADD COLUMN value TEXT').run().catch(() => null);
@@ -139,6 +143,7 @@ async function log(env, job, level, msg) { await env.DB.prepare('INSERT INTO imp
 async function resolveComp(c) {
   // نجمع كل العناصر التي يطابق اسمها الإنجليزي اسم البطولة، ثم نختار عنصر كرة القدم صاحب أكبر عدد نسخ مسجلة
   // (أسماء مثل «Coppa Italia» تتكرر لرياضات أخرى، فلا نكتفي بأول نتيجة)
+  if (c.qid) return c.qid; // عنصر محدد يدوياً يتقدم على البحث بالاسم
   const ok = e => e && (nkey(lab(e, 'en')) === nkey(c.en) || ((e.aliases || {}).en || []).some(a => nkey(a.value) === nkey(c.en)));
   const ids = new Set(c.qid ? [c.qid] : []);
   for (const q of [c.en, c.en + ' football']) {
@@ -592,9 +597,9 @@ async function pageSeason(env, slug) {
 function intro(e, kind, d, T, total, fed) {
   const n = nm(e), parts = [];
   if (kind === 'club') parts.push(n + ' نادٍ لكرة القدم' + (d.country ? ' من ' + d.country : '') + (d.founded ? '، تأسس عام ' + d.founded : '') + (d.stadium ? '، ويستضيف مبارياته على ' + d.stadium : '') + '.');
-  else parts.push(n + (d.country ? ' يمثّل ' + d.country + ' في مباريات كرة القدم الدولية' : ' منتخب وطني لكرة القدم') + (fed && fed.q ? '، ويتبع ' + fed.name : '') + '.');
+  else parts.push((/^منتخب/.test(n) ? n : 'منتخب ' + n) + ' يمثّل ' + (d.country || 'بلاده') + ' في مباريات كرة القدم الدولية' + (fed && fed.q ? '، ويتبع ' + fed.name : '') + '.');
   if (total) { const top = T.slice().sort((a, b) => b.champion.length - a.champion.length)[0];
-    parts.push('يملك في أرشيف الموسوعة ' + total + (total === 1 ? ' لقباً موثقاً' : total <= 10 ? ' ألقاب موثقة' : ' لقباً موثقاً') + (top && top.champion.length ? '، أكثرها في ' + top.comp + ' (' + top.champion.length + ')' : '') + '.'); }
+    parts.push('يملك في أرشيف الموسوعة ' + (total === 1 ? 'لقباً واحداً موثقاً' : total === 2 ? 'لقبين موثقين' : total + (total <= 10 ? ' ألقاب موثقة' : ' لقباً موثقاً')) + (top && top.champion.length ? '، أكثرها في ' + top.comp + ' (' + top.champion.length + ')' : '') + '.'); }
   return '<p class="enc-intro">' + hx(parts.join(' ')) + '</p>';
 }
 async function pageTeam(env, kind, slug) {
