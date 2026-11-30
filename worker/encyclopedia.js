@@ -592,10 +592,11 @@ async function pageTeam(env, kind, slug) {
   const e = await entityBySlug(env, [kind], slug); if (!e) return null;
   const d = D(e), T = await titlesOf(env, e.id);
   const total = T.reduce((a, g) => a + g.champion.length, 0);
-  const facts = [['الاسم بالإنجليزية', e.name_en], ['سنة التأسيس', d.founded], ['الدولة', d.country], ['الملعب', d.stadium], ['إجمالي الألقاب في الموسوعة', total]].filter(x => x[1]);
+  const fed = kind === 'national_team' ? await fedOf(e.wd) : null;
+  const facts = [['الاسم بالإنجليزية', e.name_en], ['سنة التأسيس', d.founded], ['الدولة', d.country], ['الملعب', d.stadium], ['الاتحاد', fed && fed.q ? fed.name : null], ['إجمالي الألقاب في الموسوعة', total]].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [kind === 'club' ? 'الأندية' : 'المنتخبات', kind === 'club' ? '/encyclopedia/clubs' : '/encyclopedia/national-teams'], [nm(e)]]) +
     '<header class="enc-head">' + ((logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) ? '<img src="' + (logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) + '" alt="" width="64" height="64" style="object-fit:contain">' : '') + '<h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (d.tifo ? '<a class="btn ghost" href="/team.html?tid=' + d.tifo + '&name=' + encodeURIComponent(e.name_en || '') + '">صفحة ' + (kind === 'club' ? 'النادي' : 'المنتخب') + ' الحالية</a>' : '') + '</header>' +
-    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الملعب' && /^Q\d+$/.test(d.stadiumWd || '') ? '<a href="/encyclopedia/stadium/' + d.stadiumWd + '">' + hx(f[1]) + '</a>' : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
+    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الملعب' && /^Q\d+$/.test(d.stadiumWd || '') ? '<a href="/encyclopedia/stadium/' + d.stadiumWd + '">' + hx(f[1]) + '</a>' : f[0] === 'الاتحاد' ? '<a href="/encyclopedia/federation/' + fed.q + '">' + hx(f[1]) + '</a>' : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
     '<section><h2>سجل الإنجازات</h2>' + (T.length ? T.map(g => '<div class="enc-tg"><h3><a href="/encyclopedia/competition/' + hx(g.slug) + '">' + hx(g.comp) + '</a></h3>' +
       ['champion', 'runner_up', 'third'].filter(k => g[k].length).map(k => '<div class="enc-tr-row"><b>' + KIND_AR[k] + ' (' + g[k].length + ')</b><div class="enc-chips">' + g[k].map(x => '<a href="/encyclopedia/season/' + hx(x.slug) + '">' + hx(x.label) + '</a>').join('') + '</div></div>').join('') + '</div>').join('') : '<p class="muted">لا توجد إنجازات موثقة في البطولات المؤرشفة حالياً.</p>') + '</section>' + srcNote();
   return { title: 'تاريخ ' + nm(e) + ' وسجل ألقابه — موسوعة AZ SPORT', desc: `${nm(e)}${d.founded ? ' (تأسس ' + d.founded + ')' : ''}: ${total} لقباً موثقاً في البطولات المؤرشفة، مع كل المواسم والمصادر.`, html, index: T.length > 0, ld: { '@type': 'SportsTeam', name: nm(e), alternateName: e.name_en, foundingDate: d.founded || undefined, sport: 'كرة القدم' } };
@@ -626,6 +627,39 @@ async function pageStadium(env, q) {
     srcNote('صفحة هذا الملعب في <a href="https://www.wikidata.org/wiki/' + q + '" target="_blank" rel="noopener">Wikidata</a>.');
   return { title: d.name + (d.city ? ' في ' + d.city : '') + ' — ملاعب موسوعة AZ SPORT', desc: `${d.name}${d.city ? '، ' + d.city : ''}${d.country ? '، ' + d.country : ''}${d.capacity ? '. السعة ' + d.capacity.toLocaleString('en-US') + ' متفرج' : ''}${d.opened ? '، افتُتح عام ' + d.opened : ''}.`, html, index: facts.length >= 2,
     ld: { '@type': 'StadiumOrArena', name: d.name, alternateName: d.en || undefined, maximumAttendeeCapacity: d.capacity || undefined } };
+}
+// الاتحادات الوطنية: اتحاد المنتخب من Wikidata (المالك/المشغّل/المنظمة الأم)
+async function fedOf(wd) {
+  if (!/^Q\d+$/.test(wd || '')) return null;
+  return cached('fedof', wd, 2592000, async () => {
+    const r = await sparql(`SELECT ?f ?ar ?en WHERE { wd:${wd} wdt:P127|wdt:P137|wdt:P749 ?f. ?f wdt:P31/wdt:P279* wd:Q1478437. OPTIONAL{?f rdfs:label ?ar FILTER(lang(?ar)="ar")} OPTIONAL{?f rdfs:label ?en FILTER(lang(?en)="en")} } LIMIT 1`);
+    const b = r[0]; return b ? { q: b.f.value.split('/').pop(), name: (b.ar || b.en || {}).value || '' } : { q: null };
+  }, { waitUntil: () => {} }).catch(() => null);
+}
+async function fedData(q) {
+  const lab = (v, l) => `OPTIONAL{${v} rdfs:label ?${l} FILTER(lang(?${l})="ar")}`;
+  const r = await sparql(`SELECT (SAMPLE(?ar) AS ?nar) (SAMPLE(?en) AS ?nen) (MIN(?inc) AS ?founded) (SAMPLE(?hqAr) AS ?hq) (SAMPLE(?cnAr) AS ?country) (SAMPLE(?web) AS ?site) (GROUP_CONCAT(DISTINCT ?memAr;separator="|") AS ?mem) (GROUP_CONCAT(DISTINCT STRAFTER(STR(?nt),"entity/");separator="|") AS ?teams) WHERE {
+    OPTIONAL{wd:${q} rdfs:label ?ar FILTER(lang(?ar)="ar")} OPTIONAL{wd:${q} rdfs:label ?en FILTER(lang(?en)="en")}
+    OPTIONAL{wd:${q} wdt:P571 ?inc} OPTIONAL{wd:${q} wdt:P159 ?h. ${lab('?h', 'hqAr')}} OPTIONAL{wd:${q} wdt:P17 ?cn. ${lab('?cn', 'cnAr')}}
+    OPTIONAL{wd:${q} wdt:P856 ?web} OPTIONAL{wd:${q} wdt:P463 ?m. ${lab('?m', 'memAr')}} OPTIONAL{?nt wdt:P127|wdt:P137|wdt:P749 wd:${q}} }`);
+  const b = r[0] || {}, v = k => b[k] && b[k].value;
+  if (!v('nar') && !v('nen')) return { name: null };
+  return { name: v('nar') || v('nen'), en: v('nen') || '', founded: v('founded') ? v('founded').slice(0, 4).replace(/^\+/, '') : null, hq: v('hq') || '', country: v('country') || '',
+    site: /^https?:\/\//.test(v('site') || '') ? v('site') : '', members: (v('mem') || '').split('|').filter(Boolean).slice(0, 6), teams: (v('teams') || '').split('|').filter(Boolean).slice(0, 30) };
+}
+async function pageFederation(env, q) {
+  if (!/^Q\d{1,10}$/.test(q)) return null;
+  const d = await cached('fed', q, 2592000, () => fedData(q), { waitUntil: () => {} }).catch(() => null);
+  if (!d || !d.name) return null;
+  const teams = d.teams.length ? (await env.DB.prepare(`SELECT * FROM entities WHERE wd IN (${d.teams.map(() => '?').join(',')}) AND deleted_at IS NULL`).bind(...d.teams).all()).results : [];
+  const facts = [['الاسم بالإنجليزية', d.en], ['سنة التأسيس', d.founded], ['الدولة', d.country], ['المقر', d.hq], ['العضوية', d.members.join('، ')]].filter(x => x[1]);
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['الاتحادات'], [d.name]]) +
+    '<header class="enc-head"><h1 class="enc-h1">' + hx(d.name) + '</h1>' + (d.site ? '<a class="btn ghost" href="' + hx(d.site) + '" target="_blank" rel="noopener">الموقع الرسمي</a>' : '') + '</header>' +
+    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + hx(f[1]) + '</dd></div>').join('') + '</dl>' +
+    (teams.length ? '<section><h2>المنتخبات التابعة في الموسوعة</h2><div class="enc-chips">' + teams.map(e => '<a href="' + entUrl(e) + '">' + hx(nm(e)) + '</a>').join('') + '</div></section>' : '') +
+    srcNote('صفحة هذا الاتحاد في <a href="https://www.wikidata.org/wiki/' + q + '" target="_blank" rel="noopener">Wikidata</a>.');
+  return { title: d.name + (d.founded ? ' (تأسس ' + d.founded + ')' : '') + ' — اتحادات موسوعة AZ SPORT', desc: `${d.name}${d.country ? '، ' + d.country : ''}${d.founded ? '. تأسس عام ' + d.founded : ''}${d.members.length ? '، وعضو في ' + d.members.slice(0, 2).join(' و') : ''}.`, html, index: facts.length >= 2,
+    ld: { '@type': 'SportsOrganization', name: d.name, alternateName: d.en || undefined, foundingDate: d.founded || undefined, url: d.site || undefined } };
 }
 async function pagePlayer(env, slug) {
   const e = await entityBySlug(env, ['player'], slug); if (!e) return null;
@@ -664,6 +698,7 @@ export async function encSSR(request, env, url) {
   else if (a === 'national-team' && b) P = await pageTeam(env, 'national_team', b);
   else if (a === 'player' && b) P = await pagePlayer(env, b);
   else if (a === 'stadium' && b) P = await pageStadium(env, b);
+  else if (a === 'federation' && b) P = await pageFederation(env, b);
   else if (a === 'clubs') P = await pageTeamList(env, 'club');
   else if (a === 'national-teams') P = await pageTeamList(env, 'national_team');
   else if (a === 'records') P = await pageRecords(env);
