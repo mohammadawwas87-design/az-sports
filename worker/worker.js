@@ -234,7 +234,7 @@ export default {
     if (url.pathname === '/label') {
       const kind = url.searchParams.get('kind'), name = (url.searchParams.get('name') || '').trim().slice(0, 80);
       if (!name || !['venue', 'coach', 'club'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
-      const d = await cached('lb2-' + kind, encodeURIComponent(name.toLowerCase()), 2592000, () => wdLabel(kind, name), ctx);
+      const d = await cached('lb3-' + kind, encodeURIComponent(name.toLowerCase()), 2592000, () => wdLabel(kind, name), ctx);
       return json(d, 200, 86400);
     }
     // (34) سؤال اليوم من بيانات حقيقية
@@ -824,7 +824,20 @@ async function wdLabel1(kind, name) {
   const cls = kind === 'venue' ? 'wd:Q483110' : kind === 'club' ? 'wd:Q476028' : 'wd:Q628099';   // ملعب كرة قدم / مدرب كرة قدم
   const prop = kind === 'venue' || kind === 'club' ? 'wdt:P31/wdt:P279*' : 'wdt:P106';
   const rows = await sparql(`SELECT ?ar ?sl WHERE { ?p rdfs:label "${esq(name)}"@en; ${prop} ${cls}; wikibase:sitelinks ?sl; rdfs:label ?ar. FILTER(LANG(?ar) = "ar") } ORDER BY DESC(?sl) LIMIT 1`).catch(() => []);
-  const ar = rows[0] && rows[0].ar.value;
+  let ar = rows[0] && rows[0].ar.value;
+  // أسماء بديلة/قديمة (مثل Estadio Municipal de Anoeta) عبر الأسماء المستعارة ثم البحث في ويكي بيانات
+  if (!ar) {
+    const r2 = await sparql(`SELECT ?ar ?sl WHERE { ?p skos:altLabel "${esq(name)}"@en; ${prop} ${cls}; wikibase:sitelinks ?sl; rdfs:label ?ar. FILTER(LANG(?ar) = "ar") } ORDER BY DESC(?sl) LIMIT 1`).catch(() => []);
+    ar = r2[0] && r2[0].ar.value;
+  }
+  if (!ar && kind !== 'coach') {
+    const ids = (await wdFindIds(name, 'en').catch(() => [])).slice(0, 6);
+    if (ids.length) {
+      const r3 = await sparql(`SELECT ?p ?ar WHERE { VALUES ?p { ${ids.map(i => 'wd:' + i).join(' ')} } ?p ${prop} ${cls}; rdfs:label ?ar. FILTER(LANG(?ar) = "ar") }`).catch(() => []);
+      const hit = ids.map(i => r3.find(x => x.p.value.endsWith('/' + i))).find(Boolean);
+      ar = hit && hit.ar.value;
+    }
+  }
   return { name, ar: ar && /[\u0600-\u06FF]/.test(ar) ? ar.replace(/\s*\(.*\)$/, '') : null };
 }
 async function sitemap(env) {
