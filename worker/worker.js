@@ -50,8 +50,8 @@ export default {
     if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
-      // غرف التحرير: غرفة واحدة في كل تشغيل (الدقائق 50، 52، 54، 56) حتى لا تتجاوز حد الطلبات
-      if (mi >= 50 && mi % 2 === 0 && DESKS[(mi - 50) / 2]) ctx.waitUntil(deskRun(env, DESKS[(mi - 50) / 2]).catch(() => null)); }
+      // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
+      const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null)); }
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
     else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env), stadiumFix(env).catch(() => null)]).catch(() => null));
     else if (event.cron === '20 * * * *') ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
@@ -1266,8 +1266,11 @@ const DESKS = [
   { key: 'egypt', name: 'الدوري المصري', env: 'GEMINI_KEY_EGYPT', comps: [519], every: 1 },
   { key: 'uae', name: 'الدوري الإماراتي', env: 'GEMINI_KEY_UAE', comps: [538], every: 2 },
   { key: 'jordan', name: 'الدوري الأردني', env: 'GEMINI_KEY_JORDAN', comps: [], every: 2, // أندية الأردن في Tifo بمعرّفات مصدر آخر، فنطابق بالنص
-    match: /الأردن|الوحدات|الحسين إربد|الرمثا|السلط|البقعة|الفيصلي الأردني|سحاب|معان/ }
+    match: /الأردن|الوحدات|الحسين إربد|الرمثا|السلط|البقعة|الفيصلي الأردني|سحاب|معان/ },
+  { key: 'morocco', name: 'الدوري المغربي', env: 'GEMINI_KEY_MOROCCO', comps: [530], every: 1 },
+  { key: 'algeria', name: 'الدوري الجزائري', env: 'GEMINI_KEY_ALGERIA', comps: [516], every: 2 }
 ];
+const DESK_MIN = [50, 52, 54, 56, 58, 48];
 async function deskRun(env, D) {
   const key = env[D.env]; if (!key || !(D.comps.length || D.match)) return { skipped: true };
   if (uaeNow().getUTCHours() % D.every) return { skipped: true };
