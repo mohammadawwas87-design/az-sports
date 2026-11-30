@@ -952,7 +952,7 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 
 /* شعار الموقع صغير وشفاف بزاوية صور التقارير والأخبار */
 .rp-media,.n-media{position:relative}
-.rp-media:has(img.rp-img)::after,.n-media:has(>img)::after{content:"";position:absolute;bottom:8px;left:8px;width:54px;height:18px;background:url(../img/logo-wide.png) center/contain no-repeat;opacity:.72;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));pointer-events:none}
+.rp-media:has(img.rp-img)::after,.n-media:has(>img)::after{content:"";position:absolute;bottom:8px;left:8px;width:54px;height:18px;background:url(../img/logo-wide.webp) center/contain no-repeat;opacity:.72;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));pointer-events:none}
 
 /* الوضع الفاتح: النص الذهبي على خلفية فاتحة غير مقروء — نستخدم الذهبي الغامق */
 [data-theme="light"] .enc-num,[data-theme="light"] .enc-mini b,[data-theme="light"] .fx-t.me,[data-theme="light"] .rp-banner b,[data-theme="light"] .bnav a.on{color:var(--acc2)}
