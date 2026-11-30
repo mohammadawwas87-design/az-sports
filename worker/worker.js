@@ -49,7 +49,7 @@ export default {
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
-    else if (event.cron === '35 * * * *') ctx.waitUntil(encCron(env, false).catch(() => null));
+    else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env)]).catch(() => null));
     else if (event.cron === '20 * * * *') ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
     else ctx.waitUntil(runAutopilot(env, ctx, false));
   },
@@ -1394,8 +1394,15 @@ async function enrichTags(tags, text, heads, env) {
     const short = Object.entries(nm.teams || {}).filter(([id, t]) => M.team[id] && arN(t[1]).length === 3);
     for (const [id, t] of short) { const k = arN(t[1]); if (!has('team', id) && ((heads || []).some(h => arN(h).startsWith(k + ' ')) || arN(T).includes('نادي ' + k + ' '))) out.push({ kind: 'team', id: +id, name: t[1] }); }
     const PN = (await playerNamesAr(env)).map || {};
-    const pids = new Set(findNames(T, E.pl).concat(findNames(T, E.pl, '~')));
-    for (const id of pids) if (!has('player', id)) out.push({ kind: 'player', id, name: PN[id] || '' });
+    const full = new Set(findNames(T, E.pl));
+    for (const id of full) if (!has('player', id)) out.push({ kind: 'player', id, name: PN[id] || '' });
+    // الاسم الأخير وحده (مثل «رونالدو») يُقبل فقط إذا ذُكر نادي اللاعب الحالي في الخبر نفسه،
+    // حتى لا يُنسب خبر عن رونالدو البرازيلي أو لاعب معتزل إلى لاعب حالي يحمل الاسم نفسه
+    for (const id of findNames(T, E.pl, '~')) {
+      if (full.has(id) || has('player', id)) continue;
+      const p = await cached('py', String(id), 21600, () => fetchPlayer(String(id)), { waitUntil: () => {} }).catch(() => null);
+      if (p && p.team && has('team', p.team)) out.push({ kind: 'player', id, name: PN[id] || '' });
+    }
   } catch (e) {}
   // اللاعب ← ناديه الحالي ومنتخبه (جنسيته من ويكي داتا)
   let natChecks = 0;
@@ -1413,6 +1420,15 @@ async function enrichTags(tags, text, heads, env) {
   for (const t of out.slice()) if (t.kind === 'team' && M.team[t.id] && !has('comp', M.team[t.id])) out.push({ kind: 'comp', id: M.team[t.id] });
   for (const [id, full, alias] of M.comp) if (!has('comp', id) && (T.includes(full) || T.includes(alias))) out.push({ kind: 'comp', id, name: full });
   return out.slice(0, 20);
+}
+// أخبار سُحبت لخطأ تحريري (مثل نسب خبر رونالدو البرازيلي لكريستيانو): تُحذف مرة واحدة من الخزنة والفهرس
+const RETRACTED = ['n25574a3a4240d7'];
+async function retract(env) {
+  const KV = env.ARTICLES, gone = [];
+  for (const id of RETRACTED) if (await KV.get('a:' + id)) { await KV.delete('a:' + id); await KV.delete('i:' + id); await KV.delete('im:' + id); gone.push(id); }
+  if (!gone.length) return;
+  const list = JSON.parse((await KV.get('index')) || '[]').filter(x => !gone.includes(x.id));
+  await KV.put('index', JSON.stringify(list));
 }
 async function saveArticle(KV, a, env) {
   const isNew = !(await KV.get('a:' + a.id));
@@ -2012,7 +2028,7 @@ async function ssr(request, env, ctx, url) {
   let meta = null, body = null, target = null;
   const sceneOf = async id => { if (!id) return null; const d = await cached('scn', String(id), 2592000, async () => { const nm = await cached('nm', 'all', 86400, fetchNames, ctx), t = (nm.teams || {})[id]; return t ? clubScene(t[0]) : { image: null }; }, ctx).catch(() => null); return d && d.image; };
   if (page === 'news' && url.searchParams.get('az') && env.ARTICLES) {
-    const a = JSON.parse((await env.ARTICLES.get('a:' + url.searchParams.get('az'))) || 'null');
+    const a = RETRACTED.includes(url.searchParams.get('az')) ? null : JSON.parse((await env.ARTICLES.get('a:' + url.searchParams.get('az'))) || 'null');
     if (a) {
       const c = a.card || {}, img = a.image || await sceneOf((c.home && c.home.id) || (c.team && c.team.id) || c.lead);
       meta = { title: a.title + ' — AZ SPORT', desc: a.summary || a.title, image: img, type: 'article', time: a.at };
