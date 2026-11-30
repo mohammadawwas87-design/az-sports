@@ -288,7 +288,7 @@ export default {
       const x = JSON.parse((await env.ARTICLES.get('lg:' + id)) || 'null');
       if (!x || !Object.keys(x.matches || {}).length) { ctx.waitUntil(lgWant(env, id)); return json({ pending: true }, 202); }
       // سجل غير مكتمل: كل زيارة (مرة في الدقيقة كحد أقصى) تضيف دفعة أيام جديدة لتسريع الاكتمال
-      if (!x.done) ctx.waitUntil((async () => { if (await env.ARTICLES.get('lg:lock')) return; await env.ARTICLES.put('lg:lock', '1', { expirationTtl: 60 }); await leagueBackfill(env); })().catch(() => null));
+      if (!x.done && !LG_BASE[id]) ctx.waitUntil((async () => { if (await env.ARTICLES.get('lg:lock')) return; await env.ARTICLES.put('lg:lock', '1', { expirationTtl: 60 }); await leagueBackfill(env); })().catch(() => null));
       return json(leagueTable(x), 200, x.done ? 600 : 60);
     }
     if (url.pathname === '/afleague') {
@@ -506,6 +506,14 @@ async function fetchTifoStandings(comp) {
    تُسجَّل البطولة عند أول زيارة لصفحتها (lg:want)، ثم يملأ تشغيل الدقيقة 35 سجلها: الأيام الماضية حتى بداية الموسم
    على دفعات (12 يوماً كل ساعة)، وكل ساعة يُحدَّث أمس واليوم والأسبوعان القادمان. كتابة KV واحدة لكل بطولة في كل تشغيل. */
 const LG_SEASON_START = '2026-07-01';
+// نقطة انطلاق موثقة لترتيب البطولة (طلب محمد: نأخذ الترتيب الحالي كما هو ثم نضيف النتائج الجديدة فوقه فقط)
+// الدوري الأرميني الممتاز: ترتيب ما بعد الجولة 14 (حتى 22 نوفمبر 2026) من RSSSF؛ الأعمدة: لعب، فاز، تعادل، خسر، له، عليه، نقاط
+const LG_BASE = { 118: { from: '2026-11-23', src: 'RSSSF', rows: {
+  866111: [14, 12, 1, 1, 33, 10, 37], 6345: [14, 9, 5, 0, 33, 11, 32], 866109: [13, 10, 2, 1, 26, 11, 32], 310094: [14, 7, 4, 3, 28, 13, 25],
+  2101520: [14, 5, 6, 3, 22, 22, 21], 7979: [13, 5, 4, 4, 21, 16, 19], 2211: [14, 5, 2, 7, 17, 16, 17], 2212: [14, 3, 3, 8, 11, 22, 12],
+  1078402: [14, 3, 3, 8, 15, 24, 12], 6569: [14, 3, 2, 9, 14, 29, 11], 1078400: [14, 3, 2, 9, 13, 34, 11], 1388663: [14, 1, 0, 13, 10, 35, 3] } } };
+// أسماء عربية مصححة لأندية أسماؤها لدى المزود قديمة أو خاطئة (بالرقم)
+const TID_AR = { 6569: 'سيونيك', 7979: 'أورارتو', 2212: 'أرارات يريفان', 1388663: 'غاندزاسار', 2101520: 'ساردارابات', 1078402: 'بكما', 866111: 'نوح', 866109: 'أرارات أرمينيا', 6345: 'بيونيك', 310094: 'ألاشكير', 2211: 'شيراك', 1078400: 'فان' };
 const ymdShift = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 async function lgWant(env, id) {
   const w = JSON.parse((await env.ARTICLES.get('lg:want')) || '[]');
@@ -528,17 +536,20 @@ async function leagueBackfill(env) {
   await KV.put('lg:cursor', cur);
 }
 function leagueTable(x) {
-  const T = {}, row = (id, n) => T[id] = T[id] || { rank: 0, team: { id, name: n, name_ar: n, logo: 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png' }, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0, form: [] };
+  const B = LG_BASE[x.id], nm = (id, n) => TID_AR[id] || n;
+  const T = {}, row = (id, n) => T[id] = T[id] || { rank: 0, team: { id, name: nm(id, n), name_ar: nm(id, n), logo: 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png' }, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0, base: 0, form: [] };
+  const bi = {}; if (B) Object.keys(B.rows).forEach((id, i) => bi[id] = i + 1);
+  if (B) for (const [id, v] of Object.entries(B.rows)) { const r = row(+id, ''); [r.p, r.w, r.d, r.l, r.gf, r.ga, r.base] = v; r.base -= v[1] * 3 + v[2]; }
   const all = Object.entries(x.matches).map(([id, m]) => ({ id, utc: m[0], st: m[1], h: m[2], hn: m[3], hs: m[4], a: m[5], an: m[6], as: m[7] })).sort((a, b) => a.utc < b.utc ? -1 : 1);
   const fin = all.filter(m => /^(finished|awarded|ft|aet|pen)$/i.test(m.st) && m.hs != null);
-  for (const m of fin) { const H = row(m.h, m.hn), A = row(m.a, m.an); H.p++; A.p++; H.gf += m.hs; H.ga += m.as; A.gf += m.as; A.ga += m.hs;
+  for (const m of fin) { if (B && m.utc.slice(0, 10) < B.from) continue; const H = row(m.h, m.hn), A = row(m.a, m.an); H.p++; A.p++; H.gf += m.hs; H.ga += m.as; A.gf += m.as; A.ga += m.hs;
     const r = m.hs > m.as ? ['w', 'l'] : m.hs < m.as ? ['l', 'w'] : ['d', 'd']; H[r[0]]++; A[r[1]]++; H.form.push(r[0].toUpperCase()); A.form.push(r[1].toUpperCase()); }
-  for (const m of all) { row(m.h, m.hn); row(m.a, m.an); }
-  const rows = Object.values(T).map(r => (r.pts = r.w * 3 + r.d, r.gd = r.gf - r.ga, r.form = r.form.slice(-5), r)).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.team.name.localeCompare(b.team.name));
+  for (const m of all) { row(m.h, m.hn); row(m.a, m.an); if (!T[m.h].team.name) T[m.h].team.name = T[m.h].team.name_ar = nm(m.h, m.hn); if (!T[m.a].team.name) T[m.a].team.name = T[m.a].team.name_ar = nm(m.a, m.an); }
+  const rows = Object.values(T).map(r => (r.pts = r.w * 3 + r.d + r.base, r.gd = r.gf - r.ga, delete r.base, r.form = r.form.slice(-5), r)).sort((a, b) => b.pts - a.pts || ((bi[a.team.id] && bi[b.team.id]) ? bi[a.team.id] - bi[b.team.id] : 0) || b.gd - a.gd || b.gf - a.gf || String(a.team.name).localeCompare(b.team.name));
   rows.forEach((r, i) => r.rank = i + 1);
-  const tm = (id, n) => ({ id, name: n, name_ar: n, logo: 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png' });
+  const tm = (id, n) => ({ id, name: nm(id, n), name_ar: nm(id, n), logo: 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png' });
   const fx = m => ({ id: m.id, kickoff: m.utc, status: m.st, home: tm(m.h, m.hn), away: tm(m.a, m.an), score: m.hs != null ? { home: m.hs, away: m.as } : null });
-  return { comp: { id: x.id, name: x.name }, built: true, complete: !!x.done, updated: x.upd, groups: [{ name: '', rows }], results: fin.slice(-12).reverse().map(fx), fixtures: all.filter(m => !fin.includes(m) && Date.parse(m.utc) > Date.now() - 3 * 3600e3).slice(0, 12).map(fx), credit: 'tifo.elyoxe.com' };
+  return { comp: { id: x.id, name: x.name }, built: true, complete: !!(B || x.done), base: B ? { from: B.from, src: B.src } : null, updated: x.upd, groups: [{ name: '', rows }], results: fin.slice(-12).reverse().map(fx), fixtures: all.filter(m => !fin.includes(m) && Date.parse(m.utc) > Date.now() - 3 * 3600e3).slice(0, 12).map(fx), credit: 'tifo.elyoxe.com' };
 }
 
 /* ---------- تيفو: العرب في الملاعب الأوروبية ---------- */
