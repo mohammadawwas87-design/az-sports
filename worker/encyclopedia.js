@@ -566,7 +566,7 @@ async function pageCompList(env) {
 function compIntro(c, d, n, first, top) {
   const parts = [nm(c) + ': ' + (TYPE_AR[d.type] || 'بطولة كرة قدم') + (d.scope ? ' في ' + d.scope : '') + (d.org ? '، والجهة المنظمة ' + d.org : '') + (d.inception ? '، وانطلقت عام ' + String(d.inception).slice(0, 4) : '') + '.'];
   if (n) parts.push('يضم أرشيف الموسوعة ' + n + ' نسخة' + (first && first.label ? ' منذ ' + first.label : '') + '.');
-  if (top && top[0] && top[0].t > 1) parts.push(nm(top[0]) + ' الأكثر تتويجاً بـ' + top[0].t + (top[0].t <= 10 ? ' ألقاب' : ' لقباً') + (top[1] && top[1].t > 1 ? '، يليه ' + nm(top[1]) + ' بـ' + top[1].t : '') + '.');
+  if (top && top[0] && top[0].t > 1) parts.push(nm(top[0]) + ' الأكثر تتويجاً ' + (top[0].t === 2 ? 'بلقبين' : 'بـ' + top[0].t + (top[0].t <= 10 ? ' ألقاب' : ' لقباً')) + (top[1] && top[1].t > 1 ? '، يليه ' + nm(top[1]) + ' بـ' + top[1].t : '') + '.');
   return '<p class="enc-intro">' + hx(parts.join(' ')) + '</p>';
 }
 async function pageComp(env, slug) {
