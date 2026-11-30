@@ -234,7 +234,7 @@ export default {
     if (url.pathname === '/label') {
       const kind = url.searchParams.get('kind'), name = (url.searchParams.get('name') || '').trim().slice(0, 80);
       if (!name || !['venue', 'coach', 'club'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
-      const d = await cached('lb3-' + kind, encodeURIComponent(name.toLowerCase()), 2592000, () => wdLabel(kind, name), ctx);
+      const d = await cached('lb4-' + kind, encodeURIComponent(name.toLowerCase()), 2592000, () => wdLabel(kind, name), ctx);
       return json(d, 200, 86400);
     }
     // (34) سؤال اليوم من بيانات حقيقية
