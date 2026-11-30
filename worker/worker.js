@@ -1311,7 +1311,7 @@ async function contextFacts(env, ents, PN) {
     const p = await cached('py', String(e.id), 21600, () => fetchPlayer(String(e.id)), { waitUntil: () => {} }).catch(() => null);
     if (!p || !p.name) continue;
     const n = e.name || PN[e.id] || p.name, age = p.dob ? Math.floor((Date.now() - Date.parse(p.dob)) / 31557600000) : null;
-    L.push(`- ${n}${p.team ? ' (لاعب ' + tn(p.team) + ')' : ''}${age ? '، ' + age + ' عاماً' : ''}: هذا الموسم ${p.goals ? nGoals(p.goals) : 'لم يسجل'} و${p.assists ? nAst(p.assists) : 'دون صناعة'} في ${p.minutes || 0} دقيقة${p.rating ? '، ومعدل تقييمه ' + p.rating : ''}.`);
+    L.push(`- ${n}${p.team ? ' (لاعب ' + tn(p.team) + ')' : ''}${age ? '، ' + age + ' عاماً' : ''}: هذا الموسم ${p.goals ? nGoals(p.goals) : 'لم يسجل'} و${p.assists ? nAst(p.assists) : 'دون صناعة'}${p.minutes >= 90 ? ' في ' + p.minutes + ' دقيقة لعب' : p.minutes > 0 ? ' (مشاركة محدودة لم تتجاوز ' + p.minutes + ' دقيقة)' : ' (لم يشارك بعد في المباريات)'}${p.rating ? '، ومعدل تقييمه ' + p.rating : ''}.`);
     if (p.team) teams.add(+p.team);
   }
   ents.filter(x => x.kind === 'team').slice(0, 2).forEach(x => teams.add(+x.id));
