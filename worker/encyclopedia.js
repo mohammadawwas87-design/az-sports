@@ -121,6 +121,9 @@ const slugify = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').t
 const qv = (b, k) => b[k] && b[k].value;
 const qid = u => String(u || '').split('/').pop();
 const claims = (e, p) => (((e && e.claims) || {})[p] || []).filter(c => c.rank !== 'deprecated' && c.mainsnak && c.mainsnak.datavalue).map(c => c.mainsnak.datavalue.value);
+// القيمة الحالية لخاصية متعددة القيم (مثل الملعب): المفضلة، ثم التي بلا تاريخ انتهاء، ثم الأحدث
+const curClaim = (e, p) => { const L = (((e && e.claims) || {})[p] || []).filter(c => c.rank !== 'deprecated' && c.mainsnak && c.mainsnak.datavalue);
+  const c = L.find(c => c.rank === 'preferred') || L.filter(c => !(c.qualifiers && c.qualifiers.P582)).pop() || L[L.length - 1]; return c ? c.mainsnak.datavalue.value : null; };
 const lab = (e, l) => (((e && e.labels) || {})[l] || {}).value || '';
 async function wdGet(ids, props) {
   const out = {};
@@ -336,7 +339,7 @@ export async function importCompetition(env, c, jobId) {
     let tifoId = null, nameAr = lab(e, 'ar') || null;
     if (cands.length === 1) { tifoId = cands[0][0]; if (cands[0][1]) nameAr = cands[0][1]; }
     else if (cands.length > 1) { counts.review++; revq.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('tifo-match', id, JSON.stringify({ name: lab(e, 'en'), candidates: cands.map(x => x[0]) }), now())); }
-    const inc = (claims(e, 'P571')[0] || {}).time, cq = (claims(e, 'P17')[0] || {}).id, vq = k === 'club' ? (claims(e, 'P115')[0] || {}).id : null;
+    const inc = (claims(e, 'P571')[0] || {}).time, cq = (claims(e, 'P17')[0] || {}).id, vq = k === 'club' ? (curClaim(e, 'P115') || {}).id : null;
     plan.push({ id, k, e, tifoId, extra: { name_ar: nameAr, data: { founded: inc ? inc.slice(1, 5) : null, country: cq ? (lab(C[cq], 'ar') || lab(C[cq], 'en')) : null, stadium: vq && C[vq] ? (lab(C[vq], 'ar') || lab(C[vq], 'en')) : null, stadiumWd: vq || null, tifo: tifoId, wlogo: String(claims(e, 'P154')[0] || '').slice(0, 200) || null } } });
     entityOf[id] = true;
   }
