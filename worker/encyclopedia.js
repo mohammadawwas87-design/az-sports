@@ -631,8 +631,8 @@ async function pageStadium(env, q) {
 // الاتحادات الوطنية: اتحاد المنتخب من Wikidata (المالك/المشغّل/المنظمة الأم)
 async function fedOf(wd) {
   if (!/^Q\d+$/.test(wd || '')) return null;
-  return cached('fedof', wd, 2592000, async () => {
-    const r = await sparql(`SELECT ?f ?ar ?en WHERE { wd:${wd} wdt:P127|wdt:P137|wdt:P749 ?f. ?f wdt:P31/wdt:P279* wd:Q1478437. OPTIONAL{?f rdfs:label ?ar FILTER(lang(?ar)="ar")} OPTIONAL{?f rdfs:label ?en FILTER(lang(?en)="en")} } LIMIT 1`);
+  return cached('fedof2', wd, 2592000, async () => {
+    const r = await sparql(`SELECT ?f ?ar ?en WHERE { wd:${wd} wdt:P127|wdt:P137|wdt:P749 ?f. OPTIONAL{?f rdfs:label ?ar FILTER(lang(?ar)="ar")} OPTIONAL{?f rdfs:label ?en FILTER(lang(?en)="en")} } LIMIT 1`);
     const b = r[0]; return b ? { q: b.f.value.split('/').pop(), name: (b.ar || b.en || {}).value || '' } : { q: null };
   }, { waitUntil: () => {} }).catch(() => null);
 }
