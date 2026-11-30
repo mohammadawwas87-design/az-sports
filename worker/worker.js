@@ -287,7 +287,9 @@ export default {
       const id = url.searchParams.get('comp') || ''; if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
       const x = JSON.parse((await env.ARTICLES.get('lg:' + id)) || 'null');
       if (!x || !Object.keys(x.matches || {}).length) { ctx.waitUntil(lgWant(env, id)); return json({ pending: true }, 202); }
-      return json(leagueTable(x), 200, 600);
+      // سجل غير مكتمل: كل زيارة (مرة في الدقيقة كحد أقصى) تضيف دفعة أيام جديدة لتسريع الاكتمال
+      if (!x.done) ctx.waitUntil((async () => { if (await env.ARTICLES.get('lg:lock')) return; await env.ARTICLES.put('lg:lock', '1', { expirationTtl: 60 }); await leagueBackfill(env); })().catch(() => null));
+      return json(leagueTable(x), 200, x.done ? 600 : 60);
     }
     if (url.pathname === '/afleague') {
       const cc = (url.searchParams.get('cc') || '').toUpperCase(), c2 = cc.length === 2 ? cc : CC3[cc];
