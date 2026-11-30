@@ -262,6 +262,13 @@ export default {
       const d = await cached('otd2', md, 86400, () => wdBornOn(md), ctx);
       return d.error ? json(d, 502) : json(d, 200, 21600);
     }
+    if (url.pathname === '/scene') {
+      // صورة ملعب نادٍ من ويكيميديا كومنز (مرخّصة، بلا أشخاص) لكروت الأخبار التي بلا صورة
+      const id = url.searchParams.get('tid') || '';
+      if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
+      const d = await cached('scn', id, 2592000, async () => { const nm = await cached('nm', 'all', 86400, fetchNames, ctx), t = (nm.teams || {})[id]; return t ? clubScene(t[0]) : { image: null }; }, ctx).catch(() => ({ image: null }));
+      return json({ image: d.image || null, stadium: d.stadium || null }, 200, 86400);
+    }
     if (url.pathname === '/pphoto') {
       // صورة لاعب تيفو من ويكيميديا كومنز (مطابقة بتاريخ الميلاد)
       const id = url.searchParams.get('id') || '';

@@ -667,8 +667,18 @@
     var a = c.home ? lg(c.home) : c.team ? lg(c.team) : '', b = c.away ? lg(c.away) : '';
     return '<span class="n-ph">' + (a ? img(a, 34) : '') + (b ? img(b, 34) : '') + (!a && !b ? '<img src="assets/img/logo-128.jpg" alt="" width="34" height="38">' : '') + '</span>';
   }
+  // كروت الأخبار بلا صورة: صورة ملعب أول فريق مذكور (ويكيميديا كومنز)
+  function sceneTid(n) { var t = !n.image && !n.card && (n.tags || []).filter(function (x) { return x.kind === 'team' && x.id; })[0]; return t ? t.id : ''; }
+  function hydrateScenes(root) {
+    (root || document).querySelectorAll('[data-scene]').forEach(function (el) {
+      var tid = el.getAttribute('data-scene'); el.removeAttribute('data-scene');
+      get('/scene?tid=' + tid).then(function (d) { if (d && d.image) el.innerHTML = '<img src="' + esc(d.image) + '" alt="' + esc(d.stadium || '') + '" loading="lazy" title="صورة: ويكيميديا كومنز">'; }).catch(function () {});
+    });
+  }
+  window.AZScenes = hydrateScenes;
+  if (window.MutationObserver) { var scT = 0; new MutationObserver(function () { clearTimeout(scT); scT = setTimeout(hydrateScenes, 60); }).observe(document.documentElement, { childList: true, subtree: true }); }
   function newsCard(n) {
-    return '<a class="card ncard" href="' + nhref(n) + '"><span class="n-media">' + (n.image ? '<img src="' + esc(n.image) + '" alt="" loading="lazy">' : n.card ? newsCardArt(n.card) : nThumb(n)) + '</span>' +
+    return '<a class="card ncard" href="' + nhref(n) + '"><span class="n-media"' + (sceneTid(n) ? ' data-scene="' + sceneTid(n) + '"' : '') + '>' + (n.image ? '<img src="' + esc(n.image) + '" alt="" loading="lazy">' : n.card ? newsCardArt(n.card) : nThumb(n)) + '</span>' +
       '<span class="n-meta"><span class="tag' + (n.az ? ' excl' : '') + '">' + nTag(n) + '</span><small class="muted">' + ago(n.at) + '</small></span>' +
       '<b class="n-title">' + esc(n.title) + '</b><small class="muted n-src">' + esc(n.source.name) + '</small></a>';
   }
