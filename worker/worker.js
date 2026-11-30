@@ -287,7 +287,7 @@ export default {
 
     // الدوري الأول لدولة ما في API-Football (لبطولات لا يغطيها تيفو)؛ محفوظ 30 يوماً
     // حالة غرف التحرير (بلا أسرار: هل المفتاح مضاف، وآخر تشغيل، واستهلاك اليوم)
-    if (url.pathname === '/desks') {
+    if (url.pathname === '/aidesks') {
       const out = []; for (const D of DESKS) out.push({ key: D.key, name: D.name, every: D.every, keyAdded: !!env[D.env], secretName: D.env, ready: !!env[D.env] && D.comps.length > 0,
         today: +((await env.ARTICLES.get('dk:' + D.key + ':' + uaeDay())) || 0), cap: Math.ceil(24 / D.every), last: JSON.parse((await env.ARTICLES.get('dk:last:' + D.key)) || 'null') });
       return json({ desks: out }, 200, 60);
