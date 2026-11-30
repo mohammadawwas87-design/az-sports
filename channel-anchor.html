@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>تجربة المذيع — ذاكرة الكرة — قناة AZ SPORT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#02060f;font-family:Cairo,system-ui,sans-serif;color:#fff;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;transform-origin:center;background:#040b1c}
+#cam{position:absolute;inset:0;transform-origin:42% 40%}
+/* الاستوديو */
+.wall{position:absolute;inset:0;background:
+ radial-gradient(55% 60% at 30% 35%,#123a78 0%,#0a2350 40%,#061431 75%,#030a1a 100%)}
+.panel{position:absolute;top:0;bottom:170px;width:2px;background:linear-gradient(#2f7dff00,#2f7dff66,#2f7dff00)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:190px;background:linear-gradient(#081a3d,#030915);overflow:hidden}
+.floor::before{content:"";position:absolute;inset:-40% -20% 0;background:
+ repeating-linear-gradient(90deg,transparent 0 78px,rgba(80,150,255,.10) 78px 80px),
+ repeating-linear-gradient(0deg,transparent 0 38px,rgba(80,150,255,.08) 38px 40px);
+ transform:perspective(500px) rotateX(62deg);transform-origin:bottom}
+.floor::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,#d4a64a,transparent);opacity:.7}
+.halo{position:absolute;left:250px;top:40px;width:380px;height:620px;border-radius:50%;background:radial-gradient(closest-side,rgba(90,160,255,.28),transparent);filter:blur(10px)}
+.wm{position:absolute;left:120px;top:120px;width:520px;opacity:.06}
+/* الشاشة */
+.screen{position:absolute;left:700px;top:110px;width:520px;height:330px;border-radius:14px;background:#020814;
+ border:2px solid #1d4f9e;box-shadow:0 0 0 1px #0b2147,0 0 40px rgba(47,125,255,.25);overflow:hidden}
+.screen .idle{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 50%,#0d2b5c,#020814 70%)}
+.screen .idle img{width:300px;opacity:.85}
+.screen .ep{position:absolute;inset:0;opacity:0;padding:26px 30px;display:flex;flex-direction:column;justify-content:center;
+ background:linear-gradient(135deg,#0b2556 0%,#06132e 60%,#14100a 100%)}
+.ep .k{font-size:17px;color:#d4a64a;font-weight:800;letter-spacing:.5px}
+.ep .t{font-size:50px;font-weight:900;line-height:1.15;margin:4px 0 6px}
+.ep .s{font-size:24px;font-weight:700;color:#cfe0ff}
+.ep .line{height:3px;width:0;background:linear-gradient(90deg,#d4a64a,#2f7dff);margin:14px 0;border-radius:2px}
+.ep .y{position:absolute;left:26px;bottom:14px;font-size:96px;font-weight:900;color:rgba(255,255,255,.07);direction:ltr}
+.screen .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.08) 50%,transparent 60%);transform:translateX(-120%)}
+/* المذيع */
+#gl{position:absolute;left:0;top:0;width:1280px;height:720px}
+.shadow{position:absolute;left:330px;top:676px;width:200px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent)}
+/* الشريط السفلي */
+.l3{position:absolute;right:48px;bottom:44px;display:flex;align-items:stretch;opacity:0;transform:translateX(-30px)}
+.l3 .a{background:#d4a64a;color:#140d02;font-weight:900;font-size:26px;padding:6px 22px;border-radius:0 6px 6px 0}
+.l3 .b{background:rgba(4,14,36,.92);border:1px solid #1d4f9e;border-left:0;font-weight:700;font-size:20px;padding:9px 20px;border-radius:6px 0 0 6px;color:#d9e6ff}
+.logo{position:absolute;right:30px;top:22px;width:190px;opacity:.95}
+.live{position:absolute;right:232px;top:36px;font-size:15px;font-weight:800;background:#c8102e;padding:2px 10px;border-radius:4px}
+.vign{position:absolute;inset:0;box-shadow:inset 0 0 180px rgba(0,0,0,.7);pointer-events:none}
+#fade{position:absolute;inset:0;background:#000;pointer-events:none}
+#replay{position:fixed;left:16px;bottom:16px;z-index:5;font:700 15px Cairo,sans-serif;background:#0b2556;color:#fff;border:1px solid #2f7dff;border-radius:8px;padding:8px 16px;cursor:pointer}
+#err{position:fixed;inset:auto 0 50% 0;text-align:center;font-size:18px;display:none}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+ <div id="cam">
+  <div class="wall"></div>
+  <div class="panel" style="left:90px"></div><div class="panel" style="left:660px"></div><div class="panel" style="left:1250px"></div>
+  <img class="wm" src="assets/channel/logo-name.png" alt="">
+  <div class="halo"></div>
+  <div class="floor"></div>
+  <div class="screen">
+   <div class="idle"><img src="assets/channel/logo-name.png" alt=""></div>
+   <div class="ep" id="ep">
+    <div class="k">ذاكرة الكرة · الحلقة الأولى</div>
+    <div class="t">كأس العرب 1963</div>
+    <div class="line" id="epl"></div>
+    <div class="s">تونس تكتب اسمها أول بطل للبطولة</div>
+    <div class="y">1963</div>
+   </div>
+   <div class="shine" id="shine"></div>
+  </div>
+  <div class="shadow" id="shadow"></div>
+  <canvas id="gl" width="1280" height="720"></canvas>
+ </div>
+ <img class="logo" src="assets/channel/logo-name.png" alt="AZ SPORT">
+ <div class="l3" id="l3"><div class="a">ذاكرة الكرة</div><div class="b">حكايات من تاريخ كرة القدم · AZ SPORT</div></div>
+ <div class="vign"></div>
+ <div id="fade"></div>
+</div></div>
+<button id="replay">إعادة التشغيل</button>
+<div id="err">المتصفح لا يدعم WebGL2</div>
+<script>
+(()=>{
+const S=document.getElementById('stage');
+const fit=()=>{const k=Math.min(innerWidth/1280,innerHeight/720);S.style.transform=`scale(${k})`};
+fit();addEventListener('resize',fit);
+
+/* ---------- الهيكل (بإحداثيات صورة المذيع 1152×1536) ---------- */
+const FEET=[575,1490],WAIST=[575,770],NECK=[568,252];
+const SL=[408,332],EL=[352,560],SR=[738,332],ER=[798,560];
+// حدود الذراعين عن الجذع (y → x)
+const BL=[[280,436],[475,425],[560,423],[640,407],[720,392],[800,395],[1000,400]];
+const BR=[[280,700],[475,711],[560,715],[640,731],[720,749],[800,750],[1000,745]];
+const lerpT=(T,y)=>{if(y<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(y<=T[i][0]){const[a,b]=[T[i-1],T[i]];return a[1]+(b[1]-a[1])*(y-a[0])/(b[0]-a[0])}return T[T.length-1][1]};
+const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+// العظام: 0 جسم، 1 صدر، 2 رأس، 3 عضد أيمن(يسار الشاشة)، 4 ساعد، 5 عضد أيسر(يمين الشاشة)، 6 ساعد
+function weights(x,y,cls){
+ const w=new Float32Array(8);
+ let armL,armR;
+ if(cls!==undefined){armL=cls===1?1:0;armR=cls===2?1:0}
+ else{
+  const top=ss(285,325,y);
+  armL=top*ss(lerpT(BL,y)+14,lerpT(BL,y)-14,x);
+  armR=top*ss(lerpT(BR,y)-14,lerpT(BR,y)+14,x);
+ }
+ const torso=1-armL-armR;
+ const head=ss(266,236,y);
+ const chest=ss(820,720,y);
+ w[2]=torso*head;
+ w[1]=torso*(1-head)*chest;
+ w[0]=torso*(1-head)*(1-chest);
+ const fl=ss(EL[1]-34,EL[1]+34,y), fr=ss(ER[1]-34,ER[1]+34,y);
+ w[3]=armL*(1-fl);w[4]=armL*fl;w[5]=armR*(1-fr);w[6]=armR*fr;
+ return w;
+}
+
+/* ---------- WebGL ---------- */
+const cv=document.getElementById('gl');
+const dpr=Math.min(2,devicePixelRatio||1);cv.width=1280*dpr;cv.height=720*dpr;
+const gl=cv.getContext('webgl2',{premultipliedAlpha:true,antialias:true});
+if(!gl){document.getElementById('err').style.display='block';return}
+const vs=`#version 300 es
+in vec2 p;in vec2 uv;in vec4 w0;in vec4 w1;
+uniform mat3 B[7];uniform vec4 X;out vec2 v;
+void main(){vec3 q=vec3(p,1.);
+ vec3 r=(B[0]*q)*w0.x+(B[1]*q)*w0.y+(B[2]*q)*w0.z+(B[3]*q)*w0.w+(B[4]*q)*w1.x+(B[5]*q)*w1.y+(B[6]*q)*w1.z;
+ vec2 s=r.xy*X.z+X.xy; gl_Position=vec4(s.x/640.-1.,1.-s.y/360.,0.,1.);v=uv;}`;
+const fs=`#version 300 es
+precision mediump float;in vec2 v;uniform sampler2D T;uniform float A;out vec4 o;
+void main(){o=texture(T,v)*A;}`;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+const U=n=>gl.getUniformLocation(pr,n);
+
+const img=new Image();img.src='assets/channel/anchor.webp?v=1';
+img.onload=()=>{
+ // قناع الشفافية لاختيار خلايا الشبكة المرئية فقط
+ const c2=document.createElement('canvas');c2.width=1152;c2.height=1536;const x2=c2.getContext('2d');x2.drawImage(img,0,0);
+ const A=x2.getImageData(0,0,1152,1536).data;
+ const G=8,X0=288,X1=864,Y0=16,Y1=1512;
+ const cellOn=(cx,cy)=>{for(let y=cy-2;y<cy+G+2;y+=2)for(let x=cx-2;x<cx+G+2;x+=2){if(x<0||y<0||x>=1152||y>=1536)continue;if(A[(y*1152+x)*4+3]>4)return true}return false};
+ const P=[],UV=[],W0=[],W1=[],IDX=[],map=new Map();
+ const vid=(x,y,cls)=>{const k=x+','+y+','+(cls===undefined?'s':cls);let i=map.get(k);if(i!==undefined)return i;
+  i=P.length/2;map.set(k,i);P.push(x,y);UV.push(x/1152,y/1536);const w=weights(x,y,cls);W0.push(w[0],w[1],w[2],w[3]);W1.push(w[4],w[5],w[6],0);return i};
+ for(let y=Y0;y<Y1;y+=G)for(let x=X0;x<X1;x+=G){
+  if(!cellOn(x,y))continue;
+  let cls;const cy=y+G/2,cx=x+G/2;
+  if(y>=478)cls=cy>905?0:cx<lerpT(BL,cy)?1:cx>lerpT(BR,cy)?2:0;
+  const a=vid(x,y,cls),b=vid(x+G,y,cls),c=vid(x,y+G,cls),d=vid(x+G,y+G,cls);
+  IDX.push(a,b,c,b,d,c);
+ }
+ const buf=(data,loc,n)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,loc);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,0,0)};
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ buf(P,'p',2);buf(UV,'uv',2);buf(W0,'w0',4);buf(W1,'w1',4);
+ const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(IDX),gl.STATIC_DRAW);
+ const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ window.__n=IDX.length/3;
+ start();
+ function draw(pose,alpha,ox){
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniformMatrix3fv(U('B'),false,new Float32Array(pose.flat()));
+  gl.uniform4f(U('X'),178+ox,30,0.44,0);gl.uniform1f(U('A'),alpha);
+  gl.drawElements(gl.TRIANGLES,IDX.length,gl.UNSIGNED_INT,0);
+ }
+ window.__draw=draw;
+};
+
+/* ---------- مصفوفات ثنائية الأبعاد (عمودية، 3×3) ---------- */
+const mul=(a,b)=>{const r=new Array(9);for(let c=0;c<3;c++)for(let rI=0;rI<3;rI++)r[c*3+rI]=a[0*3+rI]*b[c*3+0]+a[1*3+rI]*b[c*3+1]+a[2*3+rI]*b[c*3+2];return r};
+const T=(x,y)=>[1,0,0,0,1,0,x,y,1];
+const R=(p,deg)=>{const t=deg*Math.PI/180,c=Math.cos(t),s=Math.sin(t);return mul(T(p[0],p[1]),mul([c,s,0,-s,c,0,0,0,1],T(-p[0],-p[1])))};
+const Sc=(p,sx,sy)=>mul(T(p[0],p[1]),mul([sx,0,0,0,sy,0,0,0,1],T(-p[0],-p[1])));
+
+/* ---------- التوقيت ---------- */
+const ease=t=>t<0?0:t>1?1:t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const seg=(t,a,b)=>ease((t-a)/(b-a));
+const bump=(t,a,b)=>{const u=(t-a)/(b-a);return u<=0||u>=1?0:Math.sin(Math.PI*u)};
+const $=id=>document.getElementById(id);
+const LOOP=13,FIX=new URLSearchParams(location.search).get('t');
+let t0=0;
+function start(){t0=performance.now();requestAnimationFrame(frame)}
+$('replay').onclick=()=>{t0=performance.now()};
+function frame(now){
+ const t=FIX!==null?+FIX:((now-t0)/1000)%LOOP;
+ // حركة خفيفة دائمة: تنفس وتمايل
+ const br=0.006*Math.sin(t*Math.PI*2/4.2);
+ const sway=0.35*Math.sin(t*Math.PI*2/6.5);
+ const idleH=0.9*Math.sin(t*Math.PI*2/5.3+1)+0.4*Math.sin(t*Math.PI*2/2.9);
+ // ترحيب بإيماءة الرأس
+ const nod=bump(t,2.0,2.9);
+ // إشارة نحو الشاشة
+ const up=seg(t,3.3,4.5)*(1-seg(t,8.0,9.2));
+ const fore=seg(t,3.55,4.75)*(1-seg(t,7.85,9.0));
+ const wob=up*Math.sin((t-4.5)*Math.PI*2/2.4)*1.2;
+ const look=up*3.2;
+ const B=R(FEET,sway);
+ const C=mul(B,Sc(WAIST,1+br*.5,1+br));
+ const H=mul(C,mul(T(0,nod*7),R(NECK,idleH*.6-nod*2.5+look)));
+ const aL=1.2*Math.sin(t*Math.PI*2/4.2+.5)-br*60;
+ const UL=mul(C,R(SL,aL)),FL=mul(UL,R(EL,aL*.6));
+ const UR=mul(C,R(SR,-1.0*Math.sin(t*Math.PI*2/4.6)+br*60-47*up+wob));
+ const FR=mul(UR,R(ER,-1.2*Math.sin(t*Math.PI*2/4.6+.7)-30*fore));
+ const pose=[B,C,H,UL,FL,UR,FR];
+ // ظهور المذيع
+ const app=seg(t,.7,1.9),vanish=seg(t,12.2,12.9);
+ if(window.__draw)window.__draw(pose,app*(1-vanish),(1-app)*24);
+ $('shadow').style.opacity=app*(1-vanish);
+ $('fade').style.opacity=Math.max(1-seg(t,0,.9),vanish);
+ // الشاشة
+ const ep=seg(t,4.2,4.9)*(1-seg(t,11.6,12.2));
+ $('ep').style.opacity=ep;$('epl').style.width=(seg(t,4.6,5.6)*240)+'px';
+ $('shine').style.transform=`translateX(${-120+seg(t,4.4,5.4)*240}%)`;
+ // الشريط السفلي
+ const l3=seg(t,5.2,5.9)*(1-seg(t,11.4,12));
+ $('l3').style.opacity=l3;$('l3').style.transform=`translateX(${(1-l3)*-30}px)`;
+ // كاميرا: اقتراب بطيء
+ $('cam').style.transform=`scale(${1+0.06*seg(t,0,12)})`;
+ requestAnimationFrame(frame);
+}
+})();
+</script>
+</body>
+</html>
