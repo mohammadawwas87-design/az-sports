@@ -258,17 +258,21 @@
   // بعض المباريات (بطولات صغيرة) ليس لها ملف تفاصيل عند المصدر: نعرض النتيجة والحالة من جدول اليوم بدل رسالة خطأ
   function basicMatch(id) {
     var d0 = new Date(Date.now() + 3 * 3600e3), days = [-1, 0, 1].map(function (k) { return new Date(d0.getTime() + k * 864e5).toISOString().slice(0, 10); });
-    Promise.all(days.map(function (d) { return get('/matches?date=' + d).catch(function () { return { matches: [] }; }); })).then(function (R) {
+    Promise.all(days.map(function (d) { return get('/matches?date=' + d).catch(function () { return { matches: [] }; }); }).concat([U.loadNames().catch(function () {})])).then(function (R) {
+      R = R.slice(0, 3);
       var m = null; R.forEach(function (r) { (r.matches || []).forEach(function (x) { if (x.id === 'tf' + id) m = x; }); });
       var hero = document.querySelector('.hero'), area = $('tabArea'), tabs = $('tabs');
       if (!m) { if (hero) hero.innerHTML = '<p class="muted" style="text-align:center;padding:24px">لا تتوفر بيانات هذه المباراة حالياً.</p>'; if (area) area.innerHTML = ''; if (tabs) tabs.innerHTML = ''; return; }
       var live = m.status === 'IN_PLAY' || m.status === 'PAUSED', fin = m.status === 'FINISHED', sc = m.score && m.score.home != null ? m.score.away + ' - ' + m.score.home : '—';
       var st = live ? '<span class="live"><i></i>' + (m.status === 'PAUSED' ? 'استراحة' : 'مباشر' + (m.minute ? ' ' + esc(m.minute) + "'" : '')) + '</span>' : fin ? '<span class="chip">انتهت</span>' : '<span class="chip">' + new Date(m.utcDate).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }) + '</span>';
-      var title = m.home.name + ' × ' + m.away.name; document.title = title + ' — AZ SPORT';
+      // أسماء عربية من القاموس + روابط للفريقين والبطولة (حتى عندما لا يوفر المزود تفاصيل المباراة)
+      var nmH = U.ar(m.home), nmA = U.ar(m.away);
+      var tl = function (t, inner) { return t.tid ? '<a href="team.html?tid=' + t.tid + '&name=' + encodeURIComponent(t.name || '') + '" style="color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px">' + inner + '</a>' : inner; };
+      var title = nmH + ' × ' + nmA; document.title = title + ' — AZ SPORT';
       var crumb = document.querySelector('nav[aria-label="مسار التنقل"] span:last-child'); if (crumb) crumb.textContent = title;
       var lg = function (t) { return t.tid ? img('https://images.fotmob.com/image_resources/logo/teamlogo/' + t.tid + '.png', 64) : ''; };
-      if (hero) hero.innerHTML = '<div class="muted" style="text-align:center;font-size:14px">' + esc(m.competition.name || '') + '</div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:12px"><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + lg(m.home) + '<h2 style="font-size:17px;margin:0">' + esc(m.home.name) + '</h2></div>' +
-        '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b class="ltr score" style="font-size:34px">' + esc(sc) + '</b>' + st + '</div><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + lg(m.away) + '<h2 style="font-size:17px;margin:0">' + esc(m.away.name) + '</h2></div></div>';
+      if (hero) hero.innerHTML = '<div class="muted" style="text-align:center;font-size:14px">' + (m.competition.tifo ? '<a href="competition.html?tifo=' + m.competition.tifo + '" style="color:inherit">' + esc(m.competition.name || '') + '</a>' : esc(m.competition.name || '')) + '</div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:12px"><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + tl(m.home, lg(m.home) + '<h2 style="font-size:17px;margin:0">' + esc(nmH) + '</h2>') + '</div>' +
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b class="ltr score" style="font-size:34px">' + esc(sc) + '</b>' + st + '</div><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + tl(m.away, lg(m.away) + '<h2 style="font-size:17px;margin:0">' + esc(nmA) + '</h2>') + '</div></div>';
       if (tabs) { tabs.innerHTML = ''; tabs.hidden = true; tabs.style.display = 'none'; }
       if (area) area.innerHTML = '<section class="box"><p class="muted" style="margin:0">التفاصيل الكاملة (الأحداث والإحصائيات والتشكيلة) غير متاحة لهذه المباراة من مصدر البيانات. النتيجة تتحدّث تلقائياً.</p></section>';
       // لا معنى لاستطلاع «من سيفوز؟» بعد صافرة النهاية
