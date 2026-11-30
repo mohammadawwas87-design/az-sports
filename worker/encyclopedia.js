@@ -588,6 +588,15 @@ async function pageSeason(env, slug) {
   const ch = pos('champion')[0];
   return { title: s.cname + ' ' + s.label + (ch ? ': ' + nm(ch) + ' بطلاً' : '') + ' — موسوعة AZ SPORT', desc: `${s.cname} موسم ${s.label}${ch ? ': البطل ' + nm(ch) : ''}${pos('runner_up')[0] ? '، والوصيف ' + nm(pos('runner_up')[0]) : ''}. التفاصيل والمصادر في موسوعة AZ SPORT.`, html, index: !!ch && s.status !== 'conflict' };
 }
+// نبذة عربية قصيرة مبنية فقط من الحقائق المخزنة (لا نص مولّد ولا معلومات خارجها)
+function intro(e, kind, d, T, total, fed) {
+  const n = nm(e), parts = [];
+  if (kind === 'club') parts.push(n + ' نادٍ لكرة القدم' + (d.country ? ' من ' + d.country : '') + (d.founded ? '، تأسس عام ' + d.founded : '') + (d.stadium ? '، ويستضيف مبارياته على ' + d.stadium : '') + '.');
+  else parts.push(n + (d.country ? ' يمثّل ' + d.country + ' في مباريات كرة القدم الدولية' : ' منتخب وطني لكرة القدم') + (fed && fed.q ? '، ويتبع ' + fed.name : '') + '.');
+  if (total) { const top = T.slice().sort((a, b) => b.champion.length - a.champion.length)[0];
+    parts.push('يملك في أرشيف الموسوعة ' + total + (total === 1 ? ' لقباً موثقاً' : total <= 10 ? ' ألقاب موثقة' : ' لقباً موثقاً') + (top && top.champion.length ? '، أكثرها في ' + top.comp + ' (' + top.champion.length + ')' : '') + '.'); }
+  return '<p class="enc-intro">' + hx(parts.join(' ')) + '</p>';
+}
 async function pageTeam(env, kind, slug) {
   const e = await entityBySlug(env, [kind], slug); if (!e) return null;
   const d = D(e), T = await titlesOf(env, e.id);
@@ -596,6 +605,7 @@ async function pageTeam(env, kind, slug) {
   const facts = [['الاسم بالإنجليزية', e.name_en], ['سنة التأسيس', d.founded], ['الدولة', d.country], ['الملعب', d.stadium], ['الاتحاد', fed && fed.q ? fed.name : null], ['إجمالي الألقاب في الموسوعة', total]].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [kind === 'club' ? 'الأندية' : 'المنتخبات', kind === 'club' ? '/encyclopedia/clubs' : '/encyclopedia/national-teams'], [nm(e)]]) +
     '<header class="enc-head">' + ((logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) ? '<img src="' + (logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) + '" alt="" width="64" height="64" style="object-fit:contain">' : '') + '<h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (d.tifo ? '<a class="btn ghost" href="/team.html?tid=' + d.tifo + '&name=' + encodeURIComponent(e.name_en || '') + '">صفحة ' + (kind === 'club' ? 'النادي' : 'المنتخب') + ' الحالية</a>' : '') + '</header>' +
+    intro(e, kind, d, T, total, fed) +
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الملعب' && /^Q\d+$/.test(d.stadiumWd || '') ? '<a href="/encyclopedia/stadium/' + d.stadiumWd + '">' + hx(f[1]) + '</a>' : f[0] === 'الاتحاد' ? '<a href="/encyclopedia/federation/' + fed.q + '">' + hx(f[1]) + '</a>' : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
     '<section><h2>سجل الإنجازات</h2>' + (T.length ? T.map(g => '<div class="enc-tg"><h3><a href="/encyclopedia/competition/' + hx(g.slug) + '">' + hx(g.comp) + '</a></h3>' +
       ['champion', 'runner_up', 'third'].filter(k => g[k].length).map(k => '<div class="enc-tr-row"><b>' + KIND_AR[k] + ' (' + g[k].length + ')</b><div class="enc-chips">' + g[k].map(x => '<a href="/encyclopedia/season/' + hx(x.slug) + '">' + hx(x.label) + '</a>').join('') + '</div></div>').join('') + '</div>').join('') : '<p class="muted">لا توجد إنجازات موثقة في البطولات المؤرشفة حالياً.</p>') + '</section>' + srcNote();
