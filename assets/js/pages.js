@@ -469,6 +469,8 @@
       document.title = name + ' — AZ SPORT';
       var logo = 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + comp + '.png';
       $('compTitle').innerHTML = img(logo, 48) + '<span>' + esc(name) + '</span>' + (d.season ? '<small class="muted">موسم ' + esc(d.season) + '</small>' : '') + (info.country ? '<small class="chip">' + esc(info.country) + '</small>' : '');
+      if (d.built) { var tr = function (t) { if (t) t.name_ar = U.ar({ name: t.name }); }; // أسماء عربية من القاموس للبطولات المحسوبة
+        d.groups.forEach(function (g) { g.rows.forEach(function (x) { tr(x.team); }); }); (d.fixtures || []).concat(d.results || []).forEach(function (f) { tr(f.home); tr(f.away); }); }
       var zones = {}, allRows = [];
       var tables = d.groups.map(function (g) {
         allRows = allRows.concat(g.rows);
