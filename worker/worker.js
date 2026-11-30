@@ -47,7 +47,8 @@ export default {
   async scheduled(event, env, ctx) {
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
-    if (event.cron === '* * * * *') ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
+    if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
+      if (new Date(event.scheduledTime).getUTCMinutes() % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null)); }
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
     else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env), stadiumFix(env).catch(() => null)]).catch(() => null));
     else if (event.cron === '20 * * * *') ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
@@ -282,6 +283,12 @@ export default {
     }
 
     // الدوري الأول لدولة ما في API-Football (لبطولات لا يغطيها تيفو)؛ محفوظ 30 يوماً
+    if (url.pathname === '/lgtable') {
+      const id = url.searchParams.get('comp') || ''; if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
+      const x = JSON.parse((await env.ARTICLES.get('lg:' + id)) || 'null');
+      if (!x || !Object.keys(x.matches || {}).length) { ctx.waitUntil(lgWant(env, id)); return json({ pending: true }, 202); }
+      return json(leagueTable(x), 200, 600);
+    }
     if (url.pathname === '/afleague') {
       const cc = (url.searchParams.get('cc') || '').toUpperCase(), c2 = cc.length === 2 ? cc : CC3[cc];
       if (!c2 || !env.API_FOOTBALL_KEY) return json({ error: 'غير متاح' }, 400);
@@ -490,6 +497,46 @@ async function fetchTifoStandings(comp) {
     groups: (s.groups || []).map(g => ({ name: g.name, rows: (g.rows || []).map(r => ({ rank: r.rank, team: r.team, p: r.played, w: r.won, d: r.drawn, l: r.lost, gf: r.gf, ga: r.ga, gd: r.gd, pts: r.pts, form: r.form, zone: r.zone ? { label: r.zone.label, color: r.zone.color } : null, live: r.live })) })),
     credit: 'tifo.elyoxe.com'
   };
+}
+
+
+/* ---------- بطولات لا يغطيها تيفو بترتيب: نبني سجلها من ملفات الأيام (all/YYYYMMDD) ونحسب الترتيب بأنفسنا ----------
+   تُسجَّل البطولة عند أول زيارة لصفحتها (lg:want)، ثم يملأ تشغيل الدقيقة 35 سجلها: الأيام الماضية حتى بداية الموسم
+   على دفعات (12 يوماً كل ساعة)، وكل ساعة يُحدَّث أمس واليوم والأسبوعان القادمان. كتابة KV واحدة لكل بطولة في كل تشغيل. */
+const LG_SEASON_START = '2026-07-01';
+const ymdShift = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+async function lgWant(env, id) {
+  const w = JSON.parse((await env.ARTICLES.get('lg:want')) || '[]');
+  if (!w.includes(+id)) { w.push(+id); await env.ARTICLES.put('lg:want', JSON.stringify(w.slice(-40))); }
+}
+async function leagueBackfill(env) {
+  const KV = env.ARTICLES, want = JSON.parse((await KV.get('lg:want')) || '[]'); if (!want.length) return;
+  const today = new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 10);
+  let cur = (await KV.get('lg:cursor')) || ymdShift(today, -2);
+  const days = [ymdShift(today, -1), today]; for (let i = 1; i <= 10; i++) days.push(ymdShift(today, i));
+  for (let i = 0; i < 8 && cur >= LG_SEASON_START; i++) { days.push(cur); cur = ymdShift(cur, -1); }
+  const L = {}; for (const id of want) L[id] = JSON.parse((await KV.get('lg:' + id)) || 'null') || { id, matches: {} };
+  for (const d of days) {
+    const j = await tifo('all/' + d.replace(/-/g, '') + '.json').catch(() => null); if (!j) continue;
+    for (const l of j.leagues || []) { const x = L[l.id]; if (!x) continue;
+      x.name = arComp(l.name_ar, l.name, l.cc); x.cc = l.cc;
+      for (const m of l.matches || []) x.matches[m.id] = [m.utc, m.status, m.home[0], arTeam(m.home[1]), m.home[2] ?? null, m.away[0], arTeam(m.away[1]), m.away[2] ?? null]; }
+  }
+  for (const id of want) { L[id].done = cur < LG_SEASON_START; L[id].upd = new Date().toISOString(); await KV.put('lg:' + id, JSON.stringify(L[id])); }
+  await KV.put('lg:cursor', cur);
+}
+function leagueTable(x) {
+  const T = {}, row = (id, n) => T[id] = T[id] || { rank: 0, team: { id, name: n, name_ar: n, logo: 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png' }, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0, form: [] };
+  const all = Object.entries(x.matches).map(([id, m]) => ({ id, utc: m[0], st: m[1], h: m[2], hn: m[3], hs: m[4], a: m[5], an: m[6], as: m[7] })).sort((a, b) => a.utc < b.utc ? -1 : 1);
+  const fin = all.filter(m => /^(finished|awarded|ft|aet|pen)$/i.test(m.st) && m.hs != null);
+  for (const m of fin) { const H = row(m.h, m.hn), A = row(m.a, m.an); H.p++; A.p++; H.gf += m.hs; H.ga += m.as; A.gf += m.as; A.ga += m.hs;
+    const r = m.hs > m.as ? ['w', 'l'] : m.hs < m.as ? ['l', 'w'] : ['d', 'd']; H[r[0]]++; A[r[1]]++; H.form.push(r[0].toUpperCase()); A.form.push(r[1].toUpperCase()); }
+  for (const m of all) { row(m.h, m.hn); row(m.a, m.an); }
+  const rows = Object.values(T).map(r => (r.pts = r.w * 3 + r.d, r.gd = r.gf - r.ga, r.form = r.form.slice(-5), r)).sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.team.name.localeCompare(b.team.name));
+  rows.forEach((r, i) => r.rank = i + 1);
+  const tm = (id, n) => ({ id, name: n, name_ar: n, logo: 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png' });
+  const fx = m => ({ id: m.id, kickoff: m.utc, status: m.st, home: tm(m.h, m.hn), away: tm(m.a, m.an), score: m.hs != null ? { home: m.hs, away: m.as } : null });
+  return { comp: { id: x.id, name: x.name }, built: true, complete: !!x.done, updated: x.upd, groups: [{ name: '', rows }], results: fin.slice(-12).reverse().map(fx), fixtures: all.filter(m => !fin.includes(m) && Date.parse(m.utc) > Date.now() - 3 * 3600e3).slice(0, 12).map(fx), credit: 'tifo.elyoxe.com' };
 }
 
 /* ---------- تيفو: العرب في الملاعب الأوروبية ---------- */

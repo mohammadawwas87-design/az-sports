@@ -459,11 +459,13 @@
     var main = $('compMain');
     main.innerHTML = note('جارٍ التحميل…');
     Promise.all([U.loadNames(), loadPlayers()]).then(function () {
-      return Promise.all([get('/tstandings?comp=' + comp), get('/players?comp=' + comp).catch(function () { return null; }), get('/comps').catch(function () { return { comps: [] }; }),
+      // بطولة بلا ترتيب عند تيفو: ترتيب محسوب من نتائج مبارياتها (/lgtable)
+      var stand = get('/tstandings?comp=' + comp).catch(function () { return get('/lgtable?comp=' + comp).then(function (x) { if (!x || x.pending || !x.groups) throw { pending: true }; return x; }); });
+      return Promise.all([stand, get('/players?comp=' + comp).catch(function () { return null; }), get('/comps').catch(function () { return { comps: [] }; }),
         get('/extra?comp=' + comp + '&kind=sim').catch(function () { return null; }), get('/extra?comp=' + comp + '&kind=team-of-round').catch(function () { return null; })]);
     }).then(function (r) {
       var d = r[0], pl = r[1], info = (r[2].comps || []).find(function (c) { return c.id === comp; }) || {}, sim = r[3], tor = r[4];
-      var name = info.name || (TIFO_COMPS.find(function (c) { return c[0] === comp; }) || [0, ''])[1] || 'البطولة';
+      var name = info.name || (TIFO_COMPS.find(function (c) { return c[0] === comp; }) || [0, ''])[1] || (d.comp && d.comp.name) || 'البطولة';
       document.title = name + ' — AZ SPORT';
       var logo = 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + comp + '.png';
       $('compTitle').innerHTML = img(logo, 48) + '<span>' + esc(name) + '</span>' + (d.season ? '<small class="muted">موسم ' + esc(d.season) + '</small>' : '') + (info.country ? '<small class="chip">' + esc(info.country) + '</small>' : '');
@@ -504,8 +506,12 @@
           el.innerHTML = mine.length ? mine.slice(0, 24).map(newsCard).join('') : note('لا أخبار لهذا الدوري بعد. تكتب غرفة أخبار AZ SPORT تقريراً بعد كل مباراة كبيرة ومعاينة قبلها.');
         }).catch(function () { el.innerHTML = note('تعذّر جلب الأخبار الآن.'); });
       }
-      names.push('المباريات'); views.push('<div id="compFx">' + note('جارٍ التحميل…') + '</div>');
-      if (tables) {
+      if (d.built) {
+        var fxs = function (L, t) { return L && L.length ? box(t, L.map(function (f) { return fxRow(f, -1); }).join('')) : ''; };
+        names.push('المباريات'); views.push(fxs(d.fixtures, 'المباريات القادمة') + fxs(d.results, 'آخر النتائج') || box('المباريات', note('لا توجد مباريات مسجلة بعد.')));
+        if (views[0]) views[0] += note('الترتيب محسوب من نتائج المباريات المسجلة لدى AZ SPORT' + (d.complete ? '.' : '، ويكتمل تدريجياً مع إضافة مباريات بداية الموسم.'));
+      } else { names.push('المباريات'); views.push('<div id="compFx">' + note('جارٍ التحميل…') + '</div>'); }
+      if (tables && !d.built) {
         names.push('إحصائيات متقدمة'); views.push(box('الأهداف المتوقعة (xG) والأداء الحقيقي', '<div id="compXg">' + note('جارٍ التحميل…') + '</div>'));
         names.push('مسار الترتيب'); views.push(box('مسار الفرق في الترتيب جولة بجولة', '<div id="compBump">' + note('جارٍ التحميل…') + '</div>'));
         names.push('أرقام وسلاسل'); views.push(box('أرقام قياسية وسلاسل قبل مباريات الجولة', '<div id="compFacts">' + note('جارٍ التحميل…') + '</div>'));
@@ -518,11 +524,8 @@
       AZ.tabs($('compTabs'), names, function (i) { main.innerHTML = views[i] + credit(); lazyPhotos(main); if (names[i] === 'الأخبار') compNews(); if (names[i] === 'إحصائيات متقدمة') xgView(comp); if (names[i] === 'مسار الترتيب') bumpView(comp); if (names[i] === 'أرقام وسلاسل') factsView(comp); if (names[i] === 'المباريات') compFxView(comp); history.replaceState(null, '', location.pathname + location.search + (names[i] === 'الأخبار' ? '#news' : '')); });
       main.innerHTML = views[0] + credit(); lazyPhotos(main); if (names[0] === 'الأخبار') compNews();
       if (location.hash === '#news') { var nb = $('compTabs').querySelectorAll('.tab')[names.indexOf('الأخبار')]; if (nb) nb.click(); }
-    }).catch(function () {
-      // بطولة لا يغطيها تيفو: ننتقل لنسخة API-Football للدوري الأول في الدولة نفسها
-      if (q('cc')) return get('/afleague?cc=' + encodeURIComponent(q('cc'))).then(function (l) { if (l && l.id) location.replace('competition.html?league=' + l.id); else throw 0; })
-        .catch(function () { main.innerHTML = box('الترتيب', note('تعذّر جلب بيانات هذه البطولة الآن.')); });
-      main.innerHTML = box('الترتيب', note('تعذّر جلب بيانات هذه البطولة الآن.'));
+    }).catch(function (e) {
+      main.innerHTML = box('الترتيب', note(e && e.pending ? 'نجهّز سجل هذه البطولة من نتائج مبارياتها، ويظهر الترتيب والمباريات هنا خلال ساعات قليلة.' : 'تعذّر جلب بيانات هذه البطولة الآن.'));
     });
   }
 
