@@ -668,7 +668,11 @@
     return '<span class="n-ph">' + (a ? img(a, 34) : '') + (b ? img(b, 34) : '') + (!a && !b ? '<img src="assets/img/logo-128.jpg" alt="" width="34" height="38">' : '') + '</span>';
   }
   // كروت الأخبار بلا صورة: صورة ملعب أول فريق مذكور (ويكيميديا كومنز)
-  function sceneTid(n) { var t = !n.image && !n.card && (n.tags || []).filter(function (x) { return x.kind === 'team' && x.id; })[0]; return t ? t.id : ''; }
+  function sceneTid(n) {
+    if (n.image || n.card) return '';
+    var ids = (n.tags || []).map(function (x) { return typeof x === 'string' ? (/^team:(\d+)$/.exec(x) || [])[1] : x && x.kind === 'team' ? x.id : null; }).filter(Boolean);
+    return ids[0] || '';
+  }
   function hydrateScenes(root) {
     (root || document).querySelectorAll('[data-scene]').forEach(function (el) {
       var tid = el.getAttribute('data-scene'); el.removeAttribute('data-scene');
