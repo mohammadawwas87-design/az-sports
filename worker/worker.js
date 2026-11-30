@@ -907,6 +907,10 @@ async function newsroom(request, url, env, ctx) {
       const [k, v] = tag.split(':');
       list = list.filter(a => k === 'cat' ? a.category === v : (a.tags || []).some(t => (t.kind === k || (k === 'team' && t.kind === 'national')) && String(t.id) === v));
     }
+    // القاعدة: الواجهة والأخبار العامة للدوريات الكبرى والعالمية؛ أخبار غرف الدوريات العربية في قسمها فقط (?region=all أو اسم الغرفة)
+    const rg = url.searchParams.get('region');
+    if (rg) list = list.filter(a => a.region && (rg === 'all' || a.region === rg));
+    else if (!tag) list = list.filter(a => !a.region);
     return json({ articles: list.slice(0, tag ? 40 : 60) }, 200, 60);
   }
   if (request.method === 'GET' && url.pathname === '/articles-classify') {
@@ -1262,22 +1266,24 @@ function pressCat(s) {
    الأخبار من عناوين المصادر العربية (مع النسب والرابط) + سياق من بياناتنا؛ لا نصوص ولا صور منقولة. */
 const DESK_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
 const DESKS = [
-  { key: 'saudi', name: 'الدوري السعودي', env: 'GEMINI_KEY_SAUDI', comps: [536], every: 2 },
-  { key: 'egypt', name: 'الدوري المصري', env: 'GEMINI_KEY_EGYPT', comps: [519], every: 2 },
-  { key: 'uae', name: 'الدوري الإماراتي', env: 'GEMINI_KEY_UAE', comps: [538], every: 3 },
-  { key: 'jordan', name: 'الدوري الأردني', env: 'GEMINI_KEY_JORDAN', comps: [], every: 3, // أندية الأردن في Tifo بمعرّفات مصدر آخر، فنطابق بالنص
+  { key: 'saudi', name: 'الدوري السعودي', env: 'GEMINI_KEY_SAUDI', comps: [536], every: 2, off: 0 },
+  { key: 'egypt', name: 'الدوري المصري', env: 'GEMINI_KEY_EGYPT', comps: [519], every: 2, off: 1 },
+  { key: 'uae', name: 'الدوري الإماراتي', env: 'GEMINI_KEY_UAE', comps: [538], every: 3, off: 0 },
+  { key: 'jordan', name: 'الدوري الأردني', env: 'GEMINI_KEY_JORDAN', comps: [], every: 3, off: 1, // أندية الأردن في Tifo بمعرّفات مصدر آخر، فنطابق بالنص
     match: /الأردن|الوحدات|الحسين إربد|الرمثا|السلط|البقعة|الفيصلي الأردني|سحاب|معان/ },
-  { key: 'morocco', name: 'الدوري المغربي', env: 'GEMINI_KEY_MOROCCO', comps: [530], every: 2 },
-  { key: 'algeria', name: 'الدوري الجزائري', env: 'GEMINI_KEY_ALGERIA', comps: [516], every: 3 },
-  { key: 'iraq', name: 'الدوري العراقي', env: 'GEMINI_KEY_IRAQ', comps: [524], every: 3 }
+  { key: 'morocco', name: 'الدوري المغربي', env: 'GEMINI_KEY_MOROCCO', comps: [530], every: 2, off: 0 },
+  { key: 'algeria', name: 'الدوري الجزائري', env: 'GEMINI_KEY_ALGERIA', comps: [516], every: 3, off: 2 },
+  { key: 'iraq', name: 'الدوري العراقي', env: 'GEMINI_KEY_IRAQ', comps: [524], every: 3, off: 1 }
 ];
-const DESK_MIN = [50, 52, 54, 56, 58, 48, 46];  // ميزانية ≈ 68 خبراً يومياً (≈ 5$ شهرياً)
+const DESK_MIN = [50, 52, 54, 56, 58, 48, 46], DESK_DAY_CAP = 68;  // ميزانية ≈ 68 خبراً يومياً (≈ 5$ شهرياً)
 async function deskRun(env, D) {
   const key = env[D.env]; if (!key || !(D.comps.length || D.match)) return { skipped: true };
-  if (uaeNow().getUTCHours() % D.every) return { skipped: true };
+  if (uaeNow().getUTCHours() % D.every !== (D.off || 0)) return { skipped: true };   // توزيع الغرف على ساعات اليوم بدل أن تعمل معاً
+  const tk = 'dk:total:' + uaeDay(); if (+((await env.ARTICLES.get(tk)) || 0) >= DESK_DAY_CAP) return { skipped: 'الحد اليومي الكلي' };
   const KV = env.ARTICLES, M = await classMaps().catch(() => ({ team: {} })), PN = (await playerNamesAr(env)).map || {};
   const inLeague = (ents, st) => ents.some(e => e.kind === 'team' && D.comps.includes(M.team[e.id])) || !!(D.match && D.match.test((st.title || '') + ' ' + (st.summary || '')));
-  const r = await pressArticle(env, KV, PN, { only: inLeague, gen: { key, cap: Math.ceil(24 / D.every), capKey: 'dk:' + D.key + ':' + uaeDay() } });
+  const r = await pressArticle(env, KV, PN, { only: inLeague, region: D.key, gen: { key, cap: Math.ceil(24 / D.every), capKey: 'dk:' + D.key + ':' + uaeDay() } });
+  if (r && r.id) await KV.put(tk, String(+((await KV.get(tk)) || 0) + 1), { expirationTtl: 172800 });
   await KV.put('dk:last:' + D.key, JSON.stringify({ at: new Date().toISOString(), r: r ? (r.error ? { error: String(r.error).slice(0, 160) } : { id: r.id }) : 'لا خبر جديد' }), { expirationTtl: 604800 });
   return r;
 }
@@ -1337,7 +1343,7 @@ async function pressArticle(env, KV, PN, D) {
   const team = c.ents.find(e => e.kind === 'team'), player = c.ents.find(e => e.kind === 'player');
   const now = new Date().toISOString(), id = 'n' + s.id;
   const card = { kind: 'press', label: c.cat, source: srcs.map(x => x.name).slice(0, 2).join(' · '), team: team ? { id: team.id, name: team.name } : null, player: player ? { id: player.id, name: player.name } : null };
-  await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.cat, author: 'صحفيو AZ SPORT', auto: true, heads: srcs.map(x => x.title || ''),
+  await saveArticle(KV, { id, title: g.title, summary: g.summary, body: g.body, image: null, card, imageCredit: '', category: c.cat, author: 'صحفيو AZ SPORT', auto: true, ...(D && D.region ? { region: D.region, desk: 'arab' } : {}), heads: srcs.map(x => x.title || ''),
     sources: srcs.map(x => x.url).filter(Boolean), tags: c.ents.map(e => ({ kind: e.kind, id: e.id, name: e.name })), at: now, updated: now }, env);
   return { id };
 }
@@ -1551,7 +1557,7 @@ async function saveArticle(KV, a, env) {
   if (!a.desk && isNew) a.desk = assignDesk(a);
   await KV.put('a:' + a.id, JSON.stringify(a));
   const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== a.id);
-  list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags, desk: a.desk || null });
+  list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags, desk: a.desk || null, region: a.region || null });
   await KV.put('index', JSON.stringify(list.slice(0, 500)));
   if (env && a.auto) await editorReview(env, KV, a).catch(() => null);
 }

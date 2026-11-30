@@ -1521,5 +1521,14 @@
     }).catch(function () { var s = el.closest('section'); if (s) s.remove(); });
   }
 
-  window.AZPages = { tagNews: tagNews, bigCountdown: bigCountdown, guess: guessPage, referees: refereesPage, crowds: crowdsPage, history: historyPage, homeHistory: homeHistory, compare: comparePage, lazyPhotos: lazyPhotos, nations: nationsPage, predict: predictPage, homePred: homePredBox, reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
+  // أخبار غرف الدوريات العربية: قسم مستقل في الرئيسية (الواجهة تبقى للدوريات الكبرى)
+  function arabLeagueNews(id, limit) {
+    var box_ = $(id); if (!box_) return;
+    get('/articles?region=all').then(function (d) {
+      var L = (d.articles || []).slice(0, limit || 6).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, tags: a.tags || [], at: a.at, category: a.category, source: { name: 'AZ SPORT', url: 'news.html?az=' + a.id } }; });
+      if (!L.length) return;
+      box_.innerHTML = L.map(newsCard).join(''); var sec = box_.closest('section'); if (sec) sec.hidden = false;
+    }).catch(function () {});
+  }
+  window.AZPages = { arabLeagueNews: arabLeagueNews, tagNews: tagNews, bigCountdown: bigCountdown, guess: guessPage, referees: refereesPage, crowds: crowdsPage, history: historyPage, homeHistory: homeHistory, compare: comparePage, lazyPhotos: lazyPhotos, nations: nationsPage, predict: predictPage, homePred: homePredBox, reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
 })();
