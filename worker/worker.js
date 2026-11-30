@@ -1262,15 +1262,16 @@ function pressCat(s) {
    الأخبار من عناوين المصادر العربية (مع النسب والرابط) + سياق من بياناتنا؛ لا نصوص ولا صور منقولة. */
 const DESK_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
 const DESKS = [
-  { key: 'saudi', name: 'الدوري السعودي', env: 'GEMINI_KEY_SAUDI', comps: [536], every: 1 },
-  { key: 'egypt', name: 'الدوري المصري', env: 'GEMINI_KEY_EGYPT', comps: [519], every: 1 },
-  { key: 'uae', name: 'الدوري الإماراتي', env: 'GEMINI_KEY_UAE', comps: [538], every: 2 },
-  { key: 'jordan', name: 'الدوري الأردني', env: 'GEMINI_KEY_JORDAN', comps: [], every: 2, // أندية الأردن في Tifo بمعرّفات مصدر آخر، فنطابق بالنص
+  { key: 'saudi', name: 'الدوري السعودي', env: 'GEMINI_KEY_SAUDI', comps: [536], every: 2 },
+  { key: 'egypt', name: 'الدوري المصري', env: 'GEMINI_KEY_EGYPT', comps: [519], every: 2 },
+  { key: 'uae', name: 'الدوري الإماراتي', env: 'GEMINI_KEY_UAE', comps: [538], every: 3 },
+  { key: 'jordan', name: 'الدوري الأردني', env: 'GEMINI_KEY_JORDAN', comps: [], every: 3, // أندية الأردن في Tifo بمعرّفات مصدر آخر، فنطابق بالنص
     match: /الأردن|الوحدات|الحسين إربد|الرمثا|السلط|البقعة|الفيصلي الأردني|سحاب|معان/ },
-  { key: 'morocco', name: 'الدوري المغربي', env: 'GEMINI_KEY_MOROCCO', comps: [530], every: 1 },
-  { key: 'algeria', name: 'الدوري الجزائري', env: 'GEMINI_KEY_ALGERIA', comps: [516], every: 2 }
+  { key: 'morocco', name: 'الدوري المغربي', env: 'GEMINI_KEY_MOROCCO', comps: [530], every: 2 },
+  { key: 'algeria', name: 'الدوري الجزائري', env: 'GEMINI_KEY_ALGERIA', comps: [516], every: 3 },
+  { key: 'iraq', name: 'الدوري العراقي', env: 'GEMINI_KEY_IRAQ', comps: [524], every: 3 }
 ];
-const DESK_MIN = [50, 52, 54, 56, 58, 48];
+const DESK_MIN = [50, 52, 54, 56, 58, 48, 46];  // ميزانية ≈ 68 خبراً يومياً (≈ 5$ شهرياً)
 async function deskRun(env, D) {
   const key = env[D.env]; if (!key || !(D.comps.length || D.match)) return { skipped: true };
   if (uaeNow().getUTCHours() % D.every) return { skipped: true };
