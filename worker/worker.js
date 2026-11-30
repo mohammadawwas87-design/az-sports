@@ -281,6 +281,22 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 86400);
     }
 
+    // الدوري الأول لدولة ما في API-Football (لبطولات لا يغطيها تيفو)؛ محفوظ 30 يوماً
+    if (url.pathname === '/afleague') {
+      const cc = (url.searchParams.get('cc') || '').toUpperCase(), c2 = cc.length === 2 ? cc : CC3[cc];
+      if (!c2 || !env.API_FOOTBALL_KEY) return json({ error: 'غير متاح' }, 400);
+      const d = await cached('afg', c2, 2592000, async () => {
+        const cache = caches.default, failKey = new Request('https://az-sports-cache/af-fail');
+        if (await cache.match(failKey)) return { error: 'API-Football متوقف مؤقتاً' };
+        const r = await fetch(`${AF_BASE}/leagues?code=${c2}&type=league&current=true`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+        const j = r.ok ? await r.json() : null;
+        if (!j || (j.errors && Object.keys(j.errors).length)) { ctx.waitUntil(cache.put(failKey, new Response('af', { headers: { 'Cache-Control': 'public, max-age=1800' } }))); return { error: 'API-Football' }; }
+        const L = (j.response || []).map(x => x.league).filter(l => !/women|youth|u-?\d\d|reserve|cup/i.test(l.name));
+        const top = L.find(l => /premier|super|first division|primera|liga 1|ligue 1|division 1|^1\./i.test(l.name)) || L.sort((a, b) => a.id - b.id)[0];
+        return top ? { id: top.id, name: top.name } : { error: 'لا يوجد دوري' };
+      }, ctx);
+      return d.error ? json(d, 404) : json(d, 200, 86400);
+    }
     if (url.pathname === '/afteam') {
       const name = (url.searchParams.get('name') || '').trim().slice(0, 60);
       if (!name) return json({ error: 'الاسم مطلوب' }, 400);

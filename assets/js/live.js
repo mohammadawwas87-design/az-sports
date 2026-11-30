@@ -185,7 +185,7 @@
       var em = c.emblem || (tfId ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + tfId + '.png' : '');
       var nLive = ms.filter(function (m) { return status(m)[0] === 'live'; }).length;
       var open = fold[k] != null ? fold[k] === 1 : (state.page === 'live' || nLive > 0 || (typeof i === 'number' && i < 4 && !!known(c)));
-      var page = tfId ? 'competition.html?tifo=' + tfId : link;
+      var page = tfId ? 'competition.html?tifo=' + tfId + (c.country ? '&cc=' + encodeURIComponent(c.country) : '') : link;
       var head = (em ? '<img class="comp-logo" src="' + esc(em) + '" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">' : '') + '<span class="cg-t">' + title + '</span>';
       return '<details class="cgrp" data-k="' + esc(k) + '"' + (open ? ' open' : '') + '><summary class="comp-h">' + (page ? '<a class="cg-go" href="' + page + '" title="صفحة البطولة">' + head + '</a>' : head) + (nLive ? '<span class="cg-live">● ' + nLive + ' مباشر</span>' : '') + '<span class="cg-n">' + nMatches(ms.length) + '</span>' +
         (link ? '<a class="cg-st" href="' + link + '">الترتيب</a>' : '') + '<span class="cg-chev" role="button" aria-label="طي أو فتح المجموعة"></span></summary>' +
