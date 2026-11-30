@@ -69,7 +69,8 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v8') { schemaReady = true; return true; }
+  if (ver === 'v9') { schemaReady = true; return true; }
+  if (ver === 'v8') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, next_run=? WHERE scope='arab-cup'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v9'); schemaReady = true; return true; }
   if (ver === 'v7' || ver === 'v6') { await encV8(env); schemaReady = true; return true; }
   if (ver === 'v5') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='arab-cup'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v6'); schemaReady = true; return true; }
   if (ver === 'v4') { await encV5(env); schemaReady = true; return true; }
@@ -256,18 +257,23 @@ const CURATED = {
     page: 'List of FIFA Arab Cup finals',
     editions: [1963, 1964, 1966, 1985, 1988, 1992, 1998, 2002, 2009, 2012, 2021, 2025],
     cancelled: [2009],
+    extra: { 2025: { wd: 'Q124401887', label: '2025 FIFA Arab Cup' } },   // نسخ غير مربوطة بالبطولة في Wikidata
+    runners_up: { 2025: 'Jordan national football team' },
     champions: { 1963: 'Tunisia national football team', 1964: 'Iraq national football team', 1966: 'Iraq national football team', 1985: 'Iraq national football team', 1988: 'Iraq national football team', 1992: 'Egypt national football team', 1998: 'Saudi Arabia national football team', 2002: 'Saudi Arabia national football team', 2012: 'Morocco national football team', 2021: 'Algeria national football team', 2025: 'Morocco national football team' }
   }
 };
 async function curatedFill(c, seasons) {
   const K = CURATED[c.key]; if (!K) return 0;
+  const RU = K.runners_up || {};
   const miss = seasons.filter(s => K.champions[s.y1] && !s.winners.some(x => x.rk == null || x.rk === 1));
-  if (!miss.length) return 0;
-  const titles = [...new Set(miss.map(s => K.champions[s.y1]))];
+  const missRu = seasons.filter(s => RU[s.y1] && !s.winners.some(x => x.rk === 2));
+  if (!miss.length && !missRu.length) return 0;
+  const titles = [...new Set(miss.map(s => K.champions[s.y1]).concat(missRu.map(s => RU[s.y1])))];
   const r = await wpApi({ action: 'query', prop: 'pageprops', ppprop: 'wikibase_item', redirects: '1', titles: titles.join('|') });
   const q = r.query || {}, map = {}; (q.pages || []).forEach(p => { if (p.pageprops && p.pageprops.wikibase_item) map[p.title] = p.pageprops.wikibase_item; });
   const via = t => { let x = t; for (const n of q.normalized || []) if (n.from === x) x = n.to; for (const n of q.redirects || []) if (n.from === x) x = n.to; return x; };
   let n = 0; for (const s of miss) { const w = map[via(K.champions[s.y1])]; if (w) { s.winners.push({ w, rk: 1, viaWiki: K.page }); n++; } }
+  for (const s of missRu) { const w = map[via(RU[s.y1])]; if (w) { s.winners.push({ w, rk: 2, viaWiki: K.page }); n++; } }
   return n;
 }
 
@@ -325,6 +331,8 @@ export async function importCompetition(env, c, jobId) {
   }).filter(s => s.y1 && s.y1 > 1850 && s.y1 <= new Date().getUTCFullYear() && (/\d{4}/.test(s.label) || s.start));
   // استكمال من النهائي (سنة النهائي = سنة نهاية الموسم) ومنع ازدواج النسخة نفسها
   for (const s of seasons) { const f = finals[s.y2 || s.y1]; if (!f) continue; const hasCh = s.winners.some(x => x.rk == null || x.rk === 1); if (!hasCh) s.winners.push({ w: f.w, rk: 1, viaFinal: f.wd }); if (f.ru && !s.winners.some(x => x.rk === 2)) s.winners.push({ w: f.ru, rk: 2, viaFinal: f.wd }); s.final = f.wd; }
+  const KX = CURATED[c.key] && CURATED[c.key].extra;
+  if (KX) for (const [y, x] of Object.entries(KX)) if (!seasons.some(s => s.y1 === +y)) seasons.push({ wd: x.wd, label: x.label, start: '', end: '', winners: [], parts: [], y1: +y, y2: +y });
   const byYear = {}; for (const s of seasons) { const k = s.y1 + '-' + s.y2; if (!byYear[k] || s.winners.length > byYear[k].winners.length) byYear[k] = s; }
   seasons.splice(0, seasons.length, ...Object.values(byYear));
   let tableUsed = 0;
