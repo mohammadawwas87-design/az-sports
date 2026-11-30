@@ -1720,7 +1720,9 @@ function arComp(ar, en, cc) {
   if (women && !/سيدات/.test(name)) name += ' للسيدات';
   return name.replace(/\s+/g, ' ').trim();
 }
-function arTeam(n) { return String(n || '').replace(/\s*\(W\)\s*$/, ' (سيدات)').replace(/\s*U-?(\d{2})\s*$/i, ' تحت $1'); }
+// حروف عبرية تتسرب أحياناً إلى الأسماء العربية لدى المزود (مثل «غانדזاسار»): نحولها لمقابلها العربي
+const HEB = { 'א': 'ا', 'ב': 'ب', 'ג': 'ج', 'ד': 'د', 'ה': 'ه', 'ו': 'و', 'ז': 'ز', 'ח': 'ح', 'ט': 'ط', 'י': 'ي', 'כ': 'ك', 'ך': 'ك', 'ל': 'ل', 'מ': 'م', 'ם': 'م', 'נ': 'ن', 'ן': 'ن', 'ס': 'س', 'ע': 'ع', 'פ': 'ف', 'ף': 'ف', 'צ': 'ص', 'ץ': 'ص', 'ק': 'ق', 'ר': 'ر', 'ש': 'ش', 'ת': 'ت' };
+function arTeam(n) { return String(n || '').replace(/[\u05D0-\u05EA]/g, c => HEB[c] || '').replace(/\s*\(W\)\s*$/, ' (سيدات)').replace(/\s*U-?(\d{2})\s*$/i, ' تحت $1'); }
 async function fetchTifoDay(date) {
   const d = await tifo('all/' + date.replace(/-/g, '') + '.json');
   const matches = [];
