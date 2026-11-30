@@ -1,5 +1,5 @@
 import { EmailMessage } from 'cloudflare:email';
-import { encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
+import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
 /**
  * AZ SPORTS — الخزنة الوسيطة (Cloudflare Worker)
  *
@@ -49,7 +49,7 @@ export default {
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
-    else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env)]).catch(() => null));
+    else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env), stadiumFix(env).catch(() => null)]).catch(() => null));
     else if (event.cron === '20 * * * *') ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
     else ctx.waitUntil(runAutopilot(env, ctx, false));
   },

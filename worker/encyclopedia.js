@@ -404,6 +404,21 @@ export async function importCompetition(env, c, jobId) {
 }
 
 // دورة مجدولة: دفعة واحدة آمنة (قفل + نقطة استكمال + إعادة محاولة متدرجة)
+// تصحيح ملاعب الأندية المخزنة: الملعب الحالي بدل أول قيمة تاريخية (100 نادٍ في كل تشغيل حتى الانتهاء)
+export async function stadiumFix(env) {
+  if (!env.DB || !env.ARTICLES) return;
+  const off = +(await env.ARTICLES.get('enc:stadfix') || 0); if (off < 0) return;
+  const r = (await env.DB.prepare(`SELECT id,wd,data FROM entities WHERE kind='club' AND wd IS NOT NULL AND deleted_at IS NULL ORDER BY id LIMIT 100 OFFSET ?`).bind(off).all()).results;
+  if (!r.length) { await env.ARTICLES.put('enc:stadfix', '-1'); return; }
+  const W = await wdGet(r.map(x => x.wd), 'claims');
+  const cur = Object.fromEntries(r.map(x => [x.id, (curClaim(W[x.wd], 'P115') || {}).id || null]));
+  const need = [...new Set(Object.values(cur).filter(Boolean))], S = need.length ? await wdGet(need, 'labels') : {};
+  const ups = [];
+  for (const x of r) { const d = JSON.parse(x.data || '{}'), q = cur[x.id];
+    if (q && q !== d.stadiumWd) { d.stadiumWd = q; d.stadium = lab(S[q], 'ar') || lab(S[q], 'en') || d.stadium; ups.push(env.DB.prepare('UPDATE entities SET data=? WHERE id=?').bind(JSON.stringify(d), x.id)); } }
+  if (ups.length) await env.DB.batch(ups);
+  await env.ARTICLES.put('enc:stadfix', String(off + r.length));
+}
 export async function encCron(env, force, onlyKey) {
   if (onlyKey) return encCron1(env, force, onlyKey);
   const out = []; for (let i = 0; i < 1; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
