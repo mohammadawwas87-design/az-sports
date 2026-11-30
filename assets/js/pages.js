@@ -672,7 +672,7 @@
   function hydrateScenes(root) {
     (root || document).querySelectorAll('[data-scene]').forEach(function (el) {
       var tid = el.getAttribute('data-scene'); el.removeAttribute('data-scene');
-      get('/scene?tid=' + tid).then(function (d) { if (d && d.image) el.innerHTML = '<img src="' + esc(d.image) + '" alt="' + esc(d.stadium || '') + '" loading="lazy" title="صورة: ويكيميديا كومنز">'; }).catch(function () {});
+      get('/scene?id=' + tid).then(function (d) { if (d && d.image) el.innerHTML = '<img src="' + esc(d.image) + '" alt="' + esc(d.stadium || '') + '" loading="lazy" title="صورة: ويكيميديا كومنز">'; }).catch(function () {});
     });
   }
   window.AZScenes = hydrateScenes;
