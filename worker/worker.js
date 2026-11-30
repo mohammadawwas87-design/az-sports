@@ -48,7 +48,10 @@ export default {
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
-      if (new Date(event.scheduledTime).getUTCMinutes() % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null)); }
+      const mi = new Date(event.scheduledTime).getUTCMinutes();
+      if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
+      // غرف التحرير: غرفة واحدة في كل تشغيل (الدقائق 50، 52، 54، 56) حتى لا تتجاوز حد الطلبات
+      if (mi >= 50 && mi % 2 === 0 && DESKS[(mi - 50) / 2]) ctx.waitUntil(deskRun(env, DESKS[(mi - 50) / 2]).catch(() => null)); }
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
     else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env), stadiumFix(env).catch(() => null)]).catch(() => null));
     else if (event.cron === '20 * * * *') ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
@@ -283,6 +286,12 @@ export default {
     }
 
     // الدوري الأول لدولة ما في API-Football (لبطولات لا يغطيها تيفو)؛ محفوظ 30 يوماً
+    // حالة غرف التحرير (بلا أسرار: هل المفتاح مضاف، وآخر تشغيل، واستهلاك اليوم)
+    if (url.pathname === '/desks') {
+      const out = []; for (const D of DESKS) out.push({ key: D.key, name: D.name, every: D.every, keyAdded: !!env[D.env], secretName: D.env, ready: !!env[D.env] && D.comps.length > 0,
+        today: +((await env.ARTICLES.get('dk:' + D.key + ':' + uaeDay())) || 0), cap: Math.ceil(24 / D.every), last: JSON.parse((await env.ARTICLES.get('dk:last:' + D.key)) || 'null') });
+      return json({ desks: out }, 200, 60);
+    }
     if (url.pathname === '/lgtable') {
       const id = url.searchParams.get('comp') || ''; if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
       const x = JSON.parse((await env.ARTICLES.get('lg:' + id)) || 'null');
@@ -1068,10 +1077,10 @@ async function repairArticles(KV) {
   if (fixed) await KV.put('index', JSON.stringify(idx));
   return fixed;
 }
-async function generate(env, KV, facts, kindKey) {
+async function generate(env, KV, facts, kindKey, G) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
   const used = +((await KV.get(day)) || 0);
-  if (used >= AI_DAILY_CAP) return { error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.', status: 429 };
+  if (!G && used >= AI_DAILY_CAP) return { error: 'وصلت الحد اليومي للمساعد (' + AI_DAILY_CAP + ' خبر). يتجدد بعد منتصف الليل بتوقيت غرينتش.', status: 429 };
   const ed = JSON.parse((await KV.get('ed:notes')) || 'null'), edNotes = ed && ed.notes ? ed.notes.map((n, i) => (i + 1) + ') ' + n).join(' ') : '';
   const kind = kindKey === 'report' ? 'تقرير مباراة' : kindKey === 'preview' ? 'معاينة مباراة' : kindKey === 'analysis' ? 'تحليل' : kindKey === 'digest' ? 'ملخصاً أسبوعياً لنتائج الدوري وترتيبه' : kindKey === 'bulletin' ? 'نشرة أسبوعية عن أداء اللاعبين العرب في الدوريات الأوروبية' : kindKey === 'press' ? 'خبراً صحفياً قصيراً منسوباً إلى مصدره' : kindKey === 'story' ? 'قصة صحفية تحليلية قصيرة' : 'خبر';
   const system = 'أنت محرر رياضي في موقع AZ SPORT العربي لكرة القدم. اكتب ' + kind + ' بالعربية الفصحى بأسلوب صحفي احترافي وجذاب. ' +
@@ -1081,7 +1090,11 @@ async function generate(env, KV, facts, kindKey) {
     (edNotes ? 'ملاحظات المشرف التحريري على الأخبار السابقة — طبّقها كلها في هذا الخبر: ' + edNotes + ' ' : '') +
     'أعد النتيجة بصيغة JSON فقط بهذا الشكل: {"title":"عنوان رئيسي قصير جذاب","summary":"عنوان فرعي/مقدمة من جملتين","body":"' + (kindKey === 'press' ? 'النص في 4 إلى 6 فقرات (8 إلى 12 سطراً)، وفقرتان أو ثلاث فقط إن كانت المعلومات قليلة' : 'النص في 4 إلى 6 فقرات (8 إلى 12 سطراً)') + ' تفصل بينها سطر فارغ"}' + (kindKey === 'press' ? ' انسب المعلومة إلى مصدرها بعبارة مثل «بحسب» أو «ذكرت»، ولا تضف أي تفصيل أو رقم أو اسم أو تصريح غير موجود في الوقائع، واذكر إن كانت المعلومة شائعة غير مؤكدة. لا تحشُ النص بكلام عام.' : '');
   let out = null, lastErr = '';
-  for (const model of AI_MODELS) {
+  if (G) { // غرفة تحرير بمفتاح Gemini خاص بها (حد يومي مستقل لكل غرفة)
+    try { const r = await gemini(env, KV, 'الوقائع:\n' + facts, { sys: system, json: true, temp: 0.4, key: G.key, cap: G.cap, capKey: G.capKey, models: DESK_MODELS });
+      out = parseAI({ response: r.text }); if (out && out.body) out.model = r.model; else { out = null; lastErr = 'رد غير مفهوم'; } } catch (e) { lastErr = String(e.message || e).slice(0, 160); }
+  }
+  for (const model of (G ? [] : AI_MODELS)) {
     try {
       // مهلة 75 ثانية لكل نموذج حتى لا يعلق النشر
       const r = await Promise.race([env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: 'الوقائع:\n' + facts }], max_tokens: 2600, temperature: 0.4 }),
@@ -1093,7 +1106,7 @@ async function generate(env, KV, facts, kindKey) {
     } catch (e) { lastErr = String(e.message || e).slice(0, 160); }
   }
   if (!out || !out.body) return { error: 'تعذّر على المساعد الكتابة الآن: ' + lastErr };
-  await KV.put(day, String(used + 1), { expirationTtl: 172800 });
+  if (!G) await KV.put(day, String(used + 1), { expirationTtl: 172800 });
   // توقيع AZ SPORT في نهاية كل تقرير
   const body = String(out.body).replace(/\s*(حرّره صحفيو )?AZ ?SPORT.*azsport\.net\s*$/i, '').trim() + '\n\nحرّره صحفيو AZ SPORT — azsport.net';
   return { title: String(out.title || '').slice(0, 200), summary: String(out.summary || '').slice(0, 400), body: body.slice(0, 12000), left: AI_DAILY_CAP - used - 1 };
@@ -1243,13 +1256,33 @@ function pressCat(s) {
   if (s.kind === 'official' || /رسمي|رسميا|بيان|يعلن/.test(t)) return 'رسمي';
   return 'أخبار الأندية';
 }
-async function pressPick(KV) {
+
+/* ---------- غرف التحرير حسب الدوري (لكل غرفة مفتاح Gemini خاص في إعدادات Cloudflare) ----------
+   كل غرفة تكتب أخبار دوريها فقط، بوتيرة خاصة (every بالساعات)، وحد يومي = 24/every. بلا مفتاح أو بلا خبر جديد: لا تعمل ولا تصرف شيئاً.
+   الأخبار من عناوين المصادر العربية (مع النسب والرابط) + سياق من بياناتنا؛ لا نصوص ولا صور منقولة. */
+const DESK_MODELS = ['gemini-3.1-flash-lite', 'gemini-flash-lite-latest'];
+const DESKS = [
+  { key: 'saudi', name: 'الدوري السعودي', env: 'GEMINI_KEY_SAUDI', comps: [536], every: 1 },
+  { key: 'egypt', name: 'الدوري المصري', env: 'GEMINI_KEY_EGYPT', comps: [519], every: 1 },
+  { key: 'uae', name: 'الدوري الإماراتي', env: 'GEMINI_KEY_UAE', comps: [538], every: 2 },
+  { key: 'jordan', name: 'الدوري الأردني', env: 'GEMINI_KEY_JORDAN', comps: [], every: 2 }
+];
+async function deskRun(env, D) {
+  const key = env[D.env]; if (!key || !D.comps.length) return { skipped: true };
+  if (uaeNow().getUTCHours() % D.every) return { skipped: true };
+  const KV = env.ARTICLES, M = await classMaps().catch(() => ({ team: {} })), PN = (await playerNamesAr(env)).map || {};
+  const inLeague = ents => ents.some(e => e.kind === 'team' && D.comps.includes(M.team[e.id]));
+  const r = await pressArticle(env, KV, PN, { only: inLeague, gen: { key, cap: Math.ceil(24 / D.every), capKey: 'dk:' + D.key + ':' + uaeDay() } });
+  await KV.put('dk:last:' + D.key, JSON.stringify({ at: new Date().toISOString(), r: r ? (r.error ? { error: String(r.error).slice(0, 160) } : { id: r.id }) : 'لا خبر جديد' }), { expirationTtl: 604800 });
+  return r;
+}
+async function pressPick(KV, only) {
   const n = await tifo('news/latest.json');
   const list = [];
   for (const s of n.stories || []) {
     if (s.title_lang !== 'ar' || !s.title || PRESS_BAN.test(s.title) || s.kind === 'match') continue;
     const ents = (s.entities || []).filter(e => e.kind === 'team' || e.kind === 'player');
-    if (!ents.length) continue;
+    if (!ents.length || (only && !only(ents))) continue;
     const cat = pressCat(s);
     const pri = ({ 'انتقالات': 0, 'إصابات': 0, 'منتخبات': 0.5, 'تصريحات وآراء': 1, 'رسمي': 1, 'أخبار الأندية': 2 })[cat] - Math.min(2, (s.sources || []).length - 1) * 0.6;
     list.push({ s, cat, ents, pri });
@@ -1284,8 +1317,8 @@ async function contextFacts(env, ents, PN) {
   }
   return L.length ? ['سياق من بيانات AZ SPORT (أرقام حقيقية يمكن استخدامها في فقرة الخلفية):'].concat(L) : [];
 }
-async function pressArticle(env, KV, PN) {
-  const c = await pressPick(KV); if (!c) return null;
+async function pressArticle(env, KV, PN, D) {
+  const c = await pressPick(KV, D && D.only); if (!c) return null;
   await KV.put('pub:press:' + c.s.id, '1', { expirationTtl: 1209600 });
   const s = c.s, srcs = (s.sources || []).slice(0, 4);
   const L = ['التصنيف: ' + c.cat, 'المعلومة كما نشرتها وسائل الإعلام:'];
@@ -1294,7 +1327,7 @@ async function pressArticle(env, KV, PN) {
   L.push('الجهات المذكورة: ' + c.ents.map(e => (e.kind === 'player' ? 'اللاعب ' : '') + e.name).join('، '));
   if (s.kind === 'transfer' || c.cat === 'انتقالات') L.push('مرحلة الخبر: ' + ({ rumour: 'شائعة غير مؤكدة', talks: 'مفاوضات', agreed: 'اتفاق مبدئي', official: 'رسمي' }[s.stage] || 'غير مؤكد'));
   (await contextFacts(env, c.ents, PN).catch(() => [])).forEach(x => L.push(x));
-  const g = await generate(env, KV, L.join('\n'), 'press');
+  const g = await generate(env, KV, L.join('\n'), 'press', D && D.gen);
   if (g.error) return { error: g.error, status: g.status };
   const team = c.ents.find(e => e.kind === 'team'), player = c.ents.find(e => e.kind === 'player');
   const now = new Date().toISOString(), id = 'n' + s.id;
@@ -2286,15 +2319,15 @@ function slugify(s) { return String(s || '').normalize('NFKD').replace(/[\u0300-
 
 // خدمة Gemini: مهلة، إعادة محاولة متدرجة، حد يومي، تنفيذ متسلسل (قفل بسيط)
 async function gemini(env, KV, prompt, o = {}) {
-  const key = gemKey(env); if (!key) throw new Error('مفتاح Gemini غير مضاف');
-  const cfg = await rpCfg(KV), uk = 'rp:use:' + uaeDay(), used = +((await KV.get(uk)) || 0);
-  if (used >= cfg.dailyCap) throw new Error('تم بلوغ الحد اليومي للتوليد');
+  const key = o.key || gemKey(env); if (!key) throw new Error('مفتاح Gemini غير مضاف');
+  const cap = o.cap || (await rpCfg(KV)).dailyCap, uk = o.capKey || 'rp:use:' + uaeDay(), used = +((await KV.get(uk)) || 0);
+  if (used >= cap) throw new Error('تم بلوغ الحد اليومي للتوليد');
   const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: o.temp ?? 0.55, maxOutputTokens: 8192 } };
   if (o.sys) body.systemInstruction = { parts: [{ text: o.sys }] };
   if (o.search) body.tools = [{ google_search: {} }];
   if (o.json) body.generationConfig.responseMimeType = 'application/json';
   let last; const errs = [];
-  for (const model of GEM_MODELS) {
+  for (const model of (o.models || GEM_MODELS)) {
     for (let i = 0; i < 3; i++) {
       try {
         const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 100000);
