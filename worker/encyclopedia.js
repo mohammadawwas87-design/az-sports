@@ -112,11 +112,12 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v12') { schemaReady = true; return true; }
+  if (ver === 'v13') { schemaReady = true; return true; }
+  if (ver === 'v12') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='coppa-italia'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v13'); schemaReady = true; return true; }
   if (ver === 'v11') { // دفعة دول ثانية: العراق والخليج والشام وليبيا وتركيا وبلجيكا واسكتلندا + كؤوس السوبر
     const t = now();
     await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
-    await env.ARTICLES.put('enc:schema', 'v12'); schemaReady = true; return true; }
+    await env.ARTICLES.put('enc:schema', 'v12'); schemaReady = false; return encSchema(env); }
   if (ver === 'v10') { // توسعة الدوريات والكؤوس لكل دولة + تصحيح معرّفي كأس إيطاليا وكأس فرنسا
     const t = now();
     await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t))
@@ -342,8 +343,22 @@ export async function importCompetition(env, c, jobId) {
   // إن كانت البطولة مسجلة سابقاً بمعرّف خاطئ (رياضة أخرى بالاسم نفسه) نصحّح المعرّف في السجل نفسه بدل إنشاء نسخة ثانية
   const old = await env.DB.prepare("SELECT id, wd FROM entities WHERE kind='competition' AND json_extract(data,'$.key')=?").bind(c.key).first();
   if (old && old.wd !== Q) {
-    await env.DB.batch([env.DB.prepare('UPDATE entities SET wd=?, updated_at=? WHERE id=?').bind(Q, now(), old.id), env.DB.prepare("DELETE FROM external_ids WHERE entity_id=? AND source='wikidata'").bind(old.id)]);
-    await log(env, jobId, 'info', `${c.ar}: تصحيح معرّف البطولة من ${old.wd} إلى ${Q}`);
+    // إن كان المعرّف الصحيح مسجلاً أصلاً في كيان آخر، نحذف السجل الخاطئ ونعطي الرابط المختصر للكيان الصحيح (وإلا يفشل التحديث بقيد التفرد)
+    const dup = await env.DB.prepare('SELECT id FROM entities WHERE wd=? AND id<>?').bind(Q, old.id).first();
+    if (dup) {
+      await env.DB.batch([
+        env.DB.prepare('DELETE FROM achievements WHERE competition_id=?').bind(old.id),
+        env.DB.prepare('DELETE FROM seasons WHERE competition_id=?').bind(old.id),
+        env.DB.prepare('DELETE FROM aliases WHERE entity_id=?').bind(old.id),
+        env.DB.prepare('DELETE FROM external_ids WHERE entity_id=?').bind(old.id),
+        env.DB.prepare('DELETE FROM entities WHERE id=?').bind(old.id),
+        env.DB.prepare("UPDATE entities SET slug=?, kind='competition', deleted_at=NULL, updated_at=? WHERE id=?").bind(c.key, now(), dup.id)
+      ]);
+      await log(env, jobId, 'info', `${c.ar}: حذف سجل بمعرّف خاطئ ${old.wd} واعتماد الكيان الصحيح ${Q}`);
+    } else {
+      await env.DB.batch([env.DB.prepare('UPDATE entities SET wd=?, updated_at=? WHERE id=?').bind(Q, now(), old.id), env.DB.prepare("DELETE FROM external_ids WHERE entity_id=? AND source='wikidata'").bind(old.id)]);
+      await log(env, jobId, 'info', `${c.ar}: تصحيح معرّف البطولة من ${old.wd} إلى ${Q}`);
+    }
   }
   const cs = await freeSlugs(env, [[Q, c.key]]);
   const cst = entityStmts(env, 'competition', Q, compE, { name_ar: c.ar, data: { key: c.key, type: c.type, scope: c.scope, org: c.org, tifo: c.tifo || null, wlogo: String(claims(compE, 'P154')[0] || '').slice(0, 200) || null, inception: inception ? inception.slice(1, 5) : null } }, cs[Q]);
