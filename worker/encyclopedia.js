@@ -92,7 +92,7 @@ export const ENC_COMPS = [
   { key: 'greek-cup', en: 'Greek Football Cup', ar: 'كأس اليونان', qid: 'Q1122820', type: 'cup', scope: 'اليونان', org: 'HFF', pr: 5 },
   { key: 'russian-premier-league', en: 'Russian Premier League', ar: 'الدوري الروسي الممتاز', qid: 'Q182165', type: 'league', scope: 'روسيا', org: 'RFU', pr: 5 },
   { key: 'russian-cup', en: 'Russian Cup', ar: 'كأس روسيا', qid: 'Q326160', type: 'cup', scope: 'روسيا', org: 'RFU', pr: 5 },
-  { key: 'ukrainian-premier-league', en: 'Ukrainian Premier League', ar: 'الدوري الأوكراني الممتاز', qid: 'Q4470534', type: 'league', scope: 'أوكرانيا', org: 'UAF', pr: 5 },
+  { key: 'ukrainian-premier-league', en: 'Ukrainian Premier League', ar: 'الدوري الأوكراني الممتاز', qid: 'Q206073', type: 'league', scope: 'أوكرانيا', org: 'UAF', pr: 5 },
   { key: 'ukrainian-cup', en: 'Ukrainian Cup', ar: 'كأس أوكرانيا', qid: 'Q952396', type: 'cup', scope: 'أوكرانيا', org: 'UAF', pr: 5 }
 ];
 const TYPE_AR = { league: 'دوري محلي', cup: 'كأس محلية', continental_club: 'بطولة قارية للأندية', continental_nt: 'بطولة قارية للمنتخبات', world_nt: 'بطولة عالمية للمنتخبات', world_club: 'بطولة عالمية للأندية', regional_nt: 'بطولة إقليمية للمنتخبات' };
@@ -126,10 +126,13 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v15') { schemaReady = true; return true; }
+  if (ver === 'v16') { schemaReady = true; return true; }
+  if (ver === 'v15') { // الدوري الأوكراني: المعرّف الصحيح Q206073 (36 موسماً) بدل Q4470534 الفارغ
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='ukrainian-premier-league'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v16'); schemaReady = true; return true; }
   if (ver === 'v14') { // كأس العالم صار مربوطاً بنسخة 2026 بدل البطولة نفسها (Q19317): إعادة استيراد فورية تصحح المعرّف وتعيد كل النسخ
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='fifa-world-cup'`).bind(now()).run();
-    await env.ARTICLES.put('enc:schema', 'v15'); schemaReady = true; return true; }
+    await env.ARTICLES.put('enc:schema', 'v15'); schemaReady = false; return encSchema(env); }
   if (ver === 'v13') { // دفعة ثالثة: الأمريكتان واليونان وروسيا وأوكرانيا
     const t = now();
     await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
