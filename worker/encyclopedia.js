@@ -126,11 +126,14 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v14') { schemaReady = true; return true; }
+  if (ver === 'v15') { schemaReady = true; return true; }
+  if (ver === 'v14') { // كأس العالم صار مربوطاً بنسخة 2026 بدل البطولة نفسها (Q19317): إعادة استيراد فورية تصحح المعرّف وتعيد كل النسخ
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='fifa-world-cup'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v15'); schemaReady = true; return true; }
   if (ver === 'v13') { // دفعة ثالثة: الأمريكتان واليونان وروسيا وأوكرانيا
     const t = now();
     await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
-    await env.ARTICLES.put('enc:schema', 'v14'); schemaReady = true; return true; }
+    await env.ARTICLES.put('enc:schema', 'v14'); schemaReady = false; return encSchema(env); }
   if (ver === 'v12') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='coppa-italia'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v13'); schemaReady = false; return encSchema(env); }
   if (ver === 'v11') { // دفعة دول ثانية: العراق والخليج والشام وليبيا وتركيا وبلجيكا واسكتلندا + كؤوس السوبر
     const t = now();
