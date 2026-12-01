@@ -32,11 +32,30 @@ export const ENC_COMPS = [
   { key: 'uefa-europa-league', en: 'UEFA Europa League', ar: 'الدوري الأوروبي', type: 'continental_club', scope: 'أوروبا', org: 'UEFA', tifo: 73, pr: 2 },
   { key: 'fa-cup', en: 'FA Cup', ar: 'كأس الاتحاد الإنجليزي', type: 'cup', scope: 'إنجلترا', org: 'The Football Association', pr: 2 },
   { key: 'copa-del-rey', en: 'Copa del Rey', ar: 'كأس ملك إسبانيا', type: 'cup', scope: 'إسبانيا', org: 'RFEF', pr: 2 },
-  { key: 'coppa-italia', en: 'Coppa Italia', ar: 'كأس إيطاليا', type: 'cup', scope: 'إيطاليا', org: 'FIGC', pr: 2 },
+  { key: 'coppa-italia', en: 'Coppa Italia', ar: 'كأس إيطاليا', qid: 'Q169918', type: 'cup', scope: 'إيطاليا', org: 'FIGC', pr: 2 },
   { key: 'dfb-pokal', en: 'DFB-Pokal', ar: 'كأس ألمانيا', type: 'cup', scope: 'ألمانيا', org: 'DFB', pr: 2 },
-  { key: 'coupe-de-france', en: 'Coupe de France', ar: 'كأس فرنسا', type: 'cup', scope: 'فرنسا', org: 'FFF', pr: 2 },
+  { key: 'coupe-de-france', en: 'Coupe de France', ar: 'كأس فرنسا', qid: 'Q212412', type: 'cup', scope: 'فرنسا', org: 'FFF', pr: 2 },
   { key: 'king-cup-saudi', en: "King's Cup", ar: 'كأس خادم الحرمين الشريفين', type: 'cup', scope: 'السعودية', org: 'SAFF', pr: 2, hint: 'Saudi', qid: 'Q1187210' },
-  { key: 'fifa-club-world-cup', en: 'FIFA Club World Cup', ar: 'كأس العالم للأندية', type: 'world_club', scope: 'العالم', org: 'FIFA', pr: 2 }
+  { key: 'fifa-club-world-cup', en: 'FIFA Club World Cup', ar: 'كأس العالم للأندية', type: 'world_club', scope: 'العالم', org: 'FIFA', pr: 2 },
+  // توسعة ديسمبر 2026: لكل دولة دوريها وكأسها (والسوبر حيث يتوفر) — معرّفات Wikidata محددة يدوياً بعد التحقق من أنها لكرة القدم
+  { key: 'supercopa-de-espana', en: 'Supercopa de España', ar: 'كأس السوبر الإسباني', qid: 'Q485997', type: 'cup', scope: 'إسبانيا', org: 'RFEF', pr: 3 },
+  { key: 'eredivisie', en: 'Eredivisie', ar: 'الدوري الهولندي الممتاز', qid: 'Q167541', type: 'league', scope: 'هولندا', org: 'KNVB', pr: 3 },
+  { key: 'knvb-cup', en: 'KNVB Cup', ar: 'كأس هولندا', qid: 'Q216858', type: 'cup', scope: 'هولندا', org: 'KNVB', pr: 3 },
+  { key: 'primeira-liga', en: 'Primeira Liga', ar: 'الدوري البرتغالي الممتاز', qid: 'Q182994', type: 'league', scope: 'البرتغال', org: 'Liga Portugal', pr: 3 },
+  { key: 'taca-de-portugal', en: 'Taça de Portugal', ar: 'كأس البرتغال', qid: 'Q29224', type: 'cup', scope: 'البرتغال', org: 'FPF', pr: 3 },
+  { key: 'egypt-cup', en: 'Egypt Cup', ar: 'كأس مصر', qid: 'Q2084827', type: 'cup', scope: 'مصر', org: 'EFA', pr: 3 },
+  { key: 'botola-pro', en: 'Botola Pro', ar: 'الدوري المغربي الاحترافي', qid: 'Q570246', type: 'league', scope: 'المغرب', org: 'FRMF', tifo: 530, pr: 3 },
+  { key: 'moroccan-throne-cup', en: 'Moroccan Throne Cup', ar: 'كأس العرش المغربي', qid: 'Q611522', type: 'cup', scope: 'المغرب', org: 'FRMF', pr: 3 },
+  { key: 'algerian-ligue-1', en: 'Algerian Ligue Professionnelle 1', ar: 'الدوري الجزائري المحترف الأول', qid: 'Q647746', type: 'league', scope: 'الجزائر', org: 'FAF', tifo: 516, pr: 3 },
+  { key: 'algerian-cup', en: 'Algerian Cup', ar: 'كأس الجزائر', qid: 'Q2021582', type: 'cup', scope: 'الجزائر', org: 'FAF', pr: 3 },
+  { key: 'tunisian-ligue-1', en: 'Tunisian Ligue Professionnelle 1', ar: 'الرابطة التونسية المحترفة الأولى', qid: 'Q794235', type: 'league', scope: 'تونس', org: 'FTF', pr: 3 },
+  { key: 'tunisian-cup', en: 'Tunisian Cup', ar: 'كأس تونس', qid: 'Q783144', type: 'cup', scope: 'تونس', org: 'FTF', pr: 3 },
+  { key: 'uae-pro-league', en: 'UAE Pro League', ar: 'دوري المحترفين الإماراتي', qid: 'Q5334350', type: 'league', scope: 'الإمارات', org: 'UAEFA', tifo: 538, pr: 3 },
+  { key: 'uae-presidents-cup', en: "UAE President's Cup", ar: 'كأس رئيس الدولة الإماراتي', qid: 'Q2309854', type: 'cup', scope: 'الإمارات', org: 'UAEFA', pr: 3 },
+  { key: 'qatar-stars-league', en: 'Qatar Stars League', ar: 'دوري نجوم قطر', qid: 'Q60681', type: 'league', scope: 'قطر', org: 'QFA', pr: 3 },
+  { key: 'emir-cup-qatar', en: 'Emir Cup', ar: 'كأس أمير قطر', qid: 'Q731753', type: 'cup', scope: 'قطر', org: 'QFA', pr: 3 },
+  { key: 'jordan-premier-league', en: 'Jordan Premier League', ar: 'الدوري الأردني للمحترفين', qid: 'Q247767', type: 'league', scope: 'الأردن', org: 'JFA', pr: 3 },
+  { key: 'jordan-fa-cup', en: 'Jordan FA Cup', ar: 'كأس الأردن', qid: 'Q3000048', type: 'cup', scope: 'الأردن', org: 'JFA', pr: 3 }
 ];
 const TYPE_AR = { league: 'دوري محلي', cup: 'كأس محلية', continental_club: 'بطولة قارية للأندية', continental_nt: 'بطولة قارية للمنتخبات', world_nt: 'بطولة عالمية للمنتخبات', world_club: 'بطولة عالمية للأندية', regional_nt: 'بطولة إقليمية للمنتخبات' };
 const KIND_AR = { champion: 'البطل', runner_up: 'الوصيف', third: 'المركز الثالث', top_scorer: 'الهدّاف' };
@@ -69,7 +88,13 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v10') { schemaReady = true; return true; }
+  if (ver === 'v11') { schemaReady = true; return true; }
+  if (ver === 'v10') { // توسعة الدوريات والكؤوس لكل دولة + تصحيح معرّفي كأس إيطاليا وكأس فرنسا
+    const t = now();
+    await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t))
+      .concat([env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope IN ('coppa-italia','coupe-de-france')`).bind(t)]));
+    await env.ARTICLES.put('enc:schema', 'v11'); schemaReady = true; return true; }
+
   if (ver === 'v9') { // أسماء منتخبات الرجال = اسم الدولة (تصحيح ربط خاطئ بأسماء أندية من تيفو)
     await env.DB.prepare(`UPDATE entities SET name_ar=json_extract(data,'$.country') WHERE kind='national_team' AND json_extract(data,'$.country') IS NOT NULL AND json_extract(data,'$.country')<>'' AND name_ar<>json_extract(data,'$.country') AND lower(COALESCE(name_en,'')) NOT LIKE '%women%' AND lower(COALESCE(name_en,'')) NOT LIKE '%under%' AND lower(COALESCE(name_en,'')) NOT LIKE '%olympic%' AND lower(COALESCE(name_en,'')) NOT LIKE '%u-2%' AND lower(COALESCE(name_en,'')) NOT LIKE '%u2%' AND lower(COALESCE(name_en,'')) NOT LIKE '%youth%' AND json_extract(data,'$.country') GLOB '*[ء-ي]*'`).run();
     await env.ARTICLES.put('enc:schema', 'v10'); schemaReady = true; return true; }
@@ -455,7 +480,7 @@ export async function stadiumFix(env) {
 }
 export async function encCron(env, force, onlyKey) {
   if (onlyKey) return encCron1(env, force, onlyKey);
-  const out = []; for (let i = 0; i < 1; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
+  const out = []; for (let i = 0; i < 2; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
   return out.length === 1 ? out[0] : { ok: true, runs: out.length, received: out.reduce((a, r) => a + (r.received || 0), 0), accepted: out.reduce((a, r) => a + (r.accepted || 0), 0) };
 }
 async function encCron1(env, force, onlyKey) {
