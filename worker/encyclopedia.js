@@ -659,7 +659,17 @@ async function pageHub(env) {
 async function pageCompList(env) {
   const r = await env.DB.prepare(`SELECT e.*, (SELECT COUNT(*) FROM seasons s WHERE s.competition_id=e.id) ns, (SELECT MIN(y1) FROM seasons s WHERE s.competition_id=e.id) first FROM entities e WHERE kind='competition' ORDER BY ns DESC`).all();
   { const seen = new Set(); r.results = r.results.filter(c => { const k = D(c).key || c.id; if (seen.has(k)) return false; seen.add(k); return true; }); } // بطولة واحدة لكل مفتاح (الأغنى بالنسخ)
-  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات']]) + '<h1 class="enc-h1">البطولات</h1><div class="enc-grid">' + r.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '">' + compLogo(c, 48) + '<b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة' + (c.first ? ' منذ ' + c.first : '') + '</span></a>'; }).join('') + '</div>' + srcNote();
+  // تجميع حسب الدولة: البطولات الدولية أولاً، ثم الدول بترتيب أولوية بطولاتها، وداخل كل دولة الدوري ثم الكأس ثم السوبر
+  const card = c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '">' + compLogo(c, 48) + '<b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة' + (c.first ? ' منذ ' + c.first : '') + '</span></a>'; };
+  const meta = k => { const i = ENC_COMPS.findIndex(x => x.key === k); return i < 0 ? { i: 999, pr: 9 } : { i, pr: ENC_COMPS[i].pr }; };
+  const G = new Map();
+  for (const c of r.results.filter(c => c.ns > 0)) { const d = D(c); const intl = /continental|world|regional/.test(d.type || ''); const g = intl ? 'البطولات الدولية والقارية' : (d.scope || 'بطولات أخرى'); if (!G.has(g)) G.set(g, []); G.get(g).push(c); }
+  const rank = L => Math.min(...L.map(c => meta(D(c).key).pr * 1000 + meta(D(c).key).i));
+  const groups = [...G.entries()].sort((a, b) => (a[0] === 'البطولات الدولية والقارية' ? -1 : b[0] === 'البطولات الدولية والقارية' ? 1 : rank(a[1]) - rank(b[1])));
+  const tord = { league: 0, cup: 1 };
+  const nav = '<nav class="enc-chips" aria-label="الدول">' + groups.map(([g], i) => '<a href="#g' + i + '">' + hx(g) + '</a>').join('') + '</nav>';
+  const body = groups.map(([g, L], i) => '<section class="enc-group" id="g' + i + '"><h2>' + hx(g) + ' <small>' + L.length + ' بطولات</small></h2><div class="enc-grid">' + L.sort((a, b) => ((tord[D(a).type] ?? 2) - (tord[D(b).type] ?? 2)) || (meta(D(a).key).i - meta(D(b).key).i)).map(card).join('') + '</div></section>').join('');
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات']]) + '<h1 class="enc-h1">البطولات</h1>' + nav + body + srcNote();
   return { title: 'البطولات — موسوعة AZ SPORT', desc: 'كل البطولات في موسوعة AZ SPORT مع تاريخها ونسخها وأبطالها.', html, index: r.results.length > 0 };
 }
 // نبذة البطولة من الحقائق المخزنة فقط
