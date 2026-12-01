@@ -79,7 +79,21 @@ export const ENC_COMPS = [
   { key: 'supercoppa-italiana', en: 'Supercoppa Italiana', ar: 'كأس السوبر الإيطالي', qid: 'Q19618', type: 'cup', scope: 'إيطاليا', org: 'Lega Serie A', pr: 4 },
   { key: 'dfl-supercup', en: 'DFL-Supercup', ar: 'كأس السوبر الألماني', qid: 'Q156973', type: 'cup', scope: 'ألمانيا', org: 'DFL', pr: 4 },
   { key: 'trophee-des-champions', en: 'Trophée des Champions', ar: 'كأس السوبر الفرنسي', qid: 'Q653544', type: 'cup', scope: 'فرنسا', org: 'LFP', pr: 4 },
-  { key: 'fa-community-shield', en: 'FA Community Shield', ar: 'درع المجتمع الإنجليزي', qid: 'Q189188', type: 'cup', scope: 'إنجلترا', org: 'The Football Association', pr: 4 }
+  { key: 'fa-community-shield', en: 'FA Community Shield', ar: 'درع المجتمع الإنجليزي', qid: 'Q189188', type: 'cup', scope: 'إنجلترا', org: 'The Football Association', pr: 4 },
+  { key: 'copa-libertadores', en: 'Copa Libertadores', ar: 'كأس ليبرتادوريس', qid: 'Q184795', type: 'continental_club', scope: 'أمريكا الجنوبية', org: 'CONMEBOL', pr: 3 },
+  { key: 'brasileirao', en: 'Campeonato Brasileiro Série A', ar: 'الدوري البرازيلي', qid: 'Q206813', type: 'league', scope: 'البرازيل', org: 'CBF', pr: 4 },
+  { key: 'copa-do-brasil', en: 'Copa do Brasil', ar: 'كأس البرازيل', qid: 'Q843989', type: 'cup', scope: 'البرازيل', org: 'CBF', pr: 4 },
+  { key: 'argentine-primera', en: 'Argentine Primera División', ar: 'الدوري الأرجنتيني', qid: 'Q223170', type: 'league', scope: 'الأرجنتين', org: 'AFA', pr: 4 },
+  { key: 'copa-argentina', en: 'Copa Argentina', ar: 'كأس الأرجنتين', qid: 'Q531635', type: 'cup', scope: 'الأرجنتين', org: 'AFA', pr: 4 },
+  { key: 'mls', en: 'Major League Soccer', ar: 'الدوري الأمريكي', qid: 'Q18543', type: 'league', scope: 'الولايات المتحدة وكندا', org: 'MLS', pr: 4 },
+  { key: 'us-open-cup', en: 'U.S. Open Cup', ar: 'كأس الولايات المتحدة المفتوحة', qid: 'Q27192', type: 'cup', scope: 'الولايات المتحدة', org: 'USSF', pr: 5 },
+  { key: 'liga-mx', en: 'Liga MX', ar: 'الدوري المكسيكي', qid: 'Q764690', type: 'league', scope: 'المكسيك', org: 'FMF', pr: 5 },
+  { key: 'super-league-greece', en: 'Super League Greece', ar: 'الدوري اليوناني الممتاز', qid: 'Q235114', type: 'league', scope: 'اليونان', org: 'HFF', pr: 5 },
+  { key: 'greek-cup', en: 'Greek Football Cup', ar: 'كأس اليونان', qid: 'Q1122820', type: 'cup', scope: 'اليونان', org: 'HFF', pr: 5 },
+  { key: 'russian-premier-league', en: 'Russian Premier League', ar: 'الدوري الروسي الممتاز', qid: 'Q182165', type: 'league', scope: 'روسيا', org: 'RFU', pr: 5 },
+  { key: 'russian-cup', en: 'Russian Cup', ar: 'كأس روسيا', qid: 'Q326160', type: 'cup', scope: 'روسيا', org: 'RFU', pr: 5 },
+  { key: 'ukrainian-premier-league', en: 'Ukrainian Premier League', ar: 'الدوري الأوكراني الممتاز', qid: 'Q4470534', type: 'league', scope: 'أوكرانيا', org: 'UAF', pr: 5 },
+  { key: 'ukrainian-cup', en: 'Ukrainian Cup', ar: 'كأس أوكرانيا', qid: 'Q952396', type: 'cup', scope: 'أوكرانيا', org: 'UAF', pr: 5 }
 ];
 const TYPE_AR = { league: 'دوري محلي', cup: 'كأس محلية', continental_club: 'بطولة قارية للأندية', continental_nt: 'بطولة قارية للمنتخبات', world_nt: 'بطولة عالمية للمنتخبات', world_club: 'بطولة عالمية للأندية', regional_nt: 'بطولة إقليمية للمنتخبات' };
 const KIND_AR = { champion: 'البطل', runner_up: 'الوصيف', third: 'المركز الثالث', top_scorer: 'الهدّاف' };
@@ -112,8 +126,12 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v13') { schemaReady = true; return true; }
-  if (ver === 'v12') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='coppa-italia'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v13'); schemaReady = true; return true; }
+  if (ver === 'v14') { schemaReady = true; return true; }
+  if (ver === 'v13') { // دفعة ثالثة: الأمريكتان واليونان وروسيا وأوكرانيا
+    const t = now();
+    await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
+    await env.ARTICLES.put('enc:schema', 'v14'); schemaReady = true; return true; }
+  if (ver === 'v12') { await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='coppa-italia'`).bind(now()).run(); await env.ARTICLES.put('enc:schema', 'v13'); schemaReady = false; return encSchema(env); }
   if (ver === 'v11') { // دفعة دول ثانية: العراق والخليج والشام وليبيا وتركيا وبلجيكا واسكتلندا + كؤوس السوبر
     const t = now();
     await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
@@ -523,7 +541,7 @@ export async function stadiumFix(env) {
 }
 export async function encCron(env, force, onlyKey) {
   if (onlyKey) return encCron1(env, force, onlyKey);
-  const out = []; for (let i = 0; i < 2; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
+  const out = []; for (let i = 0; i < 3; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
   return out.length === 1 ? out[0] : { ok: true, runs: out.length, received: out.reduce((a, r) => a + (r.received || 0), 0), accepted: out.reduce((a, r) => a + (r.accepted || 0), 0) };
 }
 async function encCron1(env, force, onlyKey) {
