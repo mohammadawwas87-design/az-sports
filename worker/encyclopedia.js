@@ -55,7 +55,31 @@ export const ENC_COMPS = [
   { key: 'qatar-stars-league', en: 'Qatar Stars League', ar: 'دوري نجوم قطر', qid: 'Q60681', type: 'league', scope: 'قطر', org: 'QFA', pr: 3 },
   { key: 'emir-cup-qatar', en: 'Emir Cup', ar: 'كأس أمير قطر', qid: 'Q731753', type: 'cup', scope: 'قطر', org: 'QFA', pr: 3 },
   { key: 'jordan-premier-league', en: 'Jordan Premier League', ar: 'الدوري الأردني للمحترفين', qid: 'Q247767', type: 'league', scope: 'الأردن', org: 'JFA', pr: 3 },
-  { key: 'jordan-fa-cup', en: 'Jordan FA Cup', ar: 'كأس الأردن', qid: 'Q3000048', type: 'cup', scope: 'الأردن', org: 'JFA', pr: 3 }
+  { key: 'jordan-fa-cup', en: 'Jordan FA Cup', ar: 'كأس الأردن', qid: 'Q3000048', type: 'cup', scope: 'الأردن', org: 'JFA', pr: 3 },
+  { key: 'iraq-stars-league', en: 'Iraq Stars League', ar: 'دوري نجوم العراق', qid: 'Q248512', type: 'league', scope: 'العراق', org: 'IFA', tifo: 524, pr: 3 },
+  { key: 'iraq-fa-cup', en: 'Iraq FA Cup', ar: 'كأس العراق', qid: 'Q2602486', type: 'cup', scope: 'العراق', org: 'IFA', pr: 3 },
+  { key: 'kuwaiti-premier-league', en: 'Kuwaiti Premier League', ar: 'الدوري الكويتي الممتاز', qid: 'Q168018', type: 'league', scope: 'الكويت', org: 'KFA', pr: 4 },
+  { key: 'kuwait-emir-cup', en: 'Kuwait Emir Cup', ar: 'كأس أمير الكويت', qid: 'Q2635194', type: 'cup', scope: 'الكويت', org: 'KFA', pr: 4 },
+  { key: 'oman-professional-league', en: 'Oman Professional League', ar: 'دوري عمانتل العُماني', qid: 'Q247829', type: 'league', scope: 'عُمان', org: 'OFA', pr: 4 },
+  { key: 'sultan-qaboos-cup', en: 'Sultan Qaboos Cup', ar: 'كأس جلالة السلطان', qid: 'Q1848915', type: 'cup', scope: 'عُمان', org: 'OFA', pr: 4 },
+  { key: 'bahraini-premier-league', en: 'Bahraini Premier League', ar: 'دوري ناصر بن حمد البحريني الممتاز', qid: 'Q115821', type: 'league', scope: 'البحرين', org: 'BFA', pr: 4 },
+  { key: 'bahraini-kings-cup', en: "Bahraini King's Cup", ar: 'كأس ملك البحرين', qid: 'Q2999818', type: 'cup', scope: 'البحرين', org: 'BFA', pr: 4 },
+  { key: 'syrian-premier-league', en: 'Syrian Premier League', ar: 'الدوري السوري الممتاز', qid: 'Q248960', type: 'league', scope: 'سوريا', org: 'SFA', pr: 4 },
+  { key: 'syrian-cup', en: 'Syrian Cup', ar: 'كأس سوريا', qid: 'Q426750', type: 'cup', scope: 'سوريا', org: 'SFA', pr: 4 },
+  { key: 'lebanese-premier-league', en: 'Lebanese Premier League', ar: 'الدوري اللبناني الممتاز', qid: 'Q1189038', type: 'league', scope: 'لبنان', org: 'LFA', pr: 4 },
+  { key: 'lebanese-fa-cup', en: 'Lebanese FA Cup', ar: 'كأس لبنان', qid: 'Q3000463', type: 'cup', scope: 'لبنان', org: 'LFA', pr: 4 },
+  { key: 'libyan-premier-league', en: 'Libyan Premier League', ar: 'الدوري الليبي الممتاز', qid: 'Q938286', type: 'league', scope: 'ليبيا', org: 'LFF', pr: 4 },
+  { key: 'super-lig', en: 'Süper Lig', ar: 'الدوري التركي الممتاز', qid: 'Q485568', type: 'league', scope: 'تركيا', org: 'TFF', pr: 4 },
+  { key: 'turkish-cup', en: 'Turkish Cup', ar: 'كأس تركيا', qid: 'Q752145', type: 'cup', scope: 'تركيا', org: 'TFF', pr: 4 },
+  { key: 'belgian-pro-league', en: 'Belgian Pro League', ar: 'الدوري البلجيكي الممتاز', qid: 'Q216022', type: 'league', scope: 'بلجيكا', org: 'RBFA', pr: 4 },
+  { key: 'belgian-cup', en: 'Belgian Cup', ar: 'كأس بلجيكا', qid: 'Q736856', type: 'cup', scope: 'بلجيكا', org: 'RBFA', pr: 4 },
+  { key: 'scottish-premiership', en: 'Scottish Premiership', ar: 'الدوري الاسكتلندي الممتاز', qid: 'Q14377162', type: 'league', scope: 'اسكتلندا', org: 'SPFL', pr: 4 },
+  { key: 'scottish-cup', en: 'Scottish Cup', ar: 'كأس اسكتلندا', qid: 'Q308822', type: 'cup', scope: 'اسكتلندا', org: 'SFA', pr: 4 },
+  { key: 'saudi-super-cup', en: 'Saudi Super Cup', ar: 'كأس السوبر السعودي', qid: 'Q15711856', type: 'cup', scope: 'السعودية', org: 'SAFF', pr: 4 },
+  { key: 'supercoppa-italiana', en: 'Supercoppa Italiana', ar: 'كأس السوبر الإيطالي', qid: 'Q19618', type: 'cup', scope: 'إيطاليا', org: 'Lega Serie A', pr: 4 },
+  { key: 'dfl-supercup', en: 'DFL-Supercup', ar: 'كأس السوبر الألماني', qid: 'Q156973', type: 'cup', scope: 'ألمانيا', org: 'DFL', pr: 4 },
+  { key: 'trophee-des-champions', en: 'Trophée des Champions', ar: 'كأس السوبر الفرنسي', qid: 'Q653544', type: 'cup', scope: 'فرنسا', org: 'LFP', pr: 4 },
+  { key: 'fa-community-shield', en: 'FA Community Shield', ar: 'درع المجتمع الإنجليزي', qid: 'Q189188', type: 'cup', scope: 'إنجلترا', org: 'The Football Association', pr: 4 }
 ];
 const TYPE_AR = { league: 'دوري محلي', cup: 'كأس محلية', continental_club: 'بطولة قارية للأندية', continental_nt: 'بطولة قارية للمنتخبات', world_nt: 'بطولة عالمية للمنتخبات', world_club: 'بطولة عالمية للأندية', regional_nt: 'بطولة إقليمية للمنتخبات' };
 const KIND_AR = { champion: 'البطل', runner_up: 'الوصيف', third: 'المركز الثالث', top_scorer: 'الهدّاف' };
@@ -88,12 +112,16 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v11') { schemaReady = true; return true; }
+  if (ver === 'v12') { schemaReady = true; return true; }
+  if (ver === 'v11') { // دفعة دول ثانية: العراق والخليج والشام وليبيا وتركيا وبلجيكا واسكتلندا + كؤوس السوبر
+    const t = now();
+    await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
+    await env.ARTICLES.put('enc:schema', 'v12'); schemaReady = true; return true; }
   if (ver === 'v10') { // توسعة الدوريات والكؤوس لكل دولة + تصحيح معرّفي كأس إيطاليا وكأس فرنسا
     const t = now();
     await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t))
       .concat([env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope IN ('coppa-italia','coupe-de-france')`).bind(t)]));
-    await env.ARTICLES.put('enc:schema', 'v11'); schemaReady = true; return true; }
+    await env.ARTICLES.put('enc:schema', 'v11'); schemaReady = false; return encSchema(env); }
 
   if (ver === 'v9') { // أسماء منتخبات الرجال = اسم الدولة (تصحيح ربط خاطئ بأسماء أندية من تيفو)
     await env.DB.prepare(`UPDATE entities SET name_ar=json_extract(data,'$.country') WHERE kind='national_team' AND json_extract(data,'$.country') IS NOT NULL AND json_extract(data,'$.country')<>'' AND name_ar<>json_extract(data,'$.country') AND lower(COALESCE(name_en,'')) NOT LIKE '%women%' AND lower(COALESCE(name_en,'')) NOT LIKE '%under%' AND lower(COALESCE(name_en,'')) NOT LIKE '%olympic%' AND lower(COALESCE(name_en,'')) NOT LIKE '%u-2%' AND lower(COALESCE(name_en,'')) NOT LIKE '%u2%' AND lower(COALESCE(name_en,'')) NOT LIKE '%youth%' AND json_extract(data,'$.country') GLOB '*[ء-ي]*'`).run();
