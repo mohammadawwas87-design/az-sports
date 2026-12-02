@@ -1993,9 +1993,9 @@ async function afSync(env) {
   for (const d of days) {
     const k = await env.ARTICLES.get('afday:' + d, 'json');
     if (k && Date.now() - Date.parse(k.at) < (ttl[d] || 9e5)) continue;
-    const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) return;
+    const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) break;
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
-    if (r.error || !r.matches) { await env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) })); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(r.error || '') ? 75 : 1800) } })); return; }
+    if (r.error || !r.matches) { await env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) })); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(r.error || '') ? 75 : 1800) } })); break; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
     await trFill(env, r.matches, d);
   }
