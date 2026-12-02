@@ -1,6 +1,6 @@
 """AZ SPORT — فقرات تيكتوك اليومية.
 الاستخدام:
-  python3 build.py <kind> <kooora.json> <crests_dir> <out.mp4>
+  python3 build.py <kind> <kooora.json> <crests_dir> <out.mp4> <YYYY-MM-DD تاريخ اليوم بتوقيت الإمارات>
   kind: today | results | tomorrow
 kooora.json: {"أمس":[...], "اليوم":[...], "غداً":[...]} كما تجمعه سكربت الصفحة (scrape.js) من kooora.com
   (أوقات كووورة بتوقيت جهاز محمد = الإمارات UTC+4؛ نحوّلها لتوقيت مكة UTC+3 كما في موقعنا)
@@ -29,7 +29,8 @@ def crest(u, cdir):
 
 def main():
     kind, src, cdir, out = sys.argv[1:5]
-    K = json.load(open(src)); now = dt.datetime.utcnow() + dt.timedelta(hours=4)
+    # تاريخ اليوم بتوقيت الإمارات يُمرَّر صراحة (ساعة الحاوية قد لا تكون دقيقة): YYYY-MM-DD
+    K = json.load(open(src)); now = dt.datetime.fromisoformat(sys.argv[5] + 'T06:00:00') if len(sys.argv) > 5 else dt.datetime.utcnow() + dt.timedelta(hours=4)
     rows = []
     for tab, off in (('أمس', -1), ('اليوم', 0), ('غداً', 1)):
         for m in K.get(tab, []):
@@ -39,7 +40,7 @@ def main():
                 m['k'] = k
             else: m['k'] = dt.datetime.combine(d, dt.time(0, 0)); m['dubai_day'] = d
             m['tab'] = tab; rows.append(m)
-    mecca_today = (dt.datetime.utcnow() + dt.timedelta(hours=3)).date()
+    mecca_today = now.date()
     if kind == 'results':
         L = [m for m in rows if m.get('state') == 'RESULT' and m['tab'] in ('أمس', 'اليوم')]
         L.sort(key=pr); L = L[:12]

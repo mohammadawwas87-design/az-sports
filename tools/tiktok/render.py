@@ -46,6 +46,6 @@ async def main():
     if len(sys.argv) > 3: await shoot(seg, out, [float(x) for x in sys.argv[3].split(',')]); return
     T = await shoot(seg, out)
     audio(T, seg['voice'], out)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out + '.v.mp4', '-i', out + '.a.mp3', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out + '.v.mp4', '-i', out + '.a.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], check=True)
     os.remove(out + '.v.mp4'); os.remove(out + '.a.wav')
 asyncio.run(main())
