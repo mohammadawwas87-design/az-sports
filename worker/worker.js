@@ -1769,7 +1769,7 @@ function liveOverlay(list, live) {
 
 // API-Football مع "ذاكرة للفشل": إذا رفض (مثلاً انتهت الـ100 طلب) لا نعيد المحاولة قبل 30 دقيقة
 async function cachedAF(date, t, env, ctx) {
-  const cache = caches.default, failKey = new Request('https://az-sports-cache/af-fail');
+  const cache = caches.default, failKey = new Request('https://az-sports-cache/af-fail2');
   const failed = await cache.match(failKey);
   if (failed) return { error: (await failed.text()) + ' (إعادة المحاولة لاحقاً)' };
   const d = await cached('af', date, ttlAF(date, t), () => fetchAF(date, env), ctx);
