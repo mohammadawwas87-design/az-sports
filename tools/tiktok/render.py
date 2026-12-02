@@ -1,13 +1,15 @@
 import asyncio, json, subprocess, sys, tempfile, shutil, os
 from playwright.async_api import async_playwright
-SFX = '/home/claude/channel-lib/sfx/el/'
-MUSIC = '/home/claude/channel-lib/music/bed.mp3'
+import pathlib
+HERE = pathlib.Path(__file__).resolve().parent
+SFX = str(HERE / 'sfx') + '/'
+MUSIC = str(HERE / 'bed.mp3')
 
 async def shoot(seg, out, stills=None):
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'))
         pg = await b.new_page(viewport={'width': 1080, 'height': 1920})
-        await pg.goto('file:///home/claude/tiktok/seg.html'); await pg.wait_for_timeout(500)
+        await pg.goto((HERE / 'seg.html').as_uri()); await pg.wait_for_timeout(500)
         T = await pg.evaluate('s=>build(s)', seg)
         await pg.evaluate('document.fonts.ready'); await pg.wait_for_timeout(600)
         if stills:
@@ -22,11 +24,11 @@ async def shoot(seg, out, stills=None):
         shutil.rmtree(tmp); return T
 
 def audio(T, voice, out):
-    ev = [(0.0, 'riser_2.wav', 0.35), (0.45, 'fx_trailer_boom_2.wav', 0.55), (T['hdr'], 'ui_glass_swoosh_1.wav', 1.6), (T['hdr'] + 0.35, 'ui_text_hit_2.wav', 0.35)]
+    ev = [(0.0, 'riser_2.mp3', 0.35), (0.45, 'fx_trailer_boom_2.mp3', 0.55), (T['hdr'], 'ui_glass_swoosh_1.mp3', 1.6), (T['hdr'] + 0.35, 'ui_text_hit_2.mp3', 0.35)]
     for P, pages in zip(T['p'], T['pages']):
-        for i in range(len(pages)): ev.append((P['t0'] + i * 0.14, f'whoosh_{1 + i % 4}.wav', 0.16))
-        for i in range(len(pages)): ev.append((P['hold'] + i * 0.07, 'whoosh_2.wav', 0.07))
-    ev += [(T['out'], 'audio_logo_2.wav', 0.6), (T['out'] + 0.4, 'ui_gold_shimmer_2.wav', 1.4)]
+        for i in range(len(pages)): ev.append((P['t0'] + i * 0.14, f'whoosh_{1 + i % 4}.mp3', 0.16))
+        for i in range(len(pages)): ev.append((P['hold'] + i * 0.07, 'whoosh_2.mp3', 0.07))
+    ev += [(T['out'], 'audio_logo_2.mp3', 0.6), (T['out'] + 0.4, 'ui_gold_shimmer_2.mp3', 1.4)]
     ins = ['-i', MUSIC, '-i', voice]; fl = []
     for k, (t, f, g) in enumerate(ev):
         ins += ['-i', SFX + f]; fl.append(f'[{k+2}]adelay={int(t*1000)}:all=1,volume={g}[e{k}]')
@@ -44,6 +46,6 @@ async def main():
     if len(sys.argv) > 3: await shoot(seg, out, [float(x) for x in sys.argv[3].split(',')]); return
     T = await shoot(seg, out)
     audio(T, seg['voice'], out)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out + '.v.mp4', '-i', out + '.a.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out + '.v.mp4', '-i', out + '.a.mp3', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], check=True)
     os.remove(out + '.v.mp4'); os.remove(out + '.a.wav')
 asyncio.run(main())

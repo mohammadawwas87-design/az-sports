@@ -1971,7 +1971,9 @@ async function afSync(env) {
   for (const d of days) {
     const k = await env.ARTICLES.get('afday:' + d, 'json');
     if (k && Date.now() - Date.parse(k.at) < (ttl[d] || 36e5)) continue;
-    const r = await fetchAF(d, env); if (r.error || !r.matches) return; // طلب واحد فقط في كل دقيقة
+    const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) return;
+    const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
+    if (r.error || !r.matches) { await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(r.error || '') ? 75 : 1800) } })); return; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
     await trFill(env, r.matches, d); return;
   }
@@ -1984,7 +1986,9 @@ async function trFill(env, list, d) {
     for (const m of list) { const c = by[m.utcDate.slice(0, 16)] || [];
       for (const s of ['home', 'away']) { if (tr[m[s].name]) continue; let best = null, bs = 0; for (const x of c) { const sc = lcsR(skAr(x[s].name), skEn(m[s].name)); if (sc > bs) { bs = sc; best = x; } } if (best && bs >= 0.7) tr[m[s].name] = best[s].name; } } }
   const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).filter(n => n && !tr[n]))].slice(0, 80);
-  if (miss.length && env.AI) {
+  const aiDay = 'ai:' + new Date().toISOString().slice(0, 10), aiUsed = +((await env.ARTICLES.get(aiDay)) || 0);
+  if (miss.length && env.AI && aiUsed < AI_DAILY_CAP) {
+    await env.ARTICLES.put(aiDay, String(aiUsed + 1), { expirationTtl: 172800 });
     try {
       const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep "U17"/"Women" as "تحت 17"/"للسيدات". Reply with JSON object only: {"English name":"Arabic name",...}' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 3000, temperature: 0.1 });
       const txt = String(r.response || r.result || ''), j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));

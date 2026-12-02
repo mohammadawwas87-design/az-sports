@@ -1,0 +1,64 @@
+"""AZ SPORT — فقرات تيكتوك اليومية.
+الاستخدام:
+  python3 build.py <kind> <kooora.json> <crests_dir> <out.mp4>
+  kind: today | results | tomorrow
+kooora.json: {"أمس":[...], "اليوم":[...], "غداً":[...]} كما تجمعه سكربت الصفحة (scrape.js) من kooora.com
+  (أوقات كووورة بتوقيت جهاز محمد = الإمارات UTC+4؛ نحوّلها لتوقيت مكة UTC+3 كما في موقعنا)
+crests_dir: صور الشعارات بأسماء الملف الأخير من رابط الشعار (بدون الامتداد) + .png
+"""
+import json, sys, os, subprocess, pathlib, datetime as dt
+HERE = pathlib.Path(__file__).resolve().parent
+PRI = ['دوري أبطال أوروبا', 'الدوري الأوروبي', 'الدوري الإنجليزي الممتاز', 'الدوري الإسباني', 'الدوري الإيطالي', 'الدوري الألماني', 'الدوري الفرنسي',
+       'دوري روشن السعودي', 'الدوري السعودي', 'كأس العرب', 'كأس العالم', 'دوري أبطال آسيا النخبة', 'دوري أبطال أفريقيا', 'الدوري المصري', 'كأس ملك إسبانيا',
+       'كأس إيطاليا', 'كأس ألمانيا', 'كأس الاتحاد الإنجليزي', 'كأس الرابطة الإنجليزية', 'كأس فرنسا', 'كأس العالم للناشئين', 'الدوري المغربي', 'الدوري الإماراتي',
+       'الدوري القطري', 'الدوري الأردني', 'الدوري الجزائري', 'الدوري التونسي', 'الدوري العراقي', 'الدوري الكويتي']
+DAYS = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد']
+MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+ARAB = ['مصر', 'السعودية', 'المغرب', 'الجزائر', 'تونس', 'الأردن', 'قطر', 'الإمارات', 'العراق', 'الكويت', 'عمان', 'البحرين', 'سوريا', 'لبنان', 'فلسطين', 'ليبيا', 'السودان', 'الهلال', 'النصر', 'الأهلي', 'الاتحاد', 'الزمالك', 'الوداد', 'الرجاء', 'الترجي']
+
+def pr(m):
+    for i, p in enumerate(PRI):
+        if (m.get('comp') or '').startswith(p): return i - (3 if any(a in m['home'] + m['away'] for a in ARAB) else 0)
+    return 50 - (30 if any(a in m['home'] + m['away'] for a in ARAB) else 0)
+
+def label(d): return f"{DAYS[d.weekday()]} {d.day} {MON[d.month-1]} {d.year}"
+def crest(u, cdir):
+    if not u: return None
+    f = os.path.join(cdir, u.split('?')[0].rsplit('/', 1)[1].rsplit('.', 1)[0] + '.png')
+    return os.path.abspath(f) if os.path.exists(f) else None
+
+def main():
+    kind, src, cdir, out = sys.argv[1:5]
+    K = json.load(open(src)); now = dt.datetime.utcnow() + dt.timedelta(hours=4)
+    rows = []
+    for tab, off in (('أمس', -1), ('اليوم', 0), ('غداً', 1)):
+        for m in K.get(tab, []):
+            d = (now + dt.timedelta(days=off)).date()
+            if m.get('state') == 'FIXTURE' and ':' in (m.get('st') or ''):
+                h, mi = map(int, m['st'].split(':')); k = dt.datetime.combine(d, dt.time(h, mi)) - dt.timedelta(hours=1)   # الإمارات → مكة
+                m['k'] = k
+            else: m['k'] = dt.datetime.combine(d, dt.time(0, 0)); m['dubai_day'] = d
+            m['tab'] = tab; rows.append(m)
+    mecca_today = (dt.datetime.utcnow() + dt.timedelta(hours=3)).date()
+    if kind == 'results':
+        L = [m for m in rows if m.get('state') == 'RESULT' and m['tab'] in ('أمس', 'اليوم')]
+        L.sort(key=pr); L = L[:12]
+        ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': f"{m['sa']} - {m['sh']}", 'note': 'بالترجيح' if m.get('extra') else 'انتهت'} for m in L]
+        day = mecca_today - dt.timedelta(days=1)
+        seg = {'title': 'نتائج المباريات', 'sub': 'أبرز نتائج أمس · ' + label(day), 'voice': str(HERE / 'voice/results.wav')}
+    else:
+        day = mecca_today + (dt.timedelta(days=1) if kind == 'tomorrow' else dt.timedelta(0))
+        L = [m for m in rows if m.get('state') == 'FIXTURE' and m.get('k') and m['k'].date() == day]
+        L.sort(key=pr); L = L[:12]; L.sort(key=lambda m: m['k'])
+        ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': m['k'].strftime('%H:%M'), 'note': ''} for m in L]
+        seg = {'title': 'مباريات الغد' if kind == 'tomorrow' else 'مباريات اليوم', 'sub': label(day) + ' · بتوقيت مكة المكرمة', 'voice': str(HERE / ('voice/tomorrow.wav' if kind == 'tomorrow' else 'voice/today.wav'))}
+    if not ms: print('NO_MATCHES'); sys.exit(2)
+    seg.update({'matches': ms, 'hold': 4.2})
+    sj = out + '.seg.json'; json.dump(seg, open(sj, 'w'), ensure_ascii=False)
+    full = out + '.full.mp4'
+    subprocess.run([sys.executable, str(HERE / 'render.py'), sj, full], check=True)
+    # ≤3.8MB لأداة الرفع
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', full, '-c:v', 'libx264', '-preset', 'slow', '-b:v', '1300k', '-maxrate', '1500k', '-bufsize', '3000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out], check=True)
+    print('OK', out, os.path.getsize(out), 'matches', len(ms), 'day', day.isoformat(), 'caption_date', label(day))
+
+if __name__ == '__main__': main()
