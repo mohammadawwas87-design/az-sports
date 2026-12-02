@@ -1914,12 +1914,15 @@ const AF_STATUS = {
 };
 
 async function fetchAF(date, env) {
-  const res = await fetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, {
-    headers: { 'x-apisports-key': env.API_FOOTBALL_KEY }
-  });
-  if (!res.ok) return { error: 'API-Football ' + res.status };
-  const data = await res.json();
-  const errs = data.errors && (Array.isArray(data.errors) ? data.errors.length : Object.keys(data.errors).length);
+  let res, data, errs;
+  for (let i = 0; i < 3; i++) {   // رفض لحظي (rateLimit): إعادة المحاولة بعد مهلة قصيرة
+    res = await fetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+    if (!res.ok) return { error: 'API-Football ' + res.status };
+    data = await res.json();
+    errs = data.errors && (Array.isArray(data.errors) ? data.errors.length : Object.keys(data.errors).length);
+    if (errs && /rateLimit/i.test(JSON.stringify(data.errors)) && i < 2) { await new Promise(z => setTimeout(z, 1200 * (i + 1))); continue; }
+    break;
+  }
   if (errs) return { error: 'API-Football: ' + JSON.stringify(data.errors).slice(0, 200) };
   return {
     matches: (data.response || []).map(x => ({
@@ -2030,7 +2033,14 @@ async function trFill(env, list, d) {
   await env.ARTICLES.put('tr:teams', JSON.stringify(tr));
 }
 
-async function afGet(env, path) { const r = await fetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }); if (!r.ok) throw new Error('API-Football ' + r.status); const d = await r.json(); if (d.errors && Object.keys(d.errors).length) throw new Error(JSON.stringify(d.errors).slice(0, 120)); return d.response || []; }
+async function afGet(env, path, tries = 3) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }); if (!r.ok) throw new Error('API-Football ' + r.status);
+    const d = await r.json(); const e = d.errors && Object.keys(d.errors).length ? JSON.stringify(d.errors) : '';
+    if (e && /rateLimit/i.test(e) && i < tries - 1) { await new Promise(z => setTimeout(z, 1200 * (i + 1))); continue; }   // رفض لحظي: نعيد المحاولة
+    if (e) throw new Error(e.slice(0, 120)); return d.response || [];
+  }
+}
 async function playerExtra(env, name, dob) {
   const last = name.normalize('NFKD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(w => w.length > 2).pop() || name;
   const prof = await afGet(env, '/players/profiles?search=' + encodeURIComponent(last));
@@ -2047,9 +2057,7 @@ async function playerExtra(env, name, dob) {
 }
 
 async function fetchAFLive(env) {
-  const r = await fetch(`${AF_BASE}/fixtures?live=all&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
-  if (!r.ok) return { error: 'API-Football ' + r.status };
-  const d = await r.json(); if (d.errors && Object.keys(d.errors).length) return { error: JSON.stringify(d.errors).slice(0, 200) };
+  let d; try { d = { response: await afGet(env, `/fixtures?live=all&timezone=${encodeURIComponent(TZ)}`) }; } catch (e) { return { error: String(e.message || e).slice(0, 200) }; }
   return { matches: (d.response || []).map(x => ({ id: 'af' + x.fixture.id, utcDate: new Date(x.fixture.timestamp * 1000).toISOString(), status: AF_STATUS[x.fixture.status?.short] || 'IN_PLAY',
     minute: x.fixture.status?.elapsed != null ? x.fixture.status.elapsed + (x.fixture.status.extra ? '+' + x.fixture.status.extra : '') : null,
     home: { name: x.teams.home.name }, away: { name: x.teams.away.name }, score: { home: x.goals.home, away: x.goals.away } })) };
