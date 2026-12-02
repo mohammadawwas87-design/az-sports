@@ -47,7 +47,7 @@ export default {
   async scheduled(event, env, ctx) {
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
-    if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
+    if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null)); ctx.waitUntil(afSync(env).catch(() => null));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
@@ -1727,6 +1727,17 @@ async function matches(date, env, ctx) {
     env.FOOTBALL_DATA_KEY ? cached('fd', date, ttlFD(date, t), () => fetchFD(date, env), ctx) : null
   ]);
   let list, source, base, af = null, tifoDown = false, fill = null;
+  // تيفو متوقف (حالة محفوظة من المهمة المجدولة): نعتمد نسخة API-Football المحفوظة بأسماء عربية
+  const down = env.ARTICLES ? await env.ARTICLES.get('tifo:down') : null;
+  if (down && env.ARTICLES) {
+    const k = await env.ARTICLES.get('afday:' + date, 'json');
+    if (k && k.matches && k.matches.length) {
+      const tr = await teamTr(env);
+      const L = k.matches.map(m => afToAr(m, tr, tf && tf.matches));
+      if (date === t && fd && fd.matches) fuzzyOverlay(L, fd.matches);
+      return json({ date, fetchedAt: k.at, source: 'API-Football (احتياطي: تيفو متوقف)', matches: L }, 200, date === t ? 30 : 600);
+    }
+  }
   if (tf && tf.matches && tf.matches.length) {
     base = tf; list = tf.matches; source = 'تيفو';
     if (date === t) {
@@ -1932,6 +1943,52 @@ function overlay(afList, fdList) {
     m.score = f.score; m.status = f.status; if (f.minute != null) m.minute = f.minute; n++;
   }
   return n;
+}
+
+/* ---------- خطة احتياطية عند توقف تيفو ----------
+   كل دقيقة: نفحص «المباشر» عند تيفو؛ إن توقف أكثر من 30 دقيقة نجلب مباريات أمس/اليوم/غداً من API-Football
+   (طلب واحد في الدقيقة على الأكثر، من المهمة المجدولة لا من الزوار) ونحفظها في KV، ونترجم أسماء الفرق للعربية مرة واحدة */
+let TR_MEM = null, TR_AT = 0;
+async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; TR_MEM = (await env.ARTICLES.get('tr:teams', 'json')) || {}; TR_AT = Date.now(); return TR_MEM; }
+function afToAr(m, tr, tfList) {
+  const x = JSON.parse(JSON.stringify(m)), comp = x.competition || {};
+  x.competition = { ...comp, name: arComp(null, comp.name, ccOf(comp.country)) || comp.name };
+  for (const s of ['home', 'away']) { const n = x[s].name; x[s] = { ...x[s], en: n, name: tr[n] || n }; }
+  return x;
+}
+function ccOf(country) { const c = String(country || '').toLowerCase(); return ISO_CC[c] || ''; }
+const ISO_CC = { england: 'gb-eng', spain: 'es', italy: 'it', germany: 'de', france: 'fr', portugal: 'pt', netherlands: 'nl', 'saudi-arabia': 'sa', 'saudi arabia': 'sa', egypt: 'eg', morocco: 'ma', algeria: 'dz', tunisia: 'tn', jordan: 'jo', qatar: 'qa', uae: 'ae', 'united arab emirates': 'ae', kuwait: 'kw', iraq: 'iq', oman: 'om', bahrain: 'bh', turkey: 'tr', scotland: 'gb-sct', belgium: 'be', greece: 'gr', brazil: 'br', argentina: 'ar', usa: 'us', world: '' };
+async function afSync(env) {
+  if (!env.ARTICLES || !env.API_FOOTBALL_KEY) return;
+  const lv = await tifo('all/live.json').catch(() => null);
+  const isDown = !lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 18e5;
+  if (!isDown) { if (await env.ARTICLES.get('tifo:down')) await env.ARTICLES.delete('tifo:down'); return; }
+  await env.ARTICLES.put('tifo:down', new Date().toISOString(), { expirationTtl: 3600 });
+  const t = today(), days = [t, shift(t, -1), shift(t, 1)], ttl = { [t]: 6e5 };
+  for (const d of days) {
+    const k = await env.ARTICLES.get('afday:' + d, 'json');
+    if (k && Date.now() - Date.parse(k.at) < (ttl[d] || 36e5)) continue;
+    const r = await fetchAF(d, env); if (r.error || !r.matches) return; // طلب واحد فقط في كل دقيقة
+    await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
+    await trFill(env, r.matches, d); return;
+  }
+}
+// ترجمة أسماء الفرق: أولاً من أسماء تيفو العربية المطابقة (نفس الموعد)، ثم Workers AI للباقي، وتُحفظ للأبد
+async function trFill(env, list, d) {
+  const tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
+  const tf = await fetchTifoDay(d).catch(() => null);
+  if (tf && tf.matches) { const by = {}; for (const m of tf.matches) (by[m.utcDate.slice(0, 16)] = by[m.utcDate.slice(0, 16)] || []).push(m);
+    for (const m of list) { const c = by[m.utcDate.slice(0, 16)] || [];
+      for (const s of ['home', 'away']) { if (tr[m[s].name]) continue; let best = null, bs = 0; for (const x of c) { const sc = lcsR(skAr(x[s].name), skEn(m[s].name)); if (sc > bs) { bs = sc; best = x; } } if (best && bs >= 0.7) tr[m[s].name] = best[s].name; } } }
+  const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).filter(n => n && !tr[n]))].slice(0, 80);
+  if (miss.length && env.AI) {
+    try {
+      const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep "U17"/"Women" as "تحت 17"/"للسيدات". Reply with JSON object only: {"English name":"Arabic name",...}' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 3000, temperature: 0.1 });
+      const txt = String(r.response || r.result || ''), j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+      for (const [k, v] of Object.entries(j)) if (miss.includes(k) && typeof v === 'string' && /[؀-ۿ]/.test(v) && v.length < 40) tr[k] = namePolicy(v.trim());
+    } catch (e) {}
+  }
+  await env.ARTICLES.put('tr:teams', JSON.stringify(tr));
 }
 
 // مطابقة أسماء عربية (تيفو) مع أسماء لاتينية (API-Football / football-data) عبر «هيكل الحروف الساكنة» + نفس موعد الانطلاق
