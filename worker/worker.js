@@ -2111,7 +2111,7 @@ async function fetchAFLive(env) {
 function idOverlay(list, src) { const idx = new Map(src.map(m => [m.id, m])); let n = 0; for (const m of list) { const l = idx.get(m.id); if (!l) continue; m.status = l.status; m.minute = l.minute; m.score = l.score; n++; } return n; }
 
 // مطابقة أسماء عربية (تيفو) مع أسماء لاتينية (API-Football / football-data) عبر «هيكل الحروف الساكنة» + نفس موعد الانطلاق
-const AR_SK = { 'ب':'b','پ':'b','ت':'t','ط':'t','ث':'s','ج':'k','غ':'k','ق':'k','ك':'k','گ':'k','ح':'','خ':'h','د':'d','ض':'d','ذ':'d','ظ':'d','ر':'r','ز':'s','س':'s','ص':'s','ش':'s','ف':'f','ڤ':'f','ل':'l','م':'m','ن':'n' };
+const AR_SK = { 'ب':'b','پ':'b','ت':'t','ط':'t','ث':'t','ج':'k','غ':'k','ق':'k','ك':'k','گ':'k','ح':'','خ':'h','د':'d','ض':'d','ذ':'d','ظ':'d','ر':'r','ز':'s','س':'s','ص':'s','ش':'s','ف':'f','ڤ':'f','ل':'l','م':'m','ن':'n' };
 function skAr(n) { return String(n || '').replace(/(^|\s)ال/g, '$1').replace(/\([^)]*\)/g, '').split('').map(c => AR_SK[c] ?? '').join(''); }
 function skEn(n) {
   let x = String(n || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\b(fc|cf|afc|sc|ac|sk|fk|club|cd|ud|sd|ca|cs|as|ss|sv|vfl|vfb|tsg|bk|if|al|el|de|the)\b/g, ' ');
@@ -2439,10 +2439,10 @@ async function ssr(request, env, ctx, url) {
       target = '#newsAll';
     }
   } else if (page === 'match' && /^tf\d+$/.test(url.searchParams.get('id') || '')) {
-    const m = await (await tifoMatch(url.searchParams.get('id').slice(2), ctx)).json().catch(() => null);
+    const m = await (await tifoMatch(url.searchParams.get('id').slice(2), ctx, env)).json().catch(() => null);
     if (m && m.home) {
       const H = m.home.name_ar || m.home.name, A = m.away.name_ar || m.away.name, sc = m.score && m.score.home != null ? m.score.home + ' - ' + m.score.away : '';
-      const st = m.status === 'live' ? 'مباشر' : m.status === 'finished' ? 'انتهت' : 'لم تبدأ';
+      const st = m.status === 'live' ? 'مباشر' : m.status === 'ht' ? 'استراحة' : m.status === 'finished' || m.status === 'awarded' ? 'انتهت' : m.status === 'postponed' ? 'مؤجلة' : m.status === 'cancelled' ? 'ملغاة' : m.status === 'suspended' ? 'معلّقة' : Date.now() > Date.parse(m.kickoff) + 108e5 ? 'بانتظار النتيجة' : 'لم تبدأ';
       meta = { title: H + (sc ? ' ' + sc + ' ' : ' × ') + A + ' — AZ SPORT', desc: (m.compName || '') + ' · ' + st + (sc ? ' · النتيجة ' + sc : '') + ' · الأحداث والإحصائيات والتشكيلة والتعليق دقيقة بدقيقة', image: await sceneOf(m.home.id) };
       body = '<div class="ssr"><h1 style="font-size:22px;text-align:center">' + hx(H) + ' <span class="ltr">' + hx(sc || '×') + '</span> ' + hx(A) + '</h1><p class="muted" style="text-align:center">' + hx(m.compName || '') + ' · ' + st + '</p>' +
         ((m.events || []).filter(e => /goal/.test(e.type)).map(e => '<p>⚽ ' + hx(e.minute) + "' " + hx((e.player && e.player.name) || '') + '</p>').join('')) + '</div>';
