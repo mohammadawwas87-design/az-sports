@@ -2009,13 +2009,13 @@ async function trFill(env, list, d) {
   if (tf && tf.matches) { const by = {}; for (const m of tf.matches) (by[m.utcDate.slice(0, 16)] = by[m.utcDate.slice(0, 16)] || []).push(m);
     for (const m of list) { const c = by[m.utcDate.slice(0, 16)] || [];
       for (const s of ['home', 'away']) { if (tr[m[s].name]) continue; let best = null, bs = 0; for (const x of c) { const sc = lcsR(skAr(x[s].name), skEn(m[s].name)); if (sc > bs) { bs = sc; best = x; } } if (best && bs >= 0.7) tr[m[s].name] = best[s].name; } } }
-  const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).filter(n => n && !tr[n]))].slice(0, 80);
+  const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).filter(n => n && !tr[n]))].slice(0, 35);
   // سقف مستقل لترجمة الأسماء (لا يمس سقف الأخبار): 60 دفعة يومياً × 80 اسماً، وكل اسم يُترجم مرة واحدة للأبد
   const aiDay = 'trai:' + new Date().toISOString().slice(0, 10), aiUsed = +((await env.ARTICLES.get(aiDay)) || 0);
-  if (miss.length && env.AI && aiUsed < 60) {
+  if (miss.length && env.AI && aiUsed < 150) {
     await env.ARTICLES.put(aiDay, String(aiUsed + 1), { expirationTtl: 172800 });
     try {
-      const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep "U17"/"Women" as "تحت 17"/"للسيدات". Reply with JSON object only: {"English name":"Arabic name",...}' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 3000, temperature: 0.1 });
+      const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep "U17"/"Women" as "تحت 17"/"للسيدات". Reply with JSON object only: {"English name":"Arabic name",...}' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 4096, temperature: 0.1 });
       const raw = r.response != null ? r.response : (r.result != null ? r.result : ((r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || '')), txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
       let added = 0; for (const [k, v] of Object.entries(j)) if (miss.includes(k) && typeof v === 'string' && /[؀-ۿ]/.test(v) && v.length < 40) { tr[k] = namePolicy(v.trim()); added++; }
       await env.ARTICLES.put('tr:last', JSON.stringify({ at: new Date().toISOString(), asked: miss.length, added, sample: txt.slice(0, 200) }));
