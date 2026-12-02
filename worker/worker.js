@@ -47,7 +47,7 @@ export default {
   async scheduled(event, env, ctx) {
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
-    if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null)); ctx.waitUntil(afSync(env).catch(() => null));
+    if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => env.ARTICLES && env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
@@ -105,7 +105,7 @@ export default {
     if (url.pathname === '/afsync' && env.ARTICLES) { // حالة الخطة الاحتياطية (بدون أسرار)
       const t = today(), o = { down: await env.ARTICLES.get('tifo:down') }, tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
       for (const d of [shift(t, -1), t, shift(t, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); o[d] = k ? { at: k.at, n: k.matches.length } : null; }
-      o.tr = Object.keys(tr).length; o.last = await env.ARTICLES.get('tr:last', 'json'); o.sample = Object.entries(tr).slice(0, 8); return json(o);
+      o.tr = Object.keys(tr).length; o.last = await env.ARTICLES.get('tr:last', 'json'); o.err = await env.ARTICLES.get('afsync:err', 'json'); o.sample = Object.entries(tr).slice(0, 8); return json(o);
     }
     if (url.pathname === '/afstatus' && env.API_FOOTBALL_KEY) { // حالة حصة API-Football (طلب /status لا يُحتسب من الحصة)
       const r = await fetch(`${AF_BASE}/status`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => x.json()).catch(e => ({ error: String(e) }));
@@ -1986,7 +1986,7 @@ async function afSync(env) {
     if (k && Date.now() - Date.parse(k.at) < (ttl[d] || 9e5)) continue;
     const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) return;
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
-    if (r.error || !r.matches) { await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(r.error || '') ? 75 : 1800) } })); return; }
+    if (r.error || !r.matches) { await env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) })); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(r.error || '') ? 75 : 1800) } })); return; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
     await trFill(env, r.matches, d);
   }
