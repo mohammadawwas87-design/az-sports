@@ -102,6 +102,11 @@ export default {
     if (url.pathname === '/contact' && request.method === 'POST') return contactForm(request, env);
     if (url.pathname === '/hit' && request.method === 'POST') return statsHit(request, env);
 
+    if (url.pathname === '/afsync' && env.ARTICLES) { // حالة الخطة الاحتياطية (بدون أسرار)
+      const t = today(), o = { down: await env.ARTICLES.get('tifo:down') }, tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
+      for (const d of [shift(t, -1), t, shift(t, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); o[d] = k ? { at: k.at, n: k.matches.length } : null; }
+      o.tr = Object.keys(tr).length; o.sample = Object.entries(tr).slice(0, 8); return json(o);
+    }
     if (url.pathname === '/afstatus' && env.API_FOOTBALL_KEY) { // حالة حصة API-Football (طلب /status لا يُحتسب من الحصة)
       const r = await fetch(`${AF_BASE}/status`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => x.json()).catch(e => ({ error: String(e) }));
       const q = r.response || {}; return json({ plan: q.subscription && q.subscription.plan, requests: q.requests, errors: r.errors });
