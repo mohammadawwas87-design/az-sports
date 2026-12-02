@@ -1767,11 +1767,16 @@ async function matches(date, env, ctx) {
       if (a && a.matches) { const n = fuzzyOverlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
     }
   }
+  // نتائج مباشرة كل 15 ثانية من API-Football (اشتراك Ultra) فوق قائمة اليوم
+  if (date === t && env.API_FOOTBALL_KEY && list.some(m => Date.parse(m.utcDate) < Date.now() && Date.parse(m.utcDate) > Date.now() - 108e5)) {
+    const lvAF = await cached('aflive', 'now', 15, () => fetchAFLive(env), ctx).catch(() => null);
+    if (lvAF && lvAF.matches && lvAF.matches.length) { const n = base === tf ? fuzzyOverlay(list, lvAF.matches, true) : idOverlay(list, lvAF.matches); if (n) source += ' + مباشر'; }
+  }
   const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
   if (tf && tf.error) out.tifoError = tf.error;
   if (fill) out.fill = fill;
   if (af && af.error) out.apiFootballError = af.error;
-  return json(out, 200, date === t ? 30 : 600);
+  return json(out, 200, date === t ? 15 : 600);
 }
 
 // ملف تيفو المباشر (كل 30 ثانية): الدقيقة والنتيجة والحالة
@@ -1999,6 +2004,16 @@ async function trFill(env, list, d) {
   await env.ARTICLES.put('tr:teams', JSON.stringify(tr));
 }
 
+async function fetchAFLive(env) {
+  const r = await fetch(`${AF_BASE}/fixtures?live=all&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+  if (!r.ok) return { error: 'API-Football ' + r.status };
+  const d = await r.json(); if (d.errors && Object.keys(d.errors).length) return { error: JSON.stringify(d.errors).slice(0, 200) };
+  return { matches: (d.response || []).map(x => ({ id: 'af' + x.fixture.id, utcDate: new Date(x.fixture.timestamp * 1000).toISOString(), status: AF_STATUS[x.fixture.status?.short] || 'IN_PLAY',
+    minute: x.fixture.status?.elapsed != null ? x.fixture.status.elapsed + (x.fixture.status.extra ? '+' + x.fixture.status.extra : '') : null,
+    home: { name: x.teams.home.name }, away: { name: x.teams.away.name }, score: { home: x.goals.home, away: x.goals.away } })) };
+}
+function idOverlay(list, src) { const idx = new Map(src.map(m => [m.id, m])); let n = 0; for (const m of list) { const l = idx.get(m.id); if (!l) continue; m.status = l.status; m.minute = l.minute; m.score = l.score; n++; } return n; }
+
 // مطابقة أسماء عربية (تيفو) مع أسماء لاتينية (API-Football / football-data) عبر «هيكل الحروف الساكنة» + نفس موعد الانطلاق
 const AR_SK = { 'ب':'b','پ':'b','ت':'t','ط':'t','ث':'s','ج':'k','غ':'k','ق':'k','ك':'k','گ':'k','ح':'','خ':'h','د':'d','ض':'d','ذ':'d','ظ':'d','ر':'r','ز':'s','س':'s','ص':'s','ش':'s','ف':'f','ڤ':'f','ل':'l','م':'m','ن':'n' };
 function skAr(n) { return String(n || '').replace(/(^|\s)ال/g, '$1').replace(/\([^)]*\)/g, '').split('').map(c => AR_SK[c] ?? '').join(''); }
@@ -2012,11 +2027,11 @@ function lcsR(a, b) {
   for (let i = 1; i <= a.length; i++) { let p = 0; for (let j = 1; j <= b.length; j++) { const tmp = d[j]; d[j] = a[i - 1] === b[j - 1] ? p + 1 : Math.max(d[j], d[j - 1]); p = tmp; } }
   return 2 * d[b.length] / (a.length + b.length);
 }
-function fuzzyOverlay(list, src) {
+function fuzzyOverlay(list, src, live) {
   const by = {}; for (const m of src) (by[m.utcDate.slice(0, 16)] = by[m.utcDate.slice(0, 16)] || []).push(m);
   let n = 0;
   for (const m of list) {
-    if (m.status === 'FINISHED' && m.score && m.score.home != null) continue;
+    if (!live && m.status === 'FINISHED' && m.score && m.score.home != null) continue;
     const cand = by[(m.utcDate || '').slice(0, 16)]; if (!cand) continue;
     const h = skAr(m.home.name), a = skAr(m.away.name); let best = null, bs = 0, second = 0;
     for (const c of cand) { const sc = (lcsR(h, skEn(c.home.name)) + lcsR(a, skEn(c.away.name))) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; }
@@ -2267,7 +2282,16 @@ async function accounts(request, url, env, ctx) {
 async function goalWatch(env, ctx) {
   const KV = env.ARTICLES; if (!KV) return;
   const followed = new Set(JSON.parse((await KV.get('ps:all')) || '[]')); if (!followed.size) return;   // لا مشتركين = لا عمل
-  const lv = await tifo('all/live.json').catch(() => null); if (!lv || !lv.matches) return;
+  let lv = await tifo('all/live.json').catch(() => null);
+  if (env.API_FOOTBALL_KEY && (!lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 9e5)) {
+    // تيفو متوقف: نأخذ المباشر من API-Football ونربطه بمباريات تيفو (أرقام الفرق المتابَعة) بالمطابقة الذكية
+    const a = await fetchAFLive(env).catch(() => null), td = await fetchTifoDay(today()).catch(() => null);
+    if (a && a.matches && td && td.matches) {
+      const L = JSON.parse(JSON.stringify(td.matches)); fuzzyOverlay(L, a.matches, true);
+      lv = { matches: L.filter(m => m.status === 'IN_PLAY' || m.status === 'PAUSED').map(m => ({ id: m.id.replace(/^tf/, ''), home: [m.home.tid, m.home.name, m.score.home], away: [m.away.tid, m.away.name, m.score.away] })) };
+    }
+  }
+  if (!lv || !lv.matches) return;
   const mine = lv.matches.filter(m => m.home && m.home[2] != null && (followed.has(+m.home[0]) || followed.has(+m.away[0])));
   const prev = JSON.parse((await KV.get('gsnap')) || '{}'), snap = {}, events = [];
   for (const m of mine) {

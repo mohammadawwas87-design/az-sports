@@ -221,7 +221,7 @@
     var t = ymd(new Date());
     weekStrip(d, t);
     clearInterval(state.timer);
-    if (API) { load(); if (d === t) state.timer = setInterval(load, 60000); }
+    if (API) { load(); if (d === t) state.timer = setInterval(load, 15000); }
   }
 
   // (9) تقويم مصغّر: أسبوع حول اليوم المختار
@@ -260,7 +260,7 @@
     initLive: function () {
       if (!API) return;
       state.page = 'live'; state.filter = 'live'; state.date = ymd(new Date());
-      loadNames().then(function () { load(); state.timer = setInterval(load, 30000); });
+      loadNames().then(function () { load(); state.timer = setInterval(load, 15000); });
       var lc = document.getElementById('liveCount');
       setInterval(function () { if (lc && state.data) lc.textContent = state.data.matches.filter(function (m) { return m.status === 'IN_PLAY' || m.status === 'PAUSED'; }).length; }, 2000);
     },
