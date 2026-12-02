@@ -32,7 +32,7 @@ def main():
     # تاريخ اليوم بتوقيت الإمارات يُمرَّر صراحة (ساعة الحاوية قد لا تكون دقيقة): YYYY-MM-DD
     K = json.load(open(src)); now = dt.datetime.fromisoformat(sys.argv[5] + 'T06:00:00') if len(sys.argv) > 5 else dt.datetime.utcnow() + dt.timedelta(hours=4)
     rows = []
-    for tab, off in (('أمس', -1), ('اليوم', 0), ('غداً', 1)):
+    for tab, off in (('أمس', -1), ('اليوم', 0), ('غداً', 1), ('بعد غد', 2)):
         for m in K.get(tab, []):
             d = (now + dt.timedelta(days=off)).date()
             if m.get('state') == 'FIXTURE' and ':' in (m.get('st') or ''):
@@ -48,7 +48,8 @@ def main():
         day = mecca_today - dt.timedelta(days=1)
         seg = {'title': 'نتائج المباريات', 'sub': 'أبرز نتائج أمس · ' + label(day), 'voice': str(HERE / 'voice/results.wav')}
     else:
-        day = mecca_today + (dt.timedelta(days=1) if kind == 'tomorrow' else dt.timedelta(0))
+        # kind: today | tomorrow (نسبةً لتاريخ اليوم الممرَّر) ؛ ويمكن تمرير تاريخ هدف صريح كوسيط سادس YYYY-MM-DD
+        day = dt.date.fromisoformat(sys.argv[6]) if len(sys.argv) > 6 else mecca_today + (dt.timedelta(days=1) if kind == 'tomorrow' else dt.timedelta(0))
         L = [m for m in rows if m.get('state') == 'FIXTURE' and m.get('k') and m['k'].date() == day]
         L.sort(key=pr); L = L[:12]; L.sort(key=lambda m: m['k'])
         ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': m['k'].strftime('%H:%M'), 'note': ''} for m in L]
