@@ -1976,7 +1976,8 @@ let TR_MEM = null, TR_AT = 0;
 async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; TR_MEM = (await env.ARTICLES.get('tr:teams', 'json')) || {}; TR_AT = Date.now(); return TR_MEM; }
 function afToAr(m, tr, tfList) {
   const x = JSON.parse(JSON.stringify(m)), comp = x.competition || {};
-  x.competition = { ...comp, name: arComp(null, comp.name, ccOf(comp.country)) || comp.name };
+  const ac = arComp(null, comp.name, ccOf(comp.country)), ckey = 'L:' + (comp.country || '') + ':' + comp.name;
+  x.competition = { ...comp, name: (/[\u0600-\u06FF]/.test(ac || '') ? ac : (tr[ckey] || ac || comp.name)) };
   for (const s of ['home', 'away']) { const n = x[s].name; x[s] = { ...x[s], en: n, name: tr[n] || n }; }
   return x;
 }
@@ -2010,7 +2011,8 @@ async function trFill(env, list, d) {
   if (tf && tf.matches) { const by = {}; for (const m of tf.matches) (by[m.utcDate.slice(0, 16)] = by[m.utcDate.slice(0, 16)] || []).push(m);
     for (const m of list) { const c = by[m.utcDate.slice(0, 16)] || [];
       for (const s of ['home', 'away']) { if (tr[m[s].name]) continue; let best = null, bs = 0; for (const x of c) { const sc = lcsR(skAr(x[s].name), skEn(m[s].name)); if (sc > bs) { bs = sc; best = x; } } if (best && bs >= 0.7) tr[m[s].name] = best[s].name; } } }
-  const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).filter(n => n && !tr[n]))].slice(0, 35);
+  const lg = list.filter(m => m.competition && m.competition.name && !/[\u0600-\u06FF]/.test(arComp(null, m.competition.name, ccOf(m.competition.country)) || '')).map(m => 'L:' + (m.competition.country || '') + ':' + m.competition.name);
+  const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).concat(lg).filter(n => n && !tr[n]))].slice(0, 35);
   // سقف مستقل لترجمة الأسماء (لا يمس سقف الأخبار): 60 دفعة يومياً × 80 اسماً، وكل اسم يُترجم مرة واحدة للأبد
   const aiDay = 'trai:' + new Date().toISOString().slice(0, 10), aiUsed = +((await env.ARTICLES.get(aiDay)) || 0);
   if (miss.length && env.AI && aiUsed < 150) {
@@ -2018,7 +2020,7 @@ async function trFill(env, list, d) {
     try {
       // Gemini أولاً (المفتاح المدفوع)، ثم Workers AI احتياطاً
       let raw = null;
-      try { const g = await gemini(env, env.ARTICLES, JSON.stringify(miss), { sys: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep U17/Women as تحت 17/للسيدات. Reply with a JSON object only: {"English name":"Arabic name"}', json: true, temp: 0.1, cap: 300, capKey: 'tr:gem:' + new Date().toISOString().slice(0, 10) }); raw = g.text; }
+      try { const g = await gemini(env, env.ARTICLES, JSON.stringify(miss), { sys: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep U17/Women as تحت 17/للسيدات. Items starting with L:<country>:<competition> are competitions: translate to the Arabic competition name including the country, e.g. L:Ecuador:Copa Ecuador → كأس الإكوادور. Reply with a JSON object only: {"English name":"Arabic name"} using the exact input strings as keys.', json: true, temp: 0.1, cap: 300, capKey: 'tr:gem:' + new Date().toISOString().slice(0, 10) }); raw = g.text; }
       catch (ge) { const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club names to standard Arabic sports-media names. Reply JSON object only.' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 4096, temperature: 0.1 }); raw = r.response != null ? r.response : (r.result != null ? r.result : ''); }
       const txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
       let added = 0; for (const [k, v] of Object.entries(j)) if (miss.includes(k) && typeof v === 'string' && /[؀-ۿ]/.test(v) && v.length < 40) { tr[k] = namePolicy(v.trim()); added++; }
