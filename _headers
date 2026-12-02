@@ -3,3 +3,6 @@
 
 /assets/channel/grok/*
   Access-Control-Allow-Origin: *
+
+/assets/channel/tiktok/*
+  Access-Control-Allow-Origin: *
