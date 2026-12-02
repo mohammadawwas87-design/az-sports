@@ -695,10 +695,13 @@ async function pageCompList(env) {
 }
 // نبذة البطولة من الحقائق المخزنة فقط
 function compIntro(c, d, n, first, top) {
-  const parts = [nm(c) + ': ' + (TYPE_AR[d.type] || 'بطولة كرة قدم') + (d.scope ? ' في ' + d.scope : '') + (d.org ? '، والجهة المنظمة ' + d.org : '') + (d.inception ? '، وانطلقت عام ' + String(d.inception).slice(0, 4) : '') + '.'];
-  if (n) parts.push('يضم أرشيف الموسوعة ' + n + ' نسخة' + (first && first.label ? ' منذ ' + first.label : '') + '.');
-  if (top && top[0] && top[0].t > 1) parts.push(nm(top[0]) + ' الأكثر تتويجاً ' + (top[0].t === 2 ? 'بلقبين' : 'بـ' + top[0].t + (top[0].t <= 10 ? ' ألقاب' : ' لقباً')) + (top[1] && top[1].t > 1 ? '، يليه ' + nm(top[1]) + ' بـ' + top[1].t : '') + '.');
-  return '<p class="enc-intro">' + hx(parts.join(' ')) + '</p>';
+  const parts = [hx(nm(c) + ': ' + (TYPE_AR[d.type] || 'بطولة كرة قدم') + (d.scope ? ' في ' + d.scope : '')) + (d.org ? hx('، والجهة المنظمة ') + orgHtml(d.org) : '') + hx((d.inception ? '، وانطلقت عام ' + String(d.inception).slice(0, 4) : '') + '.')];
+  if (n) parts.push(hx('يضم أرشيف الموسوعة ' + n + ' نسخة' + (first && first.label ? ' منذ ' + first.label : '') + '.'));
+  if (top && top[0] && top[0].t > 1) parts.push(hx(nm(top[0]) + ' الأكثر تتويجاً ' + (top[0].t === 2 ? 'بلقبين' : 'بـ' + top[0].t + (top[0].t <= 10 ? ' ألقاب' : ' لقباً')) + (top[1] && top[1].t > 1 ? '، يليه ' + nm(top[1]) + ' بـ' + top[1].t : '') + '.'));
+  return '<p class="enc-intro">' + parts.join(' ') + '</p>';
+}
+// الجهة المنظمة باسمها الأجنبي (FIFA, The Football Association): داخل class="ltr"
+function orgHtml(o) { return /[A-Za-z]/.test(o) ? '<span class="ltr">' + hx(o) + '</span>' : hx(o);
 }
 async function pageComp(env, slug) {
   const c = await entityBySlug(env, ['competition'], slug); if (!c) return null;
@@ -719,7 +722,7 @@ async function pageComp(env, slug) {
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات', '/encyclopedia/competitions'], [nm(c)]]) +
     '<header class="enc-head">' + compLogo(c, 72) + '<h1 class="enc-h1">' + hx(nm(c)) + '</h1>' + (c.name_en ? '<p class="muted ltr">' + hx(c.name_en) + '</p>' : '') + (d.tifo ? '<a class="btn ghost" href="/competition.html?tifo=' + d.tifo + '">الموسم الحالي: الترتيب والنتائج</a>' : '') + '</header>' +
     compIntro(c, d, ss.results.length, first, top.results) +
-    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + hx(f[1]) + '</dd></div>').join('') + '</dl>' +
+    '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الجهة المنظمة' ? orgHtml(f[1]) : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
     (top.results.length ? '<section><h2>الأكثر تتويجاً</h2><div class="enc-rank">' + top.results.map((e, i) => '<div><b class="n">' + (i + 1) + '</b>' + teamChip(e) + '<b class="enc-num">' + e.t + '</b><small class="muted">لقباً</small></div>').join('') + '</div></section>' : '') +
     '<section><h2>سجل الأبطال والنسخ</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الموسم</th><th>البطل</th><th>الوصيف</th>' + (hasThird ? '<th>الثالث</th>' : '') + (hasSc ? '<th>الهدّاف</th>' : '') + '<th>الحالة</th></tr></thead><tbody>' +
     ss.results.map(s => '<tr><td><a href="/encyclopedia/season/' + hx(s.slug) + '">' + hx(s.label) + '</a></td><td>' + teamChip(pick(s, 'champion')) + '</td><td>' + teamChip(pick(s, 'runner_up')) + '</td>' + (hasThird ? '<td>' + teamChip(pick(s, 'third')) + '</td>' : '') + (hasSc ? '<td>' + (scor(s) || '<span class="muted">—</span>') + '</td>' : '') + '<td>' + badge(s.status) + '</td></tr>').join('') +
