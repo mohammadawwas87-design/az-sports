@@ -1722,12 +1722,14 @@ async function matches(date, env, ctx) {
     cached('tf2', date, date === t ? 60 : date < t ? 3600 : 1800, () => fetchTifoDay(date), ctx),
     env.FOOTBALL_DATA_KEY ? cached('fd', date, ttlFD(date, t), () => fetchFD(date, env), ctx) : null
   ]);
-  let list, source, base, af = null;
+  let list, source, base, af = null, tifoDown = false;
   if (tf && tf.matches && tf.matches.length) {
     base = tf; list = tf.matches; source = 'تيفو';
     if (date === t) {
       const lv = await cached('tflive', 'now', 30, () => tifo('all/live.json'), ctx);
       if (lv && lv.matches) { liveOverlay(list, lv.matches); }
+      // تيفو متوقف: ملف «المباشر» لم يُحدَّث منذ أكثر من 15 دقيقة
+      if (!lv || lv.error || (lv.generated && Date.now() - Date.parse(lv.generated) > 9e5)) tifoDown = true;
     }
   } else {
     af = env.API_FOOTBALL_KEY ? await cachedAF(date, t, env, ctx) : null;
@@ -1740,7 +1742,8 @@ async function matches(date, env, ctx) {
   if (base === tf && date <= t && fd && fd.matches) fuzzyOverlay(list, fd.matches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED'));
   if (base === tf && env.API_FOOTBALL_KEY && date <= t) {
     const stale = list.filter(m => m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5).length;
-    if (stale >= 3) {
+    const kicked = list.filter(m => Date.parse(m.utcDate) < Date.now() - 6e5 && m.status !== 'FINISHED').length;
+    if (stale >= 3 || (tifoDown && kicked)) {
       const a = await cachedAF(date, t, env, ctx);
       if (a && a.matches) { const n = fuzzyOverlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
     }
