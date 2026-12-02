@@ -47,7 +47,9 @@ export default {
   async scheduled(event, env, ctx) {
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
-    if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => env.ARTICLES && env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
+    if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
+      // مباشر API-Football: المهمة المجدولة وحدها تطلبه (مرتين في الدقيقة) وتحفظه في KV للزوار
+      if (env.API_FOOTBALL_KEY) { ctx.waitUntil(afLiveNow(env).catch(() => null)); ctx.waitUntil(new Promise(z => setTimeout(z, 3e4)).then(() => afLiveNow(env)).catch(() => null)); } ctx.waitUntil(afSync(env).catch(e => env.ARTICLES && env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
@@ -105,7 +107,8 @@ export default {
     if (url.pathname === '/afsync' && env.ARTICLES) { // حالة الخطة الاحتياطية (بدون أسرار)
       const t = today(), o = { down: await env.ARTICLES.get('tifo:down') }, tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
       for (const d of [shift(t, -1), t, shift(t, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); o[d] = k ? { at: k.at, n: k.matches.length } : null; }
-      o.tr = Object.keys(tr).length; o.last = await env.ARTICLES.get('tr:last', 'json'); o.err = await env.ARTICLES.get('afsync:err', 'json'); o.sample = Object.entries(tr).slice(0, 8); return json(o);
+      o.tr = Object.keys(tr).length; o.last = await env.ARTICLES.get('tr:last', 'json'); o.err = await env.ARTICLES.get('afsync:err', 'json'); o.sample = Object.entries(tr).slice(0, 8);
+      const lvk = await env.ARTICLES.get('aflive', 'json'), idm = await env.ARTICLES.get('idmap', 'json'); o.live = lvk ? { at: lvk.fetchedAt, n: (lvk.matches || []).length } : null; o.ids = idm ? Object.keys(idm).length : 0; return json(o);
     }
     if (url.pathname === '/afstatus' && env.API_FOOTBALL_KEY) { // حالة حصة API-Football (طلب /status لا يُحتسب من الحصة)
       const r = await fetch(`${AF_BASE}/status`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => x.json()).catch(e => ({ error: String(e) }));
@@ -490,7 +493,7 @@ async function tifoMatch(id, ctx, env) {
   if (env && env.API_FOOTBALL_KEY && m.status !== 'finished' && m.status !== 'awarded' && Date.now() > ko0 - 6e4 && Date.now() < ko0 + 864e5) {
     try {
       let src = [];
-      if (Date.now() < ko0 + 108e5) { const lv = await cached('aflive', 'now', 15, () => fetchAFLive(env), ctx).catch(() => null); if (lv && lv.matches) src = src.concat(lv.matches); }
+      if (Date.now() < ko0 + 108e5) { const lv = await afLiveRead(env, ctx); if (lv && lv.matches) src = src.concat(lv.matches); }
       const day = localDay(m.kickoff_utc), kd = env.ARTICLES ? await env.ARTICLES.get('afday:' + day, 'json') : null;
       if (kd && kd.matches) src = src.concat(kd.matches);
       if (!src.some(x => (x.utcDate || '').slice(0, 16) === (m.kickoff_utc || '').slice(0, 16))) { const a = await cachedAF(day, today(), env, ctx); if (a && a.matches) src = src.concat(a.matches); }
@@ -1830,7 +1833,7 @@ async function matches(date, env, ctx) {
   }
   // نتائج مباشرة كل 15 ثانية من API-Football (اشتراك Ultra) فوق قائمة اليوم
   if (date === t && env.API_FOOTBALL_KEY && list.some(m => Date.parse(m.utcDate) < Date.now() && Date.parse(m.utcDate) > Date.now() - 108e5)) {
-    const lvAF = await cached('aflive', 'now', 15, () => fetchAFLive(env), ctx).catch(() => null);
+    const lvAF = await afLiveRead(env, ctx);
     if (lvAF && lvAF.matches && lvAF.matches.length) { const n = base === tf ? fuzzyOverlay(list, lvAF.matches, true, env.ARTICLES ? await teamTr(env) : null) : idOverlay(list, lvAF.matches); if (n) source += ' + مباشر'; }
   }
   const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
@@ -1853,6 +1856,9 @@ function liveOverlay(list, live) {
 
 // API-Football مع "ذاكرة للفشل": إذا رفض (مثلاً انتهت الـ100 طلب) لا نعيد المحاولة قبل 30 دقيقة
 async function cachedAF(date, t, env, ctx) {
+  // أولاً: نسخة المهمة المجدولة في KV (لا طلب جديد من الزائر)
+  if (env.ARTICLES) { const k = await env.ARTICLES.get('afday:' + date, { type: 'json', cacheTtl: 60 }).catch(() => null);
+    if (k && k.matches && k.matches.length) { const age = Date.now() - Date.parse(k.at); if (date === t ? age < 6e5 : date < t ? (localDay(k.at) > date || age < 36e5) : age < 36e5) return { matches: k.matches, at: k.at, fetchedAt: k.at }; } }
   const cache = caches.default, failKey = new Request('https://az-sports-cache/af-fail2');
   const failed = await cache.match(failKey);
   if (failed) return { error: (await failed.text()) + ' (إعادة المحاولة لاحقاً)' };
@@ -1964,13 +1970,13 @@ const AF_STATUS = {
 
 async function fetchAF(date, env) {
   let res, data, errs;
-  for (let i = 0; i < 3; i++) {   // رفض لحظي (rateLimit): إعادة المحاولة بعد مهلة قصيرة
+  for (let i = 0; i < 2; i++) {   // رفض لحظي (rateLimit): محاولة ثانية واحدة فقط بعد مهلة قصيرة
     res = await fetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
-    if (res.status === 429 && i < 2) { await new Promise(z => setTimeout(z, 1500 * (i + 1))); continue; }   // 429 لحظي: نعيد المحاولة
+    if (res.status === 429 && i < 1) { await new Promise(z => setTimeout(z, 1500 * (i + 1))); continue; }   // 429 لحظي: نعيد المحاولة
     if (!res.ok) return { error: 'API-Football ' + res.status };
     data = await res.json();
     errs = data.errors && (Array.isArray(data.errors) ? data.errors.length : Object.keys(data.errors).length);
-    if (errs && /rateLimit/i.test(JSON.stringify(data.errors)) && i < 2) { await new Promise(z => setTimeout(z, 1200 * (i + 1))); continue; }
+    if (errs && /rateLimit/i.test(JSON.stringify(data.errors)) && i < 1) { await new Promise(z => setTimeout(z, 1200 * (i + 1))); continue; }
     break;
   }
   if (errs) return { error: 'API-Football: ' + JSON.stringify(data.errors).slice(0, 200) };
@@ -1981,8 +1987,8 @@ async function fetchAF(date, env) {
       status: AF_STATUS[x.fixture.status?.short] || 'SCHEDULED',
       minute: x.fixture.status?.elapsed != null ? x.fixture.status.elapsed + (x.fixture.status.extra ? '+' + x.fixture.status.extra : '') : null,
       competition: { code: 'AF' + x.league.id, id: x.league.id, name: x.league.name, country: x.league.country, emblem: x.league.logo, round: x.league.round },
-      home: { name: x.teams.home.name, crest: x.teams.home.logo },
-      away: { name: x.teams.away.name, crest: x.teams.away.logo },
+      home: { name: x.teams.home.name, crest: x.teams.home.logo, id: x.teams.home.id },
+      away: { name: x.teams.away.name, crest: x.teams.away.logo, id: x.teams.away.id },
       score: { home: x.goals.home, away: x.goals.away }
     }))
   };
@@ -2026,7 +2032,41 @@ function overlay(afList, fdList) {
    كل دقيقة: نفحص «المباشر» عند تيفو؛ إن توقف أكثر من 30 دقيقة نجلب مباريات أمس/اليوم/غداً من API-Football
    (طلب واحد في الدقيقة على الأكثر، من المهمة المجدولة لا من الزوار) ونحفظها في KV، ونترجم أسماء الفرق للعربية مرة واحدة */
 let TR_MEM = null, TR_AT = 0;
-async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; TR_MEM = (await env.ARTICLES.get('tr:teams', 'json')) || {}; TR_AT = Date.now(); return TR_MEM; }
+// أسماء يختلف فيها المزوّدان كثيراً (تُستخدم للمطابقة فقط)
+const TR_SEED = { 'Heart Of Midlothian': 'هارتس', 'Hearts': 'هارتس' };
+async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; const [a, b] = await Promise.all([env.ARTICLES.get('tr:teams', 'json'), env.ARTICLES.get('idmap', 'json')]); TR_MEM = { ...TR_SEED, ...(a || {}) }; ID_MEM = b || {}; TR_AT = Date.now(); return TR_MEM; }
+// ربط دائم: رقم الفريق عند تيفو ← رقمه عند API-Football (يُتعلّم من المطابقات المؤكدة، فتصبح المطابقة بالأرقام لا بالأسماء)
+let ID_MEM = {};
+const GBX = { ENG: 'GB-ENG', SCO: 'GB-SCT', WAL: 'GB-WLS', NIR: 'GB-NIR' };
+function ccN(x) { x = String(x || '').toUpperCase(); if (!x) return ''; if (x.startsWith('GB-')) return x; if (GBX[x]) return GBX[x]; return x.length === 2 ? x : (CC3[x] || ''); }
+// اسم الدولة الإنجليزي عند API-Football (Albania, Czech-Republic...) ← رمزها، من ISO_CC ثم من أسماء الدول في Intl
+let EN_CC = null;
+function afCC(country) {
+  const c = ccOf(country); if (c) return ccN(c); const k = String(country || '').toLowerCase().replace(/-/g, ' ').trim(); if (!k) return '';
+  if (!EN_CC) { EN_CC = {}; try { const dn = new Intl.DisplayNames(['en'], { type: 'region' }), A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; for (const a of A) for (const b of A) { const n = dn.of(a + b); if (n && n !== a + b) EN_CC[n.toLowerCase().replace(/-/g, ' ')] = a + b; } } catch (e) {} }
+  return EN_CC[k] || '';
+}
+// نفس الدولة؟ (غير معروف عند أحد الطرفين = لا نستبعد)
+function sameCC(m, c) { const a = ccN(m.competition && m.competition.country), b = afCC(c.competition && c.competition.country); return !a || !b || a === b || (a === 'GB' && b.startsWith('GB')) || (b === 'GB' && a.startsWith('GB')); }
+function bothCC(m, c) { return !!(ccN(m.competition && m.competition.country) && afCC(c.competition && c.competition.country)); }
+function simSk(x, y) { if (!x || !y) return 0; const [p, q] = x.length <= y.length ? [x, y] : [y, x]; return p.length >= 3 && q.startsWith(p) ? Math.max(0.9, lcsR(x, y)) : lcsR(x, y); }
+function learnIds(idm, tfList, afList, tr) {
+  const by = {}; for (const c of afList) if (c.home && c.home.id != null && c.away.id != null) (by[c.utcDate.slice(0, 16)] = by[c.utcDate.slice(0, 16)] || []).push(c);
+  const sd = (m, s, c) => (tr && tr[c[s].name] && tr[c[s].name] === m[s].name) ? 1 : Math.max(simSk(skAr(m[s].name), skEn(c[s].name)), simSk(skEn(m[s].en), skEn(c[s].name)));
+  let n = 0;
+  for (const m of tfList) {
+    if (m.home.tid == null || m.away.tid == null || (idm[m.home.tid] != null && idm[m.away.tid] != null)) continue;
+    const cand = (by[(m.utcDate || '').slice(0, 16)] || []).filter(c => sameCC(m, c)); if (!cand.length) continue;
+    const S = cand.map(c => [sd(m, 'home', c), sd(m, 'away', c)]);
+    let k = -1; const mn = S.map(v => Math.min(v[0], v[1])), top = Math.max(...mn);
+    if (top >= 0.8 && mn.filter(v => v >= 0.5).length === 1) k = mn.indexOf(top);
+    else for (const i of [0, 1]) { const col = S.map(v => v[i]), t1 = Math.max(...col), j = col.indexOf(t1);
+      // فريق مطابق تماماً وحيد في نفس الدولة ونفس الدقيقة (مثل أبردين ← فخصمه هارتس هو نفسه Heart Of Midlothian)
+      if (t1 >= 0.95 && col.filter(v => v >= 0.5).length === 1 && bothCC(m, cand[j])) { k = j; break; } }
+    if (k >= 0) { idm[m.home.tid] = cand[k].home.id; idm[m.away.tid] = cand[k].away.id; n++; }
+  }
+  return n;
+}
 function afToAr(m, tr, tfList) {
   const x = JSON.parse(JSON.stringify(m)), comp = x.competition || {};
   const ac = arComp(null, comp.name, ccOf(comp.country)), ckey = 'L:' + (comp.country || '') + ':' + comp.name;
@@ -2040,13 +2080,14 @@ async function afSync(env) {
   if (!env.ARTICLES || !env.API_FOOTBALL_KEY) return;
   const lv = await tifo('all/live.json').catch(() => null);
   const isDown = !lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 18e5;
-  if (!isDown) { if (await env.ARTICLES.get('tifo:down')) await env.ARTICLES.delete('tifo:down'); return; }
-  await env.ARTICLES.put('tifo:down', new Date().toISOString(), { expirationTtl: 3600 });
-  // اشتراك Ultra (75,000 طلب يومياً): اليوم كل دقيقة، أمس وغداً كل 15 دقيقة
-  const t = today(), days = [t, shift(t, -1), shift(t, 1)], ttl = { [t]: 55e3 };
+  if (!isDown) { if (await env.ARTICLES.get('tifo:down')) await env.ARTICLES.delete('tifo:down'); }
+  else await env.ARTICLES.put('tifo:down', new Date().toISOString(), { expirationTtl: 3600 });
+  // نسخة API-Football في KV دائماً (حتى مع عمل تيفو) ليقرأ منها الزوار وتكملة النتائج بدل الطلب المباشر:
+  // أثناء التوقف: اليوم كل دقيقة، أمس وغداً كل 15 دقيقة — مع عمل تيفو: اليوم كل 5 دقائق، أمس وغداً كل 30 دقيقة
+  const t = today(), days = [t, shift(t, -1), shift(t, 1)];
   for (const d of days) {
     const k = await env.ARTICLES.get('afday:' + d, 'json');
-    if (k && Date.now() - Date.parse(k.at) < (ttl[d] || 9e5)) continue;
+    if (k && Date.now() - Date.parse(k.at) < (d === t ? (isDown ? 55e3 : 29e4) : (isDown ? 9e5 : 18e5))) continue;
     const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) break;
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
     if (r.error || !r.matches) { await env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) })); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(r.error || '') ? 75 : 1800) } })); break; }
@@ -2054,6 +2095,7 @@ async function afSync(env) {
     await trFill(env, r.matches, d);
   }
   // بعد الجلب: نكمل ترجمة الأسماء الناقصة من الأيام المحفوظة (دفعة واحدة في الدقيقة)
+  if (!isDown && new Date().getUTCMinutes() % 10) return;   // مع عمل تيفو: دفعة كل 10 دقائق تكفي
   const tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
   for (const d of days) { const k = await env.ARTICLES.get('afday:' + d, 'json'); if (k && k.matches.some(m => !okAr(tr[m.home.name]) || !okAr(tr[m.away.name]))) { await trFill(env, k.matches, d); return; } }
 }
@@ -2064,8 +2106,11 @@ async function trFill(env, list, d) {
   if (tf && tf.matches) { const by = {}; for (const m of tf.matches) (by[m.utcDate.slice(0, 16)] = by[m.utcDate.slice(0, 16)] || []).push(m);
     for (const m of list) { const c = by[m.utcDate.slice(0, 16)] || [];
       for (const s of ['home', 'away']) { if (okAr(tr[m[s].name])) continue; let best = null, bs = 0; for (const x of c) { const sc = lcsR(skAr(x[s].name), skEn(m[s].name)); if (sc > bs) { bs = sc; best = x; } } if (best && bs >= 0.7) tr[m[s].name] = best[s].name; } } }
+  if (tf && tf.matches) { const idm = (await env.ARTICLES.get('idmap', 'json')) || {}; if (learnIds(idm, tf.matches, list, tr)) await env.ARTICLES.put('idmap', JSON.stringify(idm)); }
   const lg = list.filter(m => m.competition && m.competition.name && !/[\u0600-\u06FF]/.test(arComp(null, m.competition.name, ccOf(m.competition.country)) || '')).map(m => 'L:' + (m.competition.country || '') + ':' + m.competition.name);
-  const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).concat(lg).filter(n => n && !okAr(tr[n])))].slice(0, 35);
+  // أسماء تيفو التي وصلت بالإنجليزية فقط: نترجمها أيضاً (تُعرض بالعربية عبر tr[en])
+  const tfLat = tf && tf.matches ? tf.matches.flatMap(m => ['home', 'away'].filter(s => !/[\u0600-\u06FF]/.test(m[s].name || '')).map(s => m[s].en || m[s].name)) : [];
+  const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).concat(tfLat, lg).filter(n => n && !okAr(tr[n])))].slice(0, 35);
   // سقف مستقل لترجمة الأسماء (لا يمس سقف الأخبار): 60 دفعة يومياً × 80 اسماً، وكل اسم يُترجم مرة واحدة للأبد
   const aiDay = 'trai:' + new Date().toISOString().slice(0, 10), aiUsed = +((await env.ARTICLES.get(aiDay)) || 0);
   if (miss.length && env.AI && aiUsed < 150) {
@@ -2083,7 +2128,7 @@ async function trFill(env, list, d) {
   await env.ARTICLES.put('tr:teams', JSON.stringify(tr));
 }
 
-async function afGet(env, path, tries = 3) {
+async function afGet(env, path, tries = 2) {
   for (let i = 0; ; i++) {
     const r = await fetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }); if (!r.ok) throw new Error('API-Football ' + r.status);
     const d = await r.json(); const e = d.errors && Object.keys(d.errors).length ? JSON.stringify(d.errors) : '';
@@ -2110,7 +2155,21 @@ async function fetchAFLive(env) {
   let d; try { d = { response: await afGet(env, `/fixtures?live=all&timezone=${encodeURIComponent(TZ)}`) }; } catch (e) { return { error: String(e.message || e).slice(0, 200) }; }
   return { matches: (d.response || []).map(x => ({ id: 'af' + x.fixture.id, utcDate: new Date(x.fixture.timestamp * 1000).toISOString(), status: AF_STATUS[x.fixture.status?.short] || 'IN_PLAY',
     minute: x.fixture.status?.elapsed != null ? x.fixture.status.elapsed + (x.fixture.status.extra ? '+' + x.fixture.status.extra : '') : null,
-    home: { name: x.teams.home.name }, away: { name: x.teams.away.name }, score: { home: x.goals.home, away: x.goals.away } })) };
+    competition: { country: x.league.country }, home: { name: x.teams.home.name, id: x.teams.home.id }, away: { name: x.teams.away.name, id: x.teams.away.id }, score: { home: x.goals.home, away: x.goals.away } })) };
+}
+// المباشر: داخل المهمة المجدولة طلب واحد كل 20 ثانية على الأكثر، ويُحفظ في KV
+let AFL_P = null, AFL_AT = 0;
+function afLiveNow(env) {
+  if (AFL_P && Date.now() - AFL_AT < 2e4) return AFL_P;
+  AFL_AT = Date.now();
+  AFL_P = fetchAFLive(env).then(async r => { if (r && r.matches && env.ARTICLES) { r.fetchedAt = new Date().toISOString(); await env.ARTICLES.put('aflive', JSON.stringify(r), { expirationTtl: 3600 }); } return r; });
+  return AFL_P;
+}
+// الزوار يقرؤون نسخة KV فقط؛ وإن توقفت المهمة المجدولة (> 3 دقائق) طلب واحد في الدقيقة لكل مركز بيانات احتياطاً
+async function afLiveRead(env, ctx) {
+  if (env.ARTICLES) { const k = await env.ARTICLES.get('aflive', { type: 'json', cacheTtl: 30 }).catch(() => null); if (k && k.matches && Date.now() - Date.parse(k.fetchedAt) < 18e4) return k; }
+  if (await caches.default.match(new Request('https://az-sports-cache/af-fail2'))) return null;
+  return cached('aflive', 'now', 60, () => fetchAFLive(env), ctx).catch(() => null);
 }
 function idOverlay(list, src) { const idx = new Map(src.map(m => [m.id, m])); let n = 0; for (const m of list) { const l = idx.get(m.id); if (!l) continue; m.status = l.status; m.minute = l.minute; m.score = l.score; n++; } return n; }
 
@@ -2136,18 +2195,19 @@ function fuzzyOverlay(list, src, live, tr) {
     // درجة تطابق كل فريق: الترجمة المحفوظة أو الاسم الإنجليزي المطابق = 1، وإلا الأعلى بين (العربي↔الإنجليزي) و(الإنجليزي↔الإنجليزي)
     const sk = { home: [skAr(m.home.name), skEn(m.home.en)], away: [skAr(m.away.name), skEn(m.away.en)] };
     // اسم مختصر داخل الاسم الكامل (Mash'al ⊂ Mashal Muborak): تطابق قوي
-    const sim = (x, y) => { if (!x || !y) return 0; const [p, q] = x.length <= y.length ? [x, y] : [y, x]; return p.length >= 3 && q.startsWith(p) ? Math.max(0.9, lcsR(x, y)) : lcsR(x, y); };
-    const side = (s, cn) => (eq(m[s].en, cn) || (tr && tr[cn] && tr[cn] === m[s].name)) ? 1 : Math.max(sim(sk[s][0], skEn(cn)), sim(sk[s][1], skEn(cn)));
-    const pick = cand => { let best = null, bs = 0, second = 0; for (const c of cand) { const sc = (side('home', c.home.name) + side('away', c.away.name)) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; } return { best, bs, second }; };
-    const exact = by[(m.utcDate || '').slice(0, 16)] || [];
+    const sim = simSk;
+    // رقم الفريق المحفوظ يحسم: نفس الرقم = 1، رقم مختلف = 0؛ وإلا بالأسماء
+    const side = (s, c) => { const cn = c[s].name, a = m[s].tid, b = c[s].id; if (a != null && b != null && ID_MEM[a] != null) return ID_MEM[a] == b ? 1 : 0; return (eq(m[s].en, cn) || (tr && tr[cn] && tr[cn] === m[s].name)) ? 1 : Math.max(sim(sk[s][0], skEn(cn)), sim(sk[s][1], skEn(cn))); };
+    const pick = cand => { let best = null, bs = 0, second = 0; for (const c of cand) { const sc = (side('home', c) + side('away', c)) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; } return { best, bs, second }; };
+    const exact = (by[(m.utcDate || '').slice(0, 16)] || []).filter(c => sameCC(m, c));   // مباريات دولة أخرى لا تُطابق
     let { best, bs, second } = pick(exact);
     // نفس الدقيقة وأحد الفريقين مطابق بقوة ولا ينافسه غيره (فريق تغيّر اسمه أو اسم منتخب مختلف الصيغة): نقبل المطابقة
     if ((!best || bs < 0.55 || bs - second < 0.12) && exact.length) for (const s of ['home', 'away']) {
-      const sc = exact.map(c => side(s, c[s].name)), top = Math.max(...sc), i = sc.indexOf(top);
+      const sc = exact.map(c => side(s, c)), top = Math.max(...sc), i = sc.indexOf(top);
       if (top >= 0.85 && sc.filter(v => v >= 0.5).length === 1) { best = exact[i]; bs = 1; second = 0; break; }
     }
     // المزوّدان قد يختلفان في موعد الانطلاق ببضع دقائق: نبحث ضمن ±45 دقيقة بشرط تطابق أقوى للأسماء
-    if (!best || bs < 0.55 || bs - second < 0.12) { const t0 = Date.parse(m.utcDate) || 0; const r = pick(src.filter(c => Math.abs(Date.parse(c.utcDate) - t0) <= 27e5)); if (r.best && r.bs >= 0.72 && r.bs - r.second >= 0.15) ({ best, bs, second } = r); else continue; }
+    if (!best || bs < 0.55 || bs - second < 0.12) { const t0 = Date.parse(m.utcDate) || 0; const r = pick(src.filter(c => Math.abs(Date.parse(c.utcDate) - t0) <= 27e5 && sameCC(m, c))); if (r.best && r.bs >= 0.72 && r.bs - r.second >= 0.15) ({ best, bs, second } = r); else continue; }
     if (!best.score || best.score.home == null) { if (/^(POSTPONED|CANCELLED|SUSPENDED)$/.test(best.status) && m.status === 'SCHEDULED') { m.status = best.status; n++; } continue; }
     m.score = best.score; m.status = best.status; if (best.minute != null) m.minute = best.minute; n++;
   }
@@ -2398,7 +2458,7 @@ async function goalWatch(env, ctx) {
   let lv = await tifo('all/live.json').catch(() => null);
   if (env.API_FOOTBALL_KEY && (!lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 9e5)) {
     // تيفو متوقف: نأخذ المباشر من API-Football ونربطه بمباريات تيفو (أرقام الفرق المتابَعة) بالمطابقة الذكية
-    const a = await fetchAFLive(env).catch(() => null), td = await fetchTifoDay(today()).catch(() => null);
+    const a = await afLiveNow(env).catch(() => null), td = await fetchTifoDay(today()).catch(() => null);
     if (a && a.matches && td && td.matches) {
       const L = JSON.parse(JSON.stringify(td.matches)); fuzzyOverlay(L, a.matches, true);
       lv = { matches: L.filter(m => m.status === 'IN_PLAY' || m.status === 'PAUSED').map(m => ({ id: m.id.replace(/^tf/, ''), home: [m.home.tid, m.home.name, m.score.home], away: [m.away.tid, m.away.name, m.score.away] })) };
