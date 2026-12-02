@@ -1739,13 +1739,13 @@ async function matches(date, env, ctx) {
   }
   if (fd && fd.matches && date === t && base !== fd && overlay(list, fd.matches)) source += ' + football-data.org';
   // تيفو قد يتوقف عن تحديث النتائج: مباراة بدأت قبل أكثر من 3 ساعات وما زالت «لم تبدأ» ← نكمل النتائج من API-Football
-  if (base === tf && date <= t && fd && fd.matches) fuzzyOverlay(list, fd.matches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED'));
+  let fdN = 0; if (base === tf && date <= t && fd && fd.matches) { fdN = fuzzyOverlay(list, fd.matches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED')); if (fdN) source += ' + football-data (' + fdN + ' نتيجة)'; }
   if (base === tf && env.API_FOOTBALL_KEY && date <= t) {
     const stale = list.filter(m => m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5).length;
     const kicked = list.filter(m => Date.parse(m.utcDate) < Date.now() - 6e5 && m.status !== 'FINISHED').length;
     if (stale >= 3 || (tifoDown && kicked)) {
       const a = await cachedAF(date, t, env, ctx);
-      fill = { stale, af: a && a.matches ? a.matches.length : 0, err: a && a.error };
+      fill = { stale, fd: fd && fd.matches ? fd.matches.length : (fd && fd.error), fdN, af: a && a.matches ? a.matches.length : 0, err: a && a.error };
       if (a && a.matches) { const n = fuzzyOverlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
     }
   }
