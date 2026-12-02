@@ -169,7 +169,7 @@ export default {
     if (url.pathname === '/pextra' && env.API_FOOTBALL_KEY) { // ألقاب وانتقالات وغيابات اللاعب (API-Football، تحفظ 7 أيام)
       const name = (url.searchParams.get('name') || '').slice(0, 80), dob = (url.searchParams.get('dob') || '').slice(0, 10);
       if (!name) return json({ error: 'الاسم مطلوب' }, 400);
-      const d = await cached('pex', encodeURIComponent(name + '|' + dob), 604800, () => playerExtra(env, name, dob), ctx);
+      const d = await cached('pex2', encodeURIComponent(name + '|' + dob), 604800, () => playerExtra(env, name, dob), ctx);
       return json(d, 200, 86400);
     }
     if (url.pathname === '/player') {
@@ -2021,9 +2021,10 @@ async function playerExtra(env, name, dob) {
   const prof = await afGet(env, '/players/profiles?search=' + encodeURIComponent(last));
   const pick = prof.find(x => dob && x.player && x.player.birth && x.player.birth.date === dob) || (prof.length === 1 ? prof[0] : null);
   if (!pick) return { found: false };
-  const id = pick.player.id, tr = env.ARTICLES ? (await env.ARTICLES.get('tr:teams', 'json')) || {} : {};
+  const id = pick.player.id;
   const [tro, trf, sid] = await Promise.all([afGet(env, '/trophies?player=' + id).catch(() => []), afGet(env, '/transfers?player=' + id).catch(() => []), afGet(env, '/sidelined?player=' + id).catch(() => [])]);
-  const team = n => tr[n] || n;
+  if (env.ARTICLES) { const fake = ((trf[0] || {}).transfers || []).map(t => ({ utcDate: '1970-01-01T00:00:00Z', home: { name: t.teams && t.teams.out && t.teams.out.name }, away: { name: t.teams && t.teams.in && t.teams.in.name } })).filter(m => m.home.name && m.away.name); if (fake.length) await trFill(env, fake, today()).catch(() => null); }
+  const tr = env.ARTICLES ? (await env.ARTICLES.get('tr:teams', 'json')) || {} : {}, team = n => tr[n] || n;
   return { found: true, af: id,
     trophies: tro.filter(t => /winner/i.test(t.place || '')).map(t => ({ league: arComp(null, t.league, ccOf(t.country)) || t.league, en: t.league, season: t.season })),
     transfers: ((trf[0] || {}).transfers || []).map(t => ({ date: t.date, type: t.type, from: team(t.teams && t.teams.out && t.teams.out.name), to: team(t.teams && t.teams.in && t.teams.in.name), fromLogo: t.teams && t.teams.out && t.teams.out.logo, toLogo: t.teams && t.teams.in && t.teams.in.logo })).slice(0, 25),
