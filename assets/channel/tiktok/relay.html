@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><title>AZ relay</title><body style="background:#111;color:#eee;font-family:sans-serif">جاري التحضير…<script>
 (async()=>{const f=new URLSearchParams(location.search).get('f');if(!/^[a-z0-9-]+\.mp4$/.test(f||''))return;
 const b=await fetch(f+'?'+Date.now()).then(r=>r.blob());
-if(window.opener){window.opener.postMessage({az:1,name:f,blob:b},'https://www.tiktok.com');document.body.textContent='تم ✓';setTimeout(()=>window.close(),800);}})();
+const T=window.opener||(window.parent!==window?window.parent:null);if(T){T.postMessage({az:1,name:f,blob:b},'https://www.tiktok.com');document.body.textContent='تم ✓';setTimeout(()=>window.close(),800);}})();
 </script>
