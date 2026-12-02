@@ -166,6 +166,14 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 1800);
     }
 
+    if (url.pathname === '/afleagues' && env.API_FOOTBALL_KEY) { // البطولات المتاحة لكل دولة عند API-Football ومدى التغطية (يُحفظ يوماً)
+      const c = (url.searchParams.get('country') || '').replace(/[^A-Za-z -]/g, '').slice(0, 40);
+      if (!c) return json({ error: 'country مطلوب' }, 400);
+      const d = await cached('afl', c.toLowerCase(), 86400, async () => ({ leagues: (await afGet(env, '/leagues?country=' + encodeURIComponent(c))).map(x => { const cur = (x.seasons || []).find(z => z.current) || (x.seasons || []).slice(-1)[0] || {}, cv = (cur.coverage || {}), fx = cv.fixtures || {};
+        return { id: x.league.id, name: x.league.name, type: x.league.type, logo: x.league.logo, ar: arComp(null, x.league.name, ccOf(c)), seasons: (x.seasons || []).length, from: ((x.seasons || [])[0] || {}).year, current: cur.year,
+          cov: { events: !!fx.events, lineups: !!fx.lineups, stats: !!fx.statistics_fixtures, standings: !!cv.standings, players: !!cv.players, topScorers: !!cv.top_scorers, injuries: !!cv.injuries, predictions: !!cv.predictions } }; }) }), ctx);
+      return json(d, 200, 86400);
+    }
     if (url.pathname === '/pextra' && env.API_FOOTBALL_KEY) { // ألقاب وانتقالات وغيابات اللاعب (API-Football، تحفظ 7 أيام)
       const name = (url.searchParams.get('name') || '').slice(0, 80), dob = (url.searchParams.get('dob') || '').slice(0, 10);
       if (!name) return json({ error: 'الاسم مطلوب' }, 400);
