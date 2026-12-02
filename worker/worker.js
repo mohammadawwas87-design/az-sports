@@ -166,6 +166,12 @@ export default {
       return d.error ? json(d, 502) : json(d, 200, 1800);
     }
 
+    if (url.pathname === '/pextra' && env.API_FOOTBALL_KEY) { // ألقاب وانتقالات وغيابات اللاعب (API-Football، تحفظ 7 أيام)
+      const name = (url.searchParams.get('name') || '').slice(0, 80), dob = (url.searchParams.get('dob') || '').slice(0, 10);
+      if (!name) return json({ error: 'الاسم مطلوب' }, 400);
+      const d = await cached('pex', encodeURIComponent(name + '|' + dob), 604800, () => playerExtra(env, name, dob), ctx);
+      return json(d, 200, 86400);
+    }
     if (url.pathname === '/player') {
       const id = url.searchParams.get('id');
       if (!/^\d+$/.test(id || '')) return json({ error: 'رقم اللاعب غير صحيح' }, 400);
@@ -2002,6 +2008,21 @@ async function trFill(env, list, d) {
     } catch (e) {}
   }
   await env.ARTICLES.put('tr:teams', JSON.stringify(tr));
+}
+
+async function afGet(env, path) { const r = await fetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }); if (!r.ok) throw new Error('API-Football ' + r.status); const d = await r.json(); if (d.errors && Object.keys(d.errors).length) throw new Error(JSON.stringify(d.errors).slice(0, 120)); return d.response || []; }
+async function playerExtra(env, name, dob) {
+  const last = name.normalize('NFKD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(w => w.length > 2).pop() || name;
+  const prof = await afGet(env, '/players/profiles?search=' + encodeURIComponent(last));
+  const pick = prof.find(x => dob && x.player && x.player.birth && x.player.birth.date === dob) || (prof.length === 1 ? prof[0] : null);
+  if (!pick) return { found: false };
+  const id = pick.player.id, tr = env.ARTICLES ? (await env.ARTICLES.get('tr:teams', 'json')) || {} : {};
+  const [tro, trf, sid] = await Promise.all([afGet(env, '/trophies?player=' + id).catch(() => []), afGet(env, '/transfers?player=' + id).catch(() => []), afGet(env, '/sidelined?player=' + id).catch(() => [])]);
+  const team = n => tr[n] || n;
+  return { found: true, af: id,
+    trophies: tro.filter(t => /winner/i.test(t.place || '')).map(t => ({ league: arComp(null, t.league, ccOf(t.country)) || t.league, en: t.league, season: t.season })),
+    transfers: ((trf[0] || {}).transfers || []).map(t => ({ date: t.date, type: t.type, from: team(t.teams && t.teams.out && t.teams.out.name), to: team(t.teams && t.teams.in && t.teams.in.name), fromLogo: t.teams && t.teams.out && t.teams.out.logo, toLogo: t.teams && t.teams.in && t.teams.in.logo })).slice(0, 25),
+    sidelined: sid.map(x => ({ type: x.type, start: x.start, end: x.end })).sort((a, b) => String(b.start).localeCompare(String(a.start))).slice(0, 15) };
 }
 
 async function fetchAFLive(env) {

@@ -953,6 +953,17 @@
       }).join('') : note('لا مباريات مسجلة هذا الموسم.');
       main.innerHTML = box('إحصائيات الموسم ' + esc(p.season || ''), stats) + '<div id="pNewsWrap"></div>' + box('آخر المباريات', log) + credit();
       tagNews('pNewsWrap', 'player:' + p.id, 'أخبار ' + (arName || p.name));
+      main.insertAdjacentHTML('beforeend', '<div id="pExtra"></div>');
+      get('/pextra?name=' + encodeURIComponent(p.name) + (p.dob ? '&dob=' + p.dob : '')).then(function (x) {
+        if (!x || !x.found) return;
+        var ar = function (s) { return /[\u0600-\u06FF]/.test(s || '') ? esc(s) : '<span class="ltr">' + esc(s || '') + '</span>'; };
+        var TT = { 'Transfer': 'انتقال', 'Loan': 'إعارة', 'Free': 'انتقال حر', 'Back from Loan': 'عودة من إعارة', 'N/A': 'انتقال' };
+        var h = '';
+        if (x.trophies && x.trophies.length) h += box('الألقاب (' + x.trophies.length + ')', '<div style="display:flex;flex-wrap:wrap;gap:8px">' + x.trophies.map(function (t) { return '<span class="chip">' + AZ.icon('cup', 14) + ' ' + ar(t.league) + ' <small class="muted ltr">' + esc(t.season || '') + '</small></span>'; }).join('') + '</div>');
+        if (x.transfers && x.transfers.length) h += box('مسيرة الانتقالات', x.transfers.map(function (t) { return '<div class="plog"><small class="muted ltr pl-d">' + esc(String(t.date || '').slice(0, 7)) + '</small><span>' + img(t.fromLogo, 18) + ' ' + ar(t.from) + ' ← ' + img(t.toLogo, 18) + ' ' + ar(t.to) + '</span><span class="tag">' + esc(TT[t.type] || (/€|\$|M|K/.test(t.type || '') ? t.type : 'انتقال')) + '</span></div>'; }).join(''));
+        if (x.sidelined && x.sidelined.length) h += box('الإصابات والغيابات', x.sidelined.map(function (s) { return '<div class="plog"><small class="muted ltr pl-d">' + esc(s.start || '') + (s.end ? ' → ' + esc(s.end) : '') + '</small><span class="ltr">' + esc(s.type || '') + '</span></div>'; }).join(''));
+        $('pExtra').innerHTML = h;
+      }).catch(function () {});
     }).catch(function () { main.innerHTML = box('اللاعب', note('تعذّر جلب بيانات هذا اللاعب الآن.')); });
   }
 
