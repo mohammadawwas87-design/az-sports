@@ -109,7 +109,8 @@ export default {
     }
     if (url.pathname === '/afstatus' && env.API_FOOTBALL_KEY) { // حالة حصة API-Football (طلب /status لا يُحتسب من الحصة)
       const r = await fetch(`${AF_BASE}/status`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => x.json()).catch(e => ({ error: String(e) }));
-      const q = r.response || {}; return json({ plan: q.subscription && q.subscription.plan, requests: q.requests, errors: r.errors });
+      const h = await fetch(`${AF_BASE}/timezone`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => Object.fromEntries([...x.headers].filter(([k]) => /ratelimit|requests/i.test(k)))).catch(e => ({ e: String(e) }));
+      const q = r.response || {}; return json({ plan: q.subscription && q.subscription.plan, end: q.subscription && q.subscription.end, requests: q.requests, errors: r.errors, rate: h });
     }
     if (url.pathname === '/health') {
       return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY), writer: Boolean(gemKey(env)) });
