@@ -2034,7 +2034,7 @@ function overlay(afList, fdList) {
 let TR_MEM = null, TR_AT = 0;
 // أسماء يختلف فيها المزوّدان كثيراً (تُستخدم للمطابقة فقط)
 const TR_SEED = { 'Heart Of Midlothian': 'هارتس', 'Hearts': 'هارتس' };
-async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; const [a, b] = await Promise.all([env.ARTICLES.get('tr:teams', 'json'), env.ARTICLES.get('idmap', 'json')]); TR_MEM = { ...TR_SEED, ...(a || {}) }; ID_MEM = b || {}; TR_AT = Date.now(); return TR_MEM; }
+async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; const [a, b] = await Promise.all([env.ARTICLES.get('tr:teams', 'json'), env.ARTICLES.get('idmap', 'json')]); TR_MEM = { ...(a || {}), ...TR_SEED };   // الأسماء اليدوية تتقدّم على الترجمة الآلية ID_MEM = b || {}; TR_AT = Date.now(); return TR_MEM; }
 // ربط دائم: رقم الفريق عند تيفو ← رقمه عند API-Football (يُتعلّم من المطابقات المؤكدة، فتصبح المطابقة بالأرقام لا بالأسماء)
 let ID_MEM = {};
 const GBX = { ENG: 'GB-ENG', SCO: 'GB-SCT', WAL: 'GB-WLS', NIR: 'GB-NIR' };
