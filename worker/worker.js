@@ -444,6 +444,18 @@ async function fetchPlayer(id) {
 }
 
 /* ---------- تيفو: المباراة كاملة ---------- */
+// مباراة من ملف تيفو اليومي (اليوم وأمس وغداً وقبل أمس) بصيغة ملف المباراة التفصيلي
+async function tfFromDay(id, ctx) {
+  const t = today(), back = { SCHEDULED: 'scheduled', IN_PLAY: 'live', PAUSED: 'ht', FINISHED: 'finished', AWARDED: 'awarded', POSTPONED: 'postponed', CANCELLED: 'cancelled', SUSPENDED: 'suspended' };
+  for (const d of [t, shift(t, -1), shift(t, 1), shift(t, -2)]) {
+    const day = await cached('tf2', d, d === t ? 60 : d < t ? 3600 : 1800, () => fetchTifoDay(d), ctx).catch(() => null);
+    const x = day && day.matches && day.matches.find(z => z.id === 'tf' + id); if (!x) continue;
+    const tm = s => ({ id: x[s].tid, name: x[s].en || x[s].name, name_ar: x[s].name });
+    return { id: +id, kickoff_utc: x.utcDate, status: back[x.status] || 'scheduled', minute: x.minute, score: x.score && x.score.home != null ? x.score : null,
+      comp_name_ar: x.competition && x.competition.name, ccode: x.competition && x.competition.country, home: tm('home'), away: tm('away'), events: [], stats: [] };
+  }
+  return null;
+}
 async function tifoMatch(id, ctx, env) {
   const cache = caches.default, key = new Request('https://az-sports-cache/tm/' + id);
   const hit = await cache.match(key);
@@ -455,7 +467,12 @@ async function tifoMatch(id, ctx, env) {
     if (!hot) return cors(new Response(hit.body, hit));
   }
   let m;
-  try { m = await tifo('match/' + id + '.json'); } catch (e) { return json({ error: String(e.message) }, /404/.test(e.message) ? 404 : 502); }
+  try { m = await tifo('match/' + id + '.json'); } catch (e) {
+    // ملف المباراة غير متاح (تيفو متوقف أو لم يُنشئه بعد): نبني الصفحة من قائمة اليوم ثم نكمل الحالة والنتيجة من API-Football
+    m = await tfFromDay(id, ctx).catch(() => null);
+    if (!m) return json({ error: 'تعذّر تحميل بيانات المباراة حالياً' }, /404/.test(e.message) ? 404 : 502);
+    if (env && env.ARTICLES) { const tr = await teamTr(env).catch(() => ({})); for (const sd of [m.home, m.away]) if (!/[\u0600-\u06FF]/.test(sd.name_ar || '') && tr[sd.name] && /[\u0600-\u06FF]/.test(tr[sd.name])) sd.name_ar = tr[sd.name]; }
+  }
   // ملف المباراة التفصيلي قد يتأخر في بعض المناطق؛ ملف «المباشر الآن» أسرع تحديثاً، فنأخذ منه الحالة والدقيقة والنتيجة
   if (m.status !== 'finished' && Math.abs(Date.now() - Date.parse(m.kickoff_utc)) < 108e5) {
     const lv = await tifo('all/live.json').catch(() => null), l = lv && (lv.matches || []).find(x => String(x.id) === String(id));
@@ -1795,7 +1812,8 @@ async function matches(date, env, ctx) {
   // تيفو قد يتوقف عن تحديث النتائج: مباراة بدأت قبل أكثر من 3 ساعات وما زالت «لم تبدأ» ← نكمل النتائج من API-Football
   let fdN = 0; if (base === tf && date <= t && fd && fd.matches) { fdN = fuzzyOverlay(list, fd.matches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED')); if (fdN) source += ' + football-data (' + fdN + ' نتيجة)'; }
   if (base === tf && env.API_FOOTBALL_KEY && date <= t) {
-    const stale = list.filter(m => m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5).length;
+    // متأخرة: «لم تبدأ» بعد 3 ساعات من موعدها، أو «جارية» بعد ساعتين ونصف (مزوّد متجمّد)
+    const stale = list.filter(m => (m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5) || ((m.status === 'IN_PLAY' || m.status === 'PAUSED') && Date.parse(m.utcDate) < Date.now() - 9e6)).length;
     const kicked = list.filter(m => Date.parse(m.utcDate) < Date.now() - 6e5 && m.status !== 'FINISHED').length;
     if (stale >= 1 || (tifoDown && kicked)) {
       const a = kday && kday.matches ? kday : await cachedAF(date, t, env, ctx);
