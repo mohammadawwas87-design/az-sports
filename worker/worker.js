@@ -1771,6 +1771,8 @@ async function matches(date, env, ctx) {
     else if (fd && fd.matches) { const tr = env.ARTICLES ? await teamTr(env) : {}, arx = n => /[\u0600-\u06FF]/.test(n || ''); base = fd; list = fd.matches.map(m => afToAr(m, tr)).filter(m => arx(m.home.name) && arx(m.away.name)); source = 'football-data.org'; }
     else return json({ error: 'تعذّر الوصول للمزوّدين', detail: (tf && tf.error) || (af && af.error) || '' }, 502);
   }
+  // أسماء تيفو اللاتينية: نستبدلها بالترجمة العربية المحفوظة إن وُجدت لنفس الاسم الإنجليزي
+  if (base === tf && env.ARTICLES && list.some(m => !/[\u0600-\u06FF]/.test(m.home.name || '') || !/[\u0600-\u06FF]/.test(m.away.name || ''))) { const tr = await teamTr(env); for (const m of list) for (const s of ['home', 'away']) { const v = tr[m[s].en || m[s].name]; if (!/[\u0600-\u06FF]/.test(m[s].name || '') && v && /[\u0600-\u06FF]/.test(v)) m[s] = { ...m[s], name: v }; } }
   if (fd && fd.matches && date === t && base !== fd && overlay(list, fd.matches)) source += ' + football-data.org';
   // تيفو قد يتوقف عن تحديث النتائج: مباراة بدأت قبل أكثر من 3 ساعات وما زالت «لم تبدأ» ← نكمل النتائج من API-Football
   let fdN = 0; if (base === tf && date <= t && fd && fd.matches) { fdN = fuzzyOverlay(list, fd.matches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED')); if (fdN) source += ' + football-data (' + fdN + ' نتيجة)'; }
@@ -2088,7 +2090,7 @@ function fuzzyOverlay(list, src, live) {
     if (!live && m.status === 'FINISHED' && m.score && m.score.home != null) continue;
     const cand = by[(m.utcDate || '').slice(0, 16)]; if (!cand) continue;
     const h = skAr(m.home.name), a = skAr(m.away.name); let best = null, bs = 0, second = 0;
-    for (const c of cand) { const sc = (lcsR(h, skEn(c.home.name)) + lcsR(a, skEn(c.away.name))) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; }
+    for (const c of cand) { const eq = (x, y) => x && y && String(x).toLowerCase() === String(y).toLowerCase(); const sc = ((eq(m.home.en, c.home.name) ? 1 : lcsR(h, skEn(c.home.name))) + (eq(m.away.en, c.away.name) ? 1 : lcsR(a, skEn(c.away.name)))) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; }
     if (!best || bs < 0.55 || bs - second < 0.12 || !best.score || best.score.home == null) continue;
     m.score = best.score; m.status = best.status; if (best.minute != null) m.minute = best.minute; n++;
   }
