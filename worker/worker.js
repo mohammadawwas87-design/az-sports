@@ -495,7 +495,7 @@ async function tifoMatch(id, ctx, env) {
       if (kd && kd.matches) src = src.concat(kd.matches);
       if (!src.some(x => (x.utcDate || '').slice(0, 16) === (m.kickoff_utc || '').slice(0, 16))) { const a = await cachedAF(day, today(), env, ctx); if (a && a.matches) src = src.concat(a.matches); }
       const one = [{ utcDate: m.kickoff_utc, status: 'SCHEDULED', home: { name: (m.home && (m.home.name_ar || m.home.name)) || '', en: m.home && m.home.name }, away: { name: (m.away && (m.away.name_ar || m.away.name)) || '', en: m.away && m.away.name }, score: null }];
-      if (src.length && fuzzyOverlay(one, src.filter(x => x.status !== 'SCHEDULED'), true)) {
+      if (src.length && fuzzyOverlay(one, src.filter(x => x.status !== 'SCHEDULED'), true, env.ARTICLES ? await teamTr(env).catch(() => null) : null)) {
         const r = one[0], ST = { IN_PLAY: 'live', PAUSED: 'ht', FINISHED: 'finished', AWARDED: 'awarded', POSTPONED: 'postponed', CANCELLED: 'cancelled', SUSPENDED: 'suspended' };
         if (ST[r.status]) { m.status = ST[r.status]; m.minute = r.status === 'PAUSED' ? null : (r.minute != null ? String(r.minute) : m.minute); m.score = r.score; m.stale = false; afSrc = 'API-Football'; }
       }
@@ -1810,7 +1810,7 @@ async function matches(date, env, ctx) {
   if (base === tf && env.ARTICLES && list.some(m => !/[\u0600-\u06FF]/.test(m.home.name || '') || !/[\u0600-\u06FF]/.test(m.away.name || ''))) { const tr = await teamTr(env); for (const m of list) for (const s of ['home', 'away']) { const v = tr[m[s].en || m[s].name]; if (!/[\u0600-\u06FF]/.test(m[s].name || '') && v && /[\u0600-\u06FF]/.test(v)) m[s] = { ...m[s], name: v }; } }
   if (fd && fd.matches && date === t && base !== fd && overlay(list, fd.matches)) source += ' + football-data.org';
   // تيفو قد يتوقف عن تحديث النتائج: مباراة بدأت قبل أكثر من 3 ساعات وما زالت «لم تبدأ» ← نكمل النتائج من API-Football
-  let fdN = 0; if (base === tf && date <= t && fd && fd.matches) { fdN = fuzzyOverlay(list, fd.matches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED')); if (fdN) source += ' + football-data (' + fdN + ' نتيجة)'; }
+  let fdN = 0; if (base === tf && date <= t && fd && fd.matches) { fdN = fuzzyOverlay(list, fd.matches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED'), false, env.ARTICLES ? await teamTr(env) : null); if (fdN) source += ' + football-data (' + fdN + ' نتيجة)'; }
   if (base === tf && env.API_FOOTBALL_KEY && date <= t) {
     // متأخرة: «لم تبدأ» بعد 3 ساعات من موعدها، أو «جارية» بعد ساعتين ونصف (مزوّد متجمّد)
     const stale = list.filter(m => (m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5) || ((m.status === 'IN_PLAY' || m.status === 'PAUSED') && Date.parse(m.utcDate) < Date.now() - 9e6)).length;
@@ -1821,7 +1821,7 @@ async function matches(date, env, ctx) {
       // ملف تيفو اليومي قد يضم مباريات من مساء اليوم السابق/اللاحق بتوقيت مكة: نضيف نسخ API-Football المحفوظة لليومين المجاورين (KV فقط، بلا طلبات جديدة)
       let src = a && a.matches ? a.matches.slice() : [];
       if (src.length && env.ARTICLES && list.some(m => m.utcDate && localDay(m.utcDate) !== date)) for (const dd of [shift(date, -1), shift(date, 1)]) { const k = await env.ARTICLES.get('afday:' + dd, 'json'); if (k && k.matches) src = src.concat(k.matches); }
-      if (src.length) { const n = fuzzyOverlay(list, src.filter(m => m.status !== 'SCHEDULED')); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
+      if (src.length) { const n = fuzzyOverlay(list, src.filter(m => m.status !== 'SCHEDULED'), false, env.ARTICLES ? await teamTr(env) : null); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
       fill.left = list.filter(m => (m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5) || ((m.status === 'IN_PLAY' || m.status === 'PAUSED') && Date.parse(m.utcDate) < Date.now() - 9e6)).map(m => m.id).slice(0, 40);
       fill.afAt = a && (a.at || a.fetchedAt) || null;
       // تشخيص: أقرب مباراة عند API-Football لأول المتأخرات (الاسم والحالة والموعد ودرجة التطابق)
@@ -1831,7 +1831,7 @@ async function matches(date, env, ctx) {
   // نتائج مباشرة كل 15 ثانية من API-Football (اشتراك Ultra) فوق قائمة اليوم
   if (date === t && env.API_FOOTBALL_KEY && list.some(m => Date.parse(m.utcDate) < Date.now() && Date.parse(m.utcDate) > Date.now() - 108e5)) {
     const lvAF = await cached('aflive', 'now', 15, () => fetchAFLive(env), ctx).catch(() => null);
-    if (lvAF && lvAF.matches && lvAF.matches.length) { const n = base === tf ? fuzzyOverlay(list, lvAF.matches, true) : idOverlay(list, lvAF.matches); if (n) source += ' + مباشر'; }
+    if (lvAF && lvAF.matches && lvAF.matches.length) { const n = base === tf ? fuzzyOverlay(list, lvAF.matches, true, env.ARTICLES ? await teamTr(env) : null) : idOverlay(list, lvAF.matches); if (n) source += ' + مباشر'; }
   }
   const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
   if (tf && tf.error) out.tifoError = tf.error;
@@ -2123,17 +2123,22 @@ function lcsR(a, b) {
   for (let i = 1; i <= a.length; i++) { let p = 0; for (let j = 1; j <= b.length; j++) { const tmp = d[j]; d[j] = a[i - 1] === b[j - 1] ? p + 1 : Math.max(d[j], d[j - 1]); p = tmp; } }
   return 2 * d[b.length] / (a.length + b.length);
 }
-function fuzzyOverlay(list, src, live) {
+function fuzzyOverlay(list, src, live, tr) {
   const by = {}; for (const m of src) (by[m.utcDate.slice(0, 16)] = by[m.utcDate.slice(0, 16)] || []).push(m);
   let n = 0;
   for (const m of list) {
     if (!live && m.status === 'FINISHED' && m.score && m.score.home != null) continue;
-    const h = skAr(m.home.name), a = skAr(m.away.name), eq = (x, y) => x && y && String(x).toLowerCase() === String(y).toLowerCase();
-    const pick = cand => { let best = null, bs = 0, second = 0; for (const c of cand) { const sc = ((eq(m.home.en, c.home.name) ? 1 : lcsR(h, skEn(c.home.name))) + (eq(m.away.en, c.away.name) ? 1 : lcsR(a, skEn(c.away.name)))) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; } return { best, bs, second }; };
+    const eq = (x, y) => x && y && String(x).toLowerCase() === String(y).toLowerCase();
+    // درجة تطابق كل فريق: الترجمة المحفوظة أو الاسم الإنجليزي المطابق = 1، وإلا الأعلى بين (العربي↔الإنجليزي) و(الإنجليزي↔الإنجليزي)
+    const sk = { home: [skAr(m.home.name), skEn(m.home.en)], away: [skAr(m.away.name), skEn(m.away.en)] };
+    // اسم مختصر داخل الاسم الكامل (Mash'al ⊂ Mashal Muborak): تطابق قوي
+    const sim = (x, y) => { if (!x || !y) return 0; const [p, q] = x.length <= y.length ? [x, y] : [y, x]; return p.length >= 3 && q.startsWith(p) ? Math.max(0.9, lcsR(x, y)) : lcsR(x, y); };
+    const side = (s, cn) => (eq(m[s].en, cn) || (tr && tr[cn] && tr[cn] === m[s].name)) ? 1 : Math.max(sim(sk[s][0], skEn(cn)), sim(sk[s][1], skEn(cn)));
+    const pick = cand => { let best = null, bs = 0, second = 0; for (const c of cand) { const sc = (side('home', c.home.name) + side('away', c.away.name)) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; } return { best, bs, second }; };
     let { best, bs, second } = pick(by[(m.utcDate || '').slice(0, 16)] || []);
     // المزوّدان قد يختلفان في موعد الانطلاق ببضع دقائق: نبحث ضمن ±45 دقيقة بشرط تطابق أقوى للأسماء
     if (!best || bs < 0.55 || bs - second < 0.12) { const t0 = Date.parse(m.utcDate) || 0; const r = pick(src.filter(c => Math.abs(Date.parse(c.utcDate) - t0) <= 27e5)); if (r.best && r.bs >= 0.72 && r.bs - r.second >= 0.15) ({ best, bs, second } = r); else continue; }
-    if (!best.score || best.score.home == null) continue;
+    if (!best.score || best.score.home == null) { if (/^(POSTPONED|CANCELLED|SUSPENDED)$/.test(best.status) && m.status === 'SCHEDULED') { m.status = best.status; n++; } continue; }
     m.score = best.score; m.status = best.status; if (best.minute != null) m.minute = best.minute; n++;
   }
   return n;
