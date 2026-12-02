@@ -1780,7 +1780,10 @@ async function matches(date, env, ctx) {
     if (stale >= 3 || (tifoDown && kicked)) {
       const a = kday && kday.matches ? kday : await cachedAF(date, t, env, ctx);
       fill = { stale, fd: fd && fd.matches ? fd.matches.length : (fd && fd.error), fdN, af: a && a.matches ? a.matches.length : 0, err: a && a.error };
-      if (a && a.matches) { const n = fuzzyOverlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
+      // ملف تيفو اليومي قد يضم مباريات من مساء اليوم السابق/اللاحق بتوقيت مكة: نضيف نسخ API-Football المحفوظة لليومين المجاورين (KV فقط، بلا طلبات جديدة)
+      let src = a && a.matches ? a.matches.slice() : [];
+      if (src.length && env.ARTICLES && list.some(m => m.utcDate && localDay(m.utcDate) !== date)) for (const dd of [shift(date, -1), shift(date, 1)]) { const k = await env.ARTICLES.get('afday:' + dd, 'json'); if (k && k.matches) src = src.concat(k.matches); }
+      if (src.length) { const n = fuzzyOverlay(list, src.filter(m => m.status !== 'SCHEDULED')); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
     }
   }
   // نتائج مباشرة كل 15 ثانية من API-Football (اشتراك Ultra) فوق قائمة اليوم
@@ -1812,7 +1815,7 @@ async function cachedAF(date, t, env, ctx) {
   const failed = await cache.match(failKey);
   if (failed) return { error: (await failed.text()) + ' (إعادة المحاولة لاحقاً)' };
   const d = await cached('af', date, ttlAF(date, t), () => fetchAF(date, env), ctx);
-  if (d.error) ctx.waitUntil(cache.put(failKey, new Response(d.error, { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(d.error) ? 75 : 1800) } })));
+  if (d.error) ctx.waitUntil(cache.put(failKey, new Response(d.error, { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(d.error) ? 75 : 1800) } })));
   return d;
 }
 
@@ -1917,6 +1920,7 @@ async function fetchAF(date, env) {
   let res, data, errs;
   for (let i = 0; i < 3; i++) {   // رفض لحظي (rateLimit): إعادة المحاولة بعد مهلة قصيرة
     res = await fetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+    if (res.status === 429 && i < 2) { await new Promise(z => setTimeout(z, 1500 * (i + 1))); continue; }   // 429 لحظي: نعيد المحاولة
     if (!res.ok) return { error: 'API-Football ' + res.status };
     data = await res.json();
     errs = data.errors && (Array.isArray(data.errors) ? data.errors.length : Object.keys(data.errors).length);
@@ -1999,7 +2003,7 @@ async function afSync(env) {
     if (k && Date.now() - Date.parse(k.at) < (ttl[d] || 9e5)) continue;
     const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) break;
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
-    if (r.error || !r.matches) { await env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) })); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(r.error || '') ? 75 : 1800) } })); break; }
+    if (r.error || !r.matches) { await env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) })); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(r.error || '') ? 75 : 1800) } })); break; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
     await trFill(env, r.matches, d);
   }
