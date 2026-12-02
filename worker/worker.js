@@ -1888,7 +1888,11 @@ const PHR = [[/women'?s world cup qualification/i, 'تصفيات كأس العا
   [/nations league/i, 'دوري الأمم'], [/champions league/i, 'دوري الأبطال'], [/europa league/i, 'الدوري الأوروبي'], [/conference league/i, 'دوري المؤتمر'], [/super ?cup/i, 'كأس السوبر'], [/league cup/i, 'كأس الرابطة'], [/premier league/i, 'الدوري الممتاز'], [/super league|superliga/i, 'الدوري الممتاز'],
   [/first division|primera divisi[oó]n|1\. ?liga|division 1/i, 'الدرجة الأولى'], [/second division|segunda divisi[oó]n|2\. ?liga|division 2|championship/i, 'الدرجة الثانية'], [/third division|3\. ?liga/i, 'الدرجة الثالثة'], [/playoffs?/i, 'الملحق'], [/qualification|qualifiers?/i, 'التصفيات'],
   [/concacaf/i, 'الكونكاكاف'], [/conmebol/i, 'أمريكا الجنوبية'], [/\buefa\b/i, 'أوروبا'], [/\bafc\b/i, 'آسيا'], [/\bcaf\b/i, 'أفريقيا'], [/\bofc\b/i, 'أوقيانوسيا']];
-function countryAr(cc) { const c2 = cc && (cc.length === 2 ? String(cc).toUpperCase() : CC3[String(cc).toUpperCase()]); if (!c2) return ''; try { const n = new Intl.DisplayNames(['ar'], { type: 'region' }).of(c2) || ''; return /[A-Za-z]/.test(n) ? '' : n; } catch (e) { return ''; } }
+// احتياط حين لا تتوفر بيانات Intl العربية في بيئة التشغيل (ظهر «دوري ar» بدل «دوري الأرجنتين»)
+const CC_AR = { ES: 'إسبانيا', IT: 'إيطاليا', DE: 'ألمانيا', FR: 'فرنسا', PT: 'البرتغال', NL: 'هولندا', BE: 'بلجيكا', GR: 'اليونان', TR: 'تركيا', SA: 'السعودية', EG: 'مصر', MA: 'المغرب', DZ: 'الجزائر', TN: 'تونس', JO: 'الأردن', QA: 'قطر', AE: 'الإمارات', KW: 'الكويت', IQ: 'العراق', OM: 'عُمان', BH: 'البحرين', BR: 'البرازيل', AR: 'الأرجنتين', US: 'الولايات المتحدة', MX: 'المكسيك' };
+function countryAr(cc) { const c2 = cc && (cc.length === 2 ? String(cc).toUpperCase() : CC3[String(cc).toUpperCase()]); if (!c2) return ''; let n = ''; try { n = new Intl.DisplayNames(['ar'], { type: 'region' }).of(c2) || ''; } catch (e) {} return /[؀-ۿ]/.test(n) && !/[A-Za-z]/.test(n) ? n : (CC_AR[c2] || ''); }
+// ترجمة محفوظة صالحة: حروف عربية فقط (مع أرقام ومسافات وعلامات بسيطة)، لا حروف هندية/كورية/لاتينية متسربة من نموذج الترجمة
+const okAr = v => typeof v === 'string' && /[؀-ۿ]/.test(v) && /^[؀-ۿ\s0-9().\-'·—–/&:«»]+$/.test(v);
 function arComp(ar, en, cc) {
   if (ar && !/[A-Za-z]/.test(ar)) return /^دوري الدرجة (الأولى|الثانية|الثالثة|الرابعة)$/.test(ar.trim()) && cc && countryAr(cc) ? ar + ' (' + countryAr(cc) + ')' : ar;
   const src = ar || en || ''; if (!src) return '';
@@ -2026,8 +2030,8 @@ async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_M
 function afToAr(m, tr, tfList) {
   const x = JSON.parse(JSON.stringify(m)), comp = x.competition || {};
   const ac = arComp(null, comp.name, ccOf(comp.country)), ckey = 'L:' + (comp.country || '') + ':' + comp.name;
-  x.competition = { ...comp, name: (/[\u0600-\u06FF]/.test(ac || '') ? ac : (tr[ckey] || ac || comp.name)) };
-  for (const s of ['home', 'away']) { const n = x[s].name; x[s] = { ...x[s], en: n, name: tr[n] || n }; }
+  x.competition = { ...comp, name: (/[\u0600-\u06FF]/.test(ac || '') ? ac : ((okAr(tr[ckey]) && tr[ckey]) || ac || comp.name)) };
+  for (const s of ['home', 'away']) { const n = x[s].name; x[s] = { ...x[s], en: n, name: (okAr(tr[n]) && tr[n]) || n }; }
   return x;
 }
 function ccOf(country) { const c = String(country || '').toLowerCase(); return ISO_CC[c] || ''; }
@@ -2051,7 +2055,7 @@ async function afSync(env) {
   }
   // بعد الجلب: نكمل ترجمة الأسماء الناقصة من الأيام المحفوظة (دفعة واحدة في الدقيقة)
   const tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
-  for (const d of days) { const k = await env.ARTICLES.get('afday:' + d, 'json'); if (k && k.matches.some(m => !tr[m.home.name] || !tr[m.away.name])) { await trFill(env, k.matches, d); return; } }
+  for (const d of days) { const k = await env.ARTICLES.get('afday:' + d, 'json'); if (k && k.matches.some(m => !okAr(tr[m.home.name]) || !okAr(tr[m.away.name]))) { await trFill(env, k.matches, d); return; } }
 }
 // ترجمة أسماء الفرق: أولاً من أسماء تيفو العربية المطابقة (نفس الموعد)، ثم Workers AI للباقي، وتُحفظ للأبد
 async function trFill(env, list, d) {
@@ -2059,9 +2063,9 @@ async function trFill(env, list, d) {
   const tf = await fetchTifoDay(d).catch(() => null);
   if (tf && tf.matches) { const by = {}; for (const m of tf.matches) (by[m.utcDate.slice(0, 16)] = by[m.utcDate.slice(0, 16)] || []).push(m);
     for (const m of list) { const c = by[m.utcDate.slice(0, 16)] || [];
-      for (const s of ['home', 'away']) { if (tr[m[s].name]) continue; let best = null, bs = 0; for (const x of c) { const sc = lcsR(skAr(x[s].name), skEn(m[s].name)); if (sc > bs) { bs = sc; best = x; } } if (best && bs >= 0.7) tr[m[s].name] = best[s].name; } } }
+      for (const s of ['home', 'away']) { if (okAr(tr[m[s].name])) continue; let best = null, bs = 0; for (const x of c) { const sc = lcsR(skAr(x[s].name), skEn(m[s].name)); if (sc > bs) { bs = sc; best = x; } } if (best && bs >= 0.7) tr[m[s].name] = best[s].name; } } }
   const lg = list.filter(m => m.competition && m.competition.name && !/[\u0600-\u06FF]/.test(arComp(null, m.competition.name, ccOf(m.competition.country)) || '')).map(m => 'L:' + (m.competition.country || '') + ':' + m.competition.name);
-  const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).concat(lg).filter(n => n && !tr[n]))].slice(0, 35);
+  const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).concat(lg).filter(n => n && !okAr(tr[n])))].slice(0, 35);
   // سقف مستقل لترجمة الأسماء (لا يمس سقف الأخبار): 60 دفعة يومياً × 80 اسماً، وكل اسم يُترجم مرة واحدة للأبد
   const aiDay = 'trai:' + new Date().toISOString().slice(0, 10), aiUsed = +((await env.ARTICLES.get(aiDay)) || 0);
   if (miss.length && env.AI && aiUsed < 150) {
@@ -2072,7 +2076,7 @@ async function trFill(env, list, d) {
       try { const g = await gemini(env, env.ARTICLES, JSON.stringify(miss), { sys: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep U17/Women as تحت 17/للسيدات. Items starting with L:<country>:<competition> are competitions: translate to the Arabic competition name including the country, e.g. L:Ecuador:Copa Ecuador → كأس الإكوادور. Reply with a JSON object only: {"English name":"Arabic name"} using the exact input strings as keys.', json: true, temp: 0.1, cap: 300, capKey: 'tr:gem:' + new Date().toISOString().slice(0, 10) }); raw = g.text; }
       catch (ge) { const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club names to standard Arabic sports-media names. Reply JSON object only.' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 4096, temperature: 0.1 }); raw = r.response != null ? r.response : (r.result != null ? r.result : ''); }
       const txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-      let added = 0; for (const [k, v] of Object.entries(j)) if (miss.includes(k) && typeof v === 'string' && /[؀-ۿ]/.test(v) && v.length < 70) { tr[k] = namePolicy(v.trim()); added++; }
+      let added = 0; for (const [k, v] of Object.entries(j)) if (miss.includes(k) && okAr(v.trim ? v.trim() : v) && v.length < 70) { tr[k] = namePolicy(v.trim()); added++; }
       await env.ARTICLES.put('tr:last', JSON.stringify({ at: new Date().toISOString(), asked: miss.length, added, sample: txt.slice(0, 200) }));
     } catch (e) { await env.ARTICLES.put('tr:last', JSON.stringify({ at: new Date().toISOString(), err: String(e.message || e).slice(0, 300) })); }
   }
