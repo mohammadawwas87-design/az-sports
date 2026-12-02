@@ -55,6 +55,9 @@ def main():
         ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': m['k'].strftime('%H:%M'), 'note': ''} for m in L]
         seg = {'title': 'مباريات الغد' if kind == 'tomorrow' else 'مباريات اليوم', 'sub': label(day) + ' · بتوقيت مكة المكرمة', 'voice': str(HERE / ('voice/tomorrow.wav' if kind == 'tomorrow' else 'voice/today.wav'))}
     if not ms: print('NO_MATCHES'); sys.exit(2)
+    # قاعدة محمد: لا عمل منقوص — كل فريق لازم يكون له شعار حقيقي
+    miss = [t['n'] for m in ms for t in (m['home'], m['away']) if not t['img']]
+    if miss: print('MISSING_CRESTS', ' | '.join(miss)); sys.exit(3)
     seg.update({'matches': ms, 'hold': 4.2})
     sj = out + '.seg.json'; json.dump(seg, open(sj, 'w'), ensure_ascii=False)
     full = out + '.full.mp4'
