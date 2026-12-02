@@ -1737,11 +1737,12 @@ async function matches(date, env, ctx) {
   }
   if (fd && fd.matches && date === t && base !== fd && overlay(list, fd.matches)) source += ' + football-data.org';
   // تيفو قد يتوقف عن تحديث النتائج: مباراة بدأت قبل أكثر من 3 ساعات وما زالت «لم تبدأ» ← نكمل النتائج من API-Football
+  if (base === tf && date <= t && fd && fd.matches) fuzzyOverlay(list, fd.matches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED'));
   if (base === tf && env.API_FOOTBALL_KEY && date <= t) {
     const stale = list.filter(m => m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5).length;
     if (stale >= 3) {
       const a = await cachedAF(date, t, env, ctx);
-      if (a && a.matches) { if (fd && fd.matches && date !== t) overlay(list, fd.matches); const n = overlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
+      if (a && a.matches) { const n = fuzzyOverlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
     }
   }
   const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
@@ -1767,7 +1768,7 @@ async function cachedAF(date, t, env, ctx) {
   const failed = await cache.match(failKey);
   if (failed) return { error: (await failed.text()) + ' (إعادة المحاولة لاحقاً)' };
   const d = await cached('af', date, ttlAF(date, t), () => fetchAF(date, env), ctx);
-  if (d.error) ctx.waitUntil(cache.put(failKey, new Response(d.error, { headers: { 'Cache-Control': 'public, max-age=1800' } })));
+  if (d.error) ctx.waitUntil(cache.put(failKey, new Response(d.error, { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(d.error) ? 75 : 1800) } })));
   return d;
 }
 
@@ -1920,6 +1921,33 @@ function overlay(afList, fdList) {
     const k = m.utcDate.slice(0, 16), h = word(m.home.en || m.home.name), w = word(m.away.en || m.away.name), f = (h && idx.get(k + '|' + h)) || (w && idx.get(k + '|a|' + w));
     if (!f || f.score.home == null) continue;
     m.score = f.score; m.status = f.status; if (f.minute != null) m.minute = f.minute; n++;
+  }
+  return n;
+}
+
+// مطابقة أسماء عربية (تيفو) مع أسماء لاتينية (API-Football / football-data) عبر «هيكل الحروف الساكنة» + نفس موعد الانطلاق
+const AR_SK = { 'ب':'b','پ':'b','ت':'t','ط':'t','ث':'s','ج':'k','غ':'k','ق':'k','ك':'k','گ':'k','ح':'','خ':'h','د':'d','ض':'d','ذ':'d','ظ':'d','ر':'r','ز':'s','س':'s','ص':'s','ش':'s','ف':'f','ڤ':'f','ل':'l','م':'m','ن':'n' };
+function skAr(n) { return String(n || '').replace(/(^|\s)ال/g, '$1').replace(/\([^)]*\)/g, '').split('').map(c => AR_SK[c] ?? '').join(''); }
+function skEn(n) {
+  let x = String(n || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\b(fc|cf|afc|sc|ac|sk|fk|club|cd|ud|sd|ca|cs|as|ss|sv|vfl|vfb|tsg|bk|if|al|el|de|the)\b/g, ' ');
+  x = x.replace(/c(?=[eiy])/g, 's').replace(/ch/g, 'ts').replace(/sh/g, 's').replace(/th/g, 't').replace(/ph/g, 'f').replace(/ck/g, 'k').replace(/x/g, 'ks');
+  return x.replace(/[^a-z]/g, '').replace(/[aeiouyhw]/g, '').replace(/v/g, 'f').replace(/p/g, 'b').replace(/[cqgj]/g, 'k').replace(/z/g, 's').replace(/(.)\1+/g, '$1');
+}
+function lcsR(a, b) {
+  if (!a || !b) return 0; const d = Array(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) { let p = 0; for (let j = 1; j <= b.length; j++) { const tmp = d[j]; d[j] = a[i - 1] === b[j - 1] ? p + 1 : Math.max(d[j], d[j - 1]); p = tmp; } }
+  return 2 * d[b.length] / (a.length + b.length);
+}
+function fuzzyOverlay(list, src) {
+  const by = {}; for (const m of src) (by[m.utcDate.slice(0, 16)] = by[m.utcDate.slice(0, 16)] || []).push(m);
+  let n = 0;
+  for (const m of list) {
+    if (m.status === 'FINISHED' && m.score && m.score.home != null) continue;
+    const cand = by[(m.utcDate || '').slice(0, 16)]; if (!cand) continue;
+    const h = skAr(m.home.name), a = skAr(m.away.name); let best = null, bs = 0, second = 0;
+    for (const c of cand) { const sc = (lcsR(h, skEn(c.home.name)) + lcsR(a, skEn(c.away.name))) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; }
+    if (!best || bs < 0.55 || bs - second < 0.12 || !best.score || best.score.home == null) continue;
+    m.score = best.score; m.status = best.status; if (best.minute != null) m.minute = best.minute; n++;
   }
   return n;
 }
