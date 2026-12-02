@@ -48,8 +48,8 @@ export default {
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
-      // مباشر API-Football: المهمة المجدولة وحدها تطلبه (مرتين في الدقيقة) وتحفظه في KV للزوار
-      if (env.API_FOOTBALL_KEY) { ctx.waitUntil(afLiveNow(env).catch(() => null)); ctx.waitUntil(new Promise(z => setTimeout(z, 3e4)).then(() => afLiveNow(env)).catch(() => null)); } ctx.waitUntil(afSync(env).catch(e => env.ARTICLES && env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
+      // مباشر API-Football: المهمة المجدولة وحدها تطلبه (مرتين في الدقيقة، عند الثانية 15 و45 بعيداً عن طلب الجدول اليومي عند الثانية 0) وتحفظه في KV للزوار
+      if (env.API_FOOTBALL_KEY) for (const w of [15e3, 45e3]) ctx.waitUntil(new Promise(z => setTimeout(z, w)).then(() => afLiveNow(env)).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => env.ARTICLES && env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
@@ -2458,7 +2458,7 @@ async function goalWatch(env, ctx) {
   let lv = await tifo('all/live.json').catch(() => null);
   if (env.API_FOOTBALL_KEY && (!lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 9e5)) {
     // تيفو متوقف: نأخذ المباشر من API-Football ونربطه بمباريات تيفو (أرقام الفرق المتابَعة) بالمطابقة الذكية
-    const a = await afLiveNow(env).catch(() => null), td = await fetchTifoDay(today()).catch(() => null);
+    const a = await new Promise(z => setTimeout(z, 15e3)).then(() => afLiveNow(env)).catch(() => null), td = await fetchTifoDay(today()).catch(() => null);
     if (a && a.matches && td && td.matches) {
       const L = JSON.parse(JSON.stringify(td.matches)); fuzzyOverlay(L, a.matches, true);
       lv = { matches: L.filter(m => m.status === 'IN_PLAY' || m.status === 'PAUSED').map(m => ({ id: m.id.replace(/^tf/, ''), home: [m.home.tid, m.home.name, m.score.home], away: [m.away.tid, m.away.name, m.score.away] })) };
