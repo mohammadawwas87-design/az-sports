@@ -2106,7 +2106,7 @@ async function trFill(env, list, d) {
   if (tf && tf.matches) { const by = {}; for (const m of tf.matches) (by[m.utcDate.slice(0, 16)] = by[m.utcDate.slice(0, 16)] || []).push(m);
     for (const m of list) { const c = by[m.utcDate.slice(0, 16)] || [];
       for (const s of ['home', 'away']) { if (okAr(tr[m[s].name])) continue; let best = null, bs = 0; for (const x of c) { const sc = lcsR(skAr(x[s].name), skEn(m[s].name)); if (sc > bs) { bs = sc; best = x; } } if (best && bs >= 0.7) tr[m[s].name] = best[s].name; } } }
-  if (tf && tf.matches) { const idm = (await env.ARTICLES.get('idmap', 'json')) || {}; if (learnIds(idm, tf.matches, list, tr)) await env.ARTICLES.put('idmap', JSON.stringify(idm)); }
+  if (tf && tf.matches) { const idm = (await env.ARTICLES.get('idmap', 'json')) || {}; if (learnIds(idm, tf.matches, list, { ...tr, ...TR_SEED })) await env.ARTICLES.put('idmap', JSON.stringify(idm)); }
   const lg = list.filter(m => m.competition && m.competition.name && !/[\u0600-\u06FF]/.test(arComp(null, m.competition.name, ccOf(m.competition.country)) || '')).map(m => 'L:' + (m.competition.country || '') + ':' + m.competition.name);
   // أسماء تيفو التي وصلت بالإنجليزية فقط: نترجمها أيضاً (تُعرض بالعربية عبر tr[en])
   const tfLat = tf && tf.matches ? tf.matches.flatMap(m => ['home', 'away'].filter(s => !/[\u0600-\u06FF]/.test(m[s].name || '')).map(s => m[s].en || m[s].name)) : [];
