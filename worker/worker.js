@@ -1729,14 +1729,12 @@ async function matches(date, env, ctx) {
   let list, source, base, af = null, tifoDown = false, fill = null;
   // تيفو متوقف (حالة محفوظة من المهمة المجدولة): نعتمد نسخة API-Football المحفوظة بأسماء عربية
   const down = env.ARTICLES ? await env.ARTICLES.get('tifo:down') : null;
-  if (down && env.ARTICLES) {
-    const k = await env.ARTICLES.get('afday:' + date, 'json');
-    if (k && k.matches && k.matches.length) {
-      const tr = await teamTr(env);
-      const L = k.matches.map(m => afToAr(m, tr, tf && tf.matches));
-      if (date === t && fd && fd.matches) fuzzyOverlay(L, fd.matches);
-      return json({ date, fetchedAt: k.at, source: 'API-Football (احتياطي: تيفو متوقف)', matches: L }, 200, date === t ? 30 : 600);
-    }
+  const kday = down && env.ARTICLES ? await env.ARTICLES.get('afday:' + date, 'json') : null;
+  // يوم غير موجود عند تيفو (مثل الغد أثناء التوقف): نعرض نسخة API-Football المحفوظة، ونكتفي بالمباريات التي اكتملت ترجمة فريقيها
+  if (kday && kday.matches && kday.matches.length && !(tf && tf.matches && tf.matches.length)) {
+    const tr = await teamTr(env), ar = n => /[\u0600-\u06FF]/.test(n || '');
+    const L = kday.matches.map(m => afToAr(m, tr)).filter(m => ar(m.home.name) && ar(m.away.name) && ar(m.competition.name));
+    if (L.length) return json({ date, fetchedAt: kday.at, source: 'API-Football (احتياطي: تيفو متوقف)', matches: L, trCount: Object.keys(tr).length }, 200, date === t ? 30 : 600);
   }
   if (tf && tf.matches && tf.matches.length) {
     base = tf; list = tf.matches; source = 'تيفو';
@@ -1759,7 +1757,7 @@ async function matches(date, env, ctx) {
     const stale = list.filter(m => m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5).length;
     const kicked = list.filter(m => Date.parse(m.utcDate) < Date.now() - 6e5 && m.status !== 'FINISHED').length;
     if (stale >= 3 || (tifoDown && kicked)) {
-      const a = await cachedAF(date, t, env, ctx);
+      const a = kday && kday.matches ? kday : await cachedAF(date, t, env, ctx);
       fill = { stale, fd: fd && fd.matches ? fd.matches.length : (fd && fd.error), fdN, af: a && a.matches ? a.matches.length : 0, err: a && a.error };
       if (a && a.matches) { const n = fuzzyOverlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
     }
