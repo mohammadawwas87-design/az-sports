@@ -1757,8 +1757,9 @@ async function matches(date, env, ctx) {
     }
   } else {
     af = env.API_FOOTBALL_KEY ? await cachedAF(date, t, env, ctx) : null;
-    if (af && af.matches) { base = af; list = af.matches; source = 'API-Football'; }
-    else if (fd && fd.matches) { base = fd; list = fd.matches; source = 'football-data.org'; }
+    if (af && af.matches && env.ARTICLES) { const tr = await teamTr(env), arx = n => /[\u0600-\u06FF]/.test(n || ''); const L = af.matches.map(m => afToAr(m, tr)).filter(m => arx(m.home.name) && arx(m.away.name)); if (L.length) { base = af; list = L; source = 'API-Football'; } else af = { error: 'جاري تجهيز الأسماء العربية' }; }
+    if (base) {}
+    else if (fd && fd.matches) { const tr = env.ARTICLES ? await teamTr(env) : {}, arx = n => /[\u0600-\u06FF]/.test(n || ''); base = fd; list = fd.matches.map(m => afToAr(m, tr)).filter(m => arx(m.home.name) && arx(m.away.name)); source = 'football-data.org'; }
     else return json({ error: 'تعذّر الوصول للمزوّدين', detail: (tf && tf.error) || (af && af.error) || '' }, 502);
   }
   if (fd && fd.matches && date === t && base !== fd && overlay(list, fd.matches)) source += ' + football-data.org';
@@ -1987,8 +1988,11 @@ async function afSync(env) {
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
     if (r.error || !r.matches) { await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(r.error || '') ? 75 : 1800) } })); return; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
-    await trFill(env, r.matches, d);
+    await trFill(env, r.matches, d); return;
   }
+  // لا جلب مطلوب: نكمل ترجمة الأسماء الناقصة من الأيام المحفوظة (دفعة واحدة في الدقيقة)
+  const tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
+  for (const d of days) { const k = await env.ARTICLES.get('afday:' + d, 'json'); if (k && k.matches.some(m => !tr[m.home.name] || !tr[m.away.name])) { await trFill(env, k.matches, d); return; } }
 }
 // ترجمة أسماء الفرق: أولاً من أسماء تيفو العربية المطابقة (نفس الموعد)، ثم Workers AI للباقي، وتُحفظ للأبد
 async function trFill(env, list, d) {
@@ -1998,8 +2002,9 @@ async function trFill(env, list, d) {
     for (const m of list) { const c = by[m.utcDate.slice(0, 16)] || [];
       for (const s of ['home', 'away']) { if (tr[m[s].name]) continue; let best = null, bs = 0; for (const x of c) { const sc = lcsR(skAr(x[s].name), skEn(m[s].name)); if (sc > bs) { bs = sc; best = x; } } if (best && bs >= 0.7) tr[m[s].name] = best[s].name; } } }
   const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).filter(n => n && !tr[n]))].slice(0, 80);
-  const aiDay = 'ai:' + new Date().toISOString().slice(0, 10), aiUsed = +((await env.ARTICLES.get(aiDay)) || 0);
-  if (miss.length && env.AI && aiUsed < AI_DAILY_CAP) {
+  // سقف مستقل لترجمة الأسماء (لا يمس سقف الأخبار): 60 دفعة يومياً × 80 اسماً، وكل اسم يُترجم مرة واحدة للأبد
+  const aiDay = 'trai:' + new Date().toISOString().slice(0, 10), aiUsed = +((await env.ARTICLES.get(aiDay)) || 0);
+  if (miss.length && env.AI && aiUsed < 60) {
     await env.ARTICLES.put(aiDay, String(aiUsed + 1), { expirationTtl: 172800 });
     try {
       const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep "U17"/"Women" as "تحت 17"/"للسيدات". Reply with JSON object only: {"English name":"Arabic name",...}' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 3000, temperature: 0.1 });
