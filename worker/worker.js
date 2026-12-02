@@ -1823,6 +1823,9 @@ async function matches(date, env, ctx) {
       if (src.length && env.ARTICLES && list.some(m => m.utcDate && localDay(m.utcDate) !== date)) for (const dd of [shift(date, -1), shift(date, 1)]) { const k = await env.ARTICLES.get('afday:' + dd, 'json'); if (k && k.matches) src = src.concat(k.matches); }
       if (src.length) { const n = fuzzyOverlay(list, src.filter(m => m.status !== 'SCHEDULED')); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
       fill.left = list.filter(m => (m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5) || ((m.status === 'IN_PLAY' || m.status === 'PAUSED') && Date.parse(m.utcDate) < Date.now() - 9e6)).map(m => m.id).slice(0, 40);
+      fill.afAt = a && (a.at || a.fetchedAt) || null;
+      // تشخيص: أقرب مباراة عند API-Football لأول المتأخرات (الاسم والحالة والموعد ودرجة التطابق)
+      fill.why = fill.left.slice(0, 6).map(id => { const m = list.find(x => x.id === id), t0 = Date.parse(m.utcDate) || 0, h = skAr(m.home.name), aw = skAr(m.away.name); let b = null, bs = -1; for (const c of src) { if (Math.abs(Date.parse(c.utcDate) - t0) > 108e5) continue; const sc = (lcsR(h, skEn(c.home.name)) + lcsR(aw, skEn(c.away.name))) / 2; if (sc > bs) { bs = sc; b = c; } } return b ? { id, af: b.home.name + ' - ' + b.away.name, st: b.status, t: b.utcDate, sc: Math.round(bs * 100) / 100 } : { id, af: null }; });
     }
   }
   // نتائج مباشرة كل 15 ثانية من API-Football (اشتراك Ultra) فوق قائمة اليوم
