@@ -1865,7 +1865,7 @@ async function fetchTifoDay(date) {
 }
 
 // كل 100 طلب في اليوم: اليوم الحالي كل 20 دقيقة (72 طلباً كحد أقصى)، الأيام الأخرى نادراً
-function ttlAF(date, t) { return date === t ? 1200 : date < t ? 43200 : 21600; }
+function ttlAF(date, t) { return date === t ? 60 : date < t ? 3600 : 1800; }
 function ttlFD(date, t) { return date === t ? 60 : date < t ? 3600 : 1800; }
 
 async function cached(tag, date, ttl, loader, ctx) {
@@ -1967,16 +1967,16 @@ async function afSync(env) {
   const isDown = !lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 18e5;
   if (!isDown) { if (await env.ARTICLES.get('tifo:down')) await env.ARTICLES.delete('tifo:down'); return; }
   await env.ARTICLES.put('tifo:down', new Date().toISOString(), { expirationTtl: 3600 });
-  // حصة API-Football 100 طلب يومياً: اليوم كل 25 دقيقة (~58)، أمس وغداً كل 4 ساعات (~12)
-  const t = today(), days = [t, shift(t, -1), shift(t, 1)], ttl = { [t]: 15e5 };
+  // اشتراك Ultra (75,000 طلب يومياً): اليوم كل دقيقة، أمس وغداً كل 15 دقيقة
+  const t = today(), days = [t, shift(t, -1), shift(t, 1)], ttl = { [t]: 55e3 };
   for (const d of days) {
     const k = await env.ARTICLES.get('afday:' + d, 'json');
-    if (k && Date.now() - Date.parse(k.at) < (ttl[d] || 144e5)) continue;
+    if (k && Date.now() - Date.parse(k.at) < (ttl[d] || 9e5)) continue;
     const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) return;
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
     if (r.error || !r.matches) { await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(r.error || '') ? 75 : 1800) } })); return; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
-    await trFill(env, r.matches, d); return;
+    await trFill(env, r.matches, d);
   }
 }
 // ترجمة أسماء الفرق: أولاً من أسماء تيفو العربية المطابقة (نفس الموعد)، ثم Workers AI للباقي، وتُحفظ للأبد
