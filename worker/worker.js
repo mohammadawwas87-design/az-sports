@@ -191,7 +191,7 @@ export default {
     if (url.pathname === '/tmatch' || url.pathname === '/tteam' || url.pathname === '/tstandings') {
       const id = url.searchParams.get('id') || url.searchParams.get('comp') || '';
       if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
-      if (url.pathname === '/tmatch') return tifoMatch(id, ctx);
+      if (url.pathname === '/tmatch') return tifoMatch(id, ctx, env);
       const [tag, ttl, fn] = url.pathname === '/tteam' ? ['tt', 21600, () => fetchTifoTeam(id)] : ['ts', 1800, () => fetchTifoStandings(id)];
       const d = await cached(tag, id, ttl, fn, ctx);
       return d.error ? json(d, /404/.test(d.error) ? 404 : 502) : json(d, 200, 600);
@@ -444,13 +444,14 @@ async function fetchPlayer(id) {
 }
 
 /* ---------- تيفو: المباراة كاملة ---------- */
-async function tifoMatch(id, ctx) {
+async function tifoMatch(id, ctx, env) {
   const cache = caches.default, key = new Request('https://az-sports-cache/tm/' + id);
   const hit = await cache.match(key);
   if (hit) {
     // نسخة محفوظة لمباراة جارية أو قريبة الموعد لا نثق بها: نجلب من جديد
     const hd = await hit.clone().json().catch(() => null), hk = hd && Date.parse(hd.kickoff) || 0;
-    const hot = hd && hd.status !== 'finished' && hd.status !== 'awarded' && Date.now() > hk - 9e5 && Date.now() < hk + 108e5;
+    // غير منتهية وموعدها قريب أو مضى خلال 24 ساعة: لا نثق بالنسخة المحفوظة
+    const hot = hd && hd.status !== 'finished' && hd.status !== 'awarded' && hd.status !== 'postponed' && hd.status !== 'cancelled' && Date.now() > hk - 9e5 && Date.now() < hk + 864e5;
     if (!hot) return cors(new Response(hit.body, hit));
   }
   let m;
@@ -466,6 +467,23 @@ async function tifoMatch(id, ctx) {
       }
     }
   }
+  // المصدر المعتمد للحالة والنتيجة: API-Football (نفس ما تعرضه الرئيسية وقائمة المباريات) حتى لا تختلف الصفحتان
+  let afSrc = null;
+  const ko0 = Date.parse(m.kickoff_utc) || 0;
+  if (env && env.API_FOOTBALL_KEY && m.status !== 'finished' && m.status !== 'awarded' && Date.now() > ko0 - 6e4 && Date.now() < ko0 + 864e5) {
+    try {
+      let src = [];
+      if (Date.now() < ko0 + 108e5) { const lv = await cached('aflive', 'now', 15, () => fetchAFLive(env), ctx).catch(() => null); if (lv && lv.matches) src = src.concat(lv.matches); }
+      const day = localDay(m.kickoff_utc), kd = env.ARTICLES ? await env.ARTICLES.get('afday:' + day, 'json') : null;
+      if (kd && kd.matches) src = src.concat(kd.matches);
+      if (!src.some(x => (x.utcDate || '').slice(0, 16) === (m.kickoff_utc || '').slice(0, 16))) { const a = await cachedAF(day, today(), env, ctx); if (a && a.matches) src = src.concat(a.matches); }
+      const one = [{ utcDate: m.kickoff_utc, status: 'SCHEDULED', home: { name: (m.home && (m.home.name_ar || m.home.name)) || '', en: m.home && m.home.name }, away: { name: (m.away && (m.away.name_ar || m.away.name)) || '', en: m.away && m.away.name }, score: null }];
+      if (src.length && fuzzyOverlay(one, src.filter(x => x.status !== 'SCHEDULED'), true)) {
+        const r = one[0], ST = { IN_PLAY: 'live', PAUSED: 'ht', FINISHED: 'finished', AWARDED: 'awarded', POSTPONED: 'postponed', CANCELLED: 'cancelled', SUSPENDED: 'suspended' };
+        if (ST[r.status]) { m.status = ST[r.status]; m.minute = r.status === 'PAUSED' ? null : (r.minute != null ? String(r.minute) : m.minute); m.score = r.score; m.stale = false; afSrc = 'API-Football'; }
+      }
+    } catch (e) {}
+  }
   const shots = [];
   for (const [pid, p] of Object.entries(m.shotmap || {})) for (const x of p.shots || [])
     shots.push({ pid: +pid, name: p.name, team: p.team, min: x.minute, xg: x.xg, x: x.x, y: x.y, res: x.result, sit: x.situation, body: x.body });
@@ -477,10 +495,10 @@ async function tifoMatch(id, ctx) {
     attendance: m.attendance, stale: !!m.stale, events: m.events || [], lineups: m.lineups, stats: m.stats || [], shots,
     h2h: m.h2h ? { summary: m.h2h.summary, matches: (m.h2h.matches || []).filter(x => x.score).slice(0, 6) } : null,
     winprob: (m.winprob_prematch || m.winprob || {}).p || null, winprobLive: m.winprob && m.winprob.p || null, momentum: m.momentum || null,
-    firsts: m.firsts || [], highlights: m.highlights || null, refereeStats: m.referee ? m.referee.source_stats || null : null, credit: 'tifo.elyoxe.com'
+    firsts: m.firsts || [], highlights: m.highlights || null, refereeStats: m.referee ? m.referee.source_stats || null : null, credit: 'tifo.elyoxe.com', ...(afSrc ? { statusSource: afSrc } : {})
   };
   const ko = Date.parse(m.kickoff_utc) || 0, near = Date.now() > ko - 9e5 && Date.now() < ko + 108e5;
-  const fin = m.status === 'finished' || m.status === 'awarded', hot = !fin && (m.status === 'live' || near);
+  const fin = m.status === 'finished' || m.status === 'awarded', hot = !fin && (m.status === 'live' || m.status === 'ht' || near || (Date.now() > ko && Date.now() < ko + 864e5 && m.status !== 'postponed' && m.status !== 'cancelled'));
   // المباراة الجارية: بلا أي تخزين (لا في المتصفح ولا في Cloudflare) حتى لا تظهر نتيجة قديمة
   const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': hot ? 'no-store, max-age=0' : `public, max-age=${fin ? 604800 : 3600}`, ...(hot ? { 'CDN-Cache-Control': 'no-store' } : {}) } });
   if (!hot) ctx.waitUntil(cache.put(key, out.clone()));
@@ -1779,7 +1797,7 @@ async function matches(date, env, ctx) {
   if (base === tf && env.API_FOOTBALL_KEY && date <= t) {
     const stale = list.filter(m => m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5).length;
     const kicked = list.filter(m => Date.parse(m.utcDate) < Date.now() - 6e5 && m.status !== 'FINISHED').length;
-    if (stale >= 3 || (tifoDown && kicked)) {
+    if (stale >= 1 || (tifoDown && kicked)) {
       const a = kday && kday.matches ? kday : await cachedAF(date, t, env, ctx);
       fill = { stale, fd: fd && fd.matches ? fd.matches.length : (fd && fd.error), fdN, af: a && a.matches ? a.matches.length : 0, err: a && a.error };
       // ملف تيفو اليومي قد يضم مباريات من مساء اليوم السابق/اللاحق بتوقيت مكة: نضيف نسخ API-Football المحفوظة لليومين المجاورين (KV فقط، بلا طلبات جديدة)
