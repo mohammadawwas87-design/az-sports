@@ -126,10 +126,13 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v16') { schemaReady = true; return true; }
+  if (ver === 'v17') { schemaReady = true; return true; }
+  if (ver === 'v16') { // كأس الأردن: مواسم اصطناعية من جدول النهائيات لأن Wikidata لا يحوي إلا 3 مواسم
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='jordan-fa-cup'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v17'); schemaReady = true; return true; }
   if (ver === 'v15') { // الدوري الأوكراني: المعرّف الصحيح Q206073 (36 موسماً) بدل Q4470534 الفارغ
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=0, next_run=? WHERE scope='ukrainian-premier-league'`).bind(now()).run();
-    await env.ARTICLES.put('enc:schema', 'v16'); schemaReady = true; return true; }
+    await env.ARTICLES.put('enc:schema', 'v16'); schemaReady = false; return encSchema(env); }
   if (ver === 'v14') { // كأس العالم صار مربوطاً بنسخة 2026 بدل البطولة نفسها (Q19317): إعادة استيراد فورية تصحح المعرّف وتعيد كل النسخ
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='fifa-world-cup'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v15'); schemaReady = false; return encSchema(env); }
@@ -311,7 +314,7 @@ export function wpChampion(content, nt) {
 }
 async function wpFill(c, seasons) {
   const yr = new Date().getUTCFullYear(), nt = /_nt$/.test(c.type);
-  const miss = seasons.filter(s => (s.y2 || s.y1) < yr && !s.winners.some(x => x.rk == null || x.rk === 1));
+  const miss = seasons.filter(s => !s.synth && (s.y2 || s.y1) < yr && !s.winners.some(x => x.rk == null || x.rk === 1));
   if (!miss.length) return 0;
   const SL = await wdGet(miss.map(s => s.wd).slice(0, 50), 'sitelinks');
   const tt = {}; for (const s of miss) { const t = (((SL[s.wd] || {}).sitelinks || {}).enwiki || {}).title; if (t) tt[t] = s; }
@@ -334,6 +337,13 @@ async function wpFill(c, seasons) {
 
 // قائمة مُراجعة يدوياً لأبطال نسخ بعض البطولات، من صفحة قائمة النهائيات في ويكيبيديا (مصدرها RSSSF) — تملأ البطل الناقص فقط ولا تغيّر بطلاً مسجلاً
 const CURATED = {
+  'jordan-fa-cup': {   // مواسم غير موجودة في Wikidata: تُنشأ اصطناعياً من جدول النهائيات (مصدره RSSSF)
+    page: 'Jordan FA Cup', synth: true, en: 'Jordan FA Cup',
+    editions: [1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2021, 2022, 2023, 2024, 2025],
+    spans: { 2002: 2003, 2003: 2004, 2004: 2005, 2005: 2006, 2006: 2007, 2007: 2008, 2008: 2009, 2009: 2010, 2010: 2011, 2011: 2012, 2012: 2013, 2013: 2014, 2014: 2015, 2015: 2016, 2016: 2017, 2017: 2018, 2018: 2019, 2023: 2024, 2024: 2025, 2025: 2026 },
+    champions: { 1980: "Al-Faisaly SC", 1981: "Al-Faisaly SC", 1982: "Al-Wehdat SC", 1983: "Al-Faisaly SC", 1984: "Al-Jazeera Club (Amman)", 1985: "Al-Wehdat SC", 1986: "Al-Arabi SC (Irbid)", 1987: "Al-Faisaly SC", 1988: "Al-Wehdat SC", 1989: "Al-Faisaly SC", 1990: "Al-Ramtha SC", 1991: "Al-Ramtha SC", 1992: "Al-Faisaly SC", 1993: "Al-Faisaly SC", 1994: "Al-Faisaly SC", 1995: "Al-Faisaly SC", 1996: "Al-Wehdat SC", 1997: "Al-Wehdat SC", 1998: "Al-Faisaly SC", 1999: "Al-Faisaly SC", 2000: "Al-Wehdat SC", 2001: "Al-Faisaly SC", 2002: "Al-Faisaly SC", 2003: "Al-Faisaly SC", 2004: "Al-Faisaly SC", 2005: "Shabab Al-Ordon Club", 2006: "Shabab Al-Ordon Club", 2007: "Al-Faisaly SC", 2008: "Al-Wehdat SC", 2009: "Al-Wehdat SC", 2010: "Al-Wehdat SC", 2011: "Al-Faisaly SC", 2012: "That Ras Club", 2013: "Al-Wehdat SC", 2014: "Al-Faisaly SC", 2015: "Al-Ahli SC (Amman)", 2016: "Al-Faisaly SC", 2017: "Al-Jazeera Club (Amman)", 2018: "Al-Faisaly SC", 2021: "Al-Faisaly SC", 2022: "Al-Wehdat SC", 2023: "Al-Wehdat SC", 2024: "Al-Wehdat SC", 2025: "Al-Hussein SC (Irbid)" },
+    runners_up: { 1980: "Al-Baqa'a SC", 1981: "Al-Ramtha SC", 1982: "Al-Ramtha SC", 1983: "Al-Ramtha SC", 1984: "Al-Ahli SC (Amman)", 1985: "Al-Faisaly SC", 1986: "Al-Jazeera Club (Amman)", 1987: "Al-Hussein SC (Irbid)", 1988: "Al-Faisaly SC", 1989: "Al-Ramtha SC", 1990: "Al-Hussein SC (Irbid)", 1991: "Al-Wehdat SC", 1992: "Al-Wehdat SC", 1993: "Al-Ramtha SC", 1994: "Al-Ramtha SC", 1995: "Al-Ramtha SC", 1996: "Al-Ramtha SC", 1997: "Al-Ramtha SC", 1998: "Al-Wehdat SC", 1999: "Al-Wehdat SC", 2000: "Al-Faisaly SC", 2001: "Al-Hussein SC (Irbid)", 2002: "Al-Hussein SC (Irbid)", 2003: "Al-Hussein SC (Irbid)", 2004: "Shabab Al-Hussein SC", 2005: "Al-Faisaly SC", 2006: "Al-Faisaly SC", 2007: "Shabab Al-Ordon Club", 2008: "Shabab Al-Ordon Club", 2009: "Al-Arabi SC (Irbid)", 2010: "Manshia Bani Hassan SC", 2011: "Manshia Bani Hassan SC", 2012: "Al-Ramtha SC", 2013: "Al-Baqa'a SC", 2014: "That Ras Club", 2015: "Shabab Al-Ordon Club", 2016: "Al-Jazeera Club (Amman)", 2017: "Shabab Al-Ordon Club", 2018: "Al-Ramtha SC", 2021: "Al-Salt SC", 2022: "Al-Aqaba SC", 2023: "Al-Hussein SC (Irbid)", 2024: "Al-Hussein SC (Irbid)", 2025: "Al-Ramtha SC" }
+  },
   'arab-cup': {
     page: 'List of FIFA Arab Cup finals',
     editions: [1963, 1964, 1966, 1985, 1988, 1992, 1998, 2002, 2009, 2012, 2021, 2025],
@@ -350,8 +360,8 @@ async function curatedFill(c, seasons) {
   const missRu = seasons.filter(s => RU[s.y1] && !s.winners.some(x => x.rk === 2));
   if (!miss.length && !missRu.length) return 0;
   const titles = [...new Set(miss.map(s => K.champions[s.y1]).concat(missRu.map(s => RU[s.y1])))];
-  const r = await wpApi({ action: 'query', prop: 'pageprops', ppprop: 'wikibase_item', redirects: '1', titles: titles.join('|') });
-  const q = r.query || {}, map = {}; (q.pages || []).forEach(p => { if (p.pageprops && p.pageprops.wikibase_item) map[p.title] = p.pageprops.wikibase_item; });
+  const r = await wpApi({ action: 'query', prop: 'pageprops', ppprop: 'wikibase_item|disambiguation', redirects: '1', titles: titles.slice(0, 50).join('|') });
+  const q = r.query || {}, map = {}; (q.pages || []).forEach(p => { if (p.pageprops && p.pageprops.wikibase_item && !('disambiguation' in p.pageprops)) map[p.title] = p.pageprops.wikibase_item; });
   const via = t => { let x = t; for (const n of q.normalized || []) if (n.from === x) x = n.to; for (const n of q.redirects || []) if (n.from === x) x = n.to; return x; };
   let n = 0; for (const s of miss) { const w = map[via(K.champions[s.y1])]; if (w) { s.winners.push({ w, rk: 1, viaWiki: K.page }); n++; } }
   for (const s of missRu) { const w = map[via(RU[s.y1])]; if (w) { s.winners.push({ w, rk: 2, viaWiki: K.page }); n++; } }
@@ -428,6 +438,8 @@ export async function importCompetition(env, c, jobId) {
   for (const s of seasons) { const f = finals[s.y2 || s.y1]; if (!f) continue; const hasCh = s.winners.some(x => x.rk == null || x.rk === 1); if (!hasCh) s.winners.push({ w: f.w, rk: 1, viaFinal: f.wd }); if (f.ru && !s.winners.some(x => x.rk === 2)) s.winners.push({ w: f.ru, rk: 2, viaFinal: f.wd }); s.final = f.wd; }
   const KX = CURATED[c.key] && CURATED[c.key].extra;
   if (KX) for (const [y, x] of Object.entries(KX)) if (!seasons.some(s => s.y1 === +y)) seasons.push({ wd: x.wd, label: x.label, start: '', end: '', winners: [], parts: [], y1: +y, y2: +y });
+  const KS = CURATED[c.key] && CURATED[c.key].synth ? CURATED[c.key] : null;
+  if (KS) for (const y of KS.editions) if (!seasons.some(s => s.y1 === y)) { const y2 = (KS.spans || {})[y] || y; seasons.push({ wd: 'cur-' + c.key + '-' + y, synth: true, label: (y2 !== y ? y + '–' + String(y2).slice(2) : y) + ' ' + KS.en, start: '', end: '', winners: [], parts: [], y1: y, y2 }); }
   const byYear = {}; for (const s of seasons) { const k = s.y1 + '-' + s.y2; if (!byYear[k] || s.winners.length > byYear[k].winners.length) byYear[k] = s; }
   seasons.splice(0, seasons.length, ...Object.values(byYear));
   let tableUsed = 0;
@@ -500,7 +512,7 @@ export async function importCompetition(env, c, jobId) {
     let slug = sOwn[s.wd] || c.key + '-' + (s.y2 && s.y2 !== s.y1 ? s.y1 + '-' + s.y2 : s.y1);
     if (!sOwn[s.wd] && usedSlug.has(slug)) { slug += '-' + s.wd.toLowerCase(); counts.review++; stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('season-dup', s.wd, JSON.stringify({ slug, label: s.label }), now())); }
     usedSlug.add(slug);
-    const wiki = (s.winners.find(x => x.viaWiki && x.w === champ) || {}).viaWiki, srcs = JSON.stringify([{ title: 'Wikidata ' + s.wd, url: 'https://www.wikidata.org/wiki/' + s.wd }].concat(s.final ? [{ title: 'Wikidata (النهائي) ' + s.final, url: 'https://www.wikidata.org/wiki/' + s.final }] : []).concat(wiki ? [{ title: 'Wikipedia: ' + wiki, url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(wiki.replace(/ /g, '_')) }] : [])), t = now();
+    const wiki = (s.winners.find(x => x.viaWiki && x.w === champ) || {}).viaWiki, srcs = JSON.stringify((s.synth ? [] : [{ title: 'Wikidata ' + s.wd, url: 'https://www.wikidata.org/wiki/' + s.wd }]).concat(s.final ? [{ title: 'Wikidata (النهائي) ' + s.final, url: 'https://www.wikidata.org/wiki/' + s.final }] : []).concat(wiki ? [{ title: 'Wikipedia: ' + wiki, url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(wiki.replace(/ /g, '_')) }] : [])), t = now();
     stS.push(env.DB.prepare(`INSERT INTO seasons (competition_id,label,y1,y2,slug,wd,status,sources,checked_at,created_at,updated_at) SELECT id,?,?,?,?,?,?,?,?,?,? FROM entities WHERE wd=?
       ON CONFLICT(wd) DO UPDATE SET label=excluded.label, y1=excluded.y1, y2=excluded.y2, status=excluded.status, sources=excluded.sources, checked_at=excluded.checked_at, updated_at=excluded.updated_at`).bind(label, s.y1, s.y2, slug, s.wd, status, srcs, t, t, t, Q));
     stA.push(env.DB.prepare("DELETE FROM achievements WHERE source IN ('wikidata','wikipedia') AND season_id=(SELECT id FROM seasons WHERE wd=?)").bind(s.wd));
