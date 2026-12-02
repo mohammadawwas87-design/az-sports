@@ -2016,8 +2016,11 @@ async function trFill(env, list, d) {
   if (miss.length && env.AI && aiUsed < 150) {
     await env.ARTICLES.put(aiDay, String(aiUsed + 1), { expirationTtl: 172800 });
     try {
-      const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep "U17"/"Women" as "تحت 17"/"للسيدات". Reply with JSON object only: {"English name":"Arabic name",...}' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 4096, temperature: 0.1 });
-      const raw = r.response != null ? r.response : (r.result != null ? r.result : ((r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || '')), txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+      // Gemini أولاً (المفتاح المدفوع)، ثم Workers AI احتياطاً
+      let raw = null;
+      try { const g = await gemini(env, env.ARTICLES, JSON.stringify(miss), { sys: "Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep "U17"/"Women" as "تحت 17"/"للسيدات". Reply with JSON object only: {"English name":"Arabic name",...}".replace(/x/,'x'), json: true, temp: 0.1, cap: 300, capKey: 'tr:gem:' + new Date().toISOString().slice(0, 10) }); raw = g.text; }
+      catch (ge) { const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club names to standard Arabic sports-media names. Reply JSON object only.' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 4096, temperature: 0.1 }); raw = r.response != null ? r.response : (r.result != null ? r.result : ''); }
+      const txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
       let added = 0; for (const [k, v] of Object.entries(j)) if (miss.includes(k) && typeof v === 'string' && /[؀-ۿ]/.test(v) && v.length < 40) { tr[k] = namePolicy(v.trim()); added++; }
       await env.ARTICLES.put('tr:last', JSON.stringify({ at: new Date().toISOString(), asked: miss.length, added, sample: txt.slice(0, 200) }));
     } catch (e) { await env.ARTICLES.put('tr:last', JSON.stringify({ at: new Date().toISOString(), err: String(e.message || e).slice(0, 300) })); }
