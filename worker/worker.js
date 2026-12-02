@@ -105,7 +105,7 @@ export default {
     if (url.pathname === '/afsync' && env.ARTICLES) { // حالة الخطة الاحتياطية (بدون أسرار)
       const t = today(), o = { down: await env.ARTICLES.get('tifo:down') }, tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
       for (const d of [shift(t, -1), t, shift(t, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); o[d] = k ? { at: k.at, n: k.matches.length } : null; }
-      o.tr = Object.keys(tr).length; o.sample = Object.entries(tr).slice(0, 8); return json(o);
+      o.tr = Object.keys(tr).length; o.last = await env.ARTICLES.get('tr:last', 'json'); o.sample = Object.entries(tr).slice(0, 8); return json(o);
     }
     if (url.pathname === '/afstatus' && env.API_FOOTBALL_KEY) { // حالة حصة API-Football (طلب /status لا يُحتسب من الحصة)
       const r = await fetch(`${AF_BASE}/status`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => x.json()).catch(e => ({ error: String(e) }));
@@ -2008,9 +2008,10 @@ async function trFill(env, list, d) {
     await env.ARTICLES.put(aiDay, String(aiUsed + 1), { expirationTtl: 172800 });
     try {
       const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: 'Translate football club/national team names to the standard Arabic names used by Arabic sports media (e.g. Manchester United → مانشستر يونايتد, Bayern München → بايرن ميونخ, Al Ahly → الأهلي). Keep "U17"/"Women" as "تحت 17"/"للسيدات". Reply with JSON object only: {"English name":"Arabic name",...}' }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 3000, temperature: 0.1 });
-      const txt = String(r.response || r.result || ''), j = JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
-      for (const [k, v] of Object.entries(j)) if (miss.includes(k) && typeof v === 'string' && /[؀-ۿ]/.test(v) && v.length < 40) tr[k] = namePolicy(v.trim());
-    } catch (e) {}
+      const raw = r.response != null ? r.response : (r.result != null ? r.result : ((r.choices && r.choices[0] && r.choices[0].message && r.choices[0].message.content) || '')), txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+      let added = 0; for (const [k, v] of Object.entries(j)) if (miss.includes(k) && typeof v === 'string' && /[؀-ۿ]/.test(v) && v.length < 40) { tr[k] = namePolicy(v.trim()); added++; }
+      await env.ARTICLES.put('tr:last', JSON.stringify({ at: new Date().toISOString(), asked: miss.length, added, sample: txt.slice(0, 200) }));
+    } catch (e) { await env.ARTICLES.put('tr:last', JSON.stringify({ at: new Date().toISOString(), err: String(e.message || e).slice(0, 300) })); }
   }
   await env.ARTICLES.put('tr:teams', JSON.stringify(tr));
 }
