@@ -1846,7 +1846,7 @@ const PHR = [[/women'?s world cup qualification/i, 'تصفيات كأس العا
   [/nations league/i, 'دوري الأمم'], [/champions league/i, 'دوري الأبطال'], [/europa league/i, 'الدوري الأوروبي'], [/conference league/i, 'دوري المؤتمر'], [/super ?cup/i, 'كأس السوبر'], [/league cup/i, 'كأس الرابطة'], [/premier league/i, 'الدوري الممتاز'], [/super league|superliga/i, 'الدوري الممتاز'],
   [/first division|primera divisi[oó]n|1\. ?liga|division 1/i, 'الدرجة الأولى'], [/second division|segunda divisi[oó]n|2\. ?liga|division 2|championship/i, 'الدرجة الثانية'], [/third division|3\. ?liga/i, 'الدرجة الثالثة'], [/playoffs?/i, 'الملحق'], [/qualification|qualifiers?/i, 'التصفيات'],
   [/concacaf/i, 'الكونكاكاف'], [/conmebol/i, 'أمريكا الجنوبية'], [/\buefa\b/i, 'أوروبا'], [/\bafc\b/i, 'آسيا'], [/\bcaf\b/i, 'أفريقيا'], [/\bofc\b/i, 'أوقيانوسيا']];
-function countryAr(cc) { const c2 = cc && (cc.length === 2 ? cc : CC3[String(cc).toUpperCase()]); if (!c2) return ''; try { return new Intl.DisplayNames(['ar'], { type: 'region' }).of(c2) || ''; } catch (e) { return ''; } }
+function countryAr(cc) { const c2 = cc && (cc.length === 2 ? String(cc).toUpperCase() : CC3[String(cc).toUpperCase()]); if (!c2) return ''; try { const n = new Intl.DisplayNames(['ar'], { type: 'region' }).of(c2) || ''; return /[A-Za-z]/.test(n) ? '' : n; } catch (e) { return ''; } }
 function arComp(ar, en, cc) {
   if (ar && !/[A-Za-z]/.test(ar)) return /^دوري الدرجة (الأولى|الثانية|الثالثة|الرابعة)$/.test(ar.trim()) && cc && countryAr(cc) ? ar + ' (' + countryAr(cc) + ')' : ar;
   const src = ar || en || ''; if (!src) return '';
