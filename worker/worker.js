@@ -1722,7 +1722,7 @@ async function matches(date, env, ctx) {
     cached('tf2', date, date === t ? 60 : date < t ? 3600 : 1800, () => fetchTifoDay(date), ctx),
     env.FOOTBALL_DATA_KEY ? cached('fd', date, ttlFD(date, t), () => fetchFD(date, env), ctx) : null
   ]);
-  let list, source, base, af = null, tifoDown = false;
+  let list, source, base, af = null, tifoDown = false, fill = null;
   if (tf && tf.matches && tf.matches.length) {
     base = tf; list = tf.matches; source = 'تيفو';
     if (date === t) {
@@ -1745,11 +1745,13 @@ async function matches(date, env, ctx) {
     const kicked = list.filter(m => Date.parse(m.utcDate) < Date.now() - 6e5 && m.status !== 'FINISHED').length;
     if (stale >= 3 || (tifoDown && kicked)) {
       const a = await cachedAF(date, t, env, ctx);
-      if (a && a.matches) { const n = fuzzyOverlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
+      fill = { stale, af: a && a.matches ? a.matches.length : 0, err: a && a.error };
+      if (a && a.matches) { const n = fuzzyOverlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
     }
   }
   const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
   if (tf && tf.error) out.tifoError = tf.error;
+  if (fill) out.fill = fill;
   if (af && af.error) out.apiFootballError = af.error;
   return json(out, 200, date === t ? 30 : 600);
 }
