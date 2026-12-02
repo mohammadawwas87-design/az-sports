@@ -1822,6 +1822,7 @@ async function matches(date, env, ctx) {
       let src = a && a.matches ? a.matches.slice() : [];
       if (src.length && env.ARTICLES && list.some(m => m.utcDate && localDay(m.utcDate) !== date)) for (const dd of [shift(date, -1), shift(date, 1)]) { const k = await env.ARTICLES.get('afday:' + dd, 'json'); if (k && k.matches) src = src.concat(k.matches); }
       if (src.length) { const n = fuzzyOverlay(list, src.filter(m => m.status !== 'SCHEDULED')); fill.n = n; if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
+      fill.left = list.filter(m => (m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5) || ((m.status === 'IN_PLAY' || m.status === 'PAUSED') && Date.parse(m.utcDate) < Date.now() - 9e6)).map(m => m.id).slice(0, 40);
     }
   }
   // نتائج مباشرة كل 15 ثانية من API-Football (اشتراك Ultra) فوق قائمة اليوم
@@ -2124,10 +2125,12 @@ function fuzzyOverlay(list, src, live) {
   let n = 0;
   for (const m of list) {
     if (!live && m.status === 'FINISHED' && m.score && m.score.home != null) continue;
-    const cand = by[(m.utcDate || '').slice(0, 16)]; if (!cand) continue;
-    const h = skAr(m.home.name), a = skAr(m.away.name); let best = null, bs = 0, second = 0;
-    for (const c of cand) { const eq = (x, y) => x && y && String(x).toLowerCase() === String(y).toLowerCase(); const sc = ((eq(m.home.en, c.home.name) ? 1 : lcsR(h, skEn(c.home.name))) + (eq(m.away.en, c.away.name) ? 1 : lcsR(a, skEn(c.away.name)))) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; }
-    if (!best || bs < 0.55 || bs - second < 0.12 || !best.score || best.score.home == null) continue;
+    const h = skAr(m.home.name), a = skAr(m.away.name), eq = (x, y) => x && y && String(x).toLowerCase() === String(y).toLowerCase();
+    const pick = cand => { let best = null, bs = 0, second = 0; for (const c of cand) { const sc = ((eq(m.home.en, c.home.name) ? 1 : lcsR(h, skEn(c.home.name))) + (eq(m.away.en, c.away.name) ? 1 : lcsR(a, skEn(c.away.name)))) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; } return { best, bs, second }; };
+    let { best, bs, second } = pick(by[(m.utcDate || '').slice(0, 16)] || []);
+    // المزوّدان قد يختلفان في موعد الانطلاق ببضع دقائق: نبحث ضمن ±45 دقيقة بشرط تطابق أقوى للأسماء
+    if (!best || bs < 0.55 || bs - second < 0.12) { const t0 = Date.parse(m.utcDate) || 0; const r = pick(src.filter(c => Math.abs(Date.parse(c.utcDate) - t0) <= 27e5)); if (r.best && r.bs >= 0.72 && r.bs - r.second >= 0.15) ({ best, bs, second } = r); else continue; }
+    if (!best.score || best.score.home == null) continue;
     m.score = best.score; m.status = best.status; if (best.minute != null) m.minute = best.minute; n++;
   }
   return n;
