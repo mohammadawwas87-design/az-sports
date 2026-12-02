@@ -1736,6 +1736,14 @@ async function matches(date, env, ctx) {
     else return json({ error: 'تعذّر الوصول للمزوّدين', detail: (tf && tf.error) || (af && af.error) || '' }, 502);
   }
   if (fd && fd.matches && date === t && base !== fd && overlay(list, fd.matches)) source += ' + football-data.org';
+  // تيفو قد يتوقف عن تحديث النتائج: مباراة بدأت قبل أكثر من 3 ساعات وما زالت «لم تبدأ» ← نكمل النتائج من API-Football
+  if (base === tf && env.API_FOOTBALL_KEY && date <= t) {
+    const stale = list.filter(m => m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5).length;
+    if (stale >= 3) {
+      const a = await cachedAF(date, t, env, ctx);
+      if (a && a.matches) { if (fd && fd.matches && date !== t) overlay(list, fd.matches); const n = overlay(list, a.matches.filter(m => m.status !== 'SCHEDULED')); if (n) source += ' + API-Football (' + n + ' نتيجة)'; }
+    }
+  }
   const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
   if (tf && tf.error) out.tifoError = tf.error;
   if (af && af.error) out.apiFootballError = af.error;
@@ -1825,7 +1833,7 @@ async function fetchTifoDay(date) {
     matches.push({
       id: 'tf' + m.id, utcDate: m.utc, status: st, minute: m.minute && m.minute !== 'HT' ? m.minute : null,
       competition: { code: 'TF' + l.id, tifo: l.id, name: arComp(l.name_ar, l.name, l.cc), country: l.cc },
-      home: { name: TID_AR[m.home[0]] || arTeam(m.home[1]), tid: m.home[0] }, away: { name: TID_AR[m.away[0]] || arTeam(m.away[1]), tid: m.away[0] },
+      home: { name: TID_AR[m.home[0]] || arTeam(m.home[1]), tid: m.home[0], en: m.home[1] }, away: { name: TID_AR[m.away[0]] || arTeam(m.away[1]), tid: m.away[0], en: m.away[1] },
       score: { home: started ? m.home[2] ?? null : null, away: started ? m.away[2] ?? null : null }
     });
   }
@@ -1906,10 +1914,10 @@ async function fetchFD(date, env) {
 // نتائج football-data تتحدث كل دقيقة: نركّبها فوق مباريات API-Football المطابقة (نفس الموعد ونفس الفريقين)
 function overlay(afList, fdList) {
   const idx = new Map();
-  for (const m of fdList) idx.set(m.utcDate.slice(0, 16) + '|' + word(m.home.name), m);
+  for (const m of fdList) { const h = word(m.home.name), w = word(m.away.name); if (h) idx.set(m.utcDate.slice(0, 16) + '|' + h, m); if (w) idx.set(m.utcDate.slice(0, 16) + '|a|' + w, m); }
   let n = 0;
   for (const m of afList) {
-    const f = idx.get(m.utcDate.slice(0, 16) + '|' + word(m.home.name));
+    const k = m.utcDate.slice(0, 16), h = word(m.home.en || m.home.name), w = word(m.away.en || m.away.name), f = (h && idx.get(k + '|' + h)) || (w && idx.get(k + '|a|' + w));
     if (!f || f.score.home == null) continue;
     m.score = f.score; m.status = f.status; if (f.minute != null) m.minute = f.minute; n++;
   }
