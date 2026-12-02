@@ -1719,7 +1719,7 @@ async function matches(date, env, ctx) {
   const t = today();
   // الترتيب: تيفو (أسماء عربية، بلا حدود) ← API-Football (احتياطي) ← football-data؛ ثم نتائج football-data كل دقيقة فوقها
   const [tf, fd] = await Promise.all([
-    cached('tf', date, date === t ? 60 : date < t ? 3600 : 1800, () => fetchTifoDay(date), ctx),
+    cached('tf2', date, date === t ? 60 : date < t ? 3600 : 1800, () => fetchTifoDay(date), ctx),
     env.FOOTBALL_DATA_KEY ? cached('fd', date, ttlFD(date, t), () => fetchFD(date, env), ctx) : null
   ]);
   let list, source, base, af = null;
