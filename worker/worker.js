@@ -1988,9 +1988,9 @@ async function afSync(env) {
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
     if (r.error || !r.matches) { await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit/i.test(r.error || '') ? 75 : 1800) } })); return; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
-    await trFill(env, r.matches, d); return;
+    await trFill(env, r.matches, d);
   }
-  // لا جلب مطلوب: نكمل ترجمة الأسماء الناقصة من الأيام المحفوظة (دفعة واحدة في الدقيقة)
+  // بعد الجلب: نكمل ترجمة الأسماء الناقصة من الأيام المحفوظة (دفعة واحدة في الدقيقة)
   const tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
   for (const d of days) { const k = await env.ARTICLES.get('afday:' + d, 'json'); if (k && k.matches.some(m => !tr[m.home.name] || !tr[m.away.name])) { await trFill(env, k.matches, d); return; } }
 }
