@@ -1825,7 +1825,7 @@ async function matches(date, env, ctx) {
       fill.left = list.filter(m => (m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5) || ((m.status === 'IN_PLAY' || m.status === 'PAUSED') && Date.parse(m.utcDate) < Date.now() - 9e6)).map(m => m.id).slice(0, 40);
       fill.afAt = a && (a.at || a.fetchedAt) || null;
       // تشخيص: أقرب مباراة عند API-Football لأول المتأخرات (الاسم والحالة والموعد ودرجة التطابق)
-      fill.why = fill.left.slice(0, 6).map(id => { const m = list.find(x => x.id === id), t0 = Date.parse(m.utcDate) || 0, h = skAr(m.home.name), aw = skAr(m.away.name); let b = null, bs = -1; for (const c of src) { if (Math.abs(Date.parse(c.utcDate) - t0) > 108e5) continue; const sc = (lcsR(h, skEn(c.home.name)) + lcsR(aw, skEn(c.away.name))) / 2; if (sc > bs) { bs = sc; b = c; } } return b ? { id, af: b.home.name + ' - ' + b.away.name, st: b.status, t: b.utcDate, sc: Math.round(bs * 100) / 100 } : { id, af: null }; });
+      fill.why = fill.left.slice(0, 6).map(id => { const m = list.find(x => x.id === id), t0 = Date.parse(m.utcDate) || 0, h = skAr(m.home.name), aw = skAr(m.away.name); let b = null, bs = -1; for (const c of src) { if (Math.abs(Date.parse(c.utcDate) - t0) > 108e5) continue; const sc = (Math.max(lcsR(h, skEn(c.home.name)), lcsR(skEn(m.home.en), skEn(c.home.name))) + Math.max(lcsR(aw, skEn(c.away.name)), lcsR(skEn(m.away.en), skEn(c.away.name)))) / 2; if (sc > bs) { bs = sc; b = c; } } return b ? { id, tf: (m.home.en || '') + ' - ' + (m.away.en || ''), af: b.home.name + ' - ' + b.away.name, st: b.status, t: b.utcDate, sc: Math.round(bs * 100) / 100 } : { id, af: null }; });
     }
   }
   // نتائج مباشرة كل 15 ثانية من API-Football (اشتراك Ultra) فوق قائمة اليوم
@@ -2135,7 +2135,13 @@ function fuzzyOverlay(list, src, live, tr) {
     const sim = (x, y) => { if (!x || !y) return 0; const [p, q] = x.length <= y.length ? [x, y] : [y, x]; return p.length >= 3 && q.startsWith(p) ? Math.max(0.9, lcsR(x, y)) : lcsR(x, y); };
     const side = (s, cn) => (eq(m[s].en, cn) || (tr && tr[cn] && tr[cn] === m[s].name)) ? 1 : Math.max(sim(sk[s][0], skEn(cn)), sim(sk[s][1], skEn(cn)));
     const pick = cand => { let best = null, bs = 0, second = 0; for (const c of cand) { const sc = (side('home', c.home.name) + side('away', c.away.name)) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; } return { best, bs, second }; };
-    let { best, bs, second } = pick(by[(m.utcDate || '').slice(0, 16)] || []);
+    const exact = by[(m.utcDate || '').slice(0, 16)] || [];
+    let { best, bs, second } = pick(exact);
+    // نفس الدقيقة وأحد الفريقين مطابق بقوة ولا ينافسه غيره (فريق تغيّر اسمه أو اسم منتخب مختلف الصيغة): نقبل المطابقة
+    if ((!best || bs < 0.55 || bs - second < 0.12) && exact.length) for (const s of ['home', 'away']) {
+      const sc = exact.map(c => side(s, c[s].name)), top = Math.max(...sc), i = sc.indexOf(top);
+      if (top >= 0.85 && sc.filter(v => v >= 0.5).length === 1) { best = exact[i]; bs = 1; second = 0; break; }
+    }
     // المزوّدان قد يختلفان في موعد الانطلاق ببضع دقائق: نبحث ضمن ±45 دقيقة بشرط تطابق أقوى للأسماء
     if (!best || bs < 0.55 || bs - second < 0.12) { const t0 = Date.parse(m.utcDate) || 0; const r = pick(src.filter(c => Math.abs(Date.parse(c.utcDate) - t0) <= 27e5)); if (r.best && r.bs >= 0.72 && r.bs - r.second >= 0.15) ({ best, bs, second } = r); else continue; }
     if (!best.score || best.score.home == null) { if (/^(POSTPONED|CANCELLED|SUSPENDED)$/.test(best.status) && m.status === 'SCHEDULED') { m.status = best.status; n++; } continue; }
