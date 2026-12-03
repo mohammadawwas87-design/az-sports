@@ -2046,7 +2046,7 @@ function overlay(afList, fdList) {
    (طلب واحد في الدقيقة على الأكثر، من المهمة المجدولة لا من الزوار) ونحفظها في KV، ونترجم أسماء الفرق للعربية مرة واحدة */
 let TR_MEM = null, TR_AT = 0;
 // أسماء يختلف فيها المزوّدان كثيراً (تُستخدم للمطابقة فقط)
-const TR_SEED = { 'Heart Of Midlothian': 'هارتس', 'Hearts': 'هارتس' };
+const TR_SEED = { 'Heart Of Midlothian': 'هارتس', 'Hearts': 'هارتس', 'Sarıyer': 'سارير', 'Çorum FK': 'تشوروم' };   // أسماء API-Football ← أسماء تيفو (اسم الخصم يكفي للمطابقة حين يختلف المزوّدان في اسم المضيف)
 async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; const [a, b] = await Promise.all([env.ARTICLES.get('tr:teams', 'json'), env.ARTICLES.get('idmap', 'json')]); TR_MEM = { ...(a || {}), ...TR_SEED }; ID_MEM = b || {}; TR_AT = Date.now(); return TR_MEM; }   // الأسماء اليدوية (TR_SEED) تتقدّم على الترجمة الآلية
 // ربط دائم: رقم الفريق عند تيفو ← رقمه عند API-Football (يُتعلّم من المطابقات المؤكدة، فتصبح المطابقة بالأرقام لا بالأسماء)
 let ID_MEM = {};
