@@ -1018,3 +1018,5 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 .fan-no{color:var(--warn);font-style:normal}
 .fan-msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--brand2);color:#fff;border:1px solid var(--gold);padding:10px 16px;border-radius:12px;z-index:50}
 @media (max-width:560px){.fan-pick{font-size:13px}.fan-bar{grid-template-columns:70px 1fr 40px}}
+.fan-bars.crowd .fan-bar i b{background:linear-gradient(90deg,#1f6f8b,#3fb4d6)}
+.fan-src small a{color:var(--gold)}

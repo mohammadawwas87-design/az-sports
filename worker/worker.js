@@ -3676,10 +3676,12 @@ async function fansList(request, url, env, ctx) {
       if (vo) { const my = (await db.prepare(`SELECT mid, pick FROM fan_votes WHERE voter = ? AND mid IN (${q})`).bind(vo.id, ...ids).all()).results || []; my.forEach(r => { mine[r.mid] = r.pick; }); }
     }
     const ext = await Promise.all(list.map(m => fanExt(m, env, ctx).catch(() => null)));
+    let crowdAll = {};
+    try { const r = env.ASSETS ? await env.ASSETS.fetch(new Request(url.origin + '/data/fans-ext.json')) : null; if (r && r.ok) crowdAll = ((await r.json()) || {}).matches || {}; } catch (e) {}
     const out = list.map((m, i) => {
       const v = tally[m.id] || { 1: 0, X: 0, 2: 0 };
       return { id: m.id, utcDate: m.utcDate, status: m.status, minute: m.minute, competition: m.competition, home: m.home, away: m.away, score: m.score,
-        open: m.status === 'SCHEDULED' && Date.parse(m.utcDate) > Date.now(), az: { 1: v[1], X: v.X, 2: v[2], n: v[1] + v.X + v[2] }, mine: mine[m.id] || null, ext: ext[i] };
+        open: m.status === 'SCHEDULED' && Date.parse(m.utcDate) > Date.now(), az: { 1: v[1], X: v.X, 2: v[2], n: v[1] + v.X + v[2] }, mine: mine[m.id] || null, ext: ext[i], crowd: crowdAll[m.id] ? { h: crowdAll[m.id].h, x: crowdAll[m.id].x, a: crowdAll[m.id].a, n: crowdAll[m.id].n, url: crowdAll[m.id].url, at: crowdAll[m.id].at, src: 'Sofascore' } : null };
     });
     return json({ date, matches: out, at: new Date().toISOString() });
   } catch (e) { return json({ error: 'تعذّر جلب التوقعات الآن' }, 500); }

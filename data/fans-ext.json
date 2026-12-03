@@ -1,0 +1,37 @@
+{
+ "_note": "نسب «من سيفوز؟» كما تنشرها صفحة كل مباراة على Sofascore بعد انطلاقها؛ 1=المضيف X=تعادل 2=الضيف. تُراجع يدوياً من صفحة المصدر.",
+ "matches": {
+  "af1557489": {
+   "h": 14,
+   "x": 13,
+   "a": 73,
+   "n": 71000,
+   "url": "https://www.sofascore.com/football/match/brentford-arsenal/Rsab#id:16363679",
+   "at": "2026-12-03T19:40:00Z"
+  },
+  "af1557495": {
+   "h": 60,
+   "x": 12,
+   "a": 28,
+   "n": 86000,
+   "url": "https://www.sofascore.com/football/match/newcastle-united-manchester-united/DYBe#id:16363691",
+   "at": "2026-12-03T19:42:00Z"
+  },
+  "af1570555": {
+   "h": 77,
+   "x": 9,
+   "a": 14,
+   "n": 138000,
+   "url": "https://www.sofascore.com/football/match/atletico-madrid-fc-barcelona/rgbsLgb#id:16462558",
+   "at": "2026-12-03T19:44:00Z"
+  },
+  "af1603091": {
+   "h": 87,
+   "x": 9,
+   "a": 4,
+   "n": 22000,
+   "url": "https://www.sofascore.com/football/match/diriyah-al-hilal/VMiszwQg#id:17528385",
+   "at": "2026-12-03T19:46:00Z"
+  }
+ }
+}
