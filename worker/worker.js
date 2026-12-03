@@ -1182,6 +1182,12 @@ async function repairArticles(KV) {
     a.title = p.title.slice(0, 200); a.summary = (p.summary || '').slice(0, 400); a.body = p.body.replace(/\s*AZ ?SPORT.*azsport\.net\s*$/i, '').trim() + '\n\nAZ SPORT — azsport.net';
     await KV.put('a:' + a.id, JSON.stringify(a)); it.title = a.title; it.summary = a.summary; fixed++;
   }
+  // عناوين منشورة تبدأ بعلامات تنسيق (مثل «## إصابات…»)
+  for (const it of idx.filter(x => /^[#*]/.test(x.title || '')).slice(0, 10)) {
+    const a = JSON.parse((await KV.get('a:' + it.id)) || 'null'); if (!a) continue;
+    a.title = String(a.title || '').replace(/^[#\s*]+/, '').trim(); if (!a.title) continue;
+    await KV.put('a:' + it.id, JSON.stringify(a)); it.title = a.title; fixed++;
+  }
   // تصحيحات تحريرية محددة لتقارير آلية منشورة (تعديل لا حذف) — تُطبّق مرة واحدة: لا تكتب إلا إن تغيّر النص فعلاً
   for (const [id, f] of Object.entries(ART_FIXES)) {
     const a = JSON.parse((await KV.get('a:' + id)) || 'null'); if (!a) continue;
@@ -1245,6 +1251,7 @@ async function generate(env, KV, facts, kindKey, G) {
     } catch (e) { lastErr = String(e.message || e).slice(0, 160); }
   }
   if (!out || !out.body) return { error: 'تعذّر على المساعد الكتابة الآن: ' + lastErr };
+  out.title = String(out.title || '').replace(/^[#\s*]+/, '').trim();   // عناوين بدأت بـ «## » من تنسيق النموذج
   if (!G) await KV.put(day, String(used + 1), { expirationTtl: 172800 });
   // توقيع AZ SPORT في نهاية كل تقرير
   const body = String(out.body).replace(/\s*(حرّره صحفيو )?AZ ?SPORT.*azsport\.net\s*$/i, '').trim() + '\n\nحرّره صحفيو AZ SPORT — azsport.net';
