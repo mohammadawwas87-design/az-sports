@@ -1182,9 +1182,34 @@ async function repairArticles(KV) {
     a.title = p.title.slice(0, 200); a.summary = (p.summary || '').slice(0, 400); a.body = p.body.replace(/\s*AZ ?SPORT.*azsport\.net\s*$/i, '').trim() + '\n\nAZ SPORT — azsport.net';
     await KV.put('a:' + a.id, JSON.stringify(a)); it.title = a.title; it.summary = a.summary; fixed++;
   }
+  // تصحيحات تحريرية محددة لتقارير آلية منشورة (تعديل لا حذف) — تُطبّق مرة واحدة: لا تكتب إلا إن تغيّر النص فعلاً
+  for (const [id, f] of Object.entries(ART_FIXES)) {
+    const a = JSON.parse((await KV.get('a:' + id)) || 'null'); if (!a) continue;
+    const before = JSON.stringify([a.title, a.summary, a.body]);
+    if (f.title) a.title = f.title;
+    for (const [o, n] of f.rep || []) { a.title = a.title.split(o).join(n); a.summary = (a.summary || '').split(o).join(n); a.body = (a.body || '').split(o).join(n); }
+    if (JSON.stringify([a.title, a.summary, a.body]) === before) continue;
+    a.updated = new Date().toISOString();
+    a.history = (a.history || []).concat([{ at: a.updated, what: 'تصحيح تحريري' }]);
+    await KV.put('a:' + id, JSON.stringify(a));
+    const it = idx.find(x => x.id === id); if (it) { it.title = a.title; it.summary = a.summary; }
+    fixed++;
+  }
   if (fixed) await KV.put('index', JSON.stringify(idx));
   return fixed;
 }
+const ART_FIXES = {
+  // فولهام 1-2 بورنموث: لا «ثلاثية»، و«الديوك» لقب توتنهام لا بورنموث
+  m5795529: { title: 'فولهام يسقط أمام بورنموث 1-2 في كراون كوتيج', rep: [['حيث عاد "الديوك" للفوز في الجولة 12', 'ضمن الجولة 12'], ['بعد مباراة انتهت بالتعادل في الشوط الأول', 'بعد شوط أول انتهى بالتعادل 1-1']] },
+  // إسبانيول 0-0 خيتافي: أسماء لاتينية داخل النص العربي
+  m5868145: { title: 'تعادل سلبي في كورنيا بين إسبانيول وخيتافي', rep: [['ملعب RCDE Stadium في مدينة Cornella de Llobregat', 'ملعب إسبانيول في مدينة كورنيا دي يوبريغات'], ['التسديدات المتوقعة', 'الأهداف المتوقعة']] },
+  // ليتشي 1-2 أتالانتا: أتالانتا كان الضيف لا المضيف
+  m5749765: { rep: [['تغلب فريق أتالانتا على ضيفه ليتشي', 'تغلب أتالانتا على مضيفه ليتشي']] },
+  // كريستال بالاس 2-3 هال سيتي: النص كان مبتوراً عند «بهدفين مقابل»
+  m5795527: { rep: [['بفوز مفاجئ لصالح هال سيتي بهدفين مقابل', 'بفوز مفاجئ لصالح هال سيتي بثلاثة أهداف مقابل هدفين']] },
+  // ريال سوسيداد 2-4 إشبيلية: هدف واحد فقط في الوقت بدل الضائع، واسم فارغاس
+  m5868149: { rep: [['سجل فريق إشبيلية أهدافاً متأخرة في الوقت بدل الضائع لينتزع الفوز من على أرضية فريق ريال سوسيداد', 'انتزع إشبيلية الفوز من ملعب ريال سوسيداد'], ['روبن فاغاريس', 'روبن فارغاس']] },
+};
 async function generate(env, KV, facts, kindKey, G) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
   const used = +((await KV.get(day)) || 0);
