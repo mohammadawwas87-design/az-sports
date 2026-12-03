@@ -2017,7 +2017,8 @@ const PHR = [[/women'?s world cup qualification/i, 'تصفيات كأس العا
   [/concacaf/i, 'الكونكاكاف'], [/conmebol/i, 'أمريكا الجنوبية'], [/\buefa\b/i, 'أوروبا'], [/\bafc\b/i, 'آسيا'], [/\bcaf\b/i, 'أفريقيا'], [/\bofc\b/i, 'أوقيانوسيا']];
 // احتياط حين لا تتوفر بيانات Intl العربية في بيئة التشغيل (ظهر «دوري ar» بدل «دوري الأرجنتين»)
 const CC_AR = { ES: 'إسبانيا', IT: 'إيطاليا', DE: 'ألمانيا', FR: 'فرنسا', PT: 'البرتغال', NL: 'هولندا', BE: 'بلجيكا', GR: 'اليونان', TR: 'تركيا', SA: 'السعودية', EG: 'مصر', MA: 'المغرب', DZ: 'الجزائر', TN: 'تونس', JO: 'الأردن', QA: 'قطر', AE: 'الإمارات', KW: 'الكويت', IQ: 'العراق', OM: 'عُمان', BH: 'البحرين', BR: 'البرازيل', AR: 'الأرجنتين', US: 'الولايات المتحدة', MX: 'المكسيك' };
-function countryAr(cc) { const c2 = cc && (cc.length === 2 ? String(cc).toUpperCase() : CC3[String(cc).toUpperCase()]); if (!c2) return ''; let n = ''; try { n = new Intl.DisplayNames(['ar'], { type: 'region' }).of(c2) || ''; } catch (e) {} return /[؀-ۿ]/.test(n) && !/[A-Za-z]/.test(n) ? n : (CC_AR[c2] || ''); }
+const CC_SUB = { 'GB-ENG': 'إنجلترا', 'GB-SCT': 'اسكتلندا', 'GB-WLS': 'ويلز', 'GB-NIR': 'أيرلندا الشمالية' };
+function countryAr(cc) { const c2 = cc && (cc.length === 2 ? String(cc).toUpperCase() : CC3[String(cc).toUpperCase()]); if (cc && CC_SUB[String(cc).toUpperCase()]) return CC_SUB[String(cc).toUpperCase()]; if (!c2) return ''; let n = ''; try { n = new Intl.DisplayNames(['ar'], { type: 'region' }).of(c2) || ''; } catch (e) {} return /[؀-ۿ]/.test(n) && !/[A-Za-z]/.test(n) ? n : (CC_AR[c2] || ''); }
 // ترجمة محفوظة صالحة: حروف عربية فقط (مع أرقام ومسافات وعلامات بسيطة)، لا حروف هندية/كورية/لاتينية متسربة من نموذج الترجمة
 const okAr = v => typeof v === 'string' && /[؀-ۿ]/.test(v) && /^[؀-ۿ\s0-9().\-'·—–/&:«»]+$/.test(v);
 function arComp(ar, en, cc) {
@@ -2190,7 +2191,7 @@ function learnIds(idm, tfList, afList, tr) {
 }
 function afToAr(m, tr, tfList) {
   const x = JSON.parse(JSON.stringify(m)), comp = x.competition || {};
-  const ac = arComp(null, comp.name, ccOf(comp.country)), ckey = 'L:' + (comp.country || '') + ':' + comp.name;
+  const ac = arComp(null, comp.name, afCC(comp.country)), ckey = 'L:' + (comp.country || '') + ':' + comp.name;
   x.competition = { ...comp, name: (/[\u0600-\u06FF]/.test(ac || '') ? ac : ((okAr(tr[ckey]) && tr[ckey]) || ac || comp.name)) };
   for (const s of ['home', 'away']) { const n = x[s].name; x[s] = { ...x[s], en: n, name: (okAr(tr[n]) && tr[n]) || n }; }
   return x;
