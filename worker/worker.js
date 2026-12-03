@@ -2231,7 +2231,7 @@ function fuzzyOverlay(list, src, live, tr) {
     // اسم مختصر داخل الاسم الكامل (Mash'al ⊂ Mashal Muborak): تطابق قوي
     const sim = simSk;
     // رقم الفريق المحفوظ يحسم: نفس الرقم = 1، رقم مختلف = 0؛ وإلا بالأسماء
-    const side = (s, c) => { const cn = c[s].name, a = m[s].tid, b = c[s].id; if (a != null && b != null && ID_MEM[a] != null) return ID_MEM[a] == b ? 1 : 0; return (eq(m[s].en, cn) || (tr && tr[cn] && tr[cn] === m[s].name)) ? 1 : Math.max(sim(sk[s][0], skEn(cn)), sim(sk[s][1], skEn(cn))); };
+    const side = (s, c, cs = s) => { const cn = c[cs].name, a = m[s].tid, b = c[cs].id; if (a != null && b != null && ID_MEM[a] != null) return ID_MEM[a] == b ? 1 : 0; return (eq(m[s].en, cn) || (tr && tr[cn] && tr[cn] === m[s].name)) ? 1 : Math.max(sim(sk[s][0], skEn(cn)), sim(sk[s][1], skEn(cn))); };
     const pick = cand => { let best = null, bs = 0, second = 0; for (const c of cand) { const sc = (side('home', c) + side('away', c)) / 2; if (sc > bs) { second = bs; bs = sc; best = c; } else if (sc > second) second = sc; } return { best, bs, second }; };
     const exact = (by[(m.utcDate || '').slice(0, 16)] || []).filter(c => sameCC(m, c));   // مباريات دولة أخرى لا تُطابق
     let { best, bs, second } = pick(exact);
@@ -2241,9 +2241,18 @@ function fuzzyOverlay(list, src, live, tr) {
       if (top >= 0.85 && sc.filter(v => v >= 0.5).length === 1) { best = exact[i]; bs = 1; second = 0; break; }
     }
     // المزوّدان قد يختلفان في موعد الانطلاق ببضع دقائق: نبحث ضمن ±45 دقيقة بشرط تطابق أقوى للأسماء
-    if (!best || bs < 0.55 || bs - second < 0.12) { const t0 = Date.parse(m.utcDate) || 0; const r = pick(src.filter(c => Math.abs(Date.parse(c.utcDate) - t0) <= 27e5 && sameCC(m, c))); if (r.best && r.bs >= 0.72 && r.bs - r.second >= 0.15) ({ best, bs, second } = r); else continue; }
+    let swap = false;
+    if (!best || bs < 0.55 || bs - second < 0.12) { const t0 = Date.parse(m.utcDate) || 0; const r = pick(src.filter(c => Math.abs(Date.parse(c.utcDate) - t0) <= 27e5 && sameCC(m, c)));
+      if (r.best && r.bs >= 0.72 && r.bs - r.second >= 0.15) ({ best, bs, second } = r);
+      else {
+        // مزوّد قلب المضيف والضيف (وقد يختلف الموعد حتى ساعة وربع): نقبل فقط تطابقاً قوياً للفريقين بالترتيب المقلوب، ولا منافس قريب بأي ترتيب
+        const near = src.filter(c => Math.abs(Date.parse(c.utcDate) - t0) <= 45e5 && sameCC(m, c));
+        let sb = null, ss = 0, s2 = 0; for (const c of near) { const sw = Math.min(side('home', c, 'away'), side('away', c, 'home')), sc = (side('home', c, 'away') + side('away', c, 'home')) / 2, nr = (side('home', c) + side('away', c)) / 2;
+          if (sw >= 0.6 && sc > ss) { s2 = Math.max(ss, s2); ss = sc; sb = c; } else s2 = Math.max(s2, sc); s2 = Math.max(s2, c === sb ? 0 : nr); }
+        if (sb && ss >= 0.72 && ss - s2 >= 0.15) { best = sb; swap = true; } else continue;
+      } }
     if (!best.score || best.score.home == null) { if (/^(POSTPONED|CANCELLED|SUSPENDED)$/.test(best.status) && m.status === 'SCHEDULED') { m.status = best.status; n++; } continue; }
-    m.score = best.score; m.status = best.status; if (best.minute != null) m.minute = best.minute; n++;
+    m.score = swap ? { home: best.score.away, away: best.score.home } : best.score; m.status = best.status; if (best.minute != null) m.minute = best.minute; n++;
   }
   return n;
 }
