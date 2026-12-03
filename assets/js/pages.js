@@ -1189,7 +1189,7 @@
     function res(m) { if (m.status !== 'FINISHED' || !m.score || m.score.home == null) return null; return m.score.home > m.score.away ? '1' : m.score.home < m.score.away ? '2' : 'X'; }
     function card(m) {
       var H = U.ar(m.home), A = U.ar(m.away), n = m.az.n, r = res(m);
-      var top = n ? ['1', 'X', '2'].sort(function (a, b) { return m.az[b] - m.az[a]; })[0] : null;
+      var src_ = n ? m.az : m.crowd ? { 1: m.crowd.h, X: m.crowd.x, 2: m.crowd.a } : null, top = src_ ? ['1', 'X', '2'].sort(function (a, b) { return src_[b] - src_[a]; })[0] : null;
       var when = new Date(m.utcDate).toLocaleString('ar', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
       var state = m.open ? '<span class="fan-open">التصويت مفتوح</span>' : r ? '<span class="fan-closed">انتهت <b class="ltr">' + m.score.away + ' - ' + m.score.home + '</b>' + (top ? (top === r ? ' · <i class="fan-ok">الجمهور توقّعها ✓</i>' : ' · <i class="fan-no">خالفت توقع الجمهور</i>') : '') + '</span>' : '<span class="fan-closed">أُغلق التصويت</span>';
       var btn = function (k, t) { return '<button type="button" class="fan-pick' + (m.mine === k ? ' on' : '') + '" data-id="' + esc(String(m.id)) + '" data-k="' + k + '"' + (m.open ? '' : ' disabled') + '>' + t + '</button>'; };
