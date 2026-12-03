@@ -10,7 +10,7 @@
       "home": "كونوبيا",
       "away": "بوليس",
       "status": "pending",
-      "note": "لا نتيجة منشورة حتى 10:30Z؛ API-Football ما زال يعرضها SCHEDULED (احتمال تأجيل)؛ لا نتيجة منشورة حتى 14:20Z أيضاً",
+      "note": "لا نتيجة منشورة حتى 10:30Z؛ API-Football ما زال يعرضها SCHEDULED (احتمال تأجيل)؛ لا نتيجة منشورة حتى 14:20Z أيضاً؛ لا نتيجة منشورة حتى 15:30Z أيضاً",
       "candidates": []
     },
     {
@@ -20,9 +20,23 @@
       "home": "سنترال",
       "away": "بوينت فورتين",
       "status": "pending",
-      "note": "لا نتيجة منشورة؛ Futbol24 يعرض المباراة كقادمة بتاريخ 2026-12-04 (تأجيل محتمل)؛ لا نتيجة منشورة حتى 14:20Z أيضاً",
+      "note": "لا نتيجة منشورة؛ Futbol24 يعرض المباراة كقادمة بتاريخ 2026-12-04 (تأجيل محتمل)؛ لا نتيجة منشورة حتى 14:20Z أيضاً؛ لا نتيجة منشورة حتى 15:30Z أيضاً",
       "candidates": [
         "https://www.futbol24.com/team/Trinidad-and-Tobago/Central-FC-TT"
+      ]
+    },
+    {
+      "id": "af1653391",
+      "utc": "2026-12-03T11:30:00Z",
+      "comp": "كأس كوسوفو",
+      "home": "فوشترريا",
+      "away": "فيوسا",
+      "status": "added",
+      "note": "KF Vushtrria ضد KF Vjosa (دور الـ32): التعادل 0-0 في الوقت الأصلي باتفاق Albeu وScores24 وSportyTrader؛ ركلات الترجيح 4-3 لفوشترريا وفق Scores24 وSportyTrader (لا يدعمها حقل النتيجة)",
+      "candidates": [
+        "https://albeu.com/sport/gjilani-drita-e-prishtina-kalojne-bindshem-ne-kupe-njihen-edhe-gjashte-skuadra-te-kualifikuara-ne-1-8-e-finales/1126193/",
+        "https://scores24.live/pl/soccer/m-03-12-2026-kf-vushtrria-kf-vjosa",
+        "https://www.sportytrader.com/en/results-live/vushtrria-fk-vjosa-9117376/"
       ]
     }
   ]
