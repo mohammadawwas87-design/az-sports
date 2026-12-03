@@ -1238,6 +1238,10 @@ function factsFromMatch(m, PN) {
   if (m.venue && (m.venue.name_ar || m.venue.name_en)) L.push(`الملعب: ${m.venue.name_ar || m.venue.name_en}${m.venue.city ? '، ' + m.venue.city : ''}`);
   if (m.status === 'finished' || m.status === 'awarded') {
     L.push(`النتيجة النهائية: ${H} ${m.score.home} - ${m.score.away} ${A}`);
+    // سطر صريح بالفائز: النماذج الصغيرة كانت تعكس الفائز في العنوان (مثل «ميلان يفوز» والنتيجة كالياري 1-0 ميلان)
+    const sh = +m.score.home, sa = +m.score.away;
+    if (sh === sa) L.push(`الحصيلة: تعادل ${H} و${A} ${sh}-${sa} (لا فائز)`);
+    else L.push(`الحصيلة: الفائز ${sh > sa ? H : A} بنتيجة ${Math.max(sh, sa)}-${Math.min(sh, sa)}، والخاسر ${sh > sa ? A : H}${sh > sa ? ' (المضيف فاز على أرضه)' : ' (الضيف فاز خارج أرضه)'} — لا تعكس الفائز في العنوان أو النص`);
     if (m.halftime_score) L.push(`نتيجة الشوط الأول: ${m.halftime_score.home} - ${m.halftime_score.away}`);
     for (const e of m.events || []) {
       const who = e.team === 'home' ? H : A;
