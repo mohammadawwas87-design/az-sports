@@ -1,0 +1,42 @@
+
+@font-face{font-family:Amiri;src:url(../fonts/Amiri-Bold.ttf);font-weight:700}
+@font-face{font-family:Amiri;src:url(../fonts/Amiri-Regular.ttf);font-weight:400}
+@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Bold.ttf)}
+@font-face{font-family:Cairo;src:url(../fonts/Cairo.ttf)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0D0B0C}
+#stage{position:fixed;left:0;top:0;width:1920px;height:1080px;overflow:hidden;contain:paint}
+#badge div,.ln,#stamp b,#end{direction:rtl}
+.L{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform,opacity}
+#bg{width:1920px;height:1080px;background:url(assets/bg.png) center/cover;filter:saturate(.95)}
+#vig{width:1920px;height:1080px;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 35%,rgba(5,2,2,.78) 100%)}
+#grain{width:1920px;height:1080px;opacity:.10;mix-blend-mode:overlay}
+/* الشارة */
+#badge{width:620px;height:620px;left:650px;top:205px}
+#badge img{width:100%;height:100%}
+#bdate{position:absolute;left:0;right:0;top:160px;text-align:center;font:700 96px/1 Amiri;color:#4A0C1F;text-shadow:0 1px 0 rgba(255,240,210,.5)}
+#bmonth{position:absolute;left:0;right:0;top:262px;text-align:center;font:700 38px/1 Amiri;color:#7B1E3A}
+#btitle{position:absolute;left:70px;right:70px;top:432px;text-align:center;font:50px/1.25 Ruqaa;color:#F4D98F;text-shadow:0 2px 3px rgba(0,0,0,.45)}
+/* الكرت */
+#card{width:1290px;height:807px;left:315px;top:136px}
+#card>img.fr{width:100%;height:100%;position:absolute;inset:0;filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
+.ln{position:absolute;opacity:0}
+#cyear{left:0;right:0;top:66px;text-align:center;font:700 118px/1 Amiri;color:#7B1E3A;letter-spacing:4px}
+#ccomp{left:0;right:0;top:184px;text-align:center;font:600 26px/1 Cairo;color:#8a6a2a}
+#chead{left:110px;right:110px;top:265px;text-align:center;font:700 64px/1.35 Amiri;color:#2a1a10}
+#cbody{left:120px;right:120px;top:365px;text-align:center;font:400 42px/1.6 Amiri;color:#3b2a1c}
+#cfoot{left:110px;right:110px;top:660px;height:70px;display:flex;align-items:center;justify-content:center;gap:34px;font:700 40px/1 Amiri;color:#4A0C1F}
+#cfoot .sc{font:800 46px/1 Cairo;color:#7B1E3A;direction:ltr;background:rgba(123,30,58,.08);padding:6px 22px;border-radius:8px}
+#cfoot small{font:600 26px/1 Cairo;color:#8a6a2a}
+#stamp{width:250px;height:250px;left:890px;top:30px}
+#stamp img{width:100%;height:100%}
+#stamp b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font:700 40px/1.05 Amiri;color:#7B1E3A;opacity:.9}
+#stamp b small{font:600 22px/1.2 Cairo}
+#tape{width:300px;left:-40px;top:-14px}
+#clip{width:120px;left:1150px;top:-58px}
+#ink{width:200px;left:150px;top:540px;opacity:0}
+/* النهاية */
+#end{width:1920px;height:1080px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;opacity:0}
+#end img.b{width:430px}
+#end .az{display:flex;align-items:center;gap:18px;font:800 40px/1 Cairo;color:#E0B04F}
+#end .az img{height:70px}
+#end small{font:600 30px/1 Cairo;color:#EFE3C8;letter-spacing:2px;direction:ltr}

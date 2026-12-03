@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar"><head><meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<style>
+#card{display:none}
+.card{width:1290px;height:807px;left:315px;top:136px}
+.card>img.fr{width:100%;height:100%;position:absolute;inset:0;filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
+.card .cyear{left:0;right:0;top:66px;text-align:center;font:700 118px/1 Amiri;color:#7B1E3A;letter-spacing:4px}
+.card .ccomp{left:0;right:0;top:184px;text-align:center;font:600 26px/1 Cairo;color:#8a6a2a}
+.card .chead{left:110px;right:110px;top:265px;text-align:center;font:700 64px/1.35 Amiri;color:#2a1a10}
+.card .cbody{left:130px;right:130px;top:370px;text-align:center;font:400 42px/1.6 Amiri;color:#3b2a1c}
+.card .cfoot{left:110px;right:110px;top:660px;height:70px;display:flex;align-items:center;justify-content:center;gap:34px;font:700 40px/1 Amiri;color:#4A0C1F}
+.card .cfoot .sc{font:800 46px/1 Cairo;color:#7B1E3A;direction:ltr;background:rgba(123,30,58,.08);padding:6px 22px;border-radius:8px}
+.card .stamp{width:250px;height:250px;left:890px;top:30px}
+.card .stamp img{width:100%;height:100%}
+.card .stamp b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font:700 40px/1.05 Amiri;color:#7B1E3A;opacity:.9;direction:rtl}
+.card .stamp b small{font:600 22px/1.2 Cairo}
+.card .tape{width:300px;left:-40px;top:-14px}
+.card .clip{width:120px;left:1150px;top:-58px}
+.card .ink{width:200px;left:150px;top:540px;opacity:0}
+.card .ln{direction:rtl}
+#hook{left:460px;right:460px;top:842px;height:auto;padding:14px 34px 18px;text-align:center;font:700 40px/1.45 Amiri;color:#F4D98F;direction:rtl;background:linear-gradient(180deg,rgba(43,14,22,.92),rgba(20,8,10,.92));border:2px solid rgba(224,176,79,.7);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);text-shadow:0 2px 3px rgba(0,0,0,.6);opacity:0}
+</style></head><body><div id="stage">
+<div id="bg" class="L"></div>
+<div id="badge" class="L"><img src="assets/badge.png"><div id="bdate"></div><div id="bmonth"></div><div id="btitle">حدث في مثل هذا اليوم</div></div>
+<div id="hook" class="L"></div>
+<div id="cards"></div>
+<div id="end" class="L"><div style="position:relative;width:430px;height:430px"><img class="b" src="assets/badge.png" style="width:430px"><div style="position:absolute;left:48px;right:48px;top:300px;text-align:center;font:35px/1.25 Ruqaa;color:#F4D98F;text-shadow:0 2px 3px rgba(0,0,0,.45)">حدث في مثل هذا اليوم</div></div><div class="az"><img src="../cards/az-logo.png"></div><small>azsport.net</small></div>
+<canvas id="grain" class="L" width="480" height="270" style="width:1920px;height:1080px"></canvas>
+<div id="vig" class="L"></div></div>
+<script>
+const EP=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), p=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), ei=x=>x*x*x, eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const T=(el,tr,op)=>{el.style.transform=tr;if(op!=null)el.style.opacity=op};
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+$('bdate').textContent=AR(EP.day);$('bmonth').textContent=EP.month;
+if(EP.hook)$('hook').innerHTML=EP.hook.replace(/\d+/g,AR).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace('… ','…<br>'); // جملة الافتتاح (الهوك) — نفس الجملة المسجلة بصوت المعلّق
+// بناء الكروت من البيانات
+const box=$('cards');
+EP.cards.forEach((c,i)=>{
+  const d=document.createElement('div');d.className='card L';d.id='c'+i;d.style.opacity=0;
+  d.innerHTML=`<img class="fr" src="assets/card.png"><img class="ink L" src="assets/ink.png">
+  <div class="cyear ln">${AR(c.year)}</div><div class="ccomp ln">${AR(c.comp)}</div><div class="chead ln">${c.head}</div><div class="cbody ln">${c.body}</div>
+  <div class="cfoot ln">${c.home?`<span>${c.home}</span><span class="sc">${c.as} - ${c.hs}</span><span>${c.away}</span>`:''}</div>
+  <img class="tape L" src="assets/tape.png"><img class="clip L" src="assets/clip.png">
+  <div class="stamp L"><img src="assets/${c.stamp||'stamp2'}.png"><b>${AR(EP.day)} ${EP.month}<small>${AR(c.year)}</small></b></div>`;
+  box.appendChild(d);
+});
+const g=$('grain').getContext('2d'),gd=g.createImageData(480,270);
+function grain(t){let s=Math.floor(t*24)*9301+49297;for(let i=0;i<gd.data.length;i+=4){s=(s*9301+49297)%233280;const v=s/233280*255;gd.data[i]=gd.data[i+1]=gd.data[i+2]=v;gd.data[i+3]=255}g.putImageData(gd,0,0)}
+const TL=EP.tl, DUR=EP.dur;
+function seek(t){
+  grain(t);
+  T($('bg'),`scale(${1.06+0.06*t/DUR}) translate(${-16+32*t/DUR}px,${8-12*t/DUR}px)`);
+  const o=TL.open, bi=back(p(t,.3,1.3)), bo=eio(p(t,o.out,o.out+.8));
+  T($('badge'),`translateY(${-bo*560}px) scale(${(.4+.6*bi)*(1-.35*bo)}) rotate(${(1-bi)*-8}deg)`,cl(p(t,.3,.8))*(1-p(t,o.out+.5,o.out+.8)));
+  $('bdate').style.opacity=p(t,1.2,1.6);$('bmonth').style.opacity=p(t,1.4,1.8);$('btitle').style.opacity=p(t,1.7,2.3);
+  { const h=$('hook'), hi=eo(p(t,2.3,3.0)); T(h,`translateY(${(1-hi)*30}px)`,hi*(1-p(t,o.out,o.out+.5))); }
+  EP.cards.forEach((c,i)=>{
+    const k=TL.cards[i], el=$('c'+i), s=k.in, x=k.out;
+    if(t<s-.05||t>x+1.2){el.style.opacity=0;return}
+    const ci=eo(p(t,s,s+1.1)), co=ei(p(t,x,x+.9)), dir=i%2?1:-1;
+    T(el,`translate(${co*1500*dir}px,${(1-ci)*900+co*-120}px) rotate(${(1-ci)*9*-dir+co*14*dir}deg) scale(${.92+.08*ci})`,p(t,s,s+.3)*(1-p(t,x+.6,x+.9)));
+    const q=sel=>el.querySelector(sel);
+    const ln=(sel,a)=>{const kk=eo(p(t,s+a,s+a+.6));q(sel).style.opacity=kk;q(sel).style.transform=`translateY(${(1-kk)*26}px)`;};
+    ln('.cyear',1.2);ln('.ccomp',1.6);ln('.chead',2.1);ln('.cbody',2.7);ln('.cfoot',3.3);
+    const sk=p(t,s+3.7,s+4.0);T(q('.stamp'),`scale(${1.8-.8*eo(sk)}) rotate(-12deg)`,sk>0?.92:0);
+    const ik=eo(p(t,s+3.95,s+4.5));q('.ink').style.opacity=.35*ik;q('.ink').style.transform=`scale(${.6+.4*ik})`;
+    T(q('.tape'),`rotate(-24deg) scale(${.9+.1*eo(p(t,s+.8,s+1.2))})`,p(t,s+.8,s+1.1));
+    T(q('.clip'),`translateY(${(1-eo(p(t,s+1.0,s+1.5)))*-60}px) rotate(14deg)`,p(t,s+1.0,s+1.3));
+  });
+  const e=eo(p(t,TL.end,TL.end+1));T($('end'),`scale(${.9+.1*e})`,e*(1-p(t,DUR-.4,DUR)));
+}
+window.seek=seek;window.DUR=DUR;seek(0);
+</script></body></html>
