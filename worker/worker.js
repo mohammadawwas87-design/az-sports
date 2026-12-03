@@ -106,6 +106,10 @@ export default {
     if (url.pathname === '/contact' && request.method === 'POST') return contactForm(request, env);
     if (url.pathname === '/hit' && request.method === 'POST') return statsHit(request, env);
 
+    if (url.pathname === '/afsync' && env.ARTICLES && /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('day') || '')) { // تشخيص المطابقة: أسماء API-Football المحفوظة ليوم (KV فقط، بلا طلبات جديدة)
+      const k = await env.ARTICLES.get('afday:' + url.searchParams.get('day'), 'json');
+      return json({ at: k && k.at, list: k && k.matches ? k.matches.map(m => [m.utcDate, m.home.name, m.away.name, m.status, m.competition && m.competition.name].join(' | ')) : [] });
+    }
     if (url.pathname === '/afsync' && env.ARTICLES) { // حالة الخطة الاحتياطية (بدون أسرار)
       const t = today(), o = { down: await env.ARTICLES.get('tifo:down') }, tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
       for (const d of [shift(t, -1), t, shift(t, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); o[d] = k ? { at: k.at, n: k.matches.length } : null; }
