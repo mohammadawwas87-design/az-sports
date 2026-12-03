@@ -1016,7 +1016,7 @@ async function newsroom(request, url, env, ctx) {
     const rg = url.searchParams.get('region');
     if (rg) list = list.filter(a => a.region && (rg === 'all' || a.region === rg));
     else if (!tag) list = list.filter(a => !a.region);
-    return json({ articles: list.slice(0, tag ? 40 : 60) }, 200, 60);
+    return json({ articles: list.slice(0, tag ? 40 : 60).map(a => (a.card ? { ...a, card: cardSrcAr(a.card) } : a)) }, 200, 60);
   }
   if (request.method === 'GET' && url.pathname === '/articles-classify') {
     if (await KV.get('cls:done:v4')) return json({ skipped: true });
@@ -1043,6 +1043,7 @@ async function newsroom(request, url, env, ctx) {
     const a = await KV.get('a:' + (url.searchParams.get('id') || ''));
     if (!a) return json({ error: 'غير موجود' }, 404);
     const o = JSON.parse(a); if (o.desk) o.deskInfo = deskInfo(await desksCfg(KV), o.desk);
+    if (o.card) o.card = cardSrcAr(o.card);  // أسماء المصادر بالعربية في البطاقة
     return json(o, 200, 60);
   }
   if (request.method === 'GET' && url.pathname === '/autopilot-status') {
@@ -1591,7 +1592,8 @@ async function editorReview(env, KV, a) {
 
 /* ---------- مكتب الأخبار المتنوعة: انتقالات، إصابات، تصريحات، منتخبات، أخبار الأندية + قصص اللاعبين والفرق ---------- */
 // أسماء المصادر بالعربية (كان النموذج ينقلها بحروف لاتينية إلى النص والبطاقة)
-const SRC_AR = [[/masrawy/i, 'مصراوي'], [/win\s*win/i, 'وين وين'], [/365\s*scores/i, '365 سكورز'], [/radio\s*mars/i, 'راديو مارس'], [/argaam/i, 'أرقام'], [/lematin\s*sports?/i, 'لوماتان سبورت'], [/kooora/i, 'كووورة'], [/yallakora|yalla\s*kora/i, 'يلاكورة'], [/filgoal/i, 'في الجول'], [/hesport/i, 'هسبورت'], [/youm7/i, 'اليوم السابع'], [/shorouknews/i, 'الشروق'], [/elbalad/i, 'صدى البلد'], [/almasryalyoum/i, 'المصري اليوم']];
+const SRC_AR = [[/masrawy/i, 'مصراوي'], [/win\s*win/i, 'وين وين'], [/365\s*scores/i, '365 سكورز'], [/radio\s*mars/i, 'راديو مارس'], [/argaam/i, 'أرقام'], [/lematin\s*sports?/i, 'لوماتان سبورت'], [/kooora/i, 'كووورة'], [/yallakora|yalla\s*kora/i, 'يلاكورة'], [/filgoal/i, 'في الجول'], [/hesport/i, 'هسبورت'], [/youm7/i, 'اليوم السابع'], [/shorouknews/i, 'الشروق'], [/elbalad/i, 'صدى البلد'], [/almasryalyoum/i, 'المصري اليوم'], [/fabrizio\s*romano/i, 'فابريزيو رومانو'], [/mundo\s*deportivo/i, 'موندو ديبورتيفو'], [/^goal(\.com)?$/i, 'جول'], [/^espn/i, 'إي إس بي إن'], [/bein\s*sports?/i, 'بي إن سبورتس'], [/ngmalgmahir/i, 'نجم الجماهير'], [/vietnam\.vn/i, 'فيتنام'], [/marca/i, 'ماركا'], [/^as(\.com)?$/i, 'آس'], [/sky\s*sports?/i, 'سكاي سبورتس'], [/^bbc/i, 'بي بي سي']];
+const cardSrcAr = c => (c && c.source ? { ...c, source: String(c.source).split(' · ').map(srcAr).join(' · ') } : c);
 const srcAr = n => { const t = String(n || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '').trim(); const m = SRC_AR.find(([r]) => r.test(t)); return m ? m[1] : t; };
 const PRESS_BAN = /WWE|مصارع|كرة السلة|كرة اليد|التنس|فورمولا|الكرة الطائرة|سباق|الملاكمة|جودو|كاراتيه|السباحة/;
 function pressCat(s) {
