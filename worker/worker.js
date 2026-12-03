@@ -49,7 +49,9 @@ export default {
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
       // مباشر API-Football: المهمة المجدولة وحدها تطلبه (مرتين في الدقيقة، عند الثانية 15 و45 بعيداً عن طلب الجدول اليومي عند الثانية 0) وتحفظه في KV للزوار
-      if (env.API_FOOTBALL_KEY) for (const w of [15e3, 45e3]) ctx.waitUntil(new Promise(z => setTimeout(z, w)).then(() => afLiveNow(env)).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => env.ARTICLES && env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
+      if (env.API_FOOTBALL_KEY) for (const w of [15e3, 45e3]) ctx.waitUntil(new Promise(z => setTimeout(z, w)).then(() => afLiveNow(env)).catch(() => null));
+      // أرشيف الجداول القادمة (14 يوماً): نسخة واحدة على الأكثر في كل دقيقة، عند الثانية 25
+      ctx.waitUntil(new Promise(z => setTimeout(z, 25e3)).then(() => snapSchedule(env)).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => env.ARTICLES && env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
@@ -108,7 +110,7 @@ export default {
       const t = today(), o = { down: await env.ARTICLES.get('tifo:down') }, tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
       for (const d of [shift(t, -1), t, shift(t, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); o[d] = k ? { at: k.at, n: k.matches.length } : null; }
       o.tr = Object.keys(tr).length; o.last = await env.ARTICLES.get('tr:last', 'json'); o.err = await env.ARTICLES.get('afsync:err', 'json'); o.sample = Object.entries(tr).slice(0, 8);
-      const lvk = await env.ARTICLES.get('aflive', 'json'), idm = await env.ARTICLES.get('idmap', 'json'); o.live = lvk ? { at: lvk.fetchedAt, n: (lvk.matches || []).length } : null; o.ids = idm ? Object.keys(idm).length : 0; return json(o);
+      const lvk = await env.ARTICLES.get('aflive', 'json'), idm = await env.ARTICLES.get('idmap', 'json'); o.live = lvk ? { at: lvk.fetchedAt, n: (lvk.matches || []).length } : null; o.ids = idm ? Object.keys(idm).length : 0; o.snap = await env.ARTICLES.get('snap:meta', 'json'); return json(o);
     }
     if (url.pathname === '/afstatus' && env.API_FOOTBALL_KEY) { // حالة حصة API-Football (طلب /status لا يُحتسب من الحصة)
       const r = await fetch(`${AF_BASE}/status`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => x.json()).catch(e => ({ error: String(e) }));
@@ -448,10 +450,17 @@ async function fetchPlayer(id) {
 
 /* ---------- تيفو: المباراة كاملة ---------- */
 // مباراة من ملف تيفو اليومي (اليوم وأمس وغداً وقبل أمس) بصيغة ملف المباراة التفصيلي
-async function tfFromDay(id, ctx) {
+// ملف تيفو اليومي؛ إن تعذّر (تيفو متوقف) نستخدم النسخة المحفوظة لذلك اليوم من أرشيف الجداول
+async function tfDayOrSnap(d, t, env, ctx) {
+  const day = await cached('tf2', d, d === t ? 60 : d < t ? 3600 : 1800, () => fetchTifoDay(d), ctx).catch(() => null);
+  if (day && day.matches && day.matches.length) return day;
+  const sn = env && env.ARTICLES ? await env.ARTICLES.get('tfday:' + d, { type: 'json', cacheTtl: 300 }).catch(() => null) : null;
+  return sn && sn.matches && sn.matches.length ? { matches: sn.matches, fetchedAt: sn.at, snapshot: true } : day;
+}
+async function tfFromDay(id, ctx, env) {
   const t = today(), back = { SCHEDULED: 'scheduled', IN_PLAY: 'live', PAUSED: 'ht', FINISHED: 'finished', AWARDED: 'awarded', POSTPONED: 'postponed', CANCELLED: 'cancelled', SUSPENDED: 'suspended' };
   for (const d of [t, shift(t, -1), shift(t, 1), shift(t, -2)]) {
-    const day = await cached('tf2', d, d === t ? 60 : d < t ? 3600 : 1800, () => fetchTifoDay(d), ctx).catch(() => null);
+    const day = await tfDayOrSnap(d, t, env, ctx);
     const x = day && day.matches && day.matches.find(z => z.id === 'tf' + id); if (!x) continue;
     const tm = s => ({ id: x[s].tid, name: x[s].en || x[s].name, name_ar: x[s].name });
     return { id: +id, kickoff_utc: x.utcDate, status: back[x.status] || 'scheduled', minute: x.minute, score: x.score && x.score.home != null ? x.score : null,
@@ -472,7 +481,7 @@ async function tifoMatch(id, ctx, env) {
   let m;
   try { m = await tifo('match/' + id + '.json'); } catch (e) {
     // ملف المباراة غير متاح (تيفو متوقف أو لم يُنشئه بعد): نبني الصفحة من قائمة اليوم ثم نكمل الحالة والنتيجة من API-Football
-    m = await tfFromDay(id, ctx).catch(() => null);
+    m = await tfFromDay(id, ctx, env).catch(() => null);
     if (!m) return json({ error: 'تعذّر تحميل بيانات المباراة حالياً' }, /404/.test(e.message) ? 404 : 502);
     if (env && env.ARTICLES) { const tr = await teamTr(env).catch(() => ({})); for (const sd of [m.home, m.away]) if (!/[\u0600-\u06FF]/.test(sd.name_ar || '') && tr[sd.name] && /[\u0600-\u06FF]/.test(tr[sd.name])) sd.name_ar = tr[sd.name]; }
   }
@@ -1781,7 +1790,7 @@ async function matches(date, env, ctx) {
   const t = today();
   // الترتيب: تيفو (أسماء عربية، بلا حدود) ← API-Football (احتياطي) ← football-data؛ ثم نتائج football-data كل دقيقة فوقها
   const [tf, fd] = await Promise.all([
-    cached('tf2', date, date === t ? 60 : date < t ? 3600 : 1800, () => fetchTifoDay(date), ctx),
+    tfDayOrSnap(date, t, env, ctx),
     env.FOOTBALL_DATA_KEY ? cached('fd', date, ttlFD(date, t), () => fetchFD(date, env), ctx) : null
   ]);
   let list, source, base, af = null, tifoDown = false, fill = null;
@@ -1858,7 +1867,7 @@ function liveOverlay(list, live) {
 async function cachedAF(date, t, env, ctx) {
   // أولاً: نسخة المهمة المجدولة في KV (لا طلب جديد من الزائر)
   if (env.ARTICLES) { const k = await env.ARTICLES.get('afday:' + date, { type: 'json', cacheTtl: 60 }).catch(() => null);
-    if (k && k.matches && k.matches.length) { const age = Date.now() - Date.parse(k.at); if (date === t ? age < 6e5 : date < t ? (localDay(k.at) > date || age < 36e5) : age < 36e5) return { matches: k.matches, at: k.at, fetchedAt: k.at }; } }
+    if (k && k.matches && k.matches.length) { const age = Date.now() - Date.parse(k.at); if (date === t ? age < 6e5 : date < t ? (localDay(k.at) > date || age < 36e5) : age < (date === shift(t, 1) ? 36e5 : 432e5)) return { matches: k.matches, at: k.at, fetchedAt: k.at }; } }
   const cache = caches.default, failKey = new Request('https://az-sports-cache/af-fail2');
   const failed = await cache.match(failKey);
   if (failed) return { error: (await failed.text()) + ' (إعادة المحاولة لاحقاً)' };
@@ -2076,6 +2085,27 @@ function afToAr(m, tr, tfList) {
 }
 function ccOf(country) { const c = String(country || '').toLowerCase(); return ISO_CC[c] || ''; }
 const ISO_CC = { england: 'gb-eng', spain: 'es', italy: 'it', germany: 'de', france: 'fr', portugal: 'pt', netherlands: 'nl', 'saudi-arabia': 'sa', 'saudi arabia': 'sa', egypt: 'eg', morocco: 'ma', algeria: 'dz', tunisia: 'tn', jordan: 'jo', qatar: 'qa', uae: 'ae', 'united arab emirates': 'ae', kuwait: 'kw', iraq: 'iq', oman: 'om', bahrain: 'bh', turkey: 'tr', scotland: 'gb-sct', belgium: 'be', greece: 'gr', brazil: 'br', argentina: 'ar', usa: 'us', world: '' };
+/* ---------- أرشيف الجداول القادمة ----------
+   نحفظ جدول كل يوم باسمه في KV حتى لو تعطل مصدر يبقى الجدول متاحاً:
+   - تيفو (بالأسماء العربية): اليوم و7 أيام قادمة — اليوم والغد كل ساعة، والباقي كل 6 ساعات  → tfday:<يوم>
+   - API-Football: من بعد غد حتى 14 يوماً كل 6 ساعات (أمس/اليوم/غداً تتولاها afSync)      → afday:<يوم>
+   طلب واحد على الأكثر من كل مصدر في كل دقيقة، ولا نكتب نسخة فارغة فوق نسخة سليمة */
+async function snapSchedule(env) {
+  if (!env.ARTICLES) return;
+  const t = today(), now = Date.now(), meta = (await env.ARTICLES.get('snap:meta', 'json')) || { tf: {}, af: {} };
+  const old = (at, ms) => !at || now - Date.parse(at) > ms, ttlFor = d => Math.max(86400, Math.round((Date.parse(d + 'T00:00:00Z') - now) / 1000) + 3 * 86400);
+  let changed = false;
+  for (let i = 0; i <= 7; i++) { const d = shift(t, i); if (!old(meta.tf[d], i <= 1 ? 36e5 : 216e5)) continue;
+    const r = await fetchTifoDay(d).catch(() => null);
+    if (r && r.matches) { if (r.matches.length) await env.ARTICLES.put('tfday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: ttlFor(d) }); meta.tf[d] = new Date().toISOString(); changed = true; }
+    break; }
+  if (env.API_FOOTBALL_KEY && !(await caches.default.match(new Request('https://az-sports-cache/af-fail2')))) for (let i = 2; i <= 14; i++) { const d = shift(t, i); if (!old(meta.af[d], 216e5)) continue;
+    const r = await fetchAF(d, env);
+    if (r && r.matches) { if (r.matches.length) { await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: ttlFor(d) }); if (i <= 7) await trFill(env, r.matches, d).catch(() => null); } meta.af[d] = new Date().toISOString(); changed = true; }
+    else if (r && r.error) await env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), d, err: String(r.error).slice(0, 300), from: 'snap' }));
+    break; }
+  if (changed) { for (const k of ['tf', 'af']) for (const d of Object.keys(meta[k])) if (d < shift(t, -2)) delete meta[k][d]; await env.ARTICLES.put('snap:meta', JSON.stringify(meta)); }
+}
 async function afSync(env) {
   if (!env.ARTICLES || !env.API_FOOTBALL_KEY) return;
   const lv = await tifo('all/live.json').catch(() => null);
