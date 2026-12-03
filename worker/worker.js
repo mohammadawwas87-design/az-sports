@@ -1891,7 +1891,11 @@ function manualOverlay(list) {
 // تغطية يوم: مباريات تيفو التي لا يقابلها شيء عند API-Football (KV فقط) + المنتهية بلا نتيجة — يقرؤها الفحص الفجري والساعي
 async function coverage(date, env, ctx) {
   const t = today(), tf = await tfDayOrSnap(date, t, env, ctx);
-  if (!tf || !tf.matches || !tf.matches.length) return json({ date, error: 'لا جدول لهذا اليوم' }, 404);
+  if (!tf || !tf.matches || !tf.matches.length) {   // لا جدول تيفو (مثل يوم يُعرض من API-Football فقط): كل ما يظهر مغطّى؛ نعيد المنتهية بلا نتيجة فقط
+    const real = await (await matches(date, env, ctx)).json().catch(() => ({ matches: [] }));
+    const missing = (real.matches || []).filter(m => m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5).map(m => ({ id: m.id, utc: m.utcDate, comp: m.competition && m.competition.name, home: m.home.name, away: m.away.name, status: m.status, manual: !!MANUAL[m.id] }));
+    return json({ date, total: (real.matches || []).length, tifo: false, uncovered: [], missing });
+  }
   let src = []; for (const d of [shift(date, -1), date, shift(date, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); if (k && k.matches) src = src.concat(k.matches); }
   const tr = await teamTr(env);
   // نسخة تجريبية: كل مباراة «لم تبدأ» وكل مباراة عند API-Football «منتهية» حتى نعرف أيها له مقابل بغض النظر عن الحالة
