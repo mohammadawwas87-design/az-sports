@@ -2579,6 +2579,9 @@ async function ssr(request, env, ctx, url) {
 
 function namePolicy(s) {
   return String(s).replace(/(^|[^\u0600-\u06FF])(?:الكيان الإسرائيلي المحتل|إسرائيل|اسرائيل)(?![\u0600-\u06FF])/g, '$1الكيان الإسرائيلي المحتل').replace(/\bIsrael\b/g, 'Israeli occupation entity')
+  // الصفة («الدوري الإسرائيلي»، «الاحتلال الإسرائيلي») تحمل الاسم أيضاً
+  .replace(/(^|[^\u0600-\u06FF])الاحتلال ال[إا]سرائيلي(?![\u0600-\u06FF])/g, '$1الكيان الإسرائيلي المحتل')
+  .replace(/(^|[^\u0600-\u06FF])(?<!الكيان )ال[إا]سرائيلي(ة)?(?![\u0600-\u06FF])/g, '$1في الكيان الإسرائيلي المحتل')
   .replace(COMP_RE, (m, q1, v, q2) => q1 + COMP_FIX[v] + q2)
   .replace(womenRe(), (m, q1, c, q2) => q1 + 'منتخب ' + c + ' النسائي' + q2)
   .replace(youthRe(), (m, q1, c, n, w, q2) => q1 + 'منتخب ' + c + ' تحت ' + n + (w ? ' للسيدات' : '') + q2);
