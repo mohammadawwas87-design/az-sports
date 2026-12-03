@@ -1256,7 +1256,9 @@ async function generate(env, KV, facts, kindKey, G) {
     try { const r = await gemini(env, KV, 'الوقائع:\n' + facts, { sys: system, json: true, temp: 0.4, key: G.key, cap: G.cap, capKey: G.capKey, models: DESK_MODELS });
       out = parseAI({ response: r.text }); if (out && out.body) out.model = r.model; else { out = null; lastErr = 'رد غير مفهوم'; } } catch (e) { lastErr = String(e.message || e).slice(0, 160); }
   }
-  for (const model of (G ? [] : AI_MODELS)) {
+  // Gemini يرفض أحياناً بحسب موقع مركز Cloudflare الذي شغّل المهمة («User location is not supported»): نكتب بـ Workers AI ضمن السقف اليومي المجاني بدل ضياع الخبر
+  const geoFb = !!(G && !out && /location is not supported/i.test(lastErr) && used < AI_DAILY_CAP);
+  for (const model of (G && !geoFb ? [] : AI_MODELS)) {
     try {
       // مهلة 75 ثانية لكل نموذج حتى لا يعلق النشر
       const r = await Promise.race([env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: 'الوقائع:\n' + facts }], max_tokens: 2600, temperature: 0.4 }),
@@ -1269,7 +1271,7 @@ async function generate(env, KV, facts, kindKey, G) {
   }
   if (!out || !out.body) return { error: 'تعذّر على المساعد الكتابة الآن: ' + lastErr };
   out.title = String(out.title || '').replace(/^[#\s*]+/, '').trim();   // عناوين بدأت بـ «## » من تنسيق النموذج
-  if (!G) await KV.put(day, String(used + 1), { expirationTtl: 172800 });
+  if (!G || geoFb) await KV.put(day, String(used + 1), { expirationTtl: 172800 });
   // توقيع AZ SPORT في نهاية كل تقرير
   const body = String(out.body).replace(/\s*(حرّره صحفيو )?AZ ?SPORT.*azsport\.net\s*$/i, '').trim() + '\n\nحرّره صحفيو AZ SPORT — azsport.net';
   return { title: String(out.title || '').slice(0, 200), summary: String(out.summary || '').slice(0, 400), body: body.slice(0, 12000), left: AI_DAILY_CAP - used - 1 };
