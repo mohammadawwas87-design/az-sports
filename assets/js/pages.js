@@ -1191,7 +1191,7 @@
       var H = U.ar(m.home), A = U.ar(m.away), n = m.az.n, r = res(m);
       var top = n ? ['1', 'X', '2'].sort(function (a, b) { return m.az[b] - m.az[a]; })[0] : null;
       var when = new Date(m.utcDate).toLocaleString('ar', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
-      var state = m.open ? '<span class="fan-open">التصويت مفتوح</span>' : r ? '<span class="fan-closed">انتهت <b class="ltr">' + m.score.home + ' - ' + m.score.away + '</b>' + (top ? (top === r ? ' · <i class="fan-ok">الجمهور توقّعها ✓</i>' : ' · <i class="fan-no">خالفت توقع الجمهور</i>') : '') + '</span>' : '<span class="fan-closed">أُغلق التصويت</span>';
+      var state = m.open ? '<span class="fan-open">التصويت مفتوح</span>' : r ? '<span class="fan-closed">انتهت <b class="ltr">' + m.score.away + ' - ' + m.score.home + '</b>' + (top ? (top === r ? ' · <i class="fan-ok">الجمهور توقّعها ✓</i>' : ' · <i class="fan-no">خالفت توقع الجمهور</i>') : '') + '</span>' : '<span class="fan-closed">أُغلق التصويت</span>';
       var btn = function (k, t) { return '<button type="button" class="fan-pick' + (m.mine === k ? ' on' : '') + '" data-id="' + esc(String(m.id)) + '" data-k="' + k + '"' + (m.open ? '' : ' disabled') + '>' + t + '</button>'; };
       return '<article class="fan-card">' +
         '<small class="muted fan-meta">' + esc(U.compName(m.competition)) + ' · ' + when + ' · ' + state + '</small>' +
