@@ -1,1 +1,29 @@
-{}
+{
+  "tf6560033": {
+    "date": "2026-12-02",
+    "home": "دوزيورتسبور",
+    "away": "سارير",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "sources": [
+      "https://www.aa.com.tr/tr/spor/ziraat-turkiye-kupasi-4-eleme-turuna-12-macla-devam-edildi/4145617",
+      "https://turksporajansi.com/2026/12/02/ziraat-turkiye-kupasinda-tur-heyecani-devam-ediyor/"
+    ],
+    "added": "2026-12-03T02:23:17Z"
+  },
+  "tf5903871": {
+    "date": "2026-12-02",
+    "home": "آرهوس",
+    "away": "كوبنهاغن (سيدات)",
+    "score": {
+      "home": 2,
+      "away": 2
+    },
+    "sources": [
+      "https://fck.dk/nyhed/lovinderne-smed-sejr-i-sidste-minut"
+    ],
+    "added": "2026-12-03T02:23:17Z"
+  }
+}
