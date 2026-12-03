@@ -264,7 +264,7 @@
       var hero = document.querySelector('.hero'), area = $('tabArea'), tabs = $('tabs');
       if (!m) { if (hero) hero.innerHTML = '<p class="muted" style="text-align:center;padding:24px">لا تتوفر بيانات هذه المباراة حالياً.</p>'; if (area) area.innerHTML = ''; if (tabs) tabs.innerHTML = ''; return; }
       var live = m.status === 'IN_PLAY' || m.status === 'PAUSED', fin = m.status === 'FINISHED', sc = m.score && m.score.home != null ? m.score.away + ' - ' + m.score.home : '—';
-      var st = live ? '<span class="live"><i></i>' + (m.status === 'PAUSED' ? 'استراحة' : 'مباشر' + (m.minute ? ' ' + esc(m.minute) + "'" : '')) + '</span>' : fin ? '<span class="chip">انتهت</span>' : '<span class="chip">' + new Date(m.utcDate).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }) + '</span>';
+      var st = live ? '<span class="live"><i></i>' + (m.status === 'PAUSED' ? 'استراحة' : 'مباشر' + (m.minute ? ' ' + esc(m.minute) + "'" : '')) + '</span>' : fin ? '<span class="chip">انتهت</span>' : m.status === 'SCHEDULED' && Date.now() > Date.parse(m.utcDate) + 108e5 ? '<span class="chip">انتهت · النتيجة غير متوفرة</span>' : '<span class="chip">' + new Date(m.utcDate).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }) + '</span>';
       // أسماء عربية من القاموس + روابط للفريقين والبطولة (حتى عندما لا يوفر المزود تفاصيل المباراة)
       var nmH = U.ar(m.home), nmA = U.ar(m.away);
       var tl = function (t, inner) { var en = (U.tifoTeam(t.tid) || {}).name || t.name || ''; return t.tid ? '<a href="team.html?tid=' + t.tid + '&name=' + encodeURIComponent(en) + '" style="color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px">' + inner + '</a>' : inner; };
@@ -274,11 +274,21 @@
       if (hero) hero.innerHTML = '<div class="muted" style="text-align:center;font-size:14px">' + (m.competition.tifo ? '<a href="competition.html?tifo=' + m.competition.tifo + (m.competition.country ? '&cc=' + encodeURIComponent(m.competition.country) : '') + '" style="color:inherit">' + esc(m.competition.name || '') + '</a>' : esc(m.competition.name || '')) + '</div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:12px"><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + tl(m.home, lg(m.home) + '<h2 style="font-size:17px;margin:0">' + esc(nmH) + '</h2>') + '</div>' +
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b class="ltr score" style="font-size:34px">' + esc(sc) + '</b>' + st + '</div><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + tl(m.away, lg(m.away) + '<h2 style="font-size:17px;margin:0">' + esc(nmA) + '</h2>') + '</div></div>';
       if (tabs) { tabs.innerHTML = ''; tabs.hidden = true; tabs.style.display = 'none'; }
-      if (area) area.innerHTML = '<section class="box"><p class="muted" style="margin:0">التفاصيل الكاملة (الأحداث والإحصائيات والتشكيلة) غير متاحة لهذه المباراة من مصدر البيانات. النتيجة تتحدّث تلقائياً.</p></section>';
+      if (area) area.innerHTML = '<section class="box"><p class="muted" style="margin:0">التفاصيل الكاملة (الأحداث والإحصائيات والتشكيلة) غير متاحة لهذه المباراة من مصدر البيانات. النتيجة تتحدّث تلقائياً.</p></section>' + manualBox(m.manual);
       // لا معنى لاستطلاع «من سيفوز؟» بعد صافرة النهاية
       if (fin) { var pv = document.querySelector('[aria-labelledby="vtH"]'); if (pv) pv.remove(); }
       if (live) setTimeout(function () { basicMatch(id); }, 60000);
     });
+  }
+  // نتيجة موثّقة يدوياً من مصدرين خارجيين (لمباريات لا يغطيها أي مزوّد): الهدّافون والتشكيلتان وروابط المصادر
+  function manualBox(mn) {
+    if (!mn) return '';
+    var nm = function (x) { x = esc(x || ''); return /[A-Za-z]/.test(x) ? '<span class="ltr">' + x + '</span>' : x; };
+    var sc = (mn.scorers || []).map(function (g) { return '<li>' + AZ.icon('goal', 13) + ' <b class="ltr">' + esc(g.minute || '') + "'</b> " + nm(g.name) + (g.og ? ' <small class="muted">(في مرماه)</small>' : '') + (g.pen ? ' <small class="muted">(ركلة جزاء)</small>' : '') + ' <small class="muted">— ' + (g.team === 'away' ? 'الضيف' : 'المضيف') + '</small></li>'; }).join('');
+    var lu = mn.lineups && (mn.lineups.home || []).length ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px"><div><b>المضيف</b><ul style="margin:6px 0;padding-inline-start:18px">' + mn.lineups.home.map(function (p) { return '<li>' + nm(p) + '</li>'; }).join('') + '</ul></div><div><b>الضيف</b><ul style="margin:6px 0;padding-inline-start:18px">' + (mn.lineups.away || []).map(function (p) { return '<li>' + nm(p) + '</li>'; }).join('') + '</ul></div></div>' : '';
+    var src = (mn.sources || []).filter(function (u) { return /^https:\/\//.test(u); }).map(function (u, i) { var h = u.replace(/^https:\/\/(www\.)?/, '').split('/')[0]; return '<a href="' + esc(u) + '" target="_blank" rel="noopener nofollow">المصدر ' + (i + 1) + ' <span class="ltr">(' + esc(h) + ')</span></a>'; }).join(' · ');
+    return '<section class="box" style="margin-top:12px"><h3 style="font-size:16px;margin:0 0 8px">النتيجة من مصادر خارجية</h3><p class="muted" style="margin:0 0 8px;font-size:13px">لا يغطي مزوّدو البيانات هذه المباراة؛ النتيجة موثّقة من مصدرين متفقين.</p>' +
+      (sc ? '<b>الأهداف</b><ul style="list-style:none;margin:6px 0;padding:0">' + sc + '</ul>' : '') + (lu ? '<b>التشكيلتان</b>' + lu : '') + (src ? '<p style="margin:8px 0 0;font-size:13px">' + src + '</p>' : '') + '</section>';
   }
   function tifoMatchPage(id) {
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return fetch(U.API + '/tmatch?id=' + id + '&t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) { if (d.error) throw new Error(d.error); return d; }); }).then(function (m) {
@@ -294,7 +304,7 @@
         location: m.venue && m.venue.name ? { '@type': 'Place', name: m.venue.name, address: m.venue.city || '' } : undefined, superEvent: m.compName ? { '@type': 'SportsEvent', name: m.compName } : undefined });
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = title;
       if (fin) { var pv0 = document.querySelector('[aria-labelledby="vtH"]'); if (pv0) pv0.remove(); }
-      var when = new Date(m.kickoff), stTxt = ht ? 'استراحة بين الشوطين' : live ? 'مباشر' + (m.minute ? ' ' + m.minute + "'" : '') : fin ? 'انتهت' : m.status === 'postponed' ? 'مؤجلة' : m.status === 'cancelled' ? 'ملغاة' : m.status === 'suspended' ? 'معلّقة' : Date.now() > Date.parse(m.kickoff) + 108e5 ? 'بانتظار النتيجة' : 'لم تبدأ';
+      var when = new Date(m.kickoff), stTxt = ht ? 'استراحة بين الشوطين' : live ? 'مباشر' + (m.minute ? ' ' + m.minute + "'" : '') : fin ? 'انتهت' : m.status === 'postponed' ? 'مؤجلة' : m.status === 'cancelled' ? 'ملغاة' : m.status === 'suspended' ? 'معلّقة' : Date.now() > Date.parse(m.kickoff) + 108e5 ? 'انتهت · النتيجة غير متوفرة' : 'لم تبدأ';
       var wp = m.winprob ? '<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:13px"><span class="chip">فوز ' + tname(H) + ' ' + Math.round(m.winprob[0] * 100) + '%</span><span class="chip">تعادل ' + Math.round(m.winprob[1] * 100) + '%</span><span class="chip">فوز ' + tname(A) + ' ' + Math.round(m.winprob[2] * 100) + '%</span></div>' : '';
       document.querySelector('.hero').innerHTML =
         '<div class="muted" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:14px"><b style="color:var(--tx)">' + esc(m.compName || '') + (m.round ? ' — ' + esc(m.round) : '') + '</b>' +
@@ -303,7 +313,7 @@
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' + (live ? '<span class="live"><i></i>' + stTxt + '</span>' : '<span class="muted">' + stTxt + '</span>') +
         '<b class="score big ltr">' + (m.score && m.score.home != null ? m.score.away + ' - ' + m.score.home : U.hm(m.kickoff)) + '</b>' +
         (m.ht ? '<small class="muted">الشوط الأول <span class="ltr">' + m.ht.away + ' - ' + m.ht.home + '</span></small>' : '') + (m.xg ? '<small class="muted ltr">xG ' + m.xg.away + ' - ' + m.xg.home + '</small>' : '') + (live ? '<small class="muted" style="font-size:11px">يتحدّث تلقائياً · آخر تحديث ' + new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '</small>' : '') + '</div>' +
-        '<div class="team">' + img(A.logo, 96) + '<h2 style="font-size:22px">' + tlink(A) + '</h2><small class="muted">الضيف</small></div></div>' + wp + '<div style="display:flex;justify-content:center">' + AZ.shareBar(title, location.href) + '</div>';
+        '<div class="team">' + img(A.logo, 96) + '<h2 style="font-size:22px">' + tlink(A) + '</h2><small class="muted">الضيف</small></div></div>' + wp + '<div style="display:flex;justify-content:center">' + AZ.shareBar(title, location.href) + '</div>' + manualBox(m.manual);
 
       var evs = live ? m.events.slice().reverse() : m.events;   // في المباشر: الأحدث أولاً
       var events = evs.length ? (live ? '<p class="muted" style="margin:0 0 8px">● مجريات مباشرة تتحدث كل 30 ثانية</p>' : '') + evs.map(function (e) {

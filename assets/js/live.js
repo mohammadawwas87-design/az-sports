@@ -70,7 +70,7 @@
       case 'POSTPONED': return ['pp', 'مؤجلة'];
       case 'SUSPENDED': return ['pp', 'معلّقة'];
       case 'CANCELLED': return ['pp', 'ملغاة'];
-      default: return Date.now() > Date.parse(m.utcDate) + 108e5 ? ['pp', 'بانتظار النتيجة'] : ['ns', 'لم تبدأ'];   // مضى موعدها بأكثر من 3 ساعات بلا نتيجة من المزوّدين
+      default: return Date.now() > Date.parse(m.utcDate) + 108e5 ? ['pp', 'انتهت · النتيجة غير متوفرة'] : ['ns', 'لم تبدأ'];   // مضى موعدها بأكثر من 3 ساعات بلا نتيجة من المزوّدين
     }
   }
   function crest(t) {

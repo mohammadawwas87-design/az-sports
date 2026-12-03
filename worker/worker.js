@@ -1,4 +1,5 @@
 import { EmailMessage } from 'cloudflare:email';
+import MANUAL from '../data/manual-scores.json';   // نتائج يدوية موثّقة لمباريات لا يغطيها أي مزوّد (مصدران متفقان على الأقل)
 import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
 /**
  * AZ SPORTS — الخزنة الوسيطة (Cloudflare Worker)
@@ -125,6 +126,11 @@ export default {
       return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY), writer: Boolean(gemKey(env)) });
     }
 
+    if (url.pathname === '/coverage' && env.ARTICLES) {
+      const date = url.searchParams.get('date') || today();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'صيغة التاريخ غير صحيحة' }, 400);
+      return coverage(date, env, ctx);
+    }
     if (url.pathname === '/matches') {
       const date = url.searchParams.get('date') || today();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'صيغة التاريخ غير صحيحة' }, 400);
@@ -472,7 +478,17 @@ async function tfFromDay(id, ctx, env) {
   }
   return null;
 }
+// صفحة المباراة: نضيف النتيجة اليدوية الموثّقة (الهدّافون والتشكيلتان والمصادر) حين لا يملك المزوّد نتيجة
 async function tifoMatch(id, ctx, env) {
+  const res = await tifoMatch0(id, ctx, env), mn = MANUAL['tf' + id];
+  if (!mn || !mn.score) return res;
+  const d = await res.clone().json().catch(() => null);
+  if (!d || d.error || ((d.status === 'finished' || d.status === 'awarded') && d.score && d.score.home != null)) return res;
+  d.status = 'finished'; d.score = { home: mn.score.home, away: mn.score.away };
+  d.manual = { scorers: mn.scorers || [], lineups: mn.lineups || null, sources: mn.sources || [] };
+  return json(d);
+}
+async function tifoMatch0(id, ctx, env) {
   const cache = caches.default, key = new Request('https://az-sports-cache/tm/' + id);
   const hit = await cache.match(key);
   if (hit) {
@@ -1849,6 +1865,7 @@ async function matches(date, env, ctx) {
     const lvAF = await afLiveRead(env, ctx);
     if (lvAF && lvAF.matches && lvAF.matches.length) { const n = base === tf ? fuzzyOverlay(list, lvAF.matches, true, env.ARTICLES ? await teamTr(env) : null) : idOverlay(list, lvAF.matches); if (n) source += ' + مباشر'; }
   }
+  manualOverlay(list);
   const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
   if (tf && tf.error) out.tifoError = tf.error;
   if (fill) out.fill = fill;
@@ -1865,6 +1882,26 @@ function liveOverlay(list, live) {
     m.status = st; if (l.minute && l.minute !== 'HT') m.minute = l.minute;
     if (l.home && l.home[2] != null) m.score = { home: l.home[2], away: l.away[2] ?? 0 };
   }
+}
+
+function manualOverlay(list) {
+  for (const m of list) { const mn = MANUAL[m.id]; if (!mn || !mn.score || (m.status === 'FINISHED' && m.score && m.score.home != null)) continue;
+    m.score = { home: mn.score.home, away: mn.score.away }; m.status = 'FINISHED'; m.manual = { sources: mn.sources || [] }; }
+}
+// تغطية يوم: مباريات تيفو التي لا يقابلها شيء عند API-Football (KV فقط) + المنتهية بلا نتيجة — يقرؤها الفحص الفجري والساعي
+async function coverage(date, env, ctx) {
+  const t = today(), tf = await tfDayOrSnap(date, t, env, ctx);
+  if (!tf || !tf.matches || !tf.matches.length) return json({ date, error: 'لا جدول لهذا اليوم' }, 404);
+  let src = []; for (const d of [shift(date, -1), date, shift(date, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); if (k && k.matches) src = src.concat(k.matches); }
+  const tr = await teamTr(env);
+  // نسخة تجريبية: كل مباراة «لم تبدأ» وكل مباراة عند API-Football «منتهية» حتى نعرف أيها له مقابل بغض النظر عن الحالة
+  const probe = tf.matches.map(m => ({ ...m, status: 'SCHEDULED', score: null, home: { ...m.home }, away: { ...m.away } }));
+  fuzzyOverlay(probe, src.map(c => ({ ...c, status: 'FINISHED', score: { home: 0, away: 0 } })), false, tr);
+  const real = await (await matches(date, env, ctx)).json().catch(() => ({ matches: [] })), byId = {}; for (const m of real.matches || []) byId[m.id] = m;
+  const row = m => { const r = byId[m.id] || m; return { id: m.id, utc: m.utcDate, comp: m.competition && m.competition.name, cc: m.competition && m.competition.country, home: m.home.name, away: m.away.name, homeEn: m.home.en, awayEn: m.away.en, status: r.status, score: r.score && r.score.home != null ? r.score : null, manual: !!MANUAL[m.id] }; };
+  const uncovered = probe.filter(m => m.status === 'SCHEDULED' && !/^(POSTPONED|CANCELLED)$/.test((byId[m.id] || {}).status || '')).map(m => row(tf.matches.find(x => x.id === m.id)));
+  const missing = (real.matches || []).filter(m => m.status === 'SCHEDULED' && Date.parse(m.utcDate) < Date.now() - 108e5).map(m => row(m));
+  return json({ date, total: tf.matches.length, afN: src.length, uncovered, missing });
 }
 
 // API-Football مع "ذاكرة للفشل": إذا رفض (مثلاً انتهت الـ100 طلب) لا نعيد المحاولة قبل 30 دقيقة
@@ -2549,7 +2586,7 @@ async function ssr(request, env, ctx, url) {
     const m = await (await tifoMatch(url.searchParams.get('id').slice(2), ctx, env)).json().catch(() => null);
     if (m && m.home) {
       const H = m.home.name_ar || m.home.name, A = m.away.name_ar || m.away.name, sc = m.score && m.score.home != null ? m.score.home + ' - ' + m.score.away : '';
-      const st = m.status === 'live' ? 'مباشر' : m.status === 'ht' ? 'استراحة' : m.status === 'finished' || m.status === 'awarded' ? 'انتهت' : m.status === 'postponed' ? 'مؤجلة' : m.status === 'cancelled' ? 'ملغاة' : m.status === 'suspended' ? 'معلّقة' : Date.now() > Date.parse(m.kickoff) + 108e5 ? 'بانتظار النتيجة' : 'لم تبدأ';
+      const st = m.status === 'live' ? 'مباشر' : m.status === 'ht' ? 'استراحة' : m.status === 'finished' || m.status === 'awarded' ? 'انتهت' : m.status === 'postponed' ? 'مؤجلة' : m.status === 'cancelled' ? 'ملغاة' : m.status === 'suspended' ? 'معلّقة' : Date.now() > Date.parse(m.kickoff) + 108e5 ? 'انتهت · النتيجة غير متوفرة' : 'لم تبدأ';
       meta = { title: H + (sc ? ' ' + sc + ' ' : ' × ') + A + ' — AZ SPORT', desc: (m.compName || '') + ' · ' + st + (sc ? ' · النتيجة ' + sc : '') + ' · الأحداث والإحصائيات والتشكيلة والتعليق دقيقة بدقيقة', image: await sceneOf(m.home.id) };
       body = '<div class="ssr"><h1 style="font-size:22px;text-align:center">' + hx(H) + ' <span class="ltr">' + hx(sc || '×') + '</span> ' + hx(A) + '</h1><p class="muted" style="text-align:center">' + hx(m.compName || '') + ' · ' + st + '</p>' +
         ((m.events || []).filter(e => /goal/.test(e.type)).map(e => '<p>⚽ ' + hx(e.minute) + "' " + hx((e.player && e.player.name) || '') + '</p>').join('')) + '</div>';
