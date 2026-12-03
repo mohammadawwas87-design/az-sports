@@ -1839,7 +1839,7 @@ async function matches(date, env, ctx) {
     else return json({ error: 'تعذّر الوصول للمزوّدين', detail: (tf && tf.error) || (af && af.error) || '' }, 502);
   }
   // أسماء تيفو اللاتينية: نستبدلها بالترجمة العربية المحفوظة إن وُجدت لنفس الاسم الإنجليزي
-  if (base === tf && env.ARTICLES && list.some(m => !/[\u0600-\u06FF]/.test(m.home.name || '') || !/[\u0600-\u06FF]/.test(m.away.name || ''))) { const tr = await teamTr(env); for (const m of list) for (const s of ['home', 'away']) { const v = tr[m[s].en || m[s].name]; if (!/[\u0600-\u06FF]/.test(m[s].name || '') && v && /[\u0600-\u06FF]/.test(v)) m[s] = { ...m[s], name: v }; } }
+  if (base === tf && env.ARTICLES && list.some(m => /[A-Za-z\u00C0-\u024F]/.test(m.home.name || '') || /[A-Za-z\u00C0-\u024F]/.test(m.away.name || ''))) { const tr = await teamTr(env); for (const m of list) for (const s of ['home', 'away']) { const v = tr[m[s].en || m[s].name]; if (/[A-Za-z\u00C0-\u024F]/.test(m[s].name || '') && v && okAr(v)) m[s] = { ...m[s], name: v }; } }
   if (fd && fd.matches && date === t && base !== fd && overlay(list, fd.matches)) source += ' + football-data.org';
   // تيفو قد يتوقف عن تحديث النتائج: مباراة بدأت قبل أكثر من 3 ساعات وما زالت «لم تبدأ» ← نكمل النتائج من API-Football
   let fdN = 0; if (base === tf && date <= t && fd && fd.matches) { fdN = fuzzyOverlay(list, fd.matches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY' || m.status === 'PAUSED'), false, env.ARTICLES ? await teamTr(env) : null); if (fdN) source += ' + football-data (' + fdN + ' نتيجة)'; }
@@ -2087,7 +2087,7 @@ function overlay(afList, fdList) {
    (طلب واحد في الدقيقة على الأكثر، من المهمة المجدولة لا من الزوار) ونحفظها في KV، ونترجم أسماء الفرق للعربية مرة واحدة */
 let TR_MEM = null, TR_AT = 0;
 // أسماء يختلف فيها المزوّدان كثيراً (تُستخدم للمطابقة فقط)
-const TR_SEED = { 'Heart Of Midlothian': 'هارتس', 'Hearts': 'هارتس', 'Sarıyer': 'سارير', 'Çorum FK': 'تشوروم', 'Ivory Coast W': 'كوت ديفوار (سيدات)' };   // أسماء API-Football ← أسماء تيفو (اسم الخصم يكفي للمطابقة حين يختلف المزوّدان في اسم المضيف)
+const TR_SEED = { 'Heart Of Midlothian': 'هارتس', 'Hearts': 'هارتس', 'Sarıyer': 'سارير', 'Çorum FK': 'تشوروم', 'Ivory Coast W': 'كوت ديفوار (سيدات)', 'FC København (W)': 'كوبنهاغن (سيدات)' };   // أسماء API-Football ← أسماء تيفو (اسم الخصم يكفي للمطابقة حين يختلف المزوّدان في اسم المضيف)
 async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; const [a, b] = await Promise.all([env.ARTICLES.get('tr:teams', 'json'), env.ARTICLES.get('idmap', 'json')]); TR_MEM = { ...(a || {}), ...TR_SEED }; ID_MEM = b || {}; TR_AT = Date.now(); return TR_MEM; }   // الأسماء اليدوية (TR_SEED) تتقدّم على الترجمة الآلية
 // ربط دائم: رقم الفريق عند تيفو ← رقمه عند API-Football (يُتعلّم من المطابقات المؤكدة، فتصبح المطابقة بالأرقام لا بالأسماء)
 let ID_MEM = {};
@@ -2184,7 +2184,7 @@ async function trFill(env, list, d) {
   if (tf && tf.matches) { const idm = (await env.ARTICLES.get('idmap', 'json')) || {}; if (learnIds(idm, tf.matches, list, { ...tr, ...TR_SEED })) await env.ARTICLES.put('idmap', JSON.stringify(idm)); }
   const lg = list.filter(m => m.competition && m.competition.name && !/[\u0600-\u06FF]/.test(arComp(null, m.competition.name, ccOf(m.competition.country)) || '')).map(m => 'L:' + (m.competition.country || '') + ':' + m.competition.name);
   // أسماء تيفو التي وصلت بالإنجليزية فقط: نترجمها أيضاً (تُعرض بالعربية عبر tr[en])
-  const tfLat = tf && tf.matches ? tf.matches.flatMap(m => ['home', 'away'].filter(s => !/[\u0600-\u06FF]/.test(m[s].name || '')).map(s => m[s].en || m[s].name)) : [];
+  const tfLat = tf && tf.matches ? tf.matches.flatMap(m => ['home', 'away'].filter(s => /[A-Za-z\u00C0-\u024F]/.test(m[s].name || '')).map(s => m[s].en || m[s].name)) : [];
   const miss = [...new Set(list.flatMap(m => [m.home.name, m.away.name]).concat(tfLat, lg).filter(n => n && !okAr(tr[n])))].slice(0, 35);
   // سقف مستقل لترجمة الأسماء (لا يمس سقف الأخبار): 60 دفعة يومياً × 80 اسماً، وكل اسم يُترجم مرة واحدة للأبد
   const aiDay = 'trai:' + new Date().toISOString().slice(0, 10), aiUsed = +((await env.ARTICLES.get(aiDay)) || 0);
