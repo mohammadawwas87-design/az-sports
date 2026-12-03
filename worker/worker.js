@@ -106,6 +106,9 @@ export default {
     if ((url.pathname === '/desks' || url.pathname === '/desk') && env.ARTICLES) return desksPublic(url, env);
     if (url.pathname === '/contact' && request.method === 'POST') return contactForm(request, env);
     if (url.pathname === '/hit' && request.method === 'POST') return statsHit(request, env);
+    // توقعات الجماهير: تصويت زوار AZ SPORT (زائر أو مسجّل) + مؤشر خارجي مرجعي
+    if (url.pathname === '/fans' && request.method === 'GET') return fansList(request, url, env, ctx);
+    if (url.pathname === '/fans/vote' && request.method === 'POST') return fansVote(request, env, ctx);
 
     if (url.pathname === '/afsync' && env.ARTICLES && /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('day') || '')) { // تشخيص المطابقة: أسماء API-Football المحفوظة ليوم (KV فقط، بلا طلبات جديدة)
       const k = await env.ARTICLES.get('afday:' + url.searchParams.get('day'), 'json');
@@ -935,7 +938,7 @@ async function wdLabel1(kind, name) {
 async function sitemap(env) {
   const U = (loc, pr, ch) => `<url><loc>https://azsport.net/${loc}</loc><changefreq>${ch}</changefreq><priority>${pr}</priority></url>`;
   const pages = [['', '1.0', 'hourly'], ['live.html', '0.9', 'always'], ['news.html', '0.9', 'hourly'], ['competitions.html', '0.8', 'daily'], ['players.html', '0.7', 'daily'], ['arabs.html', '0.7', 'daily'],
-    ['transfers.html', '0.7', 'daily'], ['nations.html', '0.6', 'weekly'], ['about.html', '0.5', 'monthly'], ['newsroom.html', '0.5', 'monthly'], ['editorial-policy.html', '0.4', 'monthly'], ['corrections.html', '0.4', 'monthly'], ['sources.html', '0.4', 'monthly'], ['privacy.html', '0.3', 'yearly'], ['terms.html', '0.3', 'yearly'], ['contact.html', '0.5', 'monthly'], ['compare.html', '0.5', 'weekly'], ['referees.html', '0.5', 'weekly'], ['stadiums.html', '0.5', 'weekly'], ['history.html', '0.5', 'daily'], ['predictions.html', '0.5', 'daily'], ['videos.html', '0.5', 'daily'], ['memory.html', '0.6', 'weekly'], ['otd.html', '0.7', 'daily']];
+    ['transfers.html', '0.7', 'daily'], ['nations.html', '0.6', 'weekly'], ['about.html', '0.5', 'monthly'], ['newsroom.html', '0.5', 'monthly'], ['editorial-policy.html', '0.4', 'monthly'], ['corrections.html', '0.4', 'monthly'], ['sources.html', '0.4', 'monthly'], ['privacy.html', '0.3', 'yearly'], ['terms.html', '0.3', 'yearly'], ['contact.html', '0.5', 'monthly'], ['compare.html', '0.5', 'weekly'], ['referees.html', '0.5', 'weekly'], ['stadiums.html', '0.5', 'weekly'], ['history.html', '0.5', 'daily'], ['predictions.html', '0.5', 'daily'], ['fans.html', '0.6', 'daily'], ['videos.html', '0.5', 'daily'], ['memory.html', '0.6', 'weekly'], ['otd.html', '0.7', 'daily']];
   const comps = [47, 87, 55, 54, 53, 42, 73, 536, 519, 538, 535, 530, 544, 516, 524, 529, 526, 525, 77, 10242];
   let x = pages.map(p => U(p[0], p[1], p[2])).join('') + comps.map(c => U('competition.html?tifo=' + c, '0.8', 'daily')).join('');
   if (env.ARTICLES) {
@@ -2976,7 +2979,7 @@ function cors(res) {
   const r = new Response(res.body, res);
   r.headers.set('Access-Control-Allow-Origin', '*');
   r.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  r.headers.set('Access-Control-Allow-Headers', 'Content-Type, X-Admin');
+  r.headers.set('Access-Control-Allow-Headers', 'Content-Type, X-Admin, X-Fan-Device, Authorization');
   return r;
 }
 
@@ -3601,4 +3604,104 @@ async function reportSSR(request, env, url) {
     .on('#rpMain', { element(e) { e.setInnerContent(body, { html: true }); } }).transform(page);
   const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=60'); h.delete('ETag');
   return new Response(out.body, { status: 200, headers: h });
+}
+
+
+/* =====================================================================
+   توقعات الجماهير (fans.html)
+   - تصويت زوار AZ SPORT: 1 (فوز المضيف) / X (تعادل) / 2 (فوز الضيف)، صوت واحد لكل جهاز أو حساب في كل مباراة،
+     يُغلق عند صافرة البداية، وحد أعلى للأصوات من نفس الشبكة.
+   - المؤشر الخارجي: نسب التوقع الإحصائي من API-Football (مرجع موثّق ومرخّص لدينا)، ويُعرض منفصلاً وباسم مصدره.
+   ===================================================================== */
+const FAN_ELITE = [1, 4, 6, 7, 2, 3, 39, 140, 135, 78, 61, 307, 233];
+const FAN_TF = { 77: 1, 50: 4, 289: 6, 290: 7, 42: 2, 73: 3, 47: 39, 87: 140, 55: 135, 54: 78, 53: 61, 536: 307, 519: 233 };
+let FAN_INIT = false;
+async function fanDb(env) {
+  if (!env.DB) throw new Error('قاعدة البيانات غير متاحة');
+  if (!FAN_INIT) {
+    await env.DB.batch([
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS fan_votes (mid TEXT, voter TEXT, pick TEXT, ip TEXT, reg INTEGER, ts INTEGER, PRIMARY KEY (mid, voter))'),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS fan_votes_ip ON fan_votes(mid, ip)')
+    ]);
+    FAN_INIT = true;
+  }
+  return env.DB;
+}
+function fanLeague(c) { if (!c) return null; if (c.tifo != null) return FAN_TF[c.tifo] || null; return c.id != null && /^AF/.test(c.code || 'AF') ? c.id : null; }
+async function fanDay(date, env, ctx) {
+  const r = await matches(date, env, ctx); const d = await r.json().catch(() => ({}));
+  const list = (d.matches || []).filter(m => FAN_ELITE.includes(fanLeague(m.competition)));
+  list.forEach(m => { m._af = fanLeague(m.competition); m._date = date; });
+  return list.sort((a, b) => FAN_ELITE.indexOf(a._af) - FAN_ELITE.indexOf(b._af) || (a.utcDate < b.utcDate ? -1 : 1)).slice(0, 14);
+}
+async function fanVoter(request, env) {
+  const au = env.ARTICLES ? await authUser(request, env.ARTICLES).catch(() => null) : null;
+  if (au) return { id: 'u:' + await sha('fan|' + au.email), reg: 1 };
+  const dv = request.headers.get('X-Fan-Device') || '';
+  return /^[a-f0-9-]{20,40}$/i.test(dv) ? { id: 'd:' + dv.toLowerCase(), reg: 0 } : null;
+}
+// رقم المباراة عند API-Football: مباشر إن كان المصدر API-Football، وإلا بالمطابقة مع قائمة اليوم المحفوظة
+async function fanAfId(m, env) {
+  if (/^af\d+$/.test(String(m.id))) return String(m.id).slice(2);
+  if (!env.ARTICLES) return null;
+  const k = await env.ARTICLES.get('afday:' + m._date, { type: 'json', cacheTtl: 300 }).catch(() => null);
+  const cand = ((k && k.matches) || []).filter(c => (c.utcDate || '').slice(0, 16) === (m.utcDate || '').slice(0, 16) && c.competition && c.competition.id === m._af);
+  if (cand.length === 1) return String(cand[0].id).replace(/^af/, '');
+  const sc = c => Math.max(simSk(skAr(m.home.name), skEn(c.home.en || c.home.name)), simSk(skEn(m.home.en), skEn(c.home.en || c.home.name)));
+  const best = cand.map(c => [sc(c), c]).sort((a, b) => b[0] - a[0])[0];
+  return best && best[0] >= 0.6 ? String(best[1].id).replace(/^af/, '') : null;
+}
+async function fanExt(m, env, ctx) {
+  if (!env.API_FOOTBALL_KEY) return null;
+  const id = await fanAfId(m, env); if (!id) return null;
+  const d = await cached('fanpred', id, 21600, async () => {
+    const r = await afGet(env, '/predictions?fixture=' + id); const p = r[0] && r[0].predictions && r[0].predictions.percent;
+    if (!p) return { none: true };
+    const n = v => parseInt(String(v || '0'), 10) || 0;
+    return { h: n(p.home), x: n(p.draw), a: n(p.away) };
+  }, ctx);
+  return d && !d.error && !d.none ? { h: d.h, x: d.x, a: d.a, src: 'API-Football', at: d.fetchedAt } : null;
+}
+async function fansList(request, url, env, ctx) {
+  try {
+    const t = today(), date = url.searchParams.get('date') || t;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'صيغة التاريخ غير صحيحة' }, 400);
+    const db = await fanDb(env), list = await fanDay(date, env, ctx), vo = await fanVoter(request, env);
+    const ids = list.map(m => String(m.id));
+    const tally = {}, mine = {};
+    if (ids.length) {
+      const q = ids.map(() => '?').join(',');
+      const rows = (await db.prepare(`SELECT mid, pick, COUNT(*) n FROM fan_votes WHERE mid IN (${q}) GROUP BY mid, pick`).bind(...ids).all()).results || [];
+      rows.forEach(r => { (tally[r.mid] = tally[r.mid] || { 1: 0, X: 0, 2: 0 })[r.pick] = r.n; });
+      if (vo) { const my = (await db.prepare(`SELECT mid, pick FROM fan_votes WHERE voter = ? AND mid IN (${q})`).bind(vo.id, ...ids).all()).results || []; my.forEach(r => { mine[r.mid] = r.pick; }); }
+    }
+    const ext = await Promise.all(list.map(m => fanExt(m, env, ctx).catch(() => null)));
+    const out = list.map((m, i) => {
+      const v = tally[m.id] || { 1: 0, X: 0, 2: 0 };
+      return { id: m.id, utcDate: m.utcDate, status: m.status, minute: m.minute, competition: m.competition, home: m.home, away: m.away, score: m.score,
+        open: m.status === 'SCHEDULED' && Date.parse(m.utcDate) > Date.now(), az: { 1: v[1], X: v.X, 2: v[2], n: v[1] + v.X + v[2] }, mine: mine[m.id] || null, ext: ext[i] };
+    });
+    return json({ date, matches: out, at: new Date().toISOString() });
+  } catch (e) { return json({ error: 'تعذّر جلب التوقعات الآن' }, 500); }
+}
+async function fansVote(request, env, ctx) {
+  try {
+    const b = await request.json().catch(() => ({}));
+    const mid = String(b.mid || ''), pick = String(b.pick || ''), date = String(b.date || '');
+    if (!/^[\w-]{1,40}$/.test(mid) || !['1', 'X', '2'].includes(pick) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'طلب غير صالح' }, 400);
+    const vo = await fanVoter(request, env); if (!vo) return json({ error: 'تعذّر التعرف على جهازك، حدّث الصفحة وحاول مجدداً' }, 400);
+    const m = (await fanDay(date, env, ctx)).find(x => String(x.id) === mid);
+    if (!m) return json({ error: 'المباراة غير متاحة للتصويت' }, 404);
+    if (!(m.status === 'SCHEDULED' && Date.parse(m.utcDate) > Date.now())) return json({ error: 'أُغلق التصويت مع صافرة البداية' }, 409);
+    const db = await fanDb(env), ip = await sha('fanip|' + (request.headers.get('CF-Connecting-IP') || 'x'));
+    const prev = await db.prepare('SELECT pick FROM fan_votes WHERE mid = ? AND voter = ?').bind(mid, vo.id).first();
+    if (!prev) {
+      const c = await db.prepare('SELECT COUNT(*) n FROM fan_votes WHERE mid = ? AND ip = ?').bind(mid, ip).first();
+      if (c && c.n >= 8) return json({ error: 'وصلت الأصوات من شبكتك للحد المسموح في هذه المباراة' }, 429);
+    }
+    await db.prepare('INSERT INTO fan_votes (mid, voter, pick, ip, reg, ts) VALUES (?,?,?,?,?,?) ON CONFLICT(mid, voter) DO UPDATE SET pick = excluded.pick, ts = excluded.ts').bind(mid, vo.id, pick, ip, vo.reg, Date.now()).run();
+    const rows = (await db.prepare('SELECT pick, COUNT(*) n FROM fan_votes WHERE mid = ? GROUP BY pick').bind(mid).all()).results || [];
+    const v = { 1: 0, X: 0, 2: 0 }; rows.forEach(r => { v[r.pick] = r.n; });
+    return json({ ok: true, mine: pick, az: { 1: v[1], X: v.X, 2: v[2], n: v[1] + v.X + v[2] } });
+  } catch (e) { return json({ error: 'تعذّر حفظ صوتك الآن' }, 500); }
 }

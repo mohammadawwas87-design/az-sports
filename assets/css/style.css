@@ -987,3 +987,34 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 .enc-group{margin:0 0 26px;scroll-margin-top:90px}
 .enc-group h2{font-size:20px;margin:0 0 12px;display:flex;align-items:baseline;gap:10px}
 .enc-group h2 small{font-size:13px;color:var(--muted,#999);font-weight:400}
+
+/* توقعات الجماهير */
+.fan-days{display:flex;gap:8px;flex-wrap:wrap}
+.fan-days button{background:var(--card);color:var(--tx);border:1px solid var(--line2);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer}
+.fan-days button.on{background:var(--brand);border-color:var(--gold);color:#fff}
+.fan-card{border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,var(--card),transparent)}
+.fan-card+.fan-card{margin-top:14px}
+.fan-meta{text-align:center}
+.fan-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.fan-t{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.fan-t b{font-size:17px}
+.fan-vs{font-family:Cairo,sans-serif;font-weight:800;color:var(--gold);font-size:18px}
+.fan-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fan-pick{background:var(--bg2);color:var(--tx);border:1px solid var(--line2);border-radius:12px;padding:10px 6px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+.fan-pick:hover:not(:disabled){border-color:var(--gold)}
+.fan-pick.on{background:var(--brand);border-color:var(--gold);color:#fff;box-shadow:0 0 0 2px rgba(224,176,79,.25)}
+.fan-pick:disabled{opacity:.6;cursor:default}
+.fan-src h3{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fan-bars{display:flex;flex-direction:column;gap:6px}
+.fan-bar{display:grid;grid-template-columns:84px 1fr 44px;align-items:center;gap:8px;font-size:13px}
+.fan-bar i{height:10px;border-radius:99px;background:var(--line);overflow:hidden;display:block}
+.fan-bar i b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--gold));transition:width .5s}
+.fan-bars.ext .fan-bar i b{background:linear-gradient(90deg,#6b6b6b,#bdbdbd)}
+.fan-bar.me span{color:var(--gold);font-weight:700}
+.fan-bar em{font-style:normal;font-weight:700;text-align:left}
+.fan-open{color:var(--ok);font-weight:700}
+.fan-closed b{color:var(--tx)}
+.fan-ok{color:var(--ok);font-style:normal}
+.fan-no{color:var(--warn);font-style:normal}
+.fan-msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--brand2);color:#fff;border:1px solid var(--gold);padding:10px 16px;border-radius:12px;z-index:50}
+@media (max-width:560px){.fan-pick{font-size:13px}.fan-bar{grid-template-columns:70px 1fr 40px}}

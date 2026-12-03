@@ -1174,6 +1174,53 @@
       draw();
     }).catch(function () { box.innerHTML = note('تعذّر جلب المباريات الآن.'); });
   }
+  // (توقعات الجماهير) تصويت 1 / X / 2 لزوار AZ SPORT + مؤشر خارجي مرجعي منفصل
+  function fansPage() {
+    var box = $('fans'), tabs = $('fanDays'), cur = null, data = [];
+    function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+    function dev() { var d = ls('az-fan-dev'); if (!d) { d = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(16) + '-' + Math.random().toString(16).slice(2) + '-' + Math.random().toString(16).slice(2)); ls('az-fan-dev', d); } return d; }
+    function hdr(post) { var h = { 'X-Fan-Device': dev() }, t = ls('az-token'); if (t) h.Authorization = 'Bearer ' + t; if (post) h['Content-Type'] = 'application/json'; return h; }
+    function ymd(n) { var x = new Date(); x.setDate(x.getDate() + n); return U.ymd(x); }
+    function pct(v, n) { return n ? Math.round(v * 100 / n) : 0; }
+    function bars(o, n, mine, cls) {
+      var L = [['1', 'فوز المضيف'], ['X', 'تعادل'], ['2', 'فوز الضيف']];
+      return '<div class="fan-bars ' + cls + '">' + L.map(function (l) { var p = n ? pct(o[l[0]], n) : 0; return '<div class="fan-bar' + (mine === l[0] ? ' me' : '') + '"><span>' + l[1] + '</span><i><b style="width:' + p + '%"></b></i><em class="ltr">' + (n ? p + '%' : '–') + '</em></div>'; }).join('') + '</div>';
+    }
+    function res(m) { if (m.status !== 'FINISHED' || !m.score || m.score.home == null) return null; return m.score.home > m.score.away ? '1' : m.score.home < m.score.away ? '2' : 'X'; }
+    function card(m) {
+      var H = U.ar(m.home), A = U.ar(m.away), n = m.az.n, r = res(m);
+      var top = n ? ['1', 'X', '2'].sort(function (a, b) { return m.az[b] - m.az[a]; })[0] : null;
+      var when = new Date(m.utcDate).toLocaleString('ar', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+      var state = m.open ? '<span class="fan-open">التصويت مفتوح</span>' : r ? '<span class="fan-closed">انتهت <b class="ltr">' + m.score.home + ' - ' + m.score.away + '</b>' + (top ? (top === r ? ' · <i class="fan-ok">الجمهور توقّعها ✓</i>' : ' · <i class="fan-no">خالفت توقع الجمهور</i>') : '') + '</span>' : '<span class="fan-closed">أُغلق التصويت</span>';
+      var btn = function (k, t) { return '<button type="button" class="fan-pick' + (m.mine === k ? ' on' : '') + '" data-id="' + esc(String(m.id)) + '" data-k="' + k + '"' + (m.open ? '' : ' disabled') + '>' + t + '</button>'; };
+      return '<article class="fan-card">' +
+        '<small class="muted fan-meta">' + esc(U.compName(m.competition)) + ' · ' + when + ' · ' + state + '</small>' +
+        '<div class="fan-teams"><div class="fan-t">' + img(m.home.crest, 44) + '<b>' + esc(H) + '</b><small class="muted">المضيف</small></div><span class="fan-vs">VS</span><div class="fan-t">' + img(m.away.crest, 44) + '<b>' + esc(A) + '</b><small class="muted">الضيف</small></div></div>' +
+        '<div class="fan-picks">' + btn('1', 'فوز ' + esc(H)) + btn('X', 'تعادل') + btn('2', 'فوز ' + esc(A)) + '</div>' +
+        '<div class="fan-src"><h3>تصويت جمهور AZ SPORT <small class="muted">' + (n ? n.toLocaleString('ar') + ' صوت' : 'لا أصوات بعد — كن أول المصوّتين') + '</small></h3>' + bars(m.az, n, m.mine, 'az') + '</div>' +
+        '<div class="fan-src"><h3>المؤشر الإحصائي <small class="muted">المصدر: <span class="ltr">' + esc(m.ext ? m.ext.src : 'API-Football') + '</span></small></h3>' + (m.ext ? bars({ 1: m.ext.h, X: m.ext.x, 2: m.ext.a }, m.ext.h + m.ext.x + m.ext.a, null, 'ext') : '<p class="muted" style="margin:0;font-size:13px">لا يتوفر مؤشر لهذه المباراة بعد.</p>') + '</div>' +
+        '</article>';
+    }
+    function draw() { box.innerHTML = data.length ? data.map(card).join('') : note('لا توجد مباريات كبرى في هذا اليوم.'); }
+    function load(d) {
+      cur = d; tabs.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.d === d); });
+      box.innerHTML = note('جارٍ التحميل…');
+      fetch(U.API + '/fans?date=' + d, { headers: hdr() }).then(function (r) { return r.json(); }).then(function (x) { if (x.error) throw new Error(x.error); data = x.matches || []; draw(); })
+        .catch(function () { box.innerHTML = note('تعذّر جلب المباريات الآن، حاول بعد قليل.'); });
+    }
+    var D = [[ymd(0), 'اليوم'], [ymd(1), 'غداً'], [ymd(2), 'بعد غد'], [ymd(-1), 'أمس']];
+    tabs.innerHTML = D.map(function (x) { return '<button type="button" data-d="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+    tabs.addEventListener('click', function (e) { var b = e.target.closest('button[data-d]'); if (b) load(b.dataset.d); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button.fan-pick'); if (!b || b.disabled) return;
+      var m = data.find(function (x) { return String(x.id) === b.dataset.id; }); if (!m || !m.open) return;
+      box.querySelectorAll('button.fan-pick[data-id="' + b.dataset.id + '"]').forEach(function (x) { x.disabled = true; });
+      fetch(U.API + '/fans/vote', { method: 'POST', headers: hdr(true), body: JSON.stringify({ mid: m.id, pick: b.dataset.k, date: cur }) }).then(function (r) { return r.json(); })
+        .then(function (x) { if (x.error) throw new Error(x.error); m.mine = x.mine; m.az = x.az; draw(); })
+        .catch(function (err) { draw(); var s = $('fanMsg'); s.textContent = err.message || 'تعذّر حفظ صوتك'; s.hidden = false; setTimeout(function () { s.hidden = true; }, 4000); });
+    });
+    U.loadNames().then(function () { load(D[0][0]); }, function () { load(D[0][0]); });
+  }
   function homePredBox() { var e = $('myPts'); if (!e) return; settlePreds().then(function () { var s_ = predStats(); e.textContent = s_.pts; $('myPreds').textContent = s_.n; }); }
 
 
@@ -1583,5 +1630,5 @@
       render(e ? { href: 'otd.html#' + e.date, poster: e.poster, show: 'حدث في مثل هذا اليوم', title: e.title, meta: e.duration + ' · ' + (e.items || []).length + ' أحداث', badge: 'جديد اليوم' } : null);
     }).catch(function () { render(null); });
   }
-  window.AZPages = { homeVideos: homeVideos, arabLeagueNews: arabLeagueNews, tagNews: tagNews, bigCountdown: bigCountdown, guess: guessPage, referees: refereesPage, crowds: crowdsPage, history: historyPage, homeHistory: homeHistory, compare: comparePage, lazyPhotos: lazyPhotos, nations: nationsPage, predict: predictPage, homePred: homePredBox, reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
+  window.AZPages = { homeVideos: homeVideos, arabLeagueNews: arabLeagueNews, tagNews: tagNews, bigCountdown: bigCountdown, guess: guessPage, referees: refereesPage, crowds: crowdsPage, history: historyPage, homeHistory: homeHistory, compare: comparePage, lazyPhotos: lazyPhotos, nations: nationsPage, predict: predictPage, fans: fansPage, homePred: homePredBox, reportDraft: reportDraft, videos: videosPage, hub: competitionsHub, article: article, arabs: arabs, transfers: transfersPage, match: matchPage, competition: competitionPage, team: teamPage, news: news, players: playersPage, player: playerPage };
 })();

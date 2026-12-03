@@ -51,7 +51,8 @@
     var links = [['index.html', 'الرئيسية', 'home'], ['index.html#today', 'المباريات', 'matches'], ['live.html', 'مباشر', 'live'], ['competitions.html', 'البطولات', 'comps'], ['nations.html', 'المنتخبات', 'nations'],
       ['team.html', 'الفرق', 'teams'], ['players.html', 'اللاعبون', 'players'], ['arabs.html', 'العرب', 'arabs'], ['transfers.html', 'الانتقالات', 'transfers'], ['videos.html', 'الفيديو', 'videos'], ['news.html', 'الأخبار', 'news'], ['reports', 'التقارير', 'reports'], ['encyclopedia', 'الموسوعة', 'enc']];
     var nav = links.map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' class="on" aria-current="page"' : '') + '>' + l[1] + '</a>'; }).join('') +
-      '<a href="predictions.html" class="hot' + (active === 'pred' ? ' on' : '') + '">التوقعات</a>';
+      '<a href="predictions.html" class="hot' + (active === 'pred' ? ' on' : '') + '">التوقعات</a>' +
+      '<a href="fans.html" class="hot' + (active === 'fans' ? ' on' : '') + '">توقعات الجماهير</a>';
     // شريط البطولات السريع (كرة القدم فقط)
     var quick = [['competition.html?tifo=47', 'الإنجليزي'], ['competition.html?tifo=87', 'الإسباني'], ['competition.html?tifo=55', 'الإيطالي'], ['competition.html?tifo=54', 'الألماني'],
       ['competition.html?tifo=53', 'الفرنسي'], ['competition.html?tifo=42', 'أبطال أوروبا'], ['competition.html?tifo=536', 'دوري روشن'], ['competition.html?tifo=519', 'المصري'],
