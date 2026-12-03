@@ -20,12 +20,17 @@
 .card .ink{width:200px;left:150px;top:540px;opacity:0}
 .card .ln{direction:rtl}
 #hook{left:460px;right:460px;top:842px;height:auto;padding:14px 34px 18px;text-align:center;font:700 40px/1.45 Amiri;color:#F4D98F;direction:rtl;background:linear-gradient(180deg,rgba(43,14,22,.92),rgba(20,8,10,.92));border:2px solid rgba(224,176,79,.7);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);text-shadow:0 2px 3px rgba(0,0,0,.6);opacity:0}
+.hl{background:linear-gradient(90deg,rgba(224,176,79,.55),rgba(224,176,79,.55)) no-repeat 100% 88%/var(--w,0%) 40%;border-radius:4px;transition:none}
+.hw{display:inline-block;opacity:0}
+#sweep{background:linear-gradient(105deg,transparent 38%,rgba(255,226,160,.30) 47%,rgba(255,244,215,.55) 50%,rgba(255,226,160,.30) 53%,transparent 62%);mix-blend-mode:screen;opacity:0;pointer-events:none}
+#glow{background:radial-gradient(ellipse at 50% 45%,rgba(255,220,150,.22),transparent 60%);mix-blend-mode:screen;opacity:0;pointer-events:none}
 </style></head><body><div id="stage">
 <div id="bg" class="L"></div>
 <div id="badge" class="L"><img src="assets/badge.png"><div id="bdate"></div><div id="bmonth"></div><div id="btitle">حدث في مثل هذا اليوم</div></div>
 <div id="hook" class="L"></div>
 <div id="cards"></div>
 <div id="end" class="L"><div style="position:relative;width:430px;height:430px"><img class="b" src="assets/badge.png" style="width:430px"><div style="position:absolute;left:48px;right:48px;top:300px;text-align:center;font:35px/1.25 Ruqaa;color:#F4D98F;text-shadow:0 2px 3px rgba(0,0,0,.45)">حدث في مثل هذا اليوم</div></div><div class="az"><img src="../cards/az-logo.png"></div><small>azsport.net</small></div>
+<div id="glow" class="L"></div><div id="sweep" class="L"></div>
 <canvas id="grain" class="L" width="480" height="270" style="width:1920px;height:1080px"></canvas>
 <div id="vig" class="L"></div></div>
 <script>
@@ -37,13 +42,17 @@ const back=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}
 const T=(el,tr,op)=>{el.style.transform=tr;if(op!=null)el.style.opacity=op};
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 $('bdate').textContent=AR(EP.day);$('bmonth').textContent=EP.month;
-if(EP.hook)$('hook').innerHTML=EP.hook.replace(/\d+/g,AR).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace('… ','…<br>'); // جملة الافتتاح (الهوك) — نفس الجملة المسجلة بصوت المعلّق
+if(EP.hook)$('hook').innerHTML=AR(EP.hook).replace(/&/g,'&amp;').replace(/</g,'&lt;').split('… ').map((l,j,a)=>l.split(' ').map((w,k,b)=>`<span class="hw">${w}${j<a.length-1&&k==b.length-1?'…':''}</span>`).join(' ')).join('<br>');
+const HW=[...document.querySelectorAll('#hook .hw')]; // جملة الافتتاح (الهوك) — نفس الجملة المسجلة بصوت المعلّق
+// تمييز الكلمات المهمة: [[كلمة]] في النص — تضيء عند نطقها تقريباً
+function HL(c){const head=c.head.replace(/\[\[|\]\]/g,''),raw=AR(c.body),plain=raw.replace(/\[\[|\]\]/g,''),tot=head.length+plain.length+8;let off=0;
+  return raw.replace(/\[\[(.+?)\]\]/g,(m,w,i)=>{const pos=i-off;off+=4;return `<span class="hl" data-f="${((8+head.length+pos)/tot).toFixed(3)}">${w}</span>`})}
 // بناء الكروت من البيانات
 const box=$('cards');
 EP.cards.forEach((c,i)=>{
   const d=document.createElement('div');d.className='card L';d.id='c'+i;d.style.opacity=0;
   d.innerHTML=`<img class="fr" src="assets/card.png"><img class="ink L" src="assets/ink.png">
-  <div class="cyear ln">${AR(c.year)}</div><div class="ccomp ln">${AR(c.comp)}</div><div class="chead ln">${AR(c.head)}</div><div class="cbody ln">${AR(c.body)}</div>
+  <div class="cyear ln">${AR(c.year)}</div><div class="ccomp ln">${AR(c.comp)}</div><div class="chead ln">${AR(c.head).replace(/\[\[|\]\]/g,'')}</div><div class="cbody ln">${HL(c)}</div>
   <div class="cfoot ln">${c.home?`<span>${c.home}</span><span class="sc">${AR(c.as)} - ${AR(c.hs)}</span><span>${c.away}</span>`:''}</div>
   <img class="tape L" src="assets/tape.png"><img class="clip L" src="assets/clip.png">
   <div class="stamp L"><img src="assets/${c.stamp||'stamp2'}.png"><b>${AR(EP.day)} ${EP.month}<small>${AR(c.year)}</small></b></div>`;
@@ -55,10 +64,15 @@ const TL=EP.tl, DUR=EP.dur;
 function seek(t){
   grain(t);
   T($('bg'),`scale(${1.06+0.06*t/DUR}) translate(${-16+32*t/DUR}px,${8-12*t/DUR}px)`);
-  const o=TL.open, bi=back(p(t,.3,1.3)), bo=eio(p(t,o.out,o.out+.8));
-  T($('badge'),`translateY(${-bo*560}px) scale(${(.4+.6*bi)*(1-.35*bo)}) rotate(${(1-bi)*-8}deg)`,cl(p(t,.3,.8))*(1-p(t,o.out+.5,o.out+.8)));
-  $('bdate').style.opacity=p(t,1.2,1.6);$('bmonth').style.opacity=p(t,1.4,1.8);$('btitle').style.opacity=p(t,1.7,2.3);
-  { const h=$('hook'), hi=eo(p(t,2.3,3.0)); T(h,`translateY(${(1-hi)*30}px)`,hi*(1-p(t,o.out,o.out+.5))); }
+  const o=TL.open, bi=back(p(t,0,.8)), bo=eio(p(t,o.out,o.out+.6));
+  T($('badge'),`translateY(${-bo*560}px) scale(${(.4+.6*bi)*(1-.35*bo)}) rotate(${(1-bi)*-8}deg)`,cl(p(t,0,.35))*(1-p(t,o.out+.35,o.out+.6)));
+  $('bdate').style.opacity=p(t,.45,.7);$('bmonth').style.opacity=p(t,.55,.8);$('btitle').style.opacity=p(t,.65,1.0);
+  { const h=$('hook'), hi=eo(p(t,o.vs-.2,o.vs+.25)); T(h,`translateY(${(1-hi)*30}px)`,hi*(1-p(t,o.out,o.out+.4)));
+    const span=(EP.hook_end?EP.hook_end-.6:(o.ve-o.vs)*.7); HW.forEach((w,i)=>{const k=eo(p(t,o.vs+span*i/HW.length,o.vs+span*i/HW.length+.25));w.style.opacity=k;w.style.transform=`translateY(${(1-k)*10}px)`;}); }
+  { // ضوء خفيف عند الانتقالات
+    let sw=0,gl=0;[o.out,...TL.cards.map(k=>k.out)].forEach(x=>{const k=p(t,x,x+.7);if(k>0&&k<1){sw=k}});
+    TL.cards.forEach(k=>{gl=Math.max(gl,Math.sin(Math.PI*p(t,k.in+2.95,k.in+3.6)))});
+    T($('sweep'),`translateX(${-110+220*eio(sw)}%)`,sw>0&&sw<1?1:0); $('glow').style.opacity=gl; }
   EP.cards.forEach((c,i)=>{
     const k=TL.cards[i], el=$('c'+i), s=k.in, x=k.out;
     if(t<s-.05||t>x+1.2){el.style.opacity=0;return}
@@ -66,11 +80,13 @@ function seek(t){
     T(el,`translate(${co*1500*dir}px,${(1-ci)*900+co*-120}px) rotate(${(1-ci)*9*-dir+co*14*dir}deg) scale(${.92+.08*ci})`,p(t,s,s+.3)*(1-p(t,x+.6,x+.9)));
     const q=sel=>el.querySelector(sel);
     const ln=(sel,a)=>{const kk=eo(p(t,s+a,s+a+.6));q(sel).style.opacity=kk;q(sel).style.transform=`translateY(${(1-kk)*26}px)`;};
-    ln('.cyear',1.2);ln('.ccomp',1.6);ln('.chead',2.1);ln('.cbody',2.7);ln('.cfoot',3.3);
-    const sk=p(t,s+3.7,s+4.0);T(q('.stamp'),`scale(${1.8-.8*eo(sk)}) rotate(-12deg)`,sk>0?.92:0);
-    const ik=eo(p(t,s+3.95,s+4.5));q('.ink').style.opacity=.35*ik;q('.ink').style.transform=`scale(${.6+.4*ik})`;
-    T(q('.tape'),`rotate(-24deg) scale(${.9+.1*eo(p(t,s+.8,s+1.2))})`,p(t,s+.8,s+1.1));
-    T(q('.clip'),`translateY(${(1-eo(p(t,s+1.0,s+1.5)))*-60}px) rotate(14deg)`,p(t,s+1.0,s+1.3));
+    ln('.cyear',.7);ln('.ccomp',1.0);ln('.chead',1.35);ln('.cbody',1.85);ln('.cfoot',2.55);
+    { const sc=q('.sc'); if(sc){const k=p(t,s+2.7,s+3.0);sc.style.transform=`scale(${1+.25*Math.sin(Math.PI*k)})`;sc.style.boxShadow=`0 0 ${30*Math.sin(Math.PI*k)}px rgba(224,176,79,.9)`;} }
+    el.querySelectorAll('.hl').forEach(h=>{const at=k.vs+k.vd*(+h.dataset.f)-.15,kk=eo(p(t,at,at+.45));h.style.setProperty('--w',(100*kk)+'%');h.style.color=kk>.5?'#7B1E3A':'';h.style.textShadow=`0 0 ${14*Math.sin(Math.PI*cl(p(t,at,at+.9)))}px rgba(255,210,120,.9)`;});
+    const sk=p(t,s+3.1,s+3.35);T(q('.stamp'),`scale(${1.8-.8*eo(sk)}) rotate(-12deg)`,sk>0?.92:0);
+    const ik=eo(p(t,s+3.3,s+3.8));q('.ink').style.opacity=.35*ik;q('.ink').style.transform=`scale(${.6+.4*ik})`;
+    T(q('.tape'),`rotate(-24deg) scale(${.9+.1*eo(p(t,s+.6,s+1.0))})`,p(t,s+.6,s+.9));
+    T(q('.clip'),`translateY(${(1-eo(p(t,s+.75,s+1.2)))*-60}px) rotate(14deg)`,p(t,s+.75,s+1.05));
   });
   const e=eo(p(t,TL.end,TL.end+1));T($('end'),`scale(${.9+.1*e})`,e*(1-p(t,DUR-.4,DUR)));
 }
