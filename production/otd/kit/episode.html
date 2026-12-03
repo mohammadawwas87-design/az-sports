@@ -7,8 +7,8 @@
 .card>img.fr{width:100%;height:100%;position:absolute;inset:0;filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
 .card .cyear{left:0;right:0;top:66px;text-align:center;font:700 118px/1 Amiri;color:#7B1E3A;letter-spacing:4px}
 .card .ccomp{left:0;right:0;top:184px;text-align:center;font:600 26px/1 Cairo;color:#8a6a2a}
-.card .chead{left:110px;right:110px;top:265px;text-align:center;font:700 64px/1.35 Amiri;color:#2a1a10}
-.card .cbody{left:130px;right:130px;top:370px;text-align:center;font:400 42px/1.6 Amiri;color:#3b2a1c}
+.card .chead{left:110px;right:110px;top:265px;text-align:center;font:700 64px/1.35 Amiri;color:#2a1a10;text-wrap:balance}
+.card .cbody{left:130px;right:130px;top:370px;text-align:center;font:400 42px/1.6 Amiri;color:#3b2a1c;text-wrap:balance}
 .card .cfoot{left:110px;right:110px;top:660px;height:70px;display:flex;align-items:center;justify-content:center;gap:34px;font:700 40px/1 Amiri;color:#4A0C1F}
 .card .cfoot .sc{font:800 46px/1 Cairo;color:#7B1E3A;direction:ltr;background:rgba(123,30,58,.08);padding:6px 22px;border-radius:8px}
 .card .stamp{width:250px;height:250px;left:890px;top:30px}
@@ -43,8 +43,8 @@ const box=$('cards');
 EP.cards.forEach((c,i)=>{
   const d=document.createElement('div');d.className='card L';d.id='c'+i;d.style.opacity=0;
   d.innerHTML=`<img class="fr" src="assets/card.png"><img class="ink L" src="assets/ink.png">
-  <div class="cyear ln">${AR(c.year)}</div><div class="ccomp ln">${AR(c.comp)}</div><div class="chead ln">${c.head}</div><div class="cbody ln">${c.body}</div>
-  <div class="cfoot ln">${c.home?`<span>${c.home}</span><span class="sc">${c.as} - ${c.hs}</span><span>${c.away}</span>`:''}</div>
+  <div class="cyear ln">${AR(c.year)}</div><div class="ccomp ln">${AR(c.comp)}</div><div class="chead ln">${AR(c.head)}</div><div class="cbody ln">${AR(c.body)}</div>
+  <div class="cfoot ln">${c.home?`<span>${c.home}</span><span class="sc">${AR(c.as)} - ${AR(c.hs)}</span><span>${c.away}</span>`:''}</div>
   <img class="tape L" src="assets/tape.png"><img class="clip L" src="assets/clip.png">
   <div class="stamp L"><img src="assets/${c.stamp||'stamp2'}.png"><b>${AR(EP.day)} ${EP.month}<small>${AR(c.year)}</small></b></div>`;
   box.appendChild(d);
