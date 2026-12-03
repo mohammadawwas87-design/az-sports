@@ -1,1 +1,29 @@
-{"date": "2026-12-03", "generated": "2026-12-03T01:38:54Z", "tifo": false, "matches": [{"id": "af1654168", "utc": "2026-12-02T22:00:00Z", "comp": "دوري ترينيداد وتوباجو للمحترفين", "home": "كونوبيا", "away": "بوليس", "status": "pending", "note": "لا نتيجة منشورة حتى 10:30Z؛ API-Football ما زال يعرضها SCHEDULED (احتمال تأجيل)", "candidates": []}, {"id": "af1654169", "utc": "2026-12-03T00:00:00Z", "comp": "دوري ترينيداد وتوباجو للمحترفين", "home": "سنترال", "away": "بوينت فورتين", "status": "pending", "note": "لا نتيجة منشورة؛ Futbol24 يعرض المباراة كقادمة بتاريخ 2026-12-04 (تأجيل محتمل)", "candidates": ["https://www.futbol24.com/team/Trinidad-and-Tobago/Central-FC-TT"]}]}
+{
+  "date": "2026-12-03",
+  "generated": "2026-12-03T01:38:54Z",
+  "tifo": false,
+  "matches": [
+    {
+      "id": "af1654168",
+      "utc": "2026-12-02T22:00:00Z",
+      "comp": "دوري ترينيداد وتوباجو للمحترفين",
+      "home": "كونوبيا",
+      "away": "بوليس",
+      "status": "pending",
+      "note": "لا نتيجة منشورة حتى 10:30Z؛ API-Football ما زال يعرضها SCHEDULED (احتمال تأجيل)؛ لا نتيجة منشورة حتى 14:20Z أيضاً",
+      "candidates": []
+    },
+    {
+      "id": "af1654169",
+      "utc": "2026-12-03T00:00:00Z",
+      "comp": "دوري ترينيداد وتوباجو للمحترفين",
+      "home": "سنترال",
+      "away": "بوينت فورتين",
+      "status": "pending",
+      "note": "لا نتيجة منشورة؛ Futbol24 يعرض المباراة كقادمة بتاريخ 2026-12-04 (تأجيل محتمل)؛ لا نتيجة منشورة حتى 14:20Z أيضاً",
+      "candidates": [
+        "https://www.futbol24.com/team/Trinidad-and-Tobago/Central-FC-TT"
+      ]
+    }
+  ]
+}
