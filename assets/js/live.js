@@ -80,7 +80,7 @@
     return '<img src="' + esc(t.crest || 'assets/img/shield.svg') + '" alt="" width="24" height="24" loading="lazy" style="object-fit:contain;flex:none" onerror="this.onerror=null;this.src=\'assets/img/shield.svg\'">';
   }
   function row(m) {
-    var st = status(m), started = m.score.home != null;
+    var st = status(m), started = m.score.home != null && !/CANCELLED|POSTPONED/.test(m.status); // الملغاة قد تصل بنتيجة 0-0 وهمية
     var mid = started ? (m.score.away + ' - ' + m.score.home) : hm(m.utcDate); // ltr: الضيف يساراً والمضيف يميناً بمحاذاة الفريقين
     var href = /^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '#';
     return '<a class="mrow" href="' + href + '"><span class="st-' + st[0] + '">' + st[1] + '</span>' +
@@ -126,7 +126,7 @@
     var fm = all.filter(function (m) { return isFav(m, F); }).sort(function (a, b) {
       var la = a.status === 'IN_PLAY' || a.status === 'PAUSED', lb = b.status === 'IN_PLAY' || b.status === 'PAUSED'; return (lb - la) || (a.utcDate < b.utcDate ? -1 : 1); });
     el.innerHTML = fm.slice(0, 3).map(function (m) {
-      var st = status(m), live = st[0] === 'live', mid = m.score.home != null ? m.score.away + ' - ' + m.score.home : hm(m.utcDate);
+      var st = status(m), live = st[0] === 'live', mid = m.score.home != null && !/CANCELLED|POSTPONED/.test(m.status) ? m.score.away + ' - ' + m.score.home : hm(m.utcDate);
       return '<a class="card" href="' + (/^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '#') + '" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' +
         '<span style="font-size:12px;font-weight:700;color:' + (live ? 'var(--bad)' : 'var(--tx2)') + '">' + (live ? '● فريقك يلعب الآن — ' : '') + esc(st[1]) + ' · ' + esc(compName(m.competition)) + '</span>' +
         '<span style="display:flex;justify-content:space-between;font-weight:700;gap:8px"><span>' + esc(ar(m.home)) + ' × ' + esc(ar(m.away)) + '</span><span class="score ltr">' + mid + '</span></span></a>';

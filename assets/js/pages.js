@@ -649,12 +649,28 @@
     return true;
   }
 
+  /* أنواع الغياب من المزوّد بالإنجليزية → عربي */
+  var SIDE_PART = [['achilles', 'وتر أكيليس'], ['hamstring', 'العضلة الخلفية'], ['groin', 'أعلى الفخذ'], ['adductor', 'العضلة المقرّبة'], ['ankle', 'الكاحل'], ['foot', 'القدم'], ['knee', 'الركبة'], ['thigh', 'الفخذ'], ['calf', 'ربلة الساق'], ['leg', 'الساق'], ['muscle', 'العضلات'], ['back', 'الظهر'], ['hip', 'الورك'], ['shoulder', 'الكتف'], ['head', 'الرأس'], ['toe', 'إصبع القدم'], ['hand', 'اليد'], ['wrist', 'الرسغ'], ['rib', 'الضلوع'], ['face', 'الوجه'], ['nose', 'الأنف']];
+  function sideAr(t) {
+    t = String(t || '').trim(); if (!t) return 'غياب'; if (!/[A-Za-z]/.test(t)) return t;
+    var l = t.toLowerCase();
+    if (/suspen|red card|yellow card/.test(l)) return 'إيقاف';
+    if (/covid|corona/.test(l)) return 'كورونا';
+    if (/illness|virus|flu|sick/.test(l)) return 'مرض';
+    if (/personal|family/.test(l)) return 'أسباب شخصية';
+    if (/national/.test(l)) return 'مع المنتخب';
+    if (/concussion/.test(l)) return 'ارتجاج';
+    var parts = SIDE_PART.filter(function (x) { return new RegExp('\\b' + x[0]).test(l); }).map(function (x) { return x[1]; });
+    var kind = /strain/.test(l) ? 'شد' : /fractur|broken/.test(l) ? 'كسر' : /surgery/.test(l) ? 'جراحة' : /ligament|acl/.test(l) ? 'إصابة أربطة' : /bruise|knock/.test(l) ? 'كدمة' : 'إصابة';
+    return parts.length ? kind + ' في ' + parts.slice(0, 2).join(' و') : kind;
+  }
   /* ================= الأخبار (تيفو) ================= */
   var KIND = { transfer: 'انتقالات', injury: 'إصابات', official: 'رسمي', statement: 'تصريحات', match: 'مباريات', other: 'أخبار' };
   var CREDIT = '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>';
   function ago(iso) {
     var m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
-    return m < 60 ? 'قبل ' + m + ' دقيقة' : m < 1440 ? 'قبل ' + Math.round(m / 60) + ' ساعة' : 'قبل ' + Math.round(m / 1440) + ' يوم';
+    function n(k, one, two, few, many) { return k === 1 ? one : k === 2 ? two : k <= 10 ? k + ' ' + few : k + ' ' + many; }
+    return m < 60 ? 'قبل ' + n(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : m < 1440 ? 'قبل ' + n(Math.round(m / 60), 'ساعة', 'ساعتين', 'ساعات', 'ساعة') : 'قبل ' + n(Math.round(m / 1440), 'يوم', 'يومين', 'أيام', 'يوماً');
   }
   function remember(list) { try { sessionStorage.setItem('az-news', JSON.stringify(list.slice(0, 60))); } catch (e) {} }
   function recall() { try { return JSON.parse(sessionStorage.getItem('az-news') || '[]'); } catch (e) { return []; } }
@@ -971,7 +987,7 @@
         var h = '';
         if (x.trophies && x.trophies.length) h += box('الألقاب (' + x.trophies.length + ')', '<div style="display:flex;flex-wrap:wrap;gap:8px">' + x.trophies.map(function (t) { return '<span class="chip">' + AZ.icon('cup', 14) + ' ' + ar(t.league) + ' <small class="muted ltr">' + esc(t.season || '') + '</small></span>'; }).join('') + '</div>');
         if (x.transfers && x.transfers.length) h += box('مسيرة الانتقالات', x.transfers.map(function (t) { return '<div class="plog"><small class="muted ltr pl-d">' + esc(String(t.date || '').slice(0, 7)) + '</small><span>' + img(t.fromLogo, 18) + ' ' + ar(t.from) + ' ← ' + img(t.toLogo, 18) + ' ' + ar(t.to) + '</span><span class="tag">' + esc(TT[t.type] || (/€|\$|M|K/.test(t.type || '') ? t.type : 'انتقال')) + '</span></div>'; }).join(''));
-        if (x.sidelined && x.sidelined.length) h += box('الإصابات والغيابات', x.sidelined.map(function (s) { return '<div class="plog"><small class="muted ltr pl-d">' + esc(s.start || '') + (s.end ? ' → ' + esc(s.end) : '') + '</small><span class="ltr">' + esc(s.type || '') + '</span></div>'; }).join(''));
+        if (x.sidelined && x.sidelined.length) h += box('الإصابات والغيابات', x.sidelined.map(function (s) { return '<div class="plog"><small class="muted ltr pl-d">' + esc(s.start || '') + (s.end ? ' → ' + esc(s.end) : '') + '</small><span>' + esc(sideAr(s.type)) + '</span></div>'; }).join(''));
         $('pExtra').innerHTML = h;
       }).catch(function () {});
     }).catch(function () { main.innerHTML = box('اللاعب', note('تعذّر جلب بيانات هذا اللاعب الآن.')); });
