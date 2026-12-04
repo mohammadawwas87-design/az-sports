@@ -2641,7 +2641,7 @@ function afToAr(m, tr, tfList) {
   return x;
 }
 function ccOf(country) { const c = String(country || '').toLowerCase(); return ISO_CC[c] || ''; }
-const ISO_CC = { england: 'gb-eng', spain: 'es', italy: 'it', germany: 'de', france: 'fr', portugal: 'pt', netherlands: 'nl', 'saudi-arabia': 'sa', 'saudi arabia': 'sa', egypt: 'eg', morocco: 'ma', algeria: 'dz', tunisia: 'tn', jordan: 'jo', qatar: 'qa', uae: 'ae', 'united arab emirates': 'ae', kuwait: 'kw', iraq: 'iq', oman: 'om', bahrain: 'bh', turkey: 'tr', scotland: 'gb-sct', belgium: 'be', greece: 'gr', brazil: 'br', argentina: 'ar', usa: 'us', world: '' };
+const ISO_CC = { england: 'gb-eng', spain: 'es', italy: 'it', germany: 'de', france: 'fr', portugal: 'pt', netherlands: 'nl', 'saudi-arabia': 'sa', 'saudi arabia': 'sa', egypt: 'eg', morocco: 'ma', algeria: 'dz', tunisia: 'tn', jordan: 'jo', qatar: 'qa', uae: 'ae', 'united arab emirates': 'ae', kuwait: 'kw', iraq: 'iq', oman: 'om', bahrain: 'bh', turkey: 'tr', scotland: 'gb-sct', wales: 'gb-wls', 'northern-ireland': 'gb-nir', 'northern ireland': 'gb-nir', belgium: 'be', greece: 'gr', brazil: 'br', argentina: 'ar', usa: 'us', world: '' };
 /* ---------- أرشيف الجداول القادمة ----------
    نحفظ جدول كل يوم باسمه في KV حتى لو تعطل مصدر يبقى الجدول متاحاً:
    - تيفو (بالأسماء العربية): اليوم و7 أيام قادمة — اليوم والغد كل ساعة، والباقي كل 6 ساعات  → tfday:<يوم>
