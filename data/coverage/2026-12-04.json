@@ -169,10 +169,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "فلاكاراموريني",
       "away": "بوتشواسا",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 2-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
+      "status": "added",
+      "note": "15:40Z: ProSport وحده يعرض 2-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: 2-0 وفق ProSport وNetScores (نتيجة نهائية)",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://www.netscores.com/football/csm-flacara-moreni-fc-pucioasa-live-122113"
       ]
     },
     {
@@ -181,10 +182,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "ألكساندريا",
       "away": "إف سي إس بي 2",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 3-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
+      "status": "added",
+      "note": "15:40Z: ProSport وحده يعرض 3-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: 3-2 وفق ProSport وNetScores (يسمّي NetScores الضيف «Steaua Bucharest II» وهو FCSB 2 نفسه؛ لا فريق آخر بهذا الاسم في المجموعة الخامسة)",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://www.netscores.com/football/romania"
       ]
     },
     {
@@ -193,10 +195,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سيتاتيا",
       "away": "دينامو بوخارست الثاني",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 0-1 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
+      "status": "added",
+      "note": "15:40Z: ProSport وحده يعرض 0-1 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: 0-1 وفق ProSport وNetScores",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://www.netscores.com/football/romania"
       ]
     },
     {
@@ -205,10 +208,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "أولتو كورتيشوارا",
       "away": "باوشيستي",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 1-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
+      "status": "added",
+      "note": "15:40Z: ProSport وحده يعرض 1-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: 1-2 وفق ProSport وNetScores",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://www.netscores.com/football/romania"
       ]
     },
     {
@@ -244,7 +248,7 @@
       "home": "فيتورول كلوج",
       "away": "اونيريا ديج",
       "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 2-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
+      "note": "15:40Z: ProSport وحده يعرض 2-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: ProSport يعرض 2-2؛ لا مصدر مستقل ثانٍ بعد (NetScores لا يعرضها)",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
       ]
@@ -269,7 +273,7 @@
       "home": "كريشول سانتاندري",
       "away": "سان مارتين",
       "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 1-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
+      "note": "15:40Z: ProSport وحده يعرض 1-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: ProSport يعرض 1-0 أمام Lotus Băile Felix (الاسم الآخر لسانمارتين)؛ لا مصدر مستقل ثانٍ بعد",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
       ]
@@ -282,6 +286,26 @@
       "away": "نادي مضر",
       "status": "pending",
       "note": "15:40Z: لا نتيجة منشورة بعد",
+      "candidates": []
+    },
+    {
+      "id": "af1653326",
+      "utc": "2026-12-04T14:00:00Z",
+      "comp": "دوري الجزائر الدرجة الثانية",
+      "home": "شبيبة جيجل",
+      "away": "اتحاد الشاوية",
+      "status": "pending",
+      "note": "17:35Z: لا نتيجة منشورة بعد",
+      "candidates": []
+    },
+    {
+      "id": "af1653331",
+      "utc": "2026-12-04T14:00:00Z",
+      "comp": "دوري الجزائر الدرجة الثانية",
+      "home": "تاغيت",
+      "away": "فوج القليعة",
+      "status": "pending",
+      "note": "17:35Z: لا نتيجة منشورة بعد",
       "candidates": []
     }
   ]

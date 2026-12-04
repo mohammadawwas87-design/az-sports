@@ -262,5 +262,61 @@
       "https://www.sportulsalajean.ro/scm-zalau-pe-val-a-cincea-victorie-consecutiva-a-286183"
     ],
     "added": "2026-12-04T16:45:00Z"
+  },
+  "af1633177": {
+    "date": "2026-12-04",
+    "home": "فلاكاراموريني",
+    "away": "بوتشواسا",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://www.netscores.com/football/csm-flacara-moreni-fc-pucioasa-live-122113"
+    ],
+    "added": "2026-12-04T17:35:00Z"
+  },
+  "af1633440": {
+    "date": "2026-12-04",
+    "home": "ألكساندريا",
+    "away": "إف سي إس بي 2",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://www.netscores.com/football/romania"
+    ],
+    "added": "2026-12-04T17:35:00Z"
+  },
+  "af1633441": {
+    "date": "2026-12-04",
+    "home": "سيتاتيا",
+    "away": "دينامو بوخارست الثاني",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://www.netscores.com/football/romania"
+    ],
+    "added": "2026-12-04T17:35:00Z"
+  },
+  "af1633574": {
+    "date": "2026-12-04",
+    "home": "أولتو كورتيشوارا",
+    "away": "باوشيستي",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://www.netscores.com/football/romania"
+    ],
+    "added": "2026-12-04T17:35:00Z"
   }
 }
