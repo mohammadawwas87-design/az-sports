@@ -1616,12 +1616,12 @@
     }).catch(function () {});
   }
   // شاشة AZ SPORT في الرئيسية: أحدث حلقة منشورة من «حدث في مثل هذا اليوم» + حلقات «ذاكرة الكرة»
-  var MEMORY_EPS = [{ href: 'memory.html', poster: 'assets/channel/memory/ep01b.jpg', show: 'ذاكرة الكرة', title: 'الحلقة 1: تونس تكتب أول سطر في تاريخ كأس العرب', meta: 'بيروت 1963 · 3 دقائق' }];
+  var MEMORY_EPS = [{ href: 'memory-2.html', from: '2026-12-07T14:00:00Z', poster: 'assets/channel/memory/ep02b.jpg', show: 'ذاكرة الكرة', title: 'الحلقة 2: اليوم الذي أسكت فيه الأخضر ميسي', meta: 'لوسيل 2022 · 4 دقائق' }, { href: 'memory.html', poster: 'assets/channel/memory/ep01b.jpg', show: 'ذاكرة الكرة', title: 'الحلقة 1: تونس تكتب أول سطر في تاريخ كأس العرب', meta: 'بيروت 1963 · 3 دقائق' }];
   function homeVideos(id) {
     var box_ = $(id); if (!box_) return;
     var card = function (v, big) { return '<a class="vd-card' + (big ? ' big' : '') + '" href="' + esc(v.href) + '"><span class="vd-th"><img src="' + esc(v.poster) + '" alt="" loading="lazy"><i class="vd-play" aria-hidden="true"></i>' + (v.badge ? '<em class="vd-badge">' + esc(v.badge) + '</em>' : '') + '</span><span class="vd-tx"><small>' + esc(v.show) + '</small><b>' + esc(v.title) + '</b><span class="muted">' + esc(v.meta) + '</span></span></a>'; };
     var render = function (otd) {
-      var L = (otd ? [otd] : []).concat(MEMORY_EPS);
+      var L = (otd ? [otd] : []).concat(MEMORY_EPS.filter(function (e) { return !e.from || Date.now() >= Date.parse(e.from); }));
       box_.innerHTML = L.map(function (v, i) { return card(v, i === 0); }).join('') + '<a class="vd-more" href="videos.html"><b>كل برامج القناة</b><span class="muted">ذاكرة الكرة · حدث في مثل هذا اليوم · نشرات المباريات</span></a>';
       var sec = box_.closest('section'); if (sec) sec.hidden = false;
     };
