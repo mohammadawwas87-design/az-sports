@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>توقعات الجماهير — برنامج AZ SPORT</title>
+<meta name="description" content="«توقعات الجماهير» من AZ SPORT: كيف يرى الجمهور أكبر مباريات الأسبوع قبل صافرة البداية، ثم ماذا قالت النتيجة.">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="canonical" href="https://azsport.net/fans-tv.html">
+<meta property="og:site_name" content="AZ SPORT"><meta property="og:locale" content="ar_AR"><meta property="og:type" content="video.episode">
+<meta property="og:title" content="توقعات الجماهير — AZ SPORT">
+<meta property="og:description" content="كيف يرى الجمهور أكبر المباريات قبل صافرة البداية.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="assets/img/apple-touch.png"><meta name="theme-color" content="#4A0C1F">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="assets/css/style.css?v=202612032000">
+<style>
+.mem-hero{padding:22px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mem-hero .chip{background:linear-gradient(180deg,#fff1c2,#f2c75c 50%,#d79f36);color:#140d02;font-weight:800;border-radius:8px;padding:2px 14px;font-size:15px}
+.mem-player{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9;border:1px solid var(--line)}
+.mem-player video{width:100%;height:100%;display:block}
+.mem-title{font-size:26px;line-height:1.4;margin:14px 0 6px}
+.mem-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}.mem-meta span{border:1px solid var(--line);border-radius:30px;padding:2px 12px}
+.otd-items{margin:12px 0;padding-inline-start:20px;line-height:2}
+.mem-eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.mem-ep{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);cursor:pointer}
+.mem-ep img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.mem-ep b{display:block;padding:10px 12px 2px;font-size:15px}.mem-ep small{display:block;padding:0 12px 12px}.mem-ep.on{outline:2px solid #f2c75c}
+@media (max-width:520px){.mem-title{font-size:20px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav aria-label="مسار التنقل" class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><a href="videos.html">الفيديو</a><span>/</span><span style="color:var(--tx)">توقعات الجماهير</span></nav>
+  <section class="box mem-hero"><span class="chip">برنامج AZ SPORT</span><div><h1 style="font-size:28px;margin:0">توقعات الجماهير</h1><p class="muted" style="margin:2px 0 0">كيف يرى الجمهور أكبر مباريات الأسبوع قبل صافرة البداية، ثم ماذا قالت النتيجة. <a href="fans.html">شارك بصوتك الآن</a></p></div></section>
+  <section id="otdNow"><p class="muted">جارٍ التحميل…</p></section>
+  <section class="box" style="padding:18px"><div class="sec-h"><h2 style="font-size:20px;margin:0 0 12px">كل الحلقات</h2></div><div class="mem-eps" id="otdEps"></div></section>
+</main>
+<script src="assets/js/config.js?v=202612010925"></script><script src="assets/js/app.js?v=202612031930"></script><script src="assets/js/search.js?v=202612010925"></script><script src="assets/js/live.js?v=202612030925"></script><script src="assets/js/pages.js?v=202612041450"></script>
+<script>AZ.mount('videos');
+(function(){
+  var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  function show(e,eps){
+    document.getElementById('otdNow').innerHTML='<div class="mem-player"><video controls playsinline preload="metadata" poster="'+esc(e.poster)+'" src="'+esc(e.file)+'"></video></div>'+
+      '<h2 class="mem-title">'+esc(e.title)+'</h2><div class="mem-meta muted"><span>'+esc(e.kind||'')+'</span><span>'+esc(e.match||'')+'</span><span>'+esc(e.duration)+'</span></div>'+
+      '<ul class="otd-items">'+e.items.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';
+    document.querySelectorAll('.mem-ep').forEach(function(a){a.classList.toggle('on',a.dataset.d===(e.id||e.date))});
+  }
+  fetch('assets/channel/fp/episodes.json?t='+Math.floor(Date.now()/6e4)).then(function(r){return r.json()}).then(function(d){
+    // النشر المجدول: تظهر الحلقة فقط بعد موعد نشرها
+    var eps=(d.episodes||[]).filter(function(e){return Date.parse(e.publish)<=Date.now()}).sort(function(a,b){return a.publish<b.publish?1:-1});
+    if(!eps.length){document.getElementById('otdNow').innerHTML='<p class="muted">الحلقة القادمة قبل أكبر مباراة بساعات.</p>';return}
+    var want=(location.hash||'').slice(1), cur=eps.find(function(e){return (e.id||e.date)===want})||eps[0];
+    document.getElementById('otdEps').innerHTML=eps.map(function(e){return '<a class="mem-ep" data-d="'+(e.id||e.date)+'" href="#'+(e.id||e.date)+'"><img src="'+esc(e.poster)+'" alt="" loading="lazy"><b>'+esc(e.title)+'</b><small class="muted">'+esc(e.duration)+'</small></a>'}).join('');
+    show(cur,eps);
+    window.addEventListener('hashchange',function(){var e=eps.find(function(x){return (x.id||x.date)===location.hash.slice(1)});if(e){show(e,eps);scrollTo(0,0)}});
+  });
+})();
+</script>
+</body>
+</html>
