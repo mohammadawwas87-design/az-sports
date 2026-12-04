@@ -1,0 +1,115 @@
+<!doctype html><html dir="ltr"><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(Cairo.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{position:relative;direction:ltr;}
+.l,#q,#bigcap,#tag,#stamp{direction:rtl}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#1a0f08;font-family:C}
+#bg{position:absolute;left:-60px;top:-34px;width:2040px;height:1148px;background:url(bg_clean.jpg) center/cover}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse 62% 60% at 50% 48%,rgba(10,5,2,.78) 0%,rgba(10,5,2,.55) 55%,rgba(10,5,2,.15) 80%,rgba(0,0,0,.45) 100%)}
+#glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 46%,rgba(255,200,90,.55),rgba(255,170,60,0) 45%);opacity:0;mix-blend-mode:screen}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,#ffd77a,#c98a1e);opacity:0}
+#card{position:absolute;left:290px;top:110px;width:1340px;height:800px;transform-origin:50% 50%;
+ background:radial-gradient(ellipse at 40% 35%,#f3e4c4 0%,#e9d4a8 60%,#d7bb86 100%);
+ border-radius:6px;box-shadow:0 30px 70px rgba(0,0,0,.65),inset 0 0 120px rgba(120,70,20,.35)}
+#card:before{content:"";position:absolute;inset:22px;border:4px solid #7b1e33;border-radius:3px}
+#card:after{content:"";position:absolute;inset:36px;border:2px solid #b88a3c;border-radius:2px}
+.l{position:absolute;left:0;right:0;text-align:center;color:#2b1a10}
+#year{top:70px;font-size:150px;font-weight:900;color:#7b1e33;letter-spacing:6px;line-height:1}
+#comp{top:250px;font-size:44px;font-weight:700;color:#8a5a1e}
+#rule{position:absolute;top:330px;left:120px;right:120px;height:3px;background:#b88a3c;transform-origin:50% 50%}
+#title{top:360px;font-size:66px;font-weight:900;line-height:1.35;padding:0 140px}
+#res{top:610px;font-size:52px;font-weight:700;color:#5a2a14}
+#res b{color:#7b1e33;font-weight:900}
+#stamp{position:absolute;left:1060px;top:76px;width:200px;height:200px;border:8px double #a3172f;border-radius:50%;color:#a3172f;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;transform-origin:50% 50%;opacity:0;
+ background:radial-gradient(circle,rgba(163,23,47,.06),rgba(163,23,47,0) 70%)}
+#stamp .d{font-size:42px;line-height:1}#stamp .m{font-size:32px;line-height:1.2}#stamp .y{font-size:24px}
+#big{position:absolute;left:0;right:0;top:50%;text-align:center;font-weight:900;color:#f1c25a;
+ text-shadow:0 0 40px rgba(255,190,70,.8),0 12px 30px rgba(0,0,0,.8);transform-origin:50% 50%;opacity:0;line-height:1}
+#big .n{font-size:520px;display:block}
+#bigcap{position:absolute;left:0;right:0;top:760px;text-align:center;font-size:62px;font-weight:900;color:#fff1cf;text-shadow:0 6px 20px #000;opacity:0}
+#hookY{position:absolute;left:0;right:0;top:120px;text-align:center;font-size:90px;font-weight:900;color:#e8c27a;text-shadow:0 6px 24px #000;opacity:0;letter-spacing:8px}
+#tl{position:absolute;left:560px;right:560px;bottom:58px;height:4px;background:rgba(232,194,122,.35);opacity:0}
+#tl i{position:absolute;top:-11px;width:26px;height:26px;border-radius:50%;background:#3a2414;border:3px solid #b88a3c}
+#tl i.on{background:#f1c25a;box-shadow:0 0 22px #f1c25a;border-color:#fff1cf}
+#tlfill{position:absolute;right:0;top:0;height:4px;background:#f1c25a;width:0}
+#cmp{position:absolute;left:0;right:0;top:50%;display:flex;justify-content:center;align-items:center;gap:90px;opacity:0;direction:rtl;transform-origin:50% 50%}
+#cmp .c{display:flex;flex-direction:column;align-items:center}
+#cmp .n{font-size:380px;font-weight:900;line-height:1;color:#f1c25a;text-shadow:0 0 40px rgba(255,190,70,.8),0 12px 30px rgba(0,0,0,.8)}
+#cmp .w{font-size:70px;font-weight:900;color:#fff1cf;text-shadow:0 6px 20px #000}
+#cmp .eq{font-size:200px;font-weight:900;color:#fff1cf;text-shadow:0 6px 20px #000;margin-bottom:90px}
+#q{position:absolute;left:0;right:0;top:330px;text-align:center;color:#fff1cf;opacity:0}
+#q .a{font-size:80px;font-weight:900;text-shadow:0 6px 24px #000}
+#q .b{font-size:52px;font-weight:700;color:#f1c25a;margin-top:30px;text-shadow:0 4px 16px #000}
+#logo{position:absolute;left:60px;top:44px;height:70px;opacity:.9}
+#tag{position:absolute;right:60px;top:52px;font-size:34px;font-weight:900;color:#f1c25a;text-shadow:0 3px 10px #000}
+</style></head><body>
+<div id="bg"></div><div id="vig"></div><div id="dim" style="position:absolute;inset:0;background:radial-gradient(ellipse 45% 50% at 50% 47%,rgba(8,4,2,.92),rgba(8,4,2,.75) 60%,rgba(8,4,2,0) 100%);opacity:0"></div><div id="glow"></div>
+<div id="hookY">2017</div>
+<div id="card">
+ <div class="l" id="year">2017</div>
+ <div class="l" id="comp">الكرة الذهبية · باريس</div>
+ <div id="rule"></div>
+ <div class="l" id="title">كريستيانو رونالدو يتوَّج بالكرة الذهبية للمرة الخامسة</div>
+ <div class="l" id="res">ويعادل رقم غريمه ليونيل ميسي <b>5 = 5</b></div>
+ <div id="stamp"><span class="d">7</span><span class="m">ديسمبر</span><span class="y">2017</span></div>
+</div>
+<div id="big"><span class="n">5</span></div>
+<div id="bigcap">كرات ذهبية</div>
+<div id="tl"><div id="tlfill"></div><i style="right:-13px"></i><i style="right:calc(33.3% - 13px)"></i><i style="right:calc(66.6% - 13px)"></i><i style="right:calc(100% - 13px)"></i></div>
+<div id="cmp"><div class="c"><span class="n">5</span><span class="w">رونالدو</span></div><div class="eq">=</div><div class="c"><span class="n">5</span><span class="w">ميسي</span></div></div>
+<div id="q"><div class="a">أي رقم كان الأبرز اليوم؟</div><div class="b">اكتب رقمه بالتعليقات 👇</div></div>
+<img id="logo" src="logo-wide.png"><div id="tag">حدث في مثل هذا اليوم</div>
+<div id="flash"></div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function render(t){
+ const bs=1.0+0.05*(t/12); $('bg').style.transform=`scale(${bs}) translate(${-8*t}px,${-3*t}px)`;
+ let f=0; if(t<0.08) f=0.85*(1-t/0.08);
+ if(t>=2.95&&t<3.25) f=Math.max(f,0.2*(1-Math.abs(t-3.03)/0.2));
+ if(t>=11.25&&t<11.6) f=Math.max(f,0.18*(1-Math.abs(t-11.4)/0.2));
+ $('flash').style.opacity=f;
+ // hook big 5
+ let bo=0,bsc=1;
+ if(t<2.8){const i=eo(seg(t,0.05,0.5));const o=seg(t,2.35,2.75);bo=i*(1-o);bsc=2.4-1.4*back(seg(t,0.05,0.55))+0.06*seg(t,0.5,2.35)-0.5*o;}
+ $('big').style.opacity=bo;$('big').style.transform=`translateY(-50%) scale(${bsc})`;
+ $('bigcap').style.opacity=eo(seg(t,0.6,1.0))*(1-seg(t,2.35,2.7));
+ $('hookY').style.opacity=eo(seg(t,0.9,1.3))*(1-seg(t,2.35,2.7));
+ $('hookY').style.transform=`translateY(${-30*(1-eo(seg(t,0.9,1.3)))}px)`;
+ // comparison moment 8.45-9.35 (0.8s + in/out)
+ const ki=seg(t,8.4,8.6), ko=seg(t,9.2,9.4); const kv=(t>=8.4&&t<9.4)? eo(ki)*(1-ko):0;
+ $('cmp').style.opacity=kv; $('cmp').style.transform=`translateY(-50%) scale(${0.7+0.3*back(ki)-0.2*ko})`;
+ // card
+ const ci=seg(t,2.8,3.3);
+ let blur=0; let cs= t<2.8?0: 0.92+0.08*back(ci); let co= t<2.8?0: eo(seg(t,2.8,2.95));
+ if(t>=8.3&&t<9.6){const r=seg(t,8.3,8.45)*(1-seg(t,9.3,9.5)); cs*=(1-0.05*r); co*=(1-0.8*r); blur=8*r;}
+ // exit to next event 11.0-11.6
+ const ex=seg(t,10.9,11.5); cs*=1-0.12*eo(ex); co*=1-eo(ex);
+ const fx=Math.sin(t*0.9)*6, fy=Math.cos(t*0.7)*4, rot=-0.6+Math.sin(t*0.5)*0.4;
+ $('card').style.opacity=co;$('dim').style.opacity=t<2.8?1:Math.max(0,1-co*1.4);$('card').style.filter=`blur(${blur}px)`;
+ $('card').style.transform=`translate(${fx- 700*eo(ex)}px,${fy+(t<3.3? -50*(1-eo(ci)):0)}px) scale(${cs}) rotate(${rot-4*eo(ex)}deg)`;
+ $('glow').style.opacity= t>=2.98&&t<3.6 ? 0.3*(1-seg(t,3.05,3.6))*seg(t,2.98,3.05) : 0;
+ // stamp: sharp drop 2.86-3.03
+ const si=seg(t,2.86,3.03);
+ $('stamp').style.opacity= t<2.86?0: Math.min(1,si*2)*0.92;
+ $('stamp').style.transform=`rotate(-14deg) scale(${t<3.03? 1.8-0.8*si*si*si : 1+0.05*Math.max(0,1-(t-3.03)/0.12)})`;
+ // staged reveal: year roll 3.45-4.5 (blurred, locks 2017 at 4.5) / comp 5.1 / title 5.8 / result 9.45
+ const st=(id,a,dy=30)=>{const x=eo(seg(t,a,a+0.4));$(id).style.opacity=x;$(id).style.transform=`translateY(${dy*(1-x)}px)`;};
+ st('year',3.4,-40);
+ const yc=seg(t,3.4,4.5); $('year').textContent= String(Math.round(2007+10*eo(yc)));
+ $('year').style.filter= `blur(${t<4.5? 26*(1-seg(t,4.38,4.5)):0}px)`; if(t>=3.4&&t<4.38) $('year').style.opacity=0.45*eo(seg(t,3.4,3.8)); if(t>=4.38&&t<4.75){const k=seg(t,4.38,4.5);$('year').style.transform=`scale(${1+0.08*Math.sin(Math.PI*seg(t,4.38,4.75))})`;}
+ st('comp',5.1);
+ $('rule').style.transform=`scaleX(${eo(seg(t,5.3,5.7))})`;
+ st('title',5.8,40);
+ st('res',9.45,30);
+ $('tl').style.opacity=eo(seg(t,3.5,3.9));
+ const dots=document.querySelectorAll('#tl i'); dots[0].className = t>3.7?'on':''; dots[1].className = t>11.5?'on':'';
+ $('tlfill').style.width=(33.3*eo(seg(t,10.9,11.5)))+'%';
+ $('q').style.opacity=0;
+}
+window.render=render; render(0);
+</script></body></html>
