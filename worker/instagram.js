@@ -161,6 +161,42 @@ export async function igCron(env) {
   }
   const mi = new Date().getUTCMinutes(), h = new Date().getUTCHours();
   if (h === 2 && mi === 17) await refresh(env).catch(() => null);
+  if (h === 20 && mi === 3) await snapshot(env).catch(() => null);
+}
+
+// لقطة يومية لأرقام الحساب (للتقرير الأسبوعي) — KV ig:snap:<YYYY-MM-DD>، تبقى 120 يوماً
+async function accountNumbers(env) {
+  const m = await me(env);
+  const a = await gget('/' + m.user_id, m.tok, { fields: 'followers_count,follows_count,media_count' });
+  return { m, followers: a.followers_count ?? null, following: a.follows_count ?? null, posts: a.media_count ?? null };
+}
+async function snapshot(env) {
+  const { followers, posts } = await accountNumbers(env);
+  const d = new Date().toISOString().slice(0, 10);
+  await env.ARTICLES.put('ig:snap:' + d, JSON.stringify({ d, followers, posts }), { expirationTtl: 86400 * 120 });
+}
+
+// أرقام الحساب وآخر المنشورات (للقياس) — بدون أي سرّ، مخزّنة 10 دقائق
+async function stats(env) {
+  const hit = await env.ARTICLES.get('ig:stats', { type: 'json' });
+  if (hit && Date.now() - hit.t < 600000) return hit;
+  const { m, followers, following, posts } = await accountNumbers(env);
+  const md = await gget('/' + m.user_id + '/media', m.tok, { fields: 'id,caption,media_type,media_product_type,timestamp,like_count,comments_count,permalink', limit: '30' }).catch(() => ({ data: [] }));
+  const media = [];
+  for (const x of md.data || []) {
+    const o = { id: x.id, title: String(x.caption || '').split('\n')[0].slice(0, 80), type: x.media_product_type || x.media_type, at: x.timestamp, likes: x.like_count ?? null, comments: x.comments_count ?? null, url: x.permalink };
+    const ins = await gget('/' + x.id + '/insights', m.tok, { metric: 'reach,views,saved,shares' }).catch(() => null);
+    if (ins) for (const v of ins.data || []) o[v.name] = (v.values && v.values[0] && v.values[0].value) ?? v.total_value?.value ?? null;
+    media.push(o);
+  }
+  const snaps = [];
+  for (let i = 0; i < 35; i++) {
+    const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    const s = await env.ARTICLES.get('ig:snap:' + d, { type: 'json' }); if (s) snaps.push(s);
+  }
+  const out = { t: Date.now(), username: m.username, followers, following, posts, media, snaps };
+  await env.ARTICLES.put('ig:stats', JSON.stringify(out), { expirationTtl: 3600 });
+  return out;
 }
 
 // نقاط قراءة عامة لا تكشف أي سرّ
@@ -170,6 +206,9 @@ export async function igPublic(url, env, json) {
       const m = await me(env);
       return json({ ok: true, username: m.username, kill: (await env.ARTICLES.get('ig:kill')) === '1', refreshed: Number(await env.ARTICLES.get('ig:refreshed') || 0) || null, refresh_err: await env.ARTICLES.get('ig:refresh_err', { type: 'json' }) });
     } catch (e) { const t = await token(env); return json({ ok: false, error: String(e.message || e).slice(0, 200), token_len: t.length, token_kind: /^IG/.test(t) ? 'instagram' : /^EA/.test(t) ? 'facebook' : 'other' }, 200); }
+  }
+  if (url.pathname === '/ig/stats') {
+    try { return json(await stats(env)); } catch (e) { return json({ ok: false, error: String(e.message || e).slice(0, 200) }, 200); }
   }
   if (url.pathname === '/ig/status') {
     const id = String(url.searchParams.get('id') || '').slice(0, 120);
