@@ -1,7 +1,7 @@
 import { EmailMessage } from 'cloudflare:email';
 import MANUAL from '../data/manual-scores.json';   // نتائج يدوية موثّقة لمباريات لا يغطيها أي مزوّد (مصدران متفقان على الأقل)
 import { igCron, igPublic } from './instagram.js';
-import { breakingApi } from './breaking.js';   // شريط العاجل   // نشر انستغرام عبر الواجهة الرسمية
+import { breakingApi, digestApi } from './breaking.js';   // شريط العاجل   // نشر انستغرام عبر الواجهة الرسمية
 import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
 /**
  * AZ SPORTS — الخزنة الوسيطة (Cloudflare Worker)
@@ -106,6 +106,7 @@ export default {
     // على azsport.net: الموقع يُقدَّم كملفات، وكل طلبات البيانات تمر عبر /api/...
     if (url.pathname.startsWith('/api/')) url.pathname = url.pathname.slice(4);
     if (request.method === 'GET' && url.pathname === '/breaking' && env.ARTICLES) return breakingApi(env, json);
+    if (request.method === 'GET' && url.pathname === '/digest' && env.ARTICLES) return digestApi(env, json, url);
     if (request.method === 'OPTIONS') return cors(new Response(null, { status: 204 }));
 
     // (ق) الحسابات والإشعارات
