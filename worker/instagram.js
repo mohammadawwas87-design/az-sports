@@ -51,6 +51,11 @@ async function me(env) {
           for (const p of op.data || []) if (p.instagram_business_account) hit.push(p.instagram_business_account);
         }
       }
+      // حساب انستغرام مُشارَك مباشرة كأصل عبر تسجيل الدخول الموحّد (بدون صفحة فيسبوك)
+      if (!hit.length) {
+        const d = await gget('/' + (env.IG_USER_ID || '17841450034427486'), tok, { fields: 'id,username' }).catch(() => null);
+        if (d && d.id) hit.push(d);
+      }
       if (!hit.length) {
         const pm = await gget('/me/permissions', tok).catch(() => ({ data: [] }));
         const who = await gget('/me', tok, { fields: 'id,name' }).catch(() => ({}));
