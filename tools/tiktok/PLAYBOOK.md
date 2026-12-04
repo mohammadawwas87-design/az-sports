@@ -22,6 +22,7 @@
    - في نفس التبويب افتح أي صورة على https://cdn.sportfeeds.io/ (مثلاً https://cdn.sportfeeds.io/sdl/images/team/crest/small/mfBZm8JMmDsS4PE5-6flw.png) ثم شغّل `crests.js`. ينزّل `kooora_crests.json`.
    - انقل الملفين للجلسة: mcp__remote-devices__device_stage_files من `C:\Users\moham\Downloads\` (إن لم يجد الملف انتظر 5 ثوانٍ وأعد؛ إن وُجدت نسخ مثل «(1)» خذ الأحدث بحسب device_list_dir).
    - `python3 unpack_crests.py <kooora_crests.json> crests_k`
+2b. **تحقق الدوري الإنجليزي (كووورة أحياناً لا يعرضه):** افتح https://azsport.net/api/matches?date=<تاريخ الهدف> وقارن مباريات competition.id=39 (وأي دوري كبير). إن نقصت مباراة كبرى من ملف كووورة فأضفها بنفس الصيغة (st بتوقيت الإمارات، والشعار من ملفات الشعارات السابقة بنفس اسم الملف) قبل الصناعة. لا يُنشر جدول ينقصه دوري كبير.
 3. صناعة الفيديو: `python3 build.py <kind> <kooora_days.json> crests_k /home/claude/<اسم>.mp4 <D بصيغة YYYY-MM-DD> [تاريخ الهدف]`
    - kind: `today` | `tomorrow` | `results`. يطبع سطراً يبدأ بـ OK ومعه `caption_date` (تاريخ الوصف). إن طبع NO_MATCHES فلا تنشر وأبلغ محمد.
    - الملف الناتج ≤ 3.8MB (حد أداة الرفع). يجب أن يكون داخل /home/claude.
