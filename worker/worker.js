@@ -101,6 +101,7 @@ export default {
     }
     // (28) خريطة الموقع لمحركات البحث
     if (url.pathname === '/sitemap.xml') return sitemap(env);
+    if (url.pathname === '/news-sitemap.xml') return newsSitemap(env);
     if (url.pathname === '/reports' || url.pathname === '/report') return reportsPublic(url, env);
     if (url.pathname.startsWith('/enc/')) return encApi(url, env);
     if ((url.pathname === '/desks' || url.pathname === '/desk') && env.ARTICLES) return desksPublic(url, env);
@@ -935,6 +936,26 @@ async function wdLabel1(kind, name) {
   }
   return { name, ar: ar && /[\u0600-\u06FF]/.test(ar) ? ar.replace(/\s*\(.*\)$/, '') : null };
 }
+// خريطة أخبار جوجل: المقالات والتقارير المنشورة خلال آخر يومين فقط (حسب متطلبات Google News)
+async function newsSitemap(env) {
+  const cut = Date.now() - 48 * 3600e3, X = s => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+  const item = (loc, title, at) => `<url><loc>${X(loc)}</loc><news:news><news:publication><news:name>AZ SPORT</news:name><news:language>ar</news:language></news:publication><news:publication_date>${X(at)}</news:publication_date><news:title>${X(title)}</news:title></news:news></url>`;
+  let x = '';
+  if (env.ARTICLES) {
+    const idx = JSON.parse((await env.ARTICLES.get('index')) || '[]').filter(a => a.at && Date.parse(a.at) >= cut && !RETRACTED.includes(a.id));
+    x += idx.slice(0, 1000).map(a => item('https://azsport.net/news?az=' + encodeURIComponent(a.id), a.title, a.at)).join('');
+    const rps = JSON.parse((await env.ARTICLES.get('rp:index')) || '[]').filter(r => r.status === 'published' && r.at && Date.parse(r.at) >= cut);
+    x += rps.slice(0, 200).map(r => item('https://azsport.net/reports/' + encodeURIComponent(r.slug), r.title, r.at)).join('');
+  }
+  return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' + x + '</urlset>', { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=600' } });
+}
+// IndexNow: إشعار محركات البحث المشاركة (Bing وYandex وغيرها) عند نشر رابط جديد. المفتاح عام بطبيعته ومنشور في ملف بالجذر.
+const INDEXNOW_KEY = '61e872fe1a8ff69caf478269825044d5';
+async function indexNow(urls) {
+  if (!urls || !urls.length) return;
+  await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify({ host: 'azsport.net', key: INDEXNOW_KEY, keyLocation: 'https://azsport.net/' + INDEXNOW_KEY + '.txt', urlList: urls.slice(0, 100) }) }).catch(() => null);
+}
 async function sitemap(env) {
   const U = (loc, pr, ch) => `<url><loc>https://azsport.net/${loc}</loc><changefreq>${ch}</changefreq><priority>${pr}</priority></url>`;
   const pages = [['', '1.0', 'hourly'], ['live.html', '0.9', 'always'], ['news.html', '0.9', 'hourly'], ['competitions.html', '0.8', 'daily'], ['players.html', '0.7', 'daily'], ['arabs.html', '0.7', 'daily'],
@@ -943,7 +964,7 @@ async function sitemap(env) {
   let x = pages.map(p => U(p[0], p[1], p[2])).join('') + comps.map(c => U('competition.html?tifo=' + c, '0.8', 'daily')).join('');
   if (env.ARTICLES) {
     const idx = JSON.parse((await env.ARTICLES.get('index')) || '[]');
-    x += idx.slice(0, 300).map(a => `<url><loc>https://azsport.net/news.html?az=${encodeURIComponent(a.id)}</loc><lastmod>${(a.at || '').slice(0, 10)}</lastmod><priority>0.7</priority></url>`).join('');
+    x += idx.slice(0, 300).map(a => `<url><loc>https://azsport.net/news?az=${encodeURIComponent(a.id)}</loc><lastmod>${(a.at || '').slice(0, 10)}</lastmod><priority>0.7</priority></url>`).join('');
     const rps = JSON.parse((await env.ARTICLES.get('rp:index')) || '[]').filter(r => r.status === 'published');
     x += U('reports', '0.9', 'hourly') + rps.slice(0, 400).map(r => `<url><loc>https://azsport.net/reports/${encodeURIComponent(r.slug)}</loc><lastmod>${(r.updated || r.at || '').slice(0, 10)}</lastmod><priority>0.8</priority></url>`).join('');
   }
@@ -1988,6 +2009,7 @@ async function saveArticle(KV, a, env) {
   list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags, desk: a.desk || null, region: a.region || null });
   await KV.put('index', JSON.stringify(list.slice(0, 500)));
   if (env && a.auto) await editorReview(env, KV, a).catch(() => null);
+  if (isNew) await indexNow(['https://azsport.net/news?az=' + encodeURIComponent(a.id)]).catch(() => null);
 }
 async function weekly(env, KV, PN, budget) {
   const out = [], u = uaeNow();
@@ -3226,7 +3248,8 @@ async function rpSave(KV, r) {
   r.verify = rpVerify(r);
   if (!r.verify.ok && r.status === 'published' && !r.manual) r.status = 'draft';
   await KV.put('rp:' + r.slug, JSON.stringify(r));
-  const idx = (await rpIndex(KV)).filter(x => x.slug !== r.slug);
+  const idx0 = await rpIndex(KV), was = idx0.find(x => x.slug === r.slug), idx = idx0.filter(x => x.slug !== r.slug);
+  if (r.status === 'published' && (!was || was.status !== 'published')) await indexNow(['https://azsport.net/reports/' + encodeURIComponent(r.slug)]).catch(() => null);
   idx.unshift({ slug: r.slug, kind: r.kind, phase: r.phase, title: r.title, summary: r.summary, image: r.image, status: r.status, at: r.at, updated: r.updated, matchId: r.data && r.data.matchId || null,
     playerId: r.data && r.data.player && r.data.player.id || null, players: r.players || [], teams: r.teams || [], comp: r.data && r.data.comp || null, compName: r.data && (r.data.compName || (r.data.match && r.data.match.comp)) || '',
     tn: r.kind === 'match' ? [{ id: r.data.home.id, name: r.data.home.name }, { id: r.data.away.id, name: r.data.away.name }] : r.data && r.data.player ? [{ id: r.data.player.team, name: r.data.player.teamName }] : [],

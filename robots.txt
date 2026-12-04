@@ -4,3 +4,4 @@ Disallow: /admin.html
 Disallow: /api/admin/
 
 Sitemap: https://azsport.net/sitemap.xml
+Sitemap: https://azsport.net/news-sitemap.xml
