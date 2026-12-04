@@ -322,6 +322,79 @@
         "https://www.sports247.ng/npfl-we-started-very-bad-obinna-uzoho-reflects-on-kun-khalifats-goalless-draw-against-nasarawa-united/",
         "https://www.soccerway.com/match/kun-khalifa-ImcxMeb2/nasarawa-united-feNMEUXP/"
       ]
+    },
+    {
+      "id": "af1631010",
+      "utc": "2026-12-04T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "نسوبون فيديليتي",
+      "away": "أكاديمية برو سبورتس",
+      "status": "added",
+      "note": "20:40Z: 1-0 (Division One، المجموعة 2، الجولة 10) وفق BetExplorer — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631012",
+      "utc": "2026-12-04T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "روسباك",
+      "away": "فيوتشر ستارز",
+      "status": "added",
+      "note": "20:40Z: 1-2 (الشوط الأول 0-1، Division One المجموعة 2، الجولة 10) وفق BetExplorer وSoccerway (من نفس الشبكة) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/team/rospak/G2VEKvkP/results/",
+        "https://us.soccerway.com/game/future-stars-8bVZhSep/rospak-G2VEKvkP/"
+      ]
+    },
+    {
+      "id": "af1631014",
+      "utc": "2026-12-04T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "ستيدفاست",
+      "away": "سانكارا ناشيونالز",
+      "status": "added",
+      "note": "20:40Z: 1-0 (Division One، المجموعة 1A، الجولة 10) وفق BetExplorer — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631016",
+      "utc": "2026-12-04T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "ترو ديموكراسي",
+      "away": "جولدن واريورز",
+      "status": "added",
+      "note": "20:40Z: 2-1 (Division One، المجموعة 3، الجولة 10) وفق BetExplorer — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1646489",
+      "utc": "2026-12-04T15:00:00Z",
+      "comp": "دوري الكاميرون الدرجة الثانية",
+      "home": "فورتونا مفو",
+      "away": "بامبوتوس",
+      "status": "pending",
+      "note": "20:40Z: لا نتيجة منشورة بعد (صفحة فورتونا مفو في BetExplorer آخرها 28 نوفمبر)",
+      "candidates": [
+        "https://www.betexplorer.com/football/team/as-fortuna-mfou/0dGuEAp0/results/"
+      ]
+    },
+    {
+      "id": "af1634140",
+      "utc": "2026-12-04T17:00:00Z",
+      "comp": "دوري بوتسوانا الممتاز",
+      "home": "تاونشيب رولرز",
+      "away": "إنيسيا",
+      "status": "added",
+      "note": "20:40Z: 1-2 (الجولة 13) وفق BetExplorer — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/team/township-rollers/jokF0t0O/results/"
+      ]
     }
   ]
 }

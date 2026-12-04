@@ -368,5 +368,71 @@
       "https://www.sports247.ng/npfl-we-started-very-bad-obinna-uzoho-reflects-on-kun-khalifats-goalless-draw-against-nasarawa-united/"
     ],
     "added": "2026-12-04T19:35:00Z"
+  },
+  "af1631010": {
+    "date": "2026-12-04",
+    "home": "نسوبون فيديليتي",
+    "away": "أكاديمية برو سبورتس",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-04T20:40:00Z"
+  },
+  "af1631012": {
+    "date": "2026-12-04",
+    "home": "روسباك",
+    "away": "فيوتشر ستارز",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/rospak/G2VEKvkP/results/",
+      "https://us.soccerway.com/game/future-stars-8bVZhSep/rospak-G2VEKvkP/"
+    ],
+    "added": "2026-12-04T20:40:00Z"
+  },
+  "af1631014": {
+    "date": "2026-12-04",
+    "home": "ستيدفاست",
+    "away": "سانكارا ناشيونالز",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-04T20:40:00Z"
+  },
+  "af1631016": {
+    "date": "2026-12-04",
+    "home": "ترو ديموكراسي",
+    "away": "جولدن واريورز",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-04T20:40:00Z"
+  },
+  "af1634140": {
+    "date": "2026-12-04",
+    "home": "تاونشيب رولرز",
+    "away": "إنيسيا",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/township-rollers/jokF0t0O/results/"
+    ],
+    "added": "2026-12-04T20:40:00Z"
   }
 }
