@@ -86,5 +86,19 @@
     "at": "2026-12-04T13:00:05Z",
     "type": "story",
     "url": "/tools/tiktok/queue/tomorrow-2026-12-05.mp4"
+  },
+  {
+    "id": "tomorrow-2026-12-05-v2-reel",
+    "at": "2026-12-04T13:50:00Z",
+    "type": "reel",
+    "url": "/tools/tiktok/queue/tomorrow-2026-12-05-v2.mp4",
+    "caption": "🗓️ جدول مباريات الغد | السبت 5 ديسمبر 2026\n⚽ لا تفوّت مواجهات الغد بتوقيت مكة المكرمة\n🔴 تابعنا على azsport.net\n\n👇 مين رح يكسب مباراة الغد الأكبر؟ اكتب توقعك بالتعليقات\n\n#AZSPORT #ازسبورت #مباريات_الغد #جدول_المباريات #كرة_القدم #football"
+  },
+  {
+    "id": "tomorrow-2026-12-05-v2-story",
+    "at": "2026-12-04T13:50:00Z",
+    "type": "story",
+    "url": "/tools/tiktok/queue/tomorrow-2026-12-05-v2.mp4",
+    "caption": ""
   }
 ]
