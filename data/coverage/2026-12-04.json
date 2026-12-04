@@ -16,6 +16,30 @@
         "https://us.soccerway.com/game/broki-UuEyBab6/inter-moengotapoe-lO4qHnak/?mid=0pBOAYJ0",
         "https://www.sofascore.com/football/match/inter-moengotapoe-sv-broki/qkodswkod"
       ]
+    },
+    {
+      "id": "af1651405",
+      "utc": "2026-12-04T10:00:00Z",
+      "comp": "مباريات ودية للسيدات",
+      "home": "إنجلترا تحت 19 للسيدات",
+      "away": "الدنمارك تحت 19 للسيدات",
+      "status": "pending",
+      "note": "13:35Z: الودية الثانية بين المنتخبين في تركيا؛ الاتحاد الإنجليزي لم ينشر النتيجة بعد (صفحة المنتخب تعرضها كمباراة قادمة)",
+      "candidates": [
+        "https://www.englandfootball.com/england/youth/Womens-U19"
+      ]
+    },
+    {
+      "id": "af1654232",
+      "utc": "2026-12-04T10:00:00Z",
+      "comp": "مباريات ودية",
+      "home": "فلاشيم",
+      "away": "دوكلا براغ 2",
+      "status": "added",
+      "note": "Vlašim 4-3 Dukla Praha B (ودية، الشوط الأول 0-3) وفق الموقع الرسمي لنادي فلاشيم (مصدر رسمي لأحد الناديين)",
+      "candidates": [
+        "https://www.fcsbvlasim.cz/prestrelka-s-duklou-b-pro-vlasim/"
+      ]
     }
   ]
 }
