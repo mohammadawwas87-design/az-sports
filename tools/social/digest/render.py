@@ -5,6 +5,10 @@ from playwright.async_api import async_playwright
 H=os.path.dirname(os.path.abspath(__file__))
 src,kind,D,out=sys.argv[1:5]; date_txt=sys.argv[5] if len(sys.argv)>5 else D
 d=json.load(open(src,encoding='utf-8')); items=[x for x in d['items'] if x.get('title')][:6]
+for x in items:
+  sm=str(x.get('summary') or '')
+  if len(sm)>170: sm=sm[:170].rsplit(' ',1)[0]+'…'
+  x['summary']=sm
 assert len(items)>=3,'NOT_ENOUGH_NEWS'
 title='موجز الصباح' if kind=='am' else 'موجز المساء'
 q='أي خبر يهمك أكثر اليوم؟' if kind=='am' else 'أي خبر كان الأهم اليوم برأيك؟'
@@ -15,7 +19,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(executable_path='/usr/bin/google-chrome'); pg=await b.new_page(viewport={'width':1080,'height':1350})
     for k,s in enumerate(slides):
-      await pg.goto('file://'+H+'/digest.html#'+urllib.parse.quote(json.dumps(s,ensure_ascii=False)));await pg.wait_for_timeout(500)
+      await pg.goto('file://'+H+'/digest.html?k='+str(k)+'#'+urllib.parse.quote(json.dumps(s,ensure_ascii=False)));await pg.wait_for_timeout(500)
       await pg.screenshot(path=f'{out}/{k+1:02d}.jpg',type='jpeg',quality=90)
     await b.close()
 asyncio.run(main())

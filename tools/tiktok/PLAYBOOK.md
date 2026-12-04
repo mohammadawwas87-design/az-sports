@@ -101,3 +101,14 @@
   2. عنصر جديد في `assets/channel/fp/episodes.json` (id, date, publish, kind «قبل المباراة»/«بعد المباراة», title, match, file, poster, duration, items بالنسب أو النتيجة).
   3. `publish` = قبل موعد النشر على السوشال بساعة (الصفحة تُظهر الحلقة تلقائياً عند حلول الموعد)، وفي نفس الـcommit مع عناصر طابور انستغرام/تيكتوك.
 - نفس القاعدة لـ«ذاكرة الكرة» (memory-N.html + قائمة الحلقات بـ data-from) و«حدث في مثل هذا اليوم» (assets/channel/otd/episodes.json).
+
+## الموجز الصباحي (09:00) والمسائي (21:00) — كاروسيل انستغرام + فيديو تيكتوك
+1. kind = am (مهمة 08:41) أو pm (مهمة 20:41). D = تاريخ اليوم بتوقيت الإمارات. date_txt مثل «الجمعة 4 ديسمبر 2026».
+2. البيانات: افتح https://azsport.net/api/digest?h=12&n=6 في Claude in Chrome (تبويب جديد) واقرأ النص (get_page_text)، واحفظ JSON كما هو في /home/claude/digest.json. إن كان count < 3 فلا تنشر وأنهِ بهدوء.
+3. راجع العناوين بعينك: لا شائعات مقدّمة كخبر مؤكد، لا تكرار، لا نص إنجليزي. احذف أي عنصر مخالف من الملف (يبقى 3 على الأقل).
+4. `cd tools/social/digest && python3 render.py /home/claude/digest.json <kind> <D> /home/claude/az-sports/assets/social/digest/<D>-<kind> "<date_txt>"` → شرائح 01.jpg… + digest.mp4 (≤3.8MB). افحص الغلاف وشريحة خبر بعينك.
+5. انستغرام عبر الطابور: عنصر carousel {"id":"digest-<D>-<kind>","at":"<D>T05:00:00Z للصباح أو <D>T17:00:00Z للمساء","type":"carousel","urls":["/assets/social/digest/<D>-<kind>/01.jpg", …كل الشرائح],"caption":...} + قصة {"id":"digest-<D>-<kind>-story","type":"story","url":".../01.jpg"}.
+   الوصف: «🗞️ موجز الصباح | <date_txt>» أو «🌙 موجز المساء | <date_txt>»، ثم سطر لكل خبر «1️⃣ <العنوان>»…، ثم «🔗 التفاصيل على azsport.net»، ثم «👇 أي خبر يهمك أكثر؟ اكتبه بالتعليقات»، ثم «#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football».
+6. commit/push الشرائح والطابور في commit واحد قبل موعد النشر.
+7. تيكتوك: ارفع digest.mp4 بنفس الوصف (قسم «النشر على تيكتوك»، مع فحص منع التكرار) في موعد النشر.
+8. رسالة قصيرة لمحمد بالعربي: نُشر الموجز وعدد الأخبار.

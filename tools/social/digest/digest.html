@@ -16,9 +16,9 @@ body{width:1080px;height:1350px;overflow:hidden;font-family:Cairo;color:#fff;bac
 .cv li{display:flex;gap:20px;align-items:flex-start;font-size:35px;font-weight:700;line-height:1.35}
 .cv li b{flex:none;width:56px;height:56px;border-radius:50%;border:3px solid #e2b85a;color:#f2c75c;display:flex;align-items:center;justify-content:center;font-size:30px}
 /* item */
-.it .num{font-size:190px;font-weight:900;line-height:1;margin-top:300px}
+.it .num{font-size:170px;font-weight:900;line-height:1;margin-top:270px}
 .it .cat{margin-top:18px;align-self:flex-start}
-.it h2{font-size:66px;font-weight:900;line-height:1.3;margin-top:30px}
+.it h2{font-size:60px;font-weight:900;line-height:1.3;margin-top:30px}
 .it p{font-size:36px;line-height:1.65;color:#e9dccd;margin-top:26px;font-weight:600}
 .brk{background:#c4141c;color:#fff;font-weight:900;border-radius:12px;padding:6px 22px;font-size:32px;margin-inline-start:14px}
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:32px;font-weight:800;color:#f3d999;border-top:2px solid rgba(226,184,90,.45);padding-top:24px}
@@ -30,18 +30,18 @@ body{width:1080px;height:1350px;overflow:hidden;font-family:Cairo;color:#fff;bac
 <script>
 const D=JSON.parse(decodeURIComponent(location.hash.slice(1)));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const top=`<div class="top"><img class="logo" src="logo.png"><span class="chip">${esc(D.title)}</span></div>`;
+const AR=n=>String(n);
+const TOP=`<div class="top"><img class="logo" src="logo.png"><span class="chip">${esc(D.title)}</span></div>`;
 const foot=(k)=>`<div class="foot"><span>azsport.net</span><span>${k}</span></div>`;
 let h='';
 if(D.slide==='cover'){
-  h=`<div class="s"></div><div class="in cv">${top}<h1 class="gold">${esc(D.title)}</h1><div class="d">${esc(D.date)} · أهم ${AR(D.items.length)} أخبار</div>
+  h=`<div class="s"></div><div class="in cv">${TOP}<h1 class="gold">${esc(D.title)}</h1><div class="d">${esc(D.date)} · أهم ${AR(D.items.length)} أخبار</div>
   <ol>${D.items.map((x,i)=>`<li><b>${AR(i+1)}</b><span>${esc(x.title)}</span></li>`).join('')}</ol>${foot('اسحب ←')}</div>`;
 }else if(D.slide==='end'){
-  h=`<div class="s"></div><div class="in en">${top}<h1 class="gold">${esc(D.q)}</h1><p>👇 اكتبه بالتعليقات<br>والتفاصيل الكاملة لكل خبر على موقعنا</p><div class="url gold">azsport.net</div>${foot('تابعنا ليصلك الموجز يومياً')}</div>`;
+  h=`<div class="s"></div><div class="in en">${TOP}<h1 class="gold">${esc(D.q)}</h1><p>👇 اكتبه بالتعليقات<br>والتفاصيل الكاملة لكل خبر على موقعنا</p><div class="url gold">azsport.net</div>${foot('تابعنا ليصلك الموجز يومياً')}</div>`;
 }else{
   const x=D.items[D.i];
-  h=`<div class="s"></div><div class="in it">${top}<div class="num gold">${AR(D.i+1)}</div><div class="cat"><span class="chip">${esc(x.category)}</span>${x.level?'<span class="brk">عاجل</span>':''}</div>
+  h=`<div class="s"></div><div class="in it">${TOP}<div class="num gold">${AR(D.i+1)}</div><div class="cat"><span class="chip">${esc(x.category)}</span>${x.level?'<span class="brk">عاجل</span>':''}</div>
   <h2>${esc(x.title)}</h2><p>${esc(x.summary)}</p>${foot(AR(D.i+1)+' / '+AR(D.items.length))}</div>`;
 }
 document.getElementById('root').innerHTML=h;

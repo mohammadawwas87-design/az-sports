@@ -38,10 +38,10 @@ export async function digestApi(env, json, url) {
   const pool = idx.filter(a => a.at && now - Date.parse(a.at) < h * 36e5 && !a.region && a.title);
   const key = t => String(t).replace(/[^ء-ي ]/g, '').split(/\s+/).filter(w => w.length > 3).slice(0, 4).join(' ');
   const seen = new Set(), out = [];
-  const score = a => (classify(a) ? 100 : 0) + (HEAVY[a.category] || 1) * 10 - (now - Date.parse(a.at)) / 36e5;
+  const score = a => (classify(a) ? 100 : 0) + (HEAVY[a.category] || 1) * 10 - (now - Date.parse(a.at)) / 36e5 - (BAD.test(String(a.title) + ' ' + String(a.summary || '')) ? 35 : 0);   // الشائعات والتقارير غير المؤكدة في آخر الموجز
   for (const a of pool.sort((x, y) => score(y) - score(x))) {
     const k = key(a.title); if (seen.has(k)) continue; seen.add(k);
-    out.push({ id: a.id, title: a.title, summary: String(a.summary || '').slice(0, 260), category: a.category || 'أخبار', at: a.at, level: classify(a), url: 'https://azsport.net/news?az=' + encodeURIComponent(a.id) });
+    out.push({ id: a.id, title: String(a.title).replace(/\s*\([^)]{2,30}\)\s*$/, ''), summary: String(a.summary || '').slice(0, 260), category: a.category || 'أخبار', at: a.at, level: classify(a), url: 'https://azsport.net/news?az=' + encodeURIComponent(a.id) });
     if (out.length >= n) break;
   }
   return json({ hours: h, count: out.length, items: out, at: new Date().toISOString() }, 200, 120);
