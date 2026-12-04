@@ -1248,6 +1248,12 @@ async function repairArticles(KV) {
   return fixed;
 }
 const ART_FIXES = {
+  // ── فحص ساعي 2026-12-04 11:30 مكة ──
+  // الهلال 33 نقطة من 12 مباراة = 11 فوزاً وخسارة واحدة بلا تعادل («وتعادلاً» خطأ)؛ «شهدت الفريق» خطأ نحوي؛ عنوان وملخص أوضح من عناوين المصدرين
+  nc068e4fb1064b2: { title: 'ياسين بونو حارس الهلال يكشف سبب غيابه عن حفل جوائز الكاف', rep: [
+    ['أكدت وسائل الإعلام أن اللاعب الهلالي ياسين بونو صرح عن سبب غيابه عن الحفل الكبير.', 'كشف حارس الهلال ياسين بونو سبب غيابه عن حفل جوائز الاتحاد الأفريقي (الكاف)، وفق ما نشرته أخبار 24 والقدس العربي.'],
+    ['حيث حقق 11 فوزاً وتعادلاً وخسر مباراة واحدة', 'حيث حقق 11 فوزاً وخسر مباراة واحدة دون أي تعادل'],
+    ['شهدت الفريق آخر نتائجه', 'شهد الفريق في آخر نتائجه']] },
   // ── فحص ساعي 2026-12-04 10:30 مكة ──
   // سباق هدافي الدوري السعودي (r536): رونالدو ورايندرز والنصيري متساوون بـ8 أهداف (لا «ثانٍ» منفرد)، فيليكس 7 تمريرات في 12 مباراة (لا 11) والجوير 6 في 13 (لا 12)، «يرصد ثغرات الشباك ببراعة» و«كأس الذهبي» و«المعركة مفتوحة» غير موجودة في البيانات (توني متقدم بفارق 7 أهداف)
   'r536-2026-12-04': { title: 'إيفان توني يتصدر هدافي دوري روشن بـ15 هدفاً وبفارق 7 أهداف', rep: [
@@ -1829,7 +1835,7 @@ async function contextFacts(env, ents, PN) {
     const st = await cached('ts', String(comp), 1800, () => fetchTifoStandings(comp), { waitUntil: () => {} }).catch(() => null);
     const row = st && st.groups && st.groups.flatMap(g => g.rows || []).find(r => r.team && r.team.id === id);
     const lg = ((M.comp || []).find(x => x[0] == comp) || [])[1];  // اسم الدوري مع المركز: المقالات كانت تنسب ترتيب الدوري المحلي للمباراة القارية
-    if (row) L.push(`- ${tn(id)}: المركز ${row.rank}${lg ? ' في ' + lg : ''} برصيد ${nPts(row.pts)} بعد ${nGames(row.p)} (فاز ${row.w} وتعادل ${row.d} وخسر ${row.l}).`);
+    if (row) L.push(`- ${tn(id)}: المركز ${row.rank}${lg ? ' في ' + lg : ''} برصيد ${nPts(row.pts)} بعد ${nGames(row.p)} (${[row.w ? 'فاز ' + row.w : 'لم يفز', row.d ? 'تعادل ' + row.d : 'دون تعادل', row.l ? 'خسر ' + row.l : 'دون خسارة'].join(' و')}).`);  // «تعادل 0» كان النموذج يكتبه «وتعادلاً»
     const fx = await cached('ex-fixtures', String(comp), 21600, () => tifo(`comp/${comp}/fixtures.json`), { waitUntil: () => {} }).catch(() => null);
     const mine = ((fx && fx.matches) || []).filter(m => m.home.id === id || m.away.id === id);
     const past = mine.filter(m => m.status === 'finished').sort((a, b) => Date.parse(a.kickoff_utc) - Date.parse(b.kickoff_utc)).slice(-3), next = mine.find(m => m.status === 'scheduled' && Date.parse(m.kickoff_utc) > Date.now());  // ملف تيفو قد يبقي مباراة لُعبت «مجدولة»
