@@ -79,10 +79,10 @@ const N=[[700,112],[1232,336],[1036,704],[364,704],[168,336]];
 const pairs=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)pairs.push([i,j]);
 const lk=$('links');pairs.forEach(([i,j])=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',N[i][0]);l.setAttribute('y1',N[i][1]);l.setAttribute('x2',N[j][0]);l.setAttribute('y2',N[j][1]);const L=Math.hypot(N[i][0]-N[j][0],N[i][1]-N[j][1]);l.setAttribute('stroke-dasharray',L);l.setAttribute('stroke-dashoffset',L);l.dataset.L=L;lk.appendChild(l);});
 const wn=$('wins');[1,2,3,4].forEach(j=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',700);l.setAttribute('y1',400);l.setAttribute('x2',N[j][0]);l.setAttribute('y2',N[j][1]);const L=Math.hypot(700-N[j][0],400-N[j][1]);l.setAttribute('stroke-dasharray',L);l.setAttribute('stroke-dashoffset',L);l.dataset.L=L;wn.appendChild(l);});
-const CAP=[[0,3.2,'خمسة منتخبات… وبطلٌ لم يخسر مباراة واحدة. من هو؟'],[3.3,6,'بيروت… عام 1963'],[6.1,10,'هنا انطلقت النسخة الأولى من كأس العرب'],[10.1,15,'تونس، سوريا، الأردن، الكويت… ولبنان المضيف'],[15.1,20,'أربع مواجهات لكل منتخب… ولا مجال للتعثر'],[20.1,24,'لكن منتخباً واحداً لم يترك شيئاً للصدفة… تونس'],[24.1,28.6,'أربع مباريات… أربعة انتصارات. أحد عشر هدفاً، وهدف واحد فقط في شباكها'],[28.6,30.1,'الدليل الأول: تونس… فكيف حُسم اللقب؟']];
+const CAP=[[3.3,6,'بيروت… عام 1963'],[6.1,10,'هنا انطلقت النسخة الأولى من كأس العرب'],[10.1,15,'تونس، سوريا، الأردن، الكويت… ولبنان المضيف'],[15.1,20,'أربع مواجهات لكل منتخب… ولا مجال للتعثر'],[20.1,24,'لكن منتخباً واحداً لم يترك شيئاً للصدفة… تونس'],[24.1,28.6,'أربع مباريات… أربعة انتصارات. أحد عشر هدفاً، وهدف واحد فقط في شباكها'],[28.6,30.1,'الدليل الأول: تونس… فكيف حُسم اللقب؟']];
 function lay(id,a,b,fi=0.3,fo=0.3){const v=t=>eo(seg(t,a,a+fi))*(1-seg(t,b-fo,b));return v;}
 function render(t){
- let f=0; if(t<0.08)f=0.8*(1-t/0.08);
+ let f=0; if(t<0.08)f=0.3*(1-t/0.08);
  // L0 hook
  const o0=(1-seg(t,2.95,3.25));$('L0').style.opacity=o0;
  const r=$('hcr');const per=2*(1192+632);r.setAttribute('stroke-dasharray',per);r.setAttribute('stroke-dashoffset',per*(1-eo(seg(t,0.05,1.1))));
@@ -99,7 +99,7 @@ function render(t){
  // L3 trophy 8.2-10.1
  $('L3').style.opacity=eo(seg(t,8.1,8.4))*(1-seg(t,9.8,10.1));$('trophy').style.transform=`scale(${0.85+0.15*back(seg(t,8.1,8.5))+0.04*seg(t,8.5,10)})`;
  // L4 pitch 10-20 & 21.2-30
- const p4=eo(seg(t,10.0,10.3))*(1-seg(t,19.9,20.1))+ (t>=21.1?eo(seg(t,21.1,21.35))*(1-seg(t,28.6,28.9)):0);$('L4').style.opacity=p4;
+ const p4=eo(seg(t,10.0,10.3))*(1-seg(t,19.9,20.1))+ (t>=21.15?eo(seg(t,21.15,21.3))*(1-seg(t,28.6,28.9)):0);$('L4').style.opacity=p4;
  const order=[0,1,2,3,4];const tn=[10.5,11.3,12.0,12.7,13.5];
  order.forEach((k,i)=>{const n=$('n'+k);const x=seg(t,tn[i],tn[i]+0.3);let op=eo(x);let tr=`scale(${1.4-0.4*back(x)})`;
    if(t>=21.1&&k!==0){op*=0.25;} n.style.opacity=op;
@@ -108,10 +108,10 @@ function render(t){
    const ii=n.querySelector('i'); if(ii) ii.style.opacity= k===4? eo(seg(t,14.0,14.3))*(t>=21.1?0:1) : eo(seg(t,26.0,26.3));});
  [...lk.children].forEach((l,i)=>{const a=15.3+i*0.35;const v=eo(seg(t,a,a+0.5));l.setAttribute('stroke-dashoffset',l.dataset.L*(1-v));l.style.opacity=t>=21.1?0.12:(1-0.65*seg(t,a+0.5,a+1.2));});
  [...wn.children].forEach((l,i)=>{const a=24.3+i*0.45;const v=eo(seg(t,a,a+0.35));l.setAttribute('stroke-dashoffset',l.dataset.L*(1-v));});
- const b4=seg(t,26.0,26.25);$('big4').style.opacity=eo(b4)*(1-seg(t,26.85,27.05));$('big4').style.transform=`scale(${1.8-0.8*back(b4)})`; if(t>=26&&t<26.15)f=Math.max(f,.2);
+ const b4=seg(t,26.0,26.25);$('big4').style.opacity=eo(b4)*(1-seg(t,26.85,27.05));$('big4').style.transform=`scale(${1.8-0.8*back(b4)})`; if(t>=26&&t<26.1)f=Math.max(f,.07);
  $('dimP').style.opacity=eo(seg(t,25.9,26.15));const nd=document.querySelectorAll('#nums div');[27.1,27.9].forEach((a,i)=>{const x=seg(t,a,a+0.3);nd[i].style.opacity=eo(x);nd[i].style.transform=`scale(${1.4-0.4*back(x)})`;});
  // L5 presenter side 20-21.2
- $('L5').style.opacity=eo(seg(t,19.95,20.15))*(1-seg(t,21.0,21.2));$('P2').style.transform=`scale(${1.08-0.04*seg(t,20,21.2)})`;
+ $('L5').style.opacity=eo(seg(t,19.95,20.1))*(1-seg(t,21.1,21.2));$('P2').style.transform=`scale(${1.08-0.04*seg(t,20,21.2)})`;
  // L6 evidence stamp 28.7-30
  $('L6').style.opacity=eo(seg(t,28.6,28.75));const es=seg(t,28.7,28.87);document.querySelector('#ev .s').style.transform=`rotate(-6deg) scale(${t<28.87?2.2-1.2*es*es*es:1+0.05*Math.max(0,1-(t-28.87)/0.12)})`;
  document.querySelector('#ev .n').style.opacity=eo(seg(t,29.3,29.6)); if(t>=28.85&&t<29)f=Math.max(f,.2);
