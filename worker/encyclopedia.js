@@ -101,6 +101,8 @@ const ST_AR = { complete: 'مكتمل وفق المصادر المتاحة', par
 const TRUST_AR = { confirmed: 'مؤكد', reliable: 'موثوق', review: 'بحاجة إلى مراجعة', conflict: 'متعارض', unverified: 'غير موثق' };
 const NT_TYPES = new Set(['Q6979593', 'Q1194951', 'Q2736']); // منتخب وطني لكرة القدم
 const CLUB_TYPES = new Set(['Q476028', 'Q103229495', 'Q15944511', 'Q847017', 'Q4498974', 'Q28140340', 'Q1478437']);
+// مدن ودول وعواصم: لا تُقبل فائزاً ولو احتوى اسمها كلمة «City» (مثل «Al Kuwait» في ويكيبيديا يحوّل إلى مدينة الكويت)
+const PLACE_TYPES = new Set(['Q515', 'Q5119', 'Q1549591', 'Q1637706', 'Q6256', 'Q3624078', 'Q200250', 'Q486972']);
 
 /* ---------- المخطط (آمن: IF NOT EXISTS فقط، لا حذف) ---------- */
 const SCHEMA = [
@@ -303,6 +305,8 @@ async function wpApi(params) {
   const r = await fetch(u, { headers: { 'User-Agent': 'AZ-SPORT encyclopedia (+https://azsport.net/sources)' } });
   if (!r.ok) throw new Error('Wikipedia ' + r.status); return r.json();
 }
+// روابط في صناديق ويكيبيديا تحوّل إلى صفحة غير النادي: «Al Kuwait» يحوّل إلى مدينة الكويت والمقصود نادي الكويت (نص الصفحة نفسها: Kuwait SC won the league title)
+const WP_TITLE_FIX = { 'Al Kuwait': 'Kuwait SC' };
 export function wpChampion(content, nt) {
   const m = String(content || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '').match(/\|\s*(?:champions?|winners?)\s*=([^\n]*)/i);
   if (!m) return null; const v = m[1].split(/\|\s*[a-z_ -]+\s*=/i)[0].trim();
@@ -313,7 +317,7 @@ export function wpChampion(content, nt) {
   else if (/^\W*([A-Z]{3})\W*$/.test(v) && FB3[v.match(/([A-Z]{3})/)[1]]) title = FB3[v.match(/([A-Z]{3})/)[1]] + ' national football team';
   else { const p = v.replace(/\{\{[^}]*\}\}/g, '').replace(/'{2,3}/g, '').trim(); if (/^[A-Za-z][A-Za-z .'-]{2,40}$/.test(p) && !/^(tbd|tba|n\/a|none|cancelled|abandoned)$/i.test(p)) title = nt ? p + ' national football team' : p; }
   if (nt && title && FBN.has(title)) title += ' national football team';
-  return title;
+  return WP_TITLE_FIX[title] || title;
 }
 async function wpFill(c, seasons) {
   const yr = new Date().getUTCFullYear(), nt = /_nt$/.test(c.type);
@@ -465,7 +469,7 @@ export async function importCompetition(env, c, jobId) {
   // أنواع الفائزين (نادٍ/منتخب) — نرفض اللاعبين والجوائز الفردية
   const wIds = [...new Set(seasons.flatMap(s => s.winners.map(x => x.w)))];
   const W = wIds.length ? await wdGet(wIds, 'claims|labels|aliases') : {};
-  const kindOf = e => { const t = claims(e, 'P31').map(v => v.id); if (t.some(x => NT_TYPES.has(x)) || /national .*team/i.test(lab(e, 'en'))) return 'national_team'; if (t.some(x => CLUB_TYPES.has(x)) || /\b(F\.?C|C\.?F|club|S\.?C|A\.?C|calcio|united|city|athletic|real|sporting)\b/i.test(lab(e, 'en'))) return 'club'; return null; };
+  const kindOf = e => { const t = claims(e, 'P31').map(v => v.id); if (t.some(x => NT_TYPES.has(x)) || /national .*team/i.test(lab(e, 'en'))) return 'national_team'; if (t.some(x => CLUB_TYPES.has(x)) || !t.some(x => PLACE_TYPES.has(x)) && /\b(F\.?C|C\.?F|club|S\.?C|A\.?C|calcio|united|city|athletic|real|sporting)\b/i.test(lab(e, 'en'))) return 'club'; return null; };
   const ctry = [...new Set(wIds.flatMap(id => claims(W[id], 'P17').map(v => v.id).slice(0, 1).concat([(curClaim(W[id], 'P115') || {}).id].filter(Boolean))))];
   const C = ctry.length ? await wdGet(ctry, 'labels') : {};
   const TI = (await tifoIndex().catch(() => ({ idx: {} }))).idx || {};
