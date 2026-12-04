@@ -318,5 +318,42 @@
       "https://www.netscores.com/football/romania"
     ],
     "added": "2026-12-04T17:35:00Z"
+  },
+  "af1633837": {
+    "date": "2026-12-04",
+    "home": "كريشول سانتاندري",
+    "away": "سان مارتين",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Casian Cirtea",
+        "minute": "20",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://dnews24.ro/inca-o-data-casian-cirtea-a-fost-jucatorul-decisiv/"
+    ],
+    "added": "2026-12-04T18:20:37Z"
+  },
+  "af1633841": {
+    "date": "2026-12-04",
+    "home": "فيتورول كلوج",
+    "away": "اونيريا ديج",
+    "score": {
+      "home": 2,
+      "away": 2
+    },
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://dnews24.ro/inca-o-data-casian-cirtea-a-fost-jucatorul-decisiv/"
+    ],
+    "added": "2026-12-04T18:20:37Z"
   }
 }

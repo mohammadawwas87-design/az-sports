@@ -247,10 +247,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "فيتورول كلوج",
       "away": "اونيريا ديج",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 2-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: ProSport يعرض 2-2؛ لا مصدر مستقل ثانٍ بعد (NetScores لا يعرضها)",
+      "status": "added",
+      "note": "15:40Z: ProSport وحده يعرض 2-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: ProSport يعرض 2-2؛ لا مصدر مستقل ثانٍ بعد (NetScores لا يعرضها)؛ 18:20Z: أُضيفت باتفاق ProSport وBihorJust (dnews24)",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://dnews24.ro/inca-o-data-casian-cirtea-a-fost-jucatorul-decisiv/"
       ]
     },
     {
@@ -272,10 +273,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "كريشول سانتاندري",
       "away": "سان مارتين",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 1-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: ProSport يعرض 1-0 أمام Lotus Băile Felix (الاسم الآخر لسانمارتين)؛ لا مصدر مستقل ثانٍ بعد",
+      "status": "added",
+      "note": "15:40Z: ProSport وحده يعرض 1-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)؛ 17:35Z: ProSport يعرض 1-0 أمام Lotus Băile Felix (الاسم الآخر لسانمارتين)؛ لا مصدر مستقل ثانٍ بعد؛ 18:20Z: أُضيفت باتفاق ProSport وBihorJust (dnews24)",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://dnews24.ro/inca-o-data-casian-cirtea-a-fost-jucatorul-decisiv/"
       ]
     },
     {
