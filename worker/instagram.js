@@ -42,6 +42,21 @@ async function me(env) {
     // حساب انستغرام المهني المرتبط بإحدى صفحات فيسبوك التي يملك التوكن صلاحيتها
     const pg = await gget('/me/accounts', tok, { fields: 'name,instagram_business_account{id,username}', limit: '50' });
     const hit = (pg.data || []).map(p => p.instagram_business_account).filter(Boolean);
+    // مستخدم نظام في محفظة أعمال: الصفحات والحسابات تأتي من المحفظة لا من /me/accounts
+    if (!hit.length) {
+      const bz = await gget('/me/businesses', tok, { fields: 'id,name', limit: '20' }).catch(() => ({ data: [] }));
+      for (const b of bz.data || []) {
+        for (const ep of ['/owned_pages', '/client_pages']) {
+          const op = await gget('/' + b.id + ep, tok, { fields: 'name,instagram_business_account{id,username}', limit: '50' }).catch(() => ({ data: [] }));
+          for (const p of op.data || []) if (p.instagram_business_account) hit.push(p.instagram_business_account);
+        }
+      }
+      if (!hit.length) {
+        const pm = await gget('/me/permissions', tok).catch(() => ({ data: [] }));
+        const who = await gget('/me', tok, { fields: 'id,name' }).catch(() => ({}));
+        throw new Error('لا حساب انستغرام ظاهر للتوكن | المستخدم: ' + (who.name || '?') + ' | محافظ: ' + (bz.data || []).map(b => b.name).join('،') + ' | صلاحيات: ' + (pm.data || []).filter(x => x.status === 'granted').map(x => x.permission).join(','));
+      }
+    }
     const ig = hit.find(a => a.username === 'azsportnet') || hit[0];
     if (!ig) throw new Error('التوكن صالح لكن لا يوجد حساب انستغرام مرتبط بصفحة فيسبوك ضمن صلاحياته (' + (pg.data || []).length + ' صفحة)');
     o = { user_id: ig.id, username: ig.username };
