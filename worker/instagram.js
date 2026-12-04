@@ -152,7 +152,13 @@ export async function igCron(env) {
   if ((await env.ARTICLES.get('ig:kill')) === '1') return;   // زر الإيقاف
   const now = Date.now();
   const due = (await queue(env)).filter(it => it && it.id && it.type && Date.parse(it.at || 0) <= now && now - Date.parse(it.at || 0) < 2 * 86400e3);
-  for (const it of due.slice(0, 3)) await step(env, it);
+  let n = 0;
+  for (const it of due) {
+    if (n >= 3) break;
+    const st = await env.ARTICLES.get('igq:' + it.id, { type: 'json' });
+    if (st && (st.done || st.failed)) continue;   // المنشور سابقاً لا يحجز مكاناً
+    await step(env, it); n++;
+  }
   const mi = new Date().getUTCMinutes(), h = new Date().getUTCHours();
   if (h === 2 && mi === 17) await refresh(env).catch(() => null);
 }
