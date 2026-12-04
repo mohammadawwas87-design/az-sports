@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(Cairo.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:var(--h);overflow:hidden;font-family:C;direction:rtl}
+body{background:radial-gradient(ellipse 80% 60% at 50% 45%,#2a0d14 0%,#14070a 55%,#060304 100%);position:relative}
+#grain{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 2px,transparent 2px 4px)}
+#logo{position:absolute;left:60px;top:56px;height:62px;opacity:.9}
+#brand{position:absolute;right:60px;top:52px;font-size:34px;font-weight:900;color:#e7b54f;line-height:1.2}
+#brand small{display:block;font-size:24px;color:#b8955a;font-weight:700}
+#doc{position:absolute;left:90px;right:90px;top:var(--dt);height:var(--dh);background:linear-gradient(160deg,#2a1a12,#1b100b);border:3px solid #6e4a26;box-shadow:0 30px 80px #000,inset 0 0 120px rgba(0,0,0,.6);padding:96px 60px 50px;text-align:center}
+#doc:before{content:"";position:absolute;inset:18px;border:2px solid rgba(184,149,90,.35)}
+.k{font-size:34px;font-weight:700;color:#b8955a;letter-spacing:3px}
+.n{font-size:120px;font-weight:900;color:#e7b54f;line-height:1.15;margin-top:30px;text-shadow:0 0 40px rgba(231,181,79,.35)}
+.t{font-size:66px;font-weight:900;color:#efe2c6;line-height:1.35;margin-top:40px}
+.s{font-size:40px;font-weight:700;color:#d9c7a3;margin-top:26px;line-height:1.5}
+.how{margin:56px auto 0;display:inline-block;background:#6d1a2c;border-right:10px solid #e7b54f;padding:16px 40px;font-size:44px;font-weight:900;color:#efe2c6}
+.how small{display:block;font-size:28px;color:#e7b54f;font-weight:700}
+.st{position:absolute;left:30px;top:30px;width:176px;height:176px;border:10px double #a3172f;border-radius:50%;color:#c02a45;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:29px;line-height:1.2;transform:rotate(-14deg);background:rgba(20,5,8,.35)}
+.st span{font-size:22px}
+#foot{position:absolute;left:0;right:0;bottom:var(--fb);text-align:center;font-size:32px;font-weight:700;color:#b8955a}
+#foot b{color:#e7b54f}
+#sticker{display:none}
+</style></head><body>
+<div id="grain"></div>
+<img id="logo" src="logo-wide.png">
+<div id="brand">ذاكرة الكرة<small>اليوم… له حكاية في التاريخ</small></div>
+<div id="doc">
+ <div class="k">AZ SPORT · ملف الأرشيف</div>
+ <div class="n">ملف الجمهور<br>رقم 001</div>
+ <div class="t">افتحوا لنا ملفاً<br>من التاريخ</div>
+ <div class="s">اقترحوا حكاية كروية تستحق أن تُروى</div>
+ <div class="how">التاريخ + المباراة أو اللاعب<small>اكتبوها في التعليقات</small></div>
+ <div class="st"><div>اختيار</div><div>الجمهور</div><span>صاحب الملف</span></div>
+</div>
+<div id="sticker"></div>
+<div id="foot">الاختيار خلال 72 ساعة · <b>azsport.net</b></div>
+</body></html>
