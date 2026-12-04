@@ -16,18 +16,22 @@ async function token(env) {
   return String(kv || env.IG_TOKEN || '').trim().replace(/^['"]|['"]$/g, '');
 }
 
+// تهدئة: إذا حظرت ميتا الوصول (حد/نشاط غير معتاد) نوقف كل الطلبات 30 دقيقة بدل التكرار كل دقيقة
+const BLOCK = new Request('https://az-sports-cache/ig-block');
+const isBlock = m => /access blocked|unusual activity|rate limit|too many|\(#4\)|\(#17\)|\(#32\)|\(#613\)|\(#368\)/i.test(String(m || ''));
+async function noteErr(msg) { if (isBlock(msg)) await caches.default.put(BLOCK, new Response(String(msg).slice(0, 200), { headers: { 'Cache-Control': 'public, max-age=1800' } })).catch(() => null); }
 async function gget(path, tok, params = {}) {
   const u = new URL(base(tok) + path); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   u.searchParams.set('access_token', tok);
   const r = await fetch(u); const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+  if (!r.ok || j.error) { const m = (j.error && j.error.message) || ('HTTP ' + r.status); await noteErr(m); throw new Error(m); }
   return j;
 }
 async function gpost(path, tok, params) {
   const b = new URLSearchParams(params); b.set('access_token', tok);
   const r = await fetch(base(tok) + path, { method: 'POST', body: b });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.error) throw new Error((j.error && (j.error.error_user_msg || j.error.message)) || ('HTTP ' + r.status));
+  if (!r.ok || j.error) { const m = (j.error && (j.error.error_user_msg || j.error.message)) || ('HTTP ' + r.status); await noteErr(m); throw new Error(m); }
   return j;
 }
 
@@ -35,8 +39,10 @@ const abs = u => /^https?:\/\//.test(u) ? u : SITE + (u.startsWith('/') ? u : '/
 
 async function me(env) {
   const tok = await token(env); if (!tok) throw new Error('لا يوجد توكن');
+  const MEC = new Request('https://az-sports-cache/ig-me');
+  const cc = await caches.default.match(MEC); if (cc) { const o = await cc.json().catch(() => null); if (o && o.user_id) return { tok, ...o }; }
   const cached = env.ARTICLES && await env.ARTICLES.get('ig:me', { type: 'json' });
-  if (cached && cached.user_id) return { tok, ...cached };
+  if (cached && cached.user_id) { await caches.default.put(MEC, new Response(JSON.stringify(cached), { headers: { 'Cache-Control': 'public, max-age=86400' } })).catch(() => null); return { tok, ...cached }; }
   let o;
   if (/^EA/.test(tok)) {
     // حساب انستغرام المهني المرتبط بإحدى صفحات فيسبوك التي يملك التوكن صلاحيتها
@@ -69,6 +75,7 @@ async function me(env) {
     const j = await gget('/me', tok, { fields: 'user_id,username' });
     o = { user_id: j.user_id, username: j.username };
   }
+  await caches.default.put(new Request('https://az-sports-cache/ig-me'), new Response(JSON.stringify(o), { headers: { 'Cache-Control': 'public, max-age=86400' } })).catch(() => null);
   if (env.ARTICLES) await env.ARTICLES.put('ig:me', JSON.stringify(o), { expirationTtl: 86400 }).catch(() => null);
   return { tok, ...o };
 }
@@ -125,7 +132,7 @@ async function step(env, it) {
   if (await caches.default.match(flag)) return;
   try {
     const { tok, user_id } = await me(env);
-    if (/^(image|carousel|reel)$/.test(it.type) && it.caption) {
+    if (!st.container && /^(image|carousel|reel)$/.test(it.type) && it.caption) {   // فحص التكرار مرة واحدة قبل إنشاء الحاوية فقط
       const cap = String(it.caption).trim(), since = Date.parse(it.at || 0) - 36e5;
       const md = await gget('/' + user_id + '/media', tok, { fields: 'id,caption,timestamp,permalink', limit: '15' }).catch(() => null);
       const hit = md && (md.data || []).find(x => String(x.caption || '').trim() === cap && Date.parse(x.timestamp) >= since);
@@ -144,8 +151,9 @@ async function step(env, it) {
     await caches.default.put(flag, new Response('1', { headers: { 'Cache-Control': 'public, max-age=172800' } })).catch(() => null);
     try { const m = await gget('/' + p.id, tok, { fields: 'permalink' }); st.permalink = m.permalink; } catch (e) {}
   } catch (e) {
-    st.tries++; st.err = String(e.message || e).slice(0, 300);
-    if (st.tries >= 3) st.failed = true;
+    st.err = String(e.message || e).slice(0, 300);
+    if (isBlock(st.err)) st.state = 'blocked';           // حظر مؤقت من ميتا: لا يُحسب محاولة فاشلة، يُعاد تلقائياً بعد رفعه
+    else { st.tries++; if (st.tries >= 3) st.failed = true; }
     delete st.container;   // حاوية جديدة في المحاولة القادمة
   }
   await saveSt(KV, key, st);
@@ -174,13 +182,16 @@ async function refresh(env) {
 export async function igCron(env) {
   if (!env.ARTICLES || !(await token(env))) return;
   if ((await env.ARTICLES.get('ig:kill')) === '1') return;   // زر الإيقاف
+  if (await caches.default.match(BLOCK)) return;              // تهدئة بعد حظر من ميتا
   const now = Date.now();
+  // نافذة 2 يوم: المنشورات المعلّقة بسبب الحظر تبقى قابلة للنشر بعد رفعه
   const due = (await queue(env)).filter(it => it && it.id && it.type && Date.parse(it.at || 0) <= now && now - Date.parse(it.at || 0) < 2 * 86400e3);
   let n = 0;
   for (const it of due) {
     if (n >= 3) break;
     const st = await loadSt(env.ARTICLES, 'igq:' + it.id);
-    if (st && (st.done || st.failed)) continue;   // المنشور سابقاً لا يحجز مكاناً
+    if (st && st.failed && isBlock(st.err)) { st.failed = false; st.tries = 0; await saveSt(env.ARTICLES, 'igq:' + it.id, st); }   // فشل بسبب الحظر فقط → يُعاد
+    else if (st && (st.done || st.failed)) continue;   // المنشور سابقاً لا يحجز مكاناً
     await step(env, it); n++;
   }
   const mi = new Date().getUTCMinutes(), h = new Date().getUTCHours();
@@ -209,7 +220,7 @@ async function stats(env) {
   const media = [];
   for (const x of md.data || []) {
     const o = { id: x.id, title: String(x.caption || '').split('\n')[0].slice(0, 80), type: x.media_product_type || x.media_type, at: x.timestamp, likes: x.like_count ?? null, comments: x.comments_count ?? null, url: x.permalink };
-    const ins = await gget('/' + x.id + '/insights', m.tok, { metric: 'reach,views,saved,shares' }).catch(() => null);
+    const ins = media.length >= 8 ? null : await gget('/' + x.id + '/insights', m.tok, { metric: 'reach,views,saved,shares' }).catch(() => null);
     if (ins) for (const v of ins.data || []) o[v.name] = (v.values && v.values[0] && v.values[0].value) ?? v.total_value?.value ?? null;
     media.push(o);
   }
@@ -219,7 +230,7 @@ async function stats(env) {
     const s = await env.ARTICLES.get('ig:snap:' + d, { type: 'json' }); if (s) snaps.push(s);
   }
   const out = { t: Date.now(), username: m.username, followers, following, posts, media, snaps };
-  await caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } }));
+  await caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' } }));
   return out;
 }
 
@@ -232,6 +243,7 @@ export async function igPublic(url, env, json) {
     } catch (e) { const t = await token(env); return json({ ok: false, error: String(e.message || e).slice(0, 200), token_len: t.length, token_kind: /^IG/.test(t) ? 'instagram' : /^EA/.test(t) ? 'facebook' : 'other' }, 200); }
   }
   if (url.pathname === '/ig/stats') {
+    if (await caches.default.match(BLOCK)) return json({ ok: false, error: 'تهدئة مؤقتة بعد حظر من ميتا' }, 200);
     try { return json(await stats(env)); } catch (e) { return json({ ok: false, error: String(e.message || e).slice(0, 200) }, 200); }
   }
   if (url.pathname === '/ig/status') {
