@@ -110,14 +110,28 @@ async function step(env, it) {
   const KV = env.ARTICLES, key = 'igq:' + it.id;
   const st = (await KV.get(key, { type: 'json' })) || { tries: 0 };
   if (st.done || st.failed) return;
+  // حماية من التكرار حتى لو فشلت كتابة KV (حد الكتابات اليومي): نتحقق من انستغرام نفسه ومن علامة في الكاش
+  const flag = new Request('https://az-sports-cache/igpub/' + encodeURIComponent(it.id));
+  if (await caches.default.match(flag)) return;
   try {
     const { tok, user_id } = await me(env);
+    if (/^(image|carousel|reel)$/.test(it.type) && it.caption) {
+      const cap = String(it.caption).trim(), since = Date.parse(it.at || 0) - 36e5;
+      const md = await gget('/' + user_id + '/media', tok, { fields: 'id,caption,timestamp,permalink', limit: '15' }).catch(() => null);
+      const hit = md && (md.data || []).find(x => String(x.caption || '').trim() === cap && Date.parse(x.timestamp) >= since);
+      if (hit) {
+        await caches.default.put(flag, new Response('1', { headers: { 'Cache-Control': 'public, max-age=172800' } }));
+        await KV.put(key, JSON.stringify({ ...st, done: true, media_id: hit.id, permalink: hit.permalink, at: hit.timestamp, dedup: true }), { expirationTtl: 60 * 86400 }).catch(() => null);
+        return;
+      }
+    }
     if (!st.container) { st.container = await createContainer(it, user_id, tok); st.created = new Date().toISOString(); }
     const s = await gget('/' + st.container, tok, { fields: 'status_code' });
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('فشل معالجة الوسائط: ' + s.status_code);
     if (s.status_code && s.status_code !== 'FINISHED') { st.state = s.status_code; await KV.put(key, JSON.stringify(st)); return; }
     const p = await gpost(`/${user_id}/media_publish`, tok, { creation_id: st.container });
     st.done = true; st.media_id = p.id; st.at = new Date().toISOString();
+    await caches.default.put(flag, new Response('1', { headers: { 'Cache-Control': 'public, max-age=172800' } })).catch(() => null);
     try { const m = await gget('/' + p.id, tok, { fields: 'permalink' }); st.permalink = m.permalink; } catch (e) {}
   } catch (e) {
     st.tries++; st.err = String(e.message || e).slice(0, 300);
@@ -178,8 +192,8 @@ async function snapshot(env) {
 
 // أرقام الحساب وآخر المنشورات (للقياس) — بدون أي سرّ، مخزّنة 10 دقائق
 async function stats(env) {
-  const hit = await env.ARTICLES.get('ig:stats', { type: 'json' });
-  if (hit && Date.now() - hit.t < 600000) return hit;
+  const ck = new Request('https://az-sports-cache/ig-stats');
+  const hc = await caches.default.match(ck); if (hc) return await hc.json();
   const { m, followers, following, posts } = await accountNumbers(env);
   const md = await gget('/' + m.user_id + '/media', m.tok, { fields: 'id,caption,media_type,media_product_type,timestamp,like_count,comments_count,permalink', limit: '30' }).catch(() => ({ data: [] }));
   const media = [];
@@ -195,7 +209,7 @@ async function stats(env) {
     const s = await env.ARTICLES.get('ig:snap:' + d, { type: 'json' }); if (s) snaps.push(s);
   }
   const out = { t: Date.now(), username: m.username, followers, following, posts, media, snaps };
-  await env.ARTICLES.put('ig:stats', JSON.stringify(out), { expirationTtl: 3600 });
+  await caches.default.put(ck, new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } }));
   return out;
 }
 

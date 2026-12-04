@@ -45,17 +45,26 @@ const TIFO = 'https://tifo.elyoxe.com/v1';
 const TZ = 'Asia/Riyadh';          // اليوم يُحسب بتوقيت مكة (UTC+3)
 const TZ_OFFSET_H = 3;
 
+
+// سجلات الأخطاء: كتابة واحدة كل 30 دقيقة لكل مفتاح على الأكثر (حد كتابات KV اليومي)
+async function logErr(env, key, val) {
+  if (!env.ARTICLES) return;
+  const flag = new Request('https://az-sports-cache/errlog/' + encodeURIComponent(key));
+  if (await caches.default.match(flag)) return;
+  await caches.default.put(flag, new Response('1', { headers: { 'Cache-Control': 'public, max-age=1800' } }));
+  await env.ARTICLES.put(key, typeof val === 'string' ? val : JSON.stringify(val));
+}
 export default {
   // يُشغَّل كل ساعة من إعداد Cron في Cloudflare
   async scheduled(event, env, ctx) {
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
-      ctx.waitUntil(igCron(env).catch(e => env.ARTICLES && env.ARTICLES.put('ig:cron_err', String(e && e.message || e).slice(0, 300))));
+      ctx.waitUntil(igCron(env).catch(e => logErr(env, 'ig:cron_err', String(e && e.message || e).slice(0, 300))));
       // مباشر API-Football: المهمة المجدولة وحدها تطلبه (مرتين في الدقيقة، عند الثانية 15 و45 بعيداً عن طلب الجدول اليومي عند الثانية 0) وتحفظه في KV للزوار
       if (env.API_FOOTBALL_KEY) for (const w of [15e3, 45e3]) ctx.waitUntil(new Promise(z => setTimeout(z, w)).then(() => afLiveNow(env)).catch(() => null));
       // أرشيف الجداول القادمة (14 يوماً): نسخة واحدة على الأكثر في كل دقيقة، عند الثانية 25
-      ctx.waitUntil(new Promise(z => setTimeout(z, 25e3)).then(() => snapSchedule(env)).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => env.ARTICLES && env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
+      ctx.waitUntil(new Promise(z => setTimeout(z, 25e3)).then(() => snapSchedule(env)).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => logErr(env, 'afsync:err', ({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
@@ -2544,7 +2553,7 @@ async function snapSchedule(env) {
   if (env.API_FOOTBALL_KEY && !(await caches.default.match(new Request('https://az-sports-cache/af-fail2')))) for (let i = 2; i <= 14; i++) { const d = shift(t, i); if (!old(meta.af[d], 216e5)) continue;
     const r = await fetchAF(d, env);
     if (r && r.matches) { if (r.matches.length) { await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: ttlFor(d) }); if (i <= 7) await trFill(env, r.matches, d).catch(() => null); } meta.af[d] = new Date().toISOString(); changed = true; }
-    else if (r && r.error) await env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), d, err: String(r.error).slice(0, 300), from: 'snap' }));
+    else if (r && r.error) await logErr(env, 'afsync:err', { at: new Date().toISOString(), d, err: String(r.error).slice(0, 300), from: 'snap' });
     break; }
   if (changed) { for (const k of ['tf', 'af']) for (const d of Object.keys(meta[k])) if (d < shift(t, -2)) delete meta[k][d]; await env.ARTICLES.put('snap:meta', JSON.stringify(meta)); }
 }
@@ -2552,8 +2561,9 @@ async function afSync(env) {
   if (!env.ARTICLES || !env.API_FOOTBALL_KEY) return;
   const lv = await tifo('all/live.json').catch(() => null);
   const isDown = !lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 18e5;
-  if (!isDown) { if (await env.ARTICLES.get('tifo:down')) await env.ARTICLES.delete('tifo:down'); }
-  else await env.ARTICLES.put('tifo:down', new Date().toISOString(), { expirationTtl: 3600 });
+  const downK = await env.ARTICLES.get('tifo:down');
+  if (!isDown) { if (downK) await env.ARTICLES.delete('tifo:down'); }
+  else if (!downK) await env.ARTICLES.put('tifo:down', new Date().toISOString(), { expirationTtl: 3600 });   // مرة واحدة لا كل دقيقة
   // نسخة API-Football في KV دائماً (حتى مع عمل تيفو) ليقرأ منها الزوار وتكملة النتائج بدل الطلب المباشر:
   // أثناء التوقف: اليوم كل دقيقة، أمس وغداً كل 15 دقيقة — مع عمل تيفو: اليوم كل 5 دقائق، أمس وغداً كل 30 دقيقة
   const t = today(), days = [t, shift(t, -1), shift(t, 1)];
@@ -2562,7 +2572,7 @@ async function afSync(env) {
     if (k && Date.now() - Date.parse(k.at) < (d === t ? (isDown ? 55e3 : 29e4) : (isDown ? 9e5 : 18e5))) continue;
     const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) break;
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
-    if (r.error || !r.matches) { await env.ARTICLES.put('afsync:err', JSON.stringify({ at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) })); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(r.error || '') ? 75 : 1800) } })); break; }
+    if (r.error || !r.matches) { await logErr(env, 'afsync:err', { at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) }); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(r.error || '') ? 75 : 1800) } })); break; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
     await trFill(env, r.matches, d);
   }
@@ -2636,12 +2646,21 @@ let AFL_P = null, AFL_AT = 0;
 function afLiveNow(env) {
   if (AFL_P && Date.now() - AFL_AT < 2e4) return AFL_P;
   AFL_AT = Date.now();
-  AFL_P = fetchAFLive(env).then(async r => { if (r && r.matches && env.ARTICLES) { r.fetchedAt = new Date().toISOString(); await env.ARTICLES.put('aflive', JSON.stringify(r), { expirationTtl: 3600 }); } return r; });
+  // حد كتابات KV في الخطة المجانية 1000 يومياً: نكتب فقط عند تغيّر النتائج/الحالات، أو نبضة كل 5 دقائق لتحديث الدقيقة
+  AFL_P = fetchAFLive(env).then(async r => {
+    if (r && r.matches && env.ARTICLES) {
+      r.fetchedAt = new Date().toISOString();
+      const sig = JSON.stringify(r.matches.map(m => [m.id, m.status, m.score && m.score.home, m.score && m.score.away]));
+      const prev = await env.ARTICLES.get('aflive', { type: 'json', cacheTtl: 30 }).catch(() => null);
+      const psig = prev && prev.matches ? JSON.stringify(prev.matches.map(m => [m.id, m.status, m.score && m.score.home, m.score && m.score.away])) : null;
+      if (sig !== psig || !prev || Date.now() - Date.parse(prev.fetchedAt) > 29e4) await env.ARTICLES.put('aflive', JSON.stringify(r), { expirationTtl: 3600 });
+    }
+    return r; });
   return AFL_P;
 }
 // الزوار يقرؤون نسخة KV فقط؛ وإن توقفت المهمة المجدولة (> 3 دقائق) طلب واحد في الدقيقة لكل مركز بيانات احتياطاً
 async function afLiveRead(env, ctx) {
-  if (env.ARTICLES) { const k = await env.ARTICLES.get('aflive', { type: 'json', cacheTtl: 30 }).catch(() => null); if (k && k.matches && Date.now() - Date.parse(k.fetchedAt) < 18e4) return k; }
+  if (env.ARTICLES) { const k = await env.ARTICLES.get('aflive', { type: 'json', cacheTtl: 30 }).catch(() => null); if (k && k.matches && Date.now() - Date.parse(k.fetchedAt) < 39e4) return k; }   // النبضة كل 5 دقائق
   if (await caches.default.match(new Request('https://az-sports-cache/af-fail2'))) return null;
   return cached('aflive', 'now', 60, () => fetchAFLive(env), ctx).catch(() => null);
 }
