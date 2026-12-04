@@ -79,7 +79,7 @@
       "note": "15:40Z: 2-0 (الدرجة الثالثة، الجولة 16) وفق ProSport ومصدر مستقل ثانٍ",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
-        "https://okscores.com/tr/match/flacara-moreni-vs-pucioasa/126952"
+        "https://okscores.com/en/match/blejoi-vs-plopeni/126953"
       ]
     },
     {
@@ -131,7 +131,8 @@
       "note": "15:40Z: 4-1 (الدرجة الثالثة، الجولة 16) وفق ProSport ومصدر مستقل ثانٍ",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
-        "https://okscores.com/tr/match/timisul-sag-vs-unirea-alba-iulia/127484"
+        "https://okscores.com/en/match/metalurgistul-cugir-vs-nera-bogodinti/127481",
+        "https://www.sportarad.ro/2026/12/04/liga-a-iii-a-seria-7-a-etapa-a-16-a-alba-iulia-castiga-si-derby-ul-de-la-sag-pecica-si-cugir-se-indepareaza-de-zona-rosie/"
       ]
     },
     {
@@ -144,7 +145,8 @@
       "note": "15:40Z: 4-5 (الدرجة الثالثة، الجولة 16) وفق ProSport ومصدر مستقل ثانٍ",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
-        "https://okscores.com/tr/match/timisul-sag-vs-unirea-alba-iulia/127484"
+        "https://okscores.com/en/match/universitatea-alba-iulia-vs-progresul-pecica/127482",
+        "https://www.sportarad.ro/2026/12/04/liga-a-iii-a-seria-7-a-etapa-a-16-a-alba-iulia-castiga-si-derby-ul-de-la-sag-pecica-si-cugir-se-indepareaza-de-zona-rosie/"
       ]
     },
     {
@@ -153,10 +155,12 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سيبسي 2",
       "away": "إنتر سيبيو",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 3-3 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "status": "added",
+      "note": "16:45Z: 3-3 وفق ProSport وSzékely Sport وMesagerul de Sibiu",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://sport.szekelyhon.ro/labdarugas/hiaba-lott-harmat-az-elso-felidoben-egy-pontot-tartott-otthon-a-sepsi-osk-ii",
+        "https://mesageruldesibiu.ro/244435-2/"
       ]
     },
     {
@@ -166,7 +170,7 @@
       "home": "فلاكاراموريني",
       "away": "بوتشواسا",
       "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 2-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "note": "15:40Z: ProSport وحده يعرض 2-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
       ]
@@ -178,7 +182,7 @@
       "home": "ألكساندريا",
       "away": "إف سي إس بي 2",
       "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 3-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "note": "15:40Z: ProSport وحده يعرض 3-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
       ]
@@ -190,7 +194,7 @@
       "home": "سيتاتيا",
       "away": "دينامو بوخارست الثاني",
       "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 0-1 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "note": "15:40Z: ProSport وحده يعرض 0-1 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
       ]
@@ -202,7 +206,7 @@
       "home": "أولتو كورتيشوارا",
       "away": "باوشيستي",
       "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 1-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "note": "15:40Z: ProSport وحده يعرض 1-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
       ]
@@ -213,10 +217,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "غيرودا شي جيارماتا فيي",
       "away": "فيتورول أراد",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 2-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "status": "added",
+      "note": "16:45Z: 2-2 (الدرجة الثالثة، الجولة 16) وفق ProSport وSportarad",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://www.sportarad.ro/2026/12/04/liga-a-iii-a-seria-7-a-etapa-a-16-a-alba-iulia-castiga-si-derby-ul-de-la-sag-pecica-si-cugir-se-indepareaza-de-zona-rosie/"
       ]
     },
     {
@@ -225,10 +230,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "تيميشول شاغ",
       "away": "اونيريا ألبا يوليا",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 1-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "status": "added",
+      "note": "16:45Z: 1-2 (الدرجة الثالثة، الجولة 16) وفق ProSport وSportarad",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://www.sportarad.ro/2026/12/04/liga-a-iii-a-seria-7-a-etapa-a-16-a-alba-iulia-castiga-si-derby-ul-de-la-sag-pecica-si-cugir-se-indepareaza-de-zona-rosie/"
       ]
     },
     {
@@ -238,7 +244,7 @@
       "home": "فيتورول كلوج",
       "away": "اونيريا ديج",
       "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 2-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "note": "15:40Z: ProSport وحده يعرض 2-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
       ]
@@ -249,10 +255,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "اونيريا تاشناد",
       "away": "إس سي إم زالاو",
-      "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 0-2 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "status": "added",
+      "note": "16:45Z: 0-2 وفق ProSport وSportul Sălăjean",
       "candidates": [
-        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+        "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+        "https://www.sportulsalajean.ro/scm-zalau-pe-val-a-cincea-victorie-consecutiva-a-286183"
       ]
     },
     {
@@ -262,7 +269,7 @@
       "home": "كريشول سانتاندري",
       "away": "سان مارتين",
       "status": "pending",
-      "note": "15:40Z: ProSport وحده يعرض 1-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)",
+      "note": "15:40Z: ProSport وحده يعرض 1-0 (بترتيب المضيف أولاً)؛ لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها)؛ 16:45Z: لا مصدر مستقل ثانٍ بعد (Okscores لم يحدّثها، ولا تقارير محلية منشورة)",
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
       ]

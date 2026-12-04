@@ -107,7 +107,7 @@
     },
     "sources": [
       "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
-      "https://okscores.com/tr/match/flacara-moreni-vs-pucioasa/126952"
+      "https://okscores.com/en/match/blejoi-vs-plopeni/126953"
     ],
     "added": "2026-12-04T15:40:00Z"
   },
@@ -163,7 +163,8 @@
     },
     "sources": [
       "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
-      "https://okscores.com/tr/match/timisul-sag-vs-unirea-alba-iulia/127484"
+      "https://okscores.com/en/match/metalurgistul-cugir-vs-nera-bogodinti/127481",
+      "https://www.sportarad.ro/2026/12/04/liga-a-iii-a-seria-7-a-etapa-a-16-a-alba-iulia-castiga-si-derby-ul-de-la-sag-pecica-si-cugir-se-indepareaza-de-zona-rosie/"
     ],
     "added": "2026-12-04T15:40:00Z"
   },
@@ -177,8 +178,89 @@
     },
     "sources": [
       "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
-      "https://okscores.com/tr/match/timisul-sag-vs-unirea-alba-iulia/127484"
+      "https://okscores.com/en/match/universitatea-alba-iulia-vs-progresul-pecica/127482",
+      "https://www.sportarad.ro/2026/12/04/liga-a-iii-a-seria-7-a-etapa-a-16-a-alba-iulia-castiga-si-derby-ul-de-la-sag-pecica-si-cugir-se-indepareaza-de-zona-rosie/"
     ],
     "added": "2026-12-04T15:40:00Z"
+  },
+  "af1633705": {
+    "date": "2026-12-04",
+    "home": "غيرودا شي جيارماتا فيي",
+    "away": "فيتورول أراد",
+    "score": {
+      "home": 2,
+      "away": 2
+    },
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://www.sportarad.ro/2026/12/04/liga-a-iii-a-seria-7-a-etapa-a-16-a-alba-iulia-castiga-si-derby-ul-de-la-sag-pecica-si-cugir-se-indepareaza-de-zona-rosie/"
+    ],
+    "added": "2026-12-04T16:45:00Z"
+  },
+  "af1633708": {
+    "date": "2026-12-04",
+    "home": "تيميشول شاغ",
+    "away": "اونيريا ألبا يوليا",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Marian Manea",
+        "minute": "40",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Mircea Stupu",
+        "minute": "61",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Claudiu Bălan",
+        "minute": "65",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://www.sportarad.ro/2026/12/04/liga-a-iii-a-seria-7-a-etapa-a-16-a-alba-iulia-castiga-si-derby-ul-de-la-sag-pecica-si-cugir-se-indepareaza-de-zona-rosie/"
+    ],
+    "added": "2026-12-04T16:45:00Z"
+  },
+  "af1633048": {
+    "date": "2026-12-04",
+    "home": "سيبسي 2",
+    "away": "إنتر سيبيو",
+    "score": {
+      "home": 3,
+      "away": 3
+    },
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://sport.szekelyhon.ro/labdarugas/hiaba-lott-harmat-az-elso-felidoben-egy-pontot-tartott-otthon-a-sepsi-osk-ii",
+      "https://mesageruldesibiu.ro/244435-2/"
+    ],
+    "added": "2026-12-04T16:45:00Z"
+  },
+  "af1633840": {
+    "date": "2026-12-04",
+    "home": "اونيريا تاشناد",
+    "away": "إس سي إم زالاو",
+    "score": {
+      "home": 0,
+      "away": 2
+    },
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897",
+      "https://www.sportulsalajean.ro/scm-zalau-pe-val-a-cincea-victorie-consecutiva-a-286183"
+    ],
+    "added": "2026-12-04T16:45:00Z"
   }
 }
