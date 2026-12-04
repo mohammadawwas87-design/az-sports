@@ -100,5 +100,25 @@
     "type": "story",
     "url": "/tools/tiktok/queue/tomorrow-2026-12-05-v2.mp4",
     "caption": ""
+  },
+  {
+    "id": "digest-2026-12-04-pm",
+    "at": "2026-12-04T17:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-04-pm/01.jpg",
+      "/assets/social/digest/2026-12-04-pm/02.jpg",
+      "/assets/social/digest/2026-12-04-pm/03.jpg",
+      "/assets/social/digest/2026-12-04-pm/04.jpg",
+      "/assets/social/digest/2026-12-04-pm/05.jpg",
+      "/assets/social/digest/2026-12-04-pm/06.jpg"
+    ],
+    "caption": "🌙 موجز المساء | الجمعة 4 ديسمبر 2026\n\n1️⃣ ياسين بونو حارس الهلال يكشف سبب غيابه عن حفل جوائز الكاف\n2️⃣ ماريسكا: هالاند قادر على تعليم زملائه في مانشستر سيتي «عقلية الفوز»\n3️⃣ مباراة اعتزال تيفيز: 36 نجماً بحضور ميسي وروني وغياب رونالدو\n4️⃣ بايرن ميونخ بلا خسارة خارج أرضه في أكثر من 30 مباراة ويهدد رقم 33\n\n🔗 التفاصيل على azsport.net\n\n👇 أي خبر يهمك أكثر؟ اكتبه بالتعليقات\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football"
+  },
+  {
+    "id": "digest-2026-12-04-pm-story",
+    "at": "2026-12-04T17:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-04-pm/01.jpg"
   }
 ]
