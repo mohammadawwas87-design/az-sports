@@ -1,0 +1,143 @@
+// نشر انستغرام عبر الواجهة الرسمية (Instagram API with Instagram Login) — حساب azsportnet
+// التوكن: سرّ IG_TOKEN في Cloudflare (لا يُكتب في المستودع). بعد أول تجديد يُحفظ التوكن المجدَّد في KV (ig:tok)
+// ويُفضَّل على السرّ، لأن الخزنة لا تستطيع تعديل أسرارها بنفسها.
+// الطابور: tools/social/ig-queue.json في المستودع (يُنشر مع الخزنة). كل عنصر:
+//   { "id": "فريد", "at": "ISO وقت النشر", "type": "image|carousel|reel|story|story_video",
+//     "url": "/assets/... أو رابط كامل", "urls": [...للكاروسيل], "caption": "..." }
+// النتيجة تُحفظ في KV (igq:<id>) وتُقرأ من /ig/status?id=<id> — لا يُعاد نشر عنصر نُشر أو فشل نهائياً.
+
+const G = 'https://graph.instagram.com/v21.0';
+const SITE = 'https://azsport.net';
+
+async function token(env) {
+  const kv = env.ARTICLES && await env.ARTICLES.get('ig:tok');
+  return kv || env.IG_TOKEN || '';
+}
+
+async function gget(path, tok, params = {}) {
+  const u = new URL(G + path); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  u.searchParams.set('access_token', tok);
+  const r = await fetch(u); const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+  return j;
+}
+async function gpost(path, tok, params) {
+  const b = new URLSearchParams(params); b.set('access_token', tok);
+  const r = await fetch(G + path, { method: 'POST', body: b });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || j.error) throw new Error((j.error && (j.error.error_user_msg || j.error.message)) || ('HTTP ' + r.status));
+  return j;
+}
+
+const abs = u => /^https?:\/\//.test(u) ? u : SITE + (u.startsWith('/') ? u : '/' + u);
+
+async function me(env) {
+  const tok = await token(env); if (!tok) throw new Error('لا يوجد توكن');
+  const cached = env.ARTICLES && await env.ARTICLES.get('ig:me', { type: 'json' });
+  if (cached && cached.user_id) return { tok, ...cached };
+  const j = await gget('/me', tok, { fields: 'user_id,username' });
+  if (env.ARTICLES) await env.ARTICLES.put('ig:me', JSON.stringify({ user_id: j.user_id, username: j.username }), { expirationTtl: 86400 });
+  return { tok, user_id: j.user_id, username: j.username };
+}
+
+// الفيديو يحتاج وقتاً للمعالجة قبل النشر
+async function waitReady(id, tok, maxMs = 25000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < maxMs) {
+    const s = await gget('/' + id, tok, { fields: 'status_code' });
+    if (s.status_code === 'FINISHED') return true;
+    if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('فشل معالجة الوسائط: ' + s.status_code);
+    await new Promise(z => setTimeout(z, 4000));
+  }
+  return false;
+}
+
+// يبني الحاوية ويرجع معرّفها (بدون نشر)
+async function createContainer(it, uid, tok) {
+  const cap = String(it.caption || '').slice(0, 2200);
+  const isVid = u => /\.(mp4|mov)(\?|$)/i.test(u);
+  switch (it.type) {
+    case 'image': return (await gpost(`/${uid}/media`, tok, { image_url: abs(it.url), caption: cap })).id;
+    case 'story': return (await gpost(`/${uid}/media`, tok, isVid(it.url) ? { media_type: 'STORIES', video_url: abs(it.url) } : { media_type: 'STORIES', image_url: abs(it.url) })).id;
+    case 'story_video': return (await gpost(`/${uid}/media`, tok, { media_type: 'STORIES', video_url: abs(it.url) })).id;
+    case 'reel': return (await gpost(`/${uid}/media`, tok, { media_type: 'REELS', video_url: abs(it.url), caption: cap, share_to_feed: 'true' })).id;
+    case 'carousel': {
+      const kids = [];
+      for (const u of (it.urls || []).slice(0, 10)) kids.push((await gpost(`/${uid}/media`, tok, isVid(u) ? { media_type: 'VIDEO', video_url: abs(u), is_carousel_item: 'true' } : { image_url: abs(u), is_carousel_item: 'true' })).id);
+      if (kids.length < 2) throw new Error('الكاروسيل يحتاج عنصرين على الأقل');
+      for (const k of kids) await waitReady(k, tok, 20000);
+      return (await gpost(`/${uid}/media`, tok, { media_type: 'CAROUSEL', children: kids.join(','), caption: cap })).id;
+    }
+  }
+  throw new Error('نوع غير معروف: ' + it.type);
+}
+
+// خطوة واحدة لكل عنصر في كل دقيقة: إنشاء الحاوية، ثم (في دقيقة لاحقة إن لزم) النشر — حتى لا يطول تشغيل واحد
+async function step(env, it) {
+  const KV = env.ARTICLES, key = 'igq:' + it.id;
+  const st = (await KV.get(key, { type: 'json' })) || { tries: 0 };
+  if (st.done || st.failed) return;
+  try {
+    const { tok, user_id } = await me(env);
+    if (!st.container) { st.container = await createContainer(it, user_id, tok); st.created = new Date().toISOString(); }
+    const s = await gget('/' + st.container, tok, { fields: 'status_code' });
+    if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('فشل معالجة الوسائط: ' + s.status_code);
+    if (s.status_code && s.status_code !== 'FINISHED') { st.state = s.status_code; await KV.put(key, JSON.stringify(st)); return; }
+    const p = await gpost(`/${user_id}/media_publish`, tok, { creation_id: st.container });
+    st.done = true; st.media_id = p.id; st.at = new Date().toISOString();
+    try { const m = await gget('/' + p.id, tok, { fields: 'permalink' }); st.permalink = m.permalink; } catch (e) {}
+  } catch (e) {
+    st.tries++; st.err = String(e.message || e).slice(0, 300);
+    if (st.tries >= 3) st.failed = true;
+    delete st.container;   // حاوية جديدة في المحاولة القادمة
+  }
+  await KV.put(key, JSON.stringify(st), { expirationTtl: 60 * 86400 });
+}
+
+async function queue(env) {
+  if (!env.ASSETS) return [];
+  const r = await env.ASSETS.fetch(new Request(SITE + '/tools/social/ig-queue.json'));
+  if (!r.ok) return [];
+  const q = await r.json().catch(() => []);
+  return Array.isArray(q) ? q : [];
+}
+
+// تجديد التوكن (صلاحيته 60 يوماً): مرة كل 7 أيام
+async function refresh(env) {
+  const KV = env.ARTICLES, last = Number(await KV.get('ig:refreshed') || 0);
+  if (Date.now() - last < 7 * 86400e3) return;
+  const tok = await token(env); if (!tok) return;
+  const u = new URL('https://graph.instagram.com/refresh_access_token');
+  u.searchParams.set('grant_type', 'ig_refresh_token'); u.searchParams.set('access_token', tok);
+  const r = await fetch(u); const j = await r.json().catch(() => ({}));
+  if (j.access_token) { await KV.put('ig:tok', j.access_token); await KV.put('ig:refreshed', String(Date.now())); await KV.delete('ig:refresh_err'); }
+  else await KV.put('ig:refresh_err', JSON.stringify({ at: new Date().toISOString(), err: (j.error && j.error.message) || 'unknown' }));
+}
+
+export async function igCron(env) {
+  if (!env.ARTICLES || !(await token(env))) return;
+  if ((await env.ARTICLES.get('ig:kill')) === '1') return;   // زر الإيقاف
+  const now = Date.now();
+  const due = (await queue(env)).filter(it => it && it.id && it.type && Date.parse(it.at || 0) <= now && now - Date.parse(it.at || 0) < 2 * 86400e3);
+  for (const it of due.slice(0, 3)) await step(env, it);
+  const mi = new Date().getUTCMinutes(), h = new Date().getUTCHours();
+  if (h === 2 && mi === 17) await refresh(env).catch(() => null);
+}
+
+// نقاط قراءة عامة لا تكشف أي سرّ
+export async function igPublic(url, env, json) {
+  if (url.pathname === '/ig/health') {
+    try {
+      const m = await me(env);
+      return json({ ok: true, username: m.username, kill: (await env.ARTICLES.get('ig:kill')) === '1', refreshed: Number(await env.ARTICLES.get('ig:refreshed') || 0) || null, refresh_err: await env.ARTICLES.get('ig:refresh_err', { type: 'json' }) });
+    } catch (e) { return json({ ok: false, error: String(e.message || e).slice(0, 200) }, 200); }
+  }
+  if (url.pathname === '/ig/status') {
+    const id = String(url.searchParams.get('id') || '').slice(0, 120);
+    if (!id) return json({ error: 'id مطلوب' }, 400);
+    const st = await env.ARTICLES.get('igq:' + id, { type: 'json' });
+    if (!st) return json({ id, state: 'pending' });
+    return json({ id, done: !!st.done, failed: !!st.failed, state: st.done ? 'published' : st.failed ? 'failed' : (st.state || 'processing'), permalink: st.permalink || null, at: st.at || null, err: st.err || null });
+  }
+  return null;
+}

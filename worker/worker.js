@@ -1,5 +1,6 @@
 import { EmailMessage } from 'cloudflare:email';
 import MANUAL from '../data/manual-scores.json';   // نتائج يدوية موثّقة لمباريات لا يغطيها أي مزوّد (مصدران متفقان على الأقل)
+import { igCron, igPublic } from './instagram.js';   // نشر انستغرام عبر الواجهة الرسمية
 import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
 /**
  * AZ SPORTS — الخزنة الوسيطة (Cloudflare Worker)
@@ -49,6 +50,7 @@ export default {
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
+      ctx.waitUntil(igCron(env).catch(e => env.ARTICLES && env.ARTICLES.put('ig:cron_err', String(e && e.message || e).slice(0, 300))));
       // مباشر API-Football: المهمة المجدولة وحدها تطلبه (مرتين في الدقيقة، عند الثانية 15 و45 بعيداً عن طلب الجدول اليومي عند الثانية 0) وتحفظه في KV للزوار
       if (env.API_FOOTBALL_KEY) for (const w of [15e3, 45e3]) ctx.waitUntil(new Promise(z => setTimeout(z, w)).then(() => afLiveNow(env)).catch(() => null));
       // أرشيف الجداول القادمة (14 يوماً): نسخة واحدة على الأكثر في كل دقيقة، عند الثانية 25
@@ -76,6 +78,7 @@ export default {
   async fetch0(request, env, ctx) {
     const url = new URL(request.url);
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
+    if (request.method === 'GET' && url.pathname.startsWith('/ig/')) { const r = await igPublic(url, env, json); if (r) return r; }
     // موسوعة AZ SPORT (صفحات مبنية من الخادم)
     if (env.ASSETS && request.method === 'GET' && /^\/encyclopedia(\.html)?(\/.*)?$/.test(url.pathname)) {
       if (url.pathname === '/encyclopedia.html') return Response.redirect(url.origin + '/encyclopedia', 301);
