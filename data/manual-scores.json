@@ -434,5 +434,28 @@
       "https://www.betexplorer.com/football/team/township-rollers/jokF0t0O/results/"
     ],
     "added": "2026-12-04T20:40:00Z"
+  },
+  "af1547055": {
+    "date": "2026-12-04",
+    "home": "بانكس أوف دي",
+    "away": "بوكي ثيستل",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Bodhan Campbell",
+        "minute": "1",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261204",
+      "https://www.fotmob.com/matches/buckie-thistle-vs-banks-odee/5lscut1"
+    ],
+    "added": "2026-12-04T23:25:00Z"
   }
 }
