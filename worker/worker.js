@@ -2415,7 +2415,9 @@ function arComp(ar, en, cc) {
     if (!ca && (/[A-Za-z]{3,}/.test(rest) || !out.length)) return src;
     const isCup = /\bcup\b|copa|pokal|coupe|coppa|ta[cç]a/i.test(src) || other.some(w => /كأس/.test(w));
     const base = other.length ? other.join(' ') + (ca ? ' ' + ca : '') : (isCup ? 'كأس ' : 'دوري ') + ca;
-    const lv = level || (/(^|\s)(2|ii|b)(\s|$)|segunda|second/i.test(src) ? 'الدرجة الثانية' : '');
+    // رقم المجموعة (Liga III - Serie 2) ليس رقم الدرجة؛ نحذفه قبل استنتاج الدرجة، ونميّز الثالثة (III/3)
+    const lvSrc = src.replace(/\s*[-–,]\s*(serie|seria|series|group|grupo|groupe|girone|gruppe)\s+\S+/gi, '');
+    const lv = level || (/(^|\s)(iii|3)(\s|$)|tercera|third/i.test(lvSrc) ? 'الدرجة الثالثة' : /(^|\s)(2|ii|b)(\s|$)|segunda|second/i.test(lvSrc) ? 'الدرجة الثانية' : '');
     name = base + (lv ? ' ' + lv : '');
   }
   if (age) name += ' تحت ' + age + ' عاماً';
