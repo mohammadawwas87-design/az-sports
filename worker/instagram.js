@@ -6,7 +6,9 @@
 //     "url": "/assets/... أو رابط كامل", "urls": [...للكاروسيل], "caption": "..." }
 // النتيجة تُحفظ في KV (igq:<id>) وتُقرأ من /ig/status?id=<id> — لا يُعاد نشر عنصر نُشر أو فشل نهائياً.
 
-const G = 'https://graph.instagram.com/v21.0';
+// توكن يبدأ بـ IG ← graph.instagram.com؛ توكن فيسبوك (EA…، تسجيل الدخول الموحّد) ← graph.facebook.com عبر الصفحة المرتبطة
+const GI = 'https://graph.instagram.com/v21.0', GF = 'https://graph.facebook.com/v21.0';
+const base = tok => /^EA/.test(tok) ? GF : GI;
 const SITE = 'https://azsport.net';
 
 async function token(env) {
@@ -15,7 +17,7 @@ async function token(env) {
 }
 
 async function gget(path, tok, params = {}) {
-  const u = new URL(G + path); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  const u = new URL(base(tok) + path); for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   u.searchParams.set('access_token', tok);
   const r = await fetch(u); const j = await r.json().catch(() => ({}));
   if (!r.ok || j.error) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
@@ -23,7 +25,7 @@ async function gget(path, tok, params = {}) {
 }
 async function gpost(path, tok, params) {
   const b = new URLSearchParams(params); b.set('access_token', tok);
-  const r = await fetch(G + path, { method: 'POST', body: b });
+  const r = await fetch(base(tok) + path, { method: 'POST', body: b });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || j.error) throw new Error((j.error && (j.error.error_user_msg || j.error.message)) || ('HTTP ' + r.status));
   return j;
@@ -35,9 +37,20 @@ async function me(env) {
   const tok = await token(env); if (!tok) throw new Error('لا يوجد توكن');
   const cached = env.ARTICLES && await env.ARTICLES.get('ig:me', { type: 'json' });
   if (cached && cached.user_id) return { tok, ...cached };
-  const j = await gget('/me', tok, { fields: 'user_id,username' });
-  if (env.ARTICLES) await env.ARTICLES.put('ig:me', JSON.stringify({ user_id: j.user_id, username: j.username }), { expirationTtl: 86400 });
-  return { tok, user_id: j.user_id, username: j.username };
+  let o;
+  if (/^EA/.test(tok)) {
+    // حساب انستغرام المهني المرتبط بإحدى صفحات فيسبوك التي يملك التوكن صلاحيتها
+    const pg = await gget('/me/accounts', tok, { fields: 'name,instagram_business_account{id,username}', limit: '50' });
+    const hit = (pg.data || []).map(p => p.instagram_business_account).filter(Boolean);
+    const ig = hit.find(a => a.username === 'azsportnet') || hit[0];
+    if (!ig) throw new Error('التوكن صالح لكن لا يوجد حساب انستغرام مرتبط بصفحة فيسبوك ضمن صلاحياته (' + (pg.data || []).length + ' صفحة)');
+    o = { user_id: ig.id, username: ig.username };
+  } else {
+    const j = await gget('/me', tok, { fields: 'user_id,username' });
+    o = { user_id: j.user_id, username: j.username };
+  }
+  if (env.ARTICLES) await env.ARTICLES.put('ig:me', JSON.stringify(o), { expirationTtl: 86400 });
+  return { tok, ...o };
 }
 
 // الفيديو يحتاج وقتاً للمعالجة قبل النشر
@@ -106,7 +119,7 @@ async function queue(env) {
 async function refresh(env) {
   const KV = env.ARTICLES, last = Number(await KV.get('ig:refreshed') || 0);
   if (Date.now() - last < 7 * 86400e3) return;
-  const tok = await token(env); if (!tok) return;
+  const tok = await token(env); if (!tok || /^EA/.test(tok)) return;   // توكن مستخدم النظام في فيسبوك لا ينتهي
   const u = new URL('https://graph.instagram.com/refresh_access_token');
   u.searchParams.set('grant_type', 'ig_refresh_token'); u.searchParams.set('access_token', tok);
   const r = await fetch(u); const j = await r.json().catch(() => ({}));
