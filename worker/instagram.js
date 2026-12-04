@@ -185,7 +185,7 @@ export async function igCron(env) {
   if (await caches.default.match(BLOCK)) return;              // تهدئة بعد حظر من ميتا
   const now = Date.now();
   // نافذة 2 يوم: المنشورات المعلّقة بسبب الحظر تبقى قابلة للنشر بعد رفعه
-  const due = (await queue(env)).filter(it => it && it.id && it.type && Date.parse(it.at || 0) <= now && now - Date.parse(it.at || 0) < 2 * 86400e3);
+  const due = (await queue(env)).filter(it => it && it.id && it.type && !it.manual && Date.parse(it.at || 0) <= now && now - Date.parse(it.at || 0) < 2 * 86400e3);
   let n = 0;
   for (const it of due) {
     if (n >= 3) break;
