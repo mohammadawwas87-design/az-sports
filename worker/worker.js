@@ -213,7 +213,7 @@ export default {
       const name = (url.searchParams.get('name') || '').slice(0, 80), dob = (url.searchParams.get('dob') || '').slice(0, 10);
       if (!name) return json({ error: 'الاسم مطلوب' }, 400);
       const d = await cached('pex2', encodeURIComponent(name + '|' + dob), 604800, () => playerExtra(env, name, dob), ctx);
-      if (d && Array.isArray(d.trophies)) d.trophies = d.trophies.map(t => TROPHY_AR[String(t.en || '').trim()] ? Object.assign({}, t, { league: TROPHY_AR[String(t.en).trim()] }) : t);
+      if (d && Array.isArray(d.trophies)) d.trophies = d.trophies.filter((t, i, A) => t.season ? A.findIndex(x => x.en === t.en && x.season === t.season) === i : !A.some(x => x.en === t.en && x.season)).map(t => TROPHY_AR[String(t.en || '').trim()] ? Object.assign({}, t, { league: TROPHY_AR[String(t.en).trim()] }) : t);
       return json(d, 200, 86400);
     }
     if (url.pathname === '/player') {
@@ -2702,7 +2702,7 @@ async function afGet(env, path, tries = 2) {
   }
 }
 // ألقاب بأسماء علم لا تترجمها arComp (ظهرت بالإنجليزية في صفحة اللاعب)
-const TROPHY_AR = { 'FIFA World Cup': 'كأس العالم', 'Leagues Cup': 'كأس الدوريات', 'Trofeo Joan Gamper': 'كأس خوان غامبر', 'FIFA Intercontinental Cup': 'كأس القارات للأندية', 'FIFA Club World Cup': 'كأس العالم للأندية', 'Olympics Men': 'الألعاب الأولمبية', 'Olympics': 'الألعاب الأولمبية', 'Copa America': 'كوبا أمريكا', 'CONMEBOL UEFA Finalissima': 'الفيناليسيما' };
+const TROPHY_AR = { 'FIFA World Cup': 'كأس العالم', 'Leagues Cup': 'كأس الدوريات', 'Trofeo Joan Gamper': 'كأس خوان غامبر', 'FIFA Intercontinental Cup': 'كأس القارات للأندية', 'FIFA Club World Cup': 'كأس العالم للأندية', 'Olympics Men': 'الألعاب الأولمبية', 'Olympics': 'الألعاب الأولمبية', 'Copa America': 'كوبا أمريكا', 'CONMEBOL UEFA Finalissima': 'الفيناليسيما', 'CONMEBOL/UEFA Finalissima': 'الفيناليسيما', 'CONMEBOL Copa America': 'كوبا أمريكا', 'Trophée des Champions': 'كأس الأبطال الفرنسية', 'Copa Catalunya': 'كأس كتالونيا' };
 async function playerExtra(env, name, dob) {
   const last = name.normalize('NFKD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(w => w.length > 2).pop() || name;
   const prof = await afGet(env, '/players/profiles?search=' + encodeURIComponent(last));

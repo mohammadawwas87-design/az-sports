@@ -307,8 +307,21 @@
       "home": "تاغيت",
       "away": "فوج القليعة",
       "status": "pending",
-      "note": "17:35Z: لا نتيجة منشورة بعد",
+      "note": "17:35Z: لا نتيجة منشورة بعد؛ 19:35Z: لا نتيجة منشورة بعد",
       "candidates": []
+    },
+    {
+      "id": "af1628626",
+      "utc": "2026-12-04T15:00:00Z",
+      "comp": "دوري نيجيريا",
+      "home": "كون خليفات",
+      "away": "نصراوات يونايتد",
+      "status": "added",
+      "note": "19:35Z: 0-0 (الدوري النيجيري، الجولة 16) — مصدر واحد (Sports247 Nigeria يذكر التعادل السلبي صراحة في تصريحات مدرب كون خليفات بعد المباراة)",
+      "candidates": [
+        "https://www.sports247.ng/npfl-we-started-very-bad-obinna-uzoho-reflects-on-kun-khalifats-goalless-draw-against-nasarawa-united/",
+        "https://www.soccerway.com/match/kun-khalifa-ImcxMeb2/nasarawa-united-feNMEUXP/"
+      ]
     }
   ]
 }

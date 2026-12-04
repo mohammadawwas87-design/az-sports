@@ -701,7 +701,7 @@ async function pageCompList(env) {
 function compIntro(c, d, n, first, top) {
   const parts = [hx(nm(c) + ': ' + (TYPE_AR[d.type] || 'بطولة كرة قدم') + (d.scope ? ' في ' + d.scope : '')) + (d.org ? hx('، والجهة المنظمة ') + orgHtml(d.org, d.key) : '') + hx((d.inception ? '، وانطلقت عام ' + String(d.inception).slice(0, 4) : '') + '.')];
   if (n) parts.push(hx('يضم أرشيف الموسوعة ' + n + ' نسخة' + (first && first.label ? ' منذ ' + first.label : '') + '.'));
-  if (top && top[0] && top[0].t > 1) parts.push(hx(nm(top[0]) + ' الأكثر تتويجاً ' + (top[0].t === 2 ? 'بلقبين' : 'بـ' + top[0].t + (top[0].t <= 10 ? ' ألقاب' : ' لقباً')) + (top[1] && top[1].t > 1 ? '، يليه ' + nm(top[1]) + ' بـ' + top[1].t : '') + '.'));
+  if (top && top[0] && top[0].t > 1) parts.push(hx(nm(top[0]) + ' الأكثر تتويجاً في أرشيف الموسوعة ' + (top[0].t === 2 ? 'بلقبين' : 'بـ' + top[0].t + (top[0].t <= 10 ? ' ألقاب' : ' لقباً')) + (top[1] && top[1].t > 1 ? '، يليه ' + nm(top[1]) + ' بـ' + top[1].t : '') + '.'));
   return '<p class="enc-intro">' + parts.join(' ') + '</p>';
 }
 // تمييز العدد: 1 لقب، 2 لقبان، 3-10 ألقاب، 11+ لقباً
@@ -736,7 +736,7 @@ async function pageComp(env, slug) {
     '<section><h2>سجل الأبطال والنسخ</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الموسم</th><th>البطل</th><th>الوصيف</th>' + (hasThird ? '<th>الثالث</th>' : '') + (hasSc ? '<th>الهدّاف</th>' : '') + '<th>الحالة</th></tr></thead><tbody>' +
     ss.results.map(s => '<tr><td><a href="/encyclopedia/season/' + hx(s.slug) + '">' + hx(s.label) + '</a></td><td>' + teamChip(pick(s, 'champion')) + '</td><td>' + teamChip(pick(s, 'runner_up')) + '</td>' + (hasThird ? '<td>' + teamChip(pick(s, 'third')) + '</td>' : '') + (hasSc ? '<td>' + (scor(s) || '<span class="muted">—</span>') + '</td>' : '') + '<td>' + badge(s.status) + '</td></tr>').join('') +
     '</tbody></table></div></section>' + srcNote('معرّف البطولة في Wikidata موثّق في صفحات المواسم.');
-  const desc = `تاريخ ${nm(c)}: ${ss.results.length} نسخة مسجلة${top.results[0] ? '، والأكثر تتويجاً ' + nm(top.results[0]) + ' بـ' + top.results[0].t + ' ' + lqb(top.results[0].t) : ''}. سجل الأبطال والوصفاء لكل موسم مع المصادر.`;
+  const desc = `تاريخ ${nm(c)}: ${ss.results.length} نسخة مسجلة${top.results[0] ? '، والأكثر تتويجاً في أرشيفها ' + nm(top.results[0]) + ' بـ' + top.results[0].t + ' ' + lqb(top.results[0].t) : ''}. سجل الأبطال والوصفاء لكل موسم مع المصادر.`;
   return { title: 'تاريخ ' + nm(c) + ': الأبطال وكل النسخ — موسوعة AZ SPORT', desc, html, index: done > 0, ld: { '@type': 'SportsOrganization', name: nm(c), alternateName: c.name_en, sport: 'كرة القدم' } };
 }
 async function pageSeason(env, slug) {
