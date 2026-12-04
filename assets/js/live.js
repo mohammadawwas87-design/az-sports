@@ -206,8 +206,21 @@
   function load() {
     var box = document.getElementById('groups');
     if (!box.querySelector('.mrow')) box.innerHTML = skel(6);
-    fetch(API + '/matches?date=' + state.date).then(function (r) { return r.json(); }).then(function (d) {
+    // أيام الخادم بتوقيت مكة: بعد منتصف الليل (أو لمن يختلف تاريخه المحلي عن مكة) تبقى مباريات جارية في ملف يوم آخر، فنضمّ الجارية منها إلى «اليوم»
+    var mk = new Date(Date.now() + 3 * 3600e3), mDay = mk.toISOString().slice(0, 10), extra = [];
+    if (state.date === ymd(new Date())) {
+      if (mDay !== state.date) extra.push(mDay);
+      if (mk.getUTCHours() < 4) { var pv = new Date(mk.getTime() - 864e5).toISOString().slice(0, 10); if (pv !== state.date && extra.indexOf(pv) < 0) extra.push(pv); }
+    }
+    var get = function (dt) { return fetch(API + '/matches?date=' + dt).then(function (r) { return r.json(); }); };
+    Promise.all([get(state.date)].concat(extra.map(function (dt) { return get(dt).catch(function () { return null; }); }))).then(function (all) {
+      var d = all[0];
       if (d.error) throw new Error(d.error);
+      var seen = {}; (d.matches || []).forEach(function (m) { seen[m.id] = 1; });
+      all.slice(1).forEach(function (x) {
+        var L = ((x && x.matches) || []).filter(function (m) { return (m.status === 'IN_PLAY' || m.status === 'PAUSED') && !seen[m.id]; });
+        L.forEach(function (m) { seen[m.id] = 1; }); d.matches = L.concat(d.matches || []);
+      });
       render(d);
     }).catch(function () {
       box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">تعذّر جلب المباريات الآن. حاول بعد قليل.</p>';

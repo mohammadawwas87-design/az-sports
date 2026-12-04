@@ -1646,6 +1646,8 @@ const ART_FIXES = {
   // «الجمعة المقبل» خطأ: المباراة يوم نشر الخبر نفسه (الجمعة 4 ديسمبر)
   n09031ee8a23c01: { title: 'الاتحاد والخليج: الوصل وراء إقامة المباراة عصراً (أخبار 24)', rep: [['يوم الجمعة المقبل، حيث', 'يوم الجمعة 4 ديسمبر، حيث']] },
   n11c7257b5fe44b: { title: 'أحمد الجفالي: 70 دقيقة فقط مع الزمالك مقابل 500 ألف دولار (شبكة تواصل)' },
+  // صياغة الأعداد: «2 تعادلات و1 خسارة» ← «تعادلان وخسارة واحدة»
+  n6b6d5b388b4db0: { title: 'حمزة علاء يغيب عن الأهلي أمام أسكو دي كارا بسبب نزلة برد حادة', rep: [['6 انتصارات و2 تعادلات و1 خسارة', '6 انتصارات وتعادلين وخسارة واحدة']] },
 };
 async function generate(env, KV, facts, kindKey, G) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
@@ -3122,7 +3124,9 @@ async function ssr(request, env, ctx, url) {
     }
   } else if (page === 'live') {
     const d = await (await matches(today(), env, ctx)).json().catch(() => null);
-    const L = ((d && d.matches) || []).filter(m => m.status === 'IN_PLAY' || m.status === 'PAUSED');
+    // بعد منتصف الليل بتوقيت مكة تبقى مباريات الأمس الجارية في ملف الأمس، فنضمّها
+    const pd = new Date(Date.now() + TZ_OFFSET_H * 3600e3).getUTCHours() < 4 ? await (await matches(shift(today(), -1), env, ctx)).json().catch(() => null) : null;
+    const L = (((pd && pd.matches) || []).concat((d && d.matches) || [])).filter((m, i, a) => (m.status === 'IN_PLAY' || m.status === 'PAUSED') && a.findIndex(x => x.id === m.id) === i);
     meta = { title: 'المباشر الآن' + (L.length ? ' (' + L.length + ' مباراة)' : '') + ' — AZ SPORT', desc: L.length ? L.slice(0, 6).map(m => m.home.name + ' ' + m.score.home + '-' + m.score.away + ' ' + m.away.name).join(' · ') : 'كل مباريات كرة القدم الجارية الآن بالنتائج المباشرة' };
     body = L.length ? L.map(m => '<div class="mrow"><span>' + hx(m.minute ? m.minute + "'" : 'مباشر') + '</span><span>' + hx(m.home.name) + '</span><b class="ltr">' + hx(m.score.home) + ' - ' + hx(m.score.away) + '</b><span>' + hx(m.away.name) + '</span><small class="muted">' + hx(m.competition.name || '') + '</small></div>').join('') : '<p class="muted" style="padding:18px">لا توجد مباريات مباشرة الآن.</p>';
     target = '#groups';
