@@ -16,7 +16,10 @@ for c in ep['cards']:
   if c.get('home'): snd.append(('pop',s+2.75,.45))
   s=x+0.45
 tl['end']=s+0.2;D=tl['end']+5.2
-snd+=[('hit',tl['end']+.1,.55),('outro',tl['end'],.9)]
+if ep.get('close_voice'):   # جملة ختام اختيارية فوق شارة النهاية، ثم موسيقى المخرج بعدها (لا موسيقى أثناء التعليق)
+  cv=tl['end']+0.5;ce=cv+dur(V(ep['close_voice']));D=ce+0.2+5.2
+  snd+=[('hit',tl['end']+.1,.55),('VOICE:'+ep['close_voice'],cv,1),('outro',ce+0.2,.9)]
+else: snd+=[('hit',tl['end']+.1,.55),('outro',tl['end'],.9)]
 ep2=dict(ep);ep2['tl']=tl;ep2['dur']=D
 json.dump(ep2,open(EPD+'/timeline.json','w'),ensure_ascii=False,indent=1)
 print('duration',round(D,2))
@@ -28,9 +31,13 @@ async def shoot():
       for t in sys.argv[2:]:
         await pg.evaluate(f'seek({t})');await pg.screenshot(path=f'/tmp/ep_{t}.jpg',type='jpeg',quality=80)
       await b.close();return False
-    tmp=tempfile.mkdtemp();n=int(D*30)
-    for i in range(n):
-      await pg.evaluate(f'seek({i/30})');await pg.screenshot(path=f'{tmp}/{i:05d}.jpg',type='jpeg',quality=92)
+    tmp=tempfile.mkdtemp();n=int(D*30);W=4   # تصوير متوازٍ بأربع صفحات لتسريع البناء
+    url='file://'+L+'/episode.html#'+urllib.parse.quote(json.dumps(ep2,ensure_ascii=False))
+    async def worker(k):
+      q=await b.new_page(viewport={'width':1920,'height':1080});await q.goto(url);await q.wait_for_timeout(900)
+      for i in range(k,n,W):
+        await q.evaluate(f'seek({i/30})');await q.screenshot(path=f'{tmp}/{i:05d}.jpg',type='jpeg',quality=92)
+    await asyncio.gather(*[worker(k) for k in range(W)])
     await b.close()
     subprocess.run(['ffmpeg','-v','error','-y','-framerate','30','-i',f'{tmp}/%05d.jpg','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p',EPD+'/video.mp4'],check=True)
     shutil.rmtree(tmp,ignore_errors=True)  # حذف الإطارات المؤقتة حتى لا يمتلئ القرص

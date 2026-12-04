@@ -18,6 +18,8 @@ cap=f"""📜 حدث في مثل هذا اليوم | {day}
 🗓️ {years}
 ⚽ القصة كاملة على azsport.net
 
+👇 {ep.get('question','وين كنت وقتها؟ وأي لحظة فيهم بتتذكرها؟ احكيلنا بالتعليقات')}
+
 #حدث_في_مثل_هذا_اليوم #في_مثل_هذا_اليوم #{ep['day']}_{ep['month']} #تاريخ_كرة_القدم #ذاكرة_الكرة {' '.join(ep.get('tags',[]))} #كرة_القدم #football #OnThisDay #AZSPORT #ازسبورت"""
 cap=' '.join(cap.split(' ')).replace('  ',' ')
 open(os.path.join(Q,f'otd-{DATE}.txt'),'w').write(cap+'\n')
