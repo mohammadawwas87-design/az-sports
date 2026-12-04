@@ -69,7 +69,7 @@ async function me(env) {
     const j = await gget('/me', tok, { fields: 'user_id,username' });
     o = { user_id: j.user_id, username: j.username };
   }
-  if (env.ARTICLES) await env.ARTICLES.put('ig:me', JSON.stringify(o), { expirationTtl: 86400 });
+  if (env.ARTICLES) await env.ARTICLES.put('ig:me', JSON.stringify(o), { expirationTtl: 86400 }).catch(() => null);
   return { tok, ...o };
 }
 
@@ -106,9 +106,19 @@ async function createContainer(it, uid, tok) {
 }
 
 // خطوة واحدة لكل عنصر في كل دقيقة: إنشاء الحاوية، ثم (في دقيقة لاحقة إن لزم) النشر — حتى لا يطول تشغيل واحد
+// حالة العنصر: KV أساساً، ونسخة في الكاش احتياطاً حين يُستنفد حد كتابات KV اليومي (حتى لا تُعاد الحاوية كل دقيقة)
+const stReq = key => new Request('https://az-sports-cache/igst/' + encodeURIComponent(key));
+async function loadSt(KV, key) {
+  const k = await KV.get(key, { type: 'json' }).catch(() => null); if (k) return k;
+  const c = await caches.default.match(stReq(key)); return c ? await c.json().catch(() => null) : null;
+}
+async function saveSt(KV, key, st) {
+  await caches.default.put(stReq(key), new Response(JSON.stringify(st), { headers: { 'Cache-Control': 'public, max-age=172800' } })).catch(() => null);
+  await KV.put(key, JSON.stringify(st), { expirationTtl: 60 * 86400 }).catch(() => null);
+}
 async function step(env, it) {
   const KV = env.ARTICLES, key = 'igq:' + it.id;
-  const st = (await KV.get(key, { type: 'json' })) || { tries: 0 };
+  const st = (await loadSt(KV, key)) || { tries: 0 };
   if (st.done || st.failed) return;
   // حماية من التكرار حتى لو فشلت كتابة KV (حد الكتابات اليومي): نتحقق من انستغرام نفسه ومن علامة في الكاش
   const flag = new Request('https://az-sports-cache/igpub/' + encodeURIComponent(it.id));
@@ -121,14 +131,14 @@ async function step(env, it) {
       const hit = md && (md.data || []).find(x => String(x.caption || '').trim() === cap && Date.parse(x.timestamp) >= since);
       if (hit) {
         await caches.default.put(flag, new Response('1', { headers: { 'Cache-Control': 'public, max-age=172800' } }));
-        await KV.put(key, JSON.stringify({ ...st, done: true, media_id: hit.id, permalink: hit.permalink, at: hit.timestamp, dedup: true }), { expirationTtl: 60 * 86400 }).catch(() => null);
+        await saveSt(KV, key, { ...st, done: true, media_id: hit.id, permalink: hit.permalink, at: hit.timestamp, dedup: true });
         return;
       }
     }
     if (!st.container) { st.container = await createContainer(it, user_id, tok); st.created = new Date().toISOString(); }
     const s = await gget('/' + st.container, tok, { fields: 'status_code' });
     if (s.status_code === 'ERROR' || s.status_code === 'EXPIRED') throw new Error('فشل معالجة الوسائط: ' + s.status_code);
-    if (s.status_code && s.status_code !== 'FINISHED') { st.state = s.status_code; await KV.put(key, JSON.stringify(st)); return; }
+    if (s.status_code && s.status_code !== 'FINISHED') { st.state = s.status_code; await saveSt(KV, key, st); return; }
     const p = await gpost(`/${user_id}/media_publish`, tok, { creation_id: st.container });
     st.done = true; st.media_id = p.id; st.at = new Date().toISOString();
     await caches.default.put(flag, new Response('1', { headers: { 'Cache-Control': 'public, max-age=172800' } })).catch(() => null);
@@ -138,7 +148,7 @@ async function step(env, it) {
     if (st.tries >= 3) st.failed = true;
     delete st.container;   // حاوية جديدة في المحاولة القادمة
   }
-  await KV.put(key, JSON.stringify(st), { expirationTtl: 60 * 86400 });
+  await saveSt(KV, key, st);
 }
 
 async function queue(env) {
@@ -169,7 +179,7 @@ export async function igCron(env) {
   let n = 0;
   for (const it of due) {
     if (n >= 3) break;
-    const st = await env.ARTICLES.get('igq:' + it.id, { type: 'json' });
+    const st = await loadSt(env.ARTICLES, 'igq:' + it.id);
     if (st && (st.done || st.failed)) continue;   // المنشور سابقاً لا يحجز مكاناً
     await step(env, it); n++;
   }
@@ -227,7 +237,7 @@ export async function igPublic(url, env, json) {
   if (url.pathname === '/ig/status') {
     const id = String(url.searchParams.get('id') || '').slice(0, 120);
     if (!id) return json({ error: 'id مطلوب' }, 400);
-    const st = await env.ARTICLES.get('igq:' + id, { type: 'json' });
+    const st = await loadSt(env.ARTICLES, 'igq:' + id);
     if (!st) return json({ id, state: 'pending' });
     return json({ id, done: !!st.done, failed: !!st.failed, state: st.done ? 'published' : st.failed ? 'failed' : (st.state || 'processing'), permalink: st.permalink || null, at: st.at || null, err: st.err || null });
   }
