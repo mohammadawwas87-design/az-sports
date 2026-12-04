@@ -1,0 +1,124 @@
+<!doctype html><html dir="ltr"><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(Cairo.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#070405;font-family:C;position:relative}
+.rtl{direction:rtl}
+#bg{position:absolute;inset:-40px;background:radial-gradient(ellipse 70% 60% at 50% 45%,#2a0d14 0%,#14070a 55%,#060304 100%)}
+#grain{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 2px,transparent 2px 4px);mix-blend-mode:overlay}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,#ffd77a,#a8741b);opacity:0}
+.layer{position:absolute;inset:0;opacity:0}
+/* hook */
+#hookCard{position:absolute;left:360px;top:200px;width:1200px;height:640px}
+#hookCard rect{fill:none;stroke:#8e2238;stroke-width:5}
+#h1{position:absolute;left:0;right:0;top:390px;text-align:center;font-size:64px;font-weight:900;color:#efe2c6}
+#h2{position:absolute;left:0;right:0;top:500px;text-align:center;font-size:150px;font-weight:900;color:#e7b54f;text-shadow:0 0 40px rgba(231,181,79,.45)}
+/* archive doc */
+#doc{position:absolute;left:460px;top:150px;width:1000px;height:760px;background:linear-gradient(160deg,#2a1a12,#1b100b);border:3px solid #6e4a26;box-shadow:0 30px 80px #000,inset 0 0 120px rgba(0,0,0,.6);transform-origin:50% 50%}
+#doc .k{position:absolute;left:0;right:0;top:70px;text-align:center;font-size:38px;font-weight:700;color:#b8955a;letter-spacing:4px}
+#doc .city{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:150px;font-weight:900;color:#efe2c6}
+#doc .yr{position:absolute;left:0;right:0;top:360px;text-align:center;font-size:230px;font-weight:900;color:#e7b54f;line-height:1;text-shadow:0 0 40px rgba(231,181,79,.35)}
+#doc .st{position:absolute;right:70px;bottom:60px;width:230px;height:230px;border:9px double #a3172f;border-radius:50%;color:#c02a45;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:38px;transform:rotate(-14deg);opacity:0}
+/* presenter */
+.pres{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(1) sepia(1) hue-rotate(-28deg) saturate(1.7) contrast(1.12) brightness(.82)}
+.pres:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(80,10,25,0) 30%,rgba(40,5,12,.75) 100%)}
+#lower{position:absolute;right:90px;bottom:200px;direction:rtl;background:#6d1a2c;border-right:10px solid #e7b54f;padding:12px 34px;font-size:44px;font-weight:900;color:#efe2c6;opacity:0}
+/* trophy */
+#trophy{position:absolute;left:0;right:0;top:170px;text-align:center}
+#trophy .t{font-size:56px;font-weight:900;color:#efe2c6;margin-top:30px;direction:rtl}
+/* pitch */
+#pitchWrap{position:absolute;left:260px;top:120px;width:1400px;height:800px}
+#pitch{position:absolute;inset:0}
+.node{position:absolute;width:250px;margin-left:-125px;margin-top:-50px;text-align:center;direction:rtl;opacity:0}
+.node b{display:block;font-size:52px;font-weight:900;color:#efe2c6;background:#1c0b10;border:4px solid #8e2238;border-radius:14px;padding:6px 0}
+.node i{display:block;font-style:normal;font-size:30px;font-weight:700;color:#e7b54f;margin-top:6px;opacity:0}
+.node.host b{border-color:#e7b54f;color:#e7b54f;box-shadow:0 0 30px rgba(231,181,79,.5)}
+.node.tun b{border-color:#e7b54f;background:#8e2238;color:#fff;box-shadow:0 0 40px rgba(231,181,79,.6)}
+#big4{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:300px;font-weight:900;color:#e7b54f;line-height:1;opacity:0;text-shadow:0 0 50px rgba(231,181,79,.55),0 12px 30px #000}
+#nums{position:absolute;left:0;right:0;top:420px;display:flex;justify-content:center;gap:120px;direction:rtl}
+#nums div{font-size:64px;font-weight:900;color:#efe2c6;opacity:0}
+#nums div span{color:#e7b54f;font-size:90px;margin-left:16px}
+#ev{position:absolute;left:0;right:0;top:400px;text-align:center}
+#ev .s{display:inline-block;border:10px double #a3172f;color:#c02a45;font-size:84px;font-weight:900;padding:14px 60px;transform:rotate(-6deg);direction:rtl;background:rgba(20,5,8,.6)}
+#ev .n{margin-top:60px;font-size:50px;font-weight:900;color:#e7b54f;direction:rtl}
+/* chrome */
+#cap{position:absolute;left:0;right:0;bottom:70px;text-align:center;direction:rtl}
+#cap span{display:inline-block;font-size:46px;font-weight:700;color:#fff;background:rgba(8,3,5,.72);padding:8px 30px;border-radius:10px;border-bottom:4px solid #8e2238}
+#brand{position:absolute;right:60px;top:46px;direction:rtl;font-size:36px;font-weight:900;color:#e7b54f}
+#brand small{display:block;font-size:24px;color:#b8955a;font-weight:700}
+#logo{position:absolute;left:60px;top:44px;height:64px;opacity:.85}
+</style></head><body>
+<div id="bg"></div>
+<div class="layer" id="L0"><svg id="hookCard" viewBox="0 0 1200 640"><rect id="hcr" x="4" y="4" width="1192" height="632" rx="8"/></svg>
+ <div id="h1" class="rtl">خمسة منتخبات… وبطلٌ لم يخسر مباراة واحدة</div><div id="h2" class="rtl">من هو؟</div></div>
+<div class="layer" id="L1"><div id="doc"><div class="k rtl">ملف الأرشيف · رقم 001</div><div class="city rtl">بيروت</div><div class="yr">1963</div><div class="st rtl"><span>كأس العرب</span><span style="font-size:30px">النسخة الأولى</span></div></div></div>
+<div class="layer" id="L2"><div class="pres" id="P1" style="background-image:url(p1_closeup.jpg)"></div><div id="lower">ملف الأرشيف · تونس 1963</div></div>
+<div class="layer" id="L3"><div id="trophy"><svg width="300" height="380" viewBox="0 0 300 380"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#8a6420"/><stop offset=".5" stop-color="#f3cf7a"/><stop offset="1" stop-color="#8a6420"/></linearGradient></defs>
+ <path d="M70 20h160v70c0 70-35 115-80 125-45-10-80-55-80-125z" fill="url(#g)"/><path d="M70 40H25c0 55 25 85 55 90M230 40h45c0 55-25 85-55 90" fill="none" stroke="url(#g)" stroke-width="14"/>
+ <rect x="130" y="215" width="40" height="70" fill="url(#g)"/><rect x="80" y="285" width="140" height="30" rx="4" fill="url(#g)"/><rect x="60" y="315" width="180" height="45" rx="6" fill="#6d1a2c" stroke="#e7b54f" stroke-width="4"/></svg>
+ <div class="t">كأس العرب · النسخة الأولى</div></div></div>
+<div class="layer" id="L4"><div id="pitchWrap"><svg id="pitch" viewBox="0 0 1400 800">
+ <rect x="20" y="20" width="1360" height="760" rx="10" fill="#120709" stroke="#5a3a22" stroke-width="4"/><line x1="700" y1="20" x2="700" y2="780" stroke="#5a3a22" stroke-width="4"/><circle cx="700" cy="400" r="110" fill="none" stroke="#5a3a22" stroke-width="4"/>
+ <rect x="20" y="230" width="170" height="340" fill="none" stroke="#5a3a22" stroke-width="4"/><rect x="1210" y="230" width="170" height="340" fill="none" stroke="#5a3a22" stroke-width="4"/>
+ <g id="links" stroke="#8e2238" stroke-width="5" fill="none"></g><g id="wins" stroke="#e7b54f" stroke-width="9" fill="none" stroke-linecap="round"></g></svg>
+ <div class="node tun" id="n0" style="left:50%;top:14%"><b>تونس</b><i>4 / 4</i></div>
+ <div class="node" id="n1" style="left:88%;top:42%"><b>سوريا</b></div>
+ <div class="node" id="n2" style="left:74%;top:88%"><b>الأردن</b></div>
+ <div class="node" id="n3" style="left:26%;top:88%"><b>الكويت</b></div>
+ <div class="node host" id="n4" style="left:12%;top:42%"><b>لبنان</b><i>البلد المضيف</i></div></div>
+ <div id="dimP" style="position:absolute;inset:0;background:rgba(7,3,4,.95);opacity:0"></div><div id="big4">4/4</div><div id="nums"><div><span>11</span>هدفاً سجلتها</div><div><span>1</span>فقط في شباكها</div></div></div>
+<div class="layer" id="L5"><div class="pres" id="P2" style="background-image:url(p2_side_explain.jpg)"></div></div>
+<div class="layer" id="L6"><div id="ev"><div class="s">الدليل الأول: تونس</div><div class="n">الملف التالي: كيف حُسم اللقب؟</div></div></div>
+<div id="cap"><span id="capt"></span></div>
+<img id="logo" src="logo-wide.png"><div id="brand">ذاكرة الكرة<small>ملف الأرشيف</small></div>
+<div id="grain"></div><div id="flash"></div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const seg=(t,a,b)=>cl((t-a)/(b-a));const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const N=[[700,112],[1232,336],[1036,704],[364,704],[168,336]];
+const pairs=[];for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)pairs.push([i,j]);
+const lk=$('links');pairs.forEach(([i,j])=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',N[i][0]);l.setAttribute('y1',N[i][1]);l.setAttribute('x2',N[j][0]);l.setAttribute('y2',N[j][1]);const L=Math.hypot(N[i][0]-N[j][0],N[i][1]-N[j][1]);l.setAttribute('stroke-dasharray',L);l.setAttribute('stroke-dashoffset',L);l.dataset.L=L;lk.appendChild(l);});
+const wn=$('wins');[1,2,3,4].forEach(j=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',700);l.setAttribute('y1',400);l.setAttribute('x2',N[j][0]);l.setAttribute('y2',N[j][1]);const L=Math.hypot(700-N[j][0],400-N[j][1]);l.setAttribute('stroke-dasharray',L);l.setAttribute('stroke-dashoffset',L);l.dataset.L=L;wn.appendChild(l);});
+const CAP=[[0,3.2,'خمسة منتخبات… وبطلٌ لم يخسر مباراة واحدة. من هو؟'],[3.3,6,'بيروت… عام 1963'],[6.1,10,'هنا انطلقت النسخة الأولى من كأس العرب'],[10.1,15,'تونس، سوريا، الأردن، الكويت… ولبنان المضيف'],[15.1,20,'أربع مواجهات لكل منتخب… ولا مجال للتعثر'],[20.1,24,'لكن منتخباً واحداً لم يترك شيئاً للصدفة… تونس'],[24.1,28.6,'أربع مباريات… أربعة انتصارات. أحد عشر هدفاً، وهدف واحد فقط في شباكها'],[28.6,30.1,'الدليل الأول: تونس… فكيف حُسم اللقب؟']];
+function lay(id,a,b,fi=0.3,fo=0.3){const v=t=>eo(seg(t,a,a+fi))*(1-seg(t,b-fo,b));return v;}
+function render(t){
+ let f=0; if(t<0.08)f=0.8*(1-t/0.08);
+ // L0 hook
+ const o0=(1-seg(t,2.95,3.25));$('L0').style.opacity=o0;
+ const r=$('hcr');const per=2*(1192+632);r.setAttribute('stroke-dasharray',per);r.setAttribute('stroke-dashoffset',per*(1-eo(seg(t,0.05,1.1))));
+ $('h1').style.opacity=1;$('h1').style.transform='none';
+ const h2=seg(t,0.5,0.75);$('h2').style.opacity=eo(h2);$('h2').style.transform=`scale(${1.8-0.8*back(h2)})`; if(t>=0.5&&t<0.65)f=Math.max(f,.18);
+ // L1 doc
+ $('L1').style.opacity=eo(seg(t,3.2,3.45))*(1-seg(t,5.8,6.1));
+ $('doc').style.transform=`scale(${1.06-0.06*eo(seg(t,3.2,3.7))+0.03*seg(t,3.7,6)}) rotate(${-1+0.6*seg(t,3.2,6)}deg)`;
+ const yv=seg(t,3.9,4.15);document.querySelector('#doc .yr').style.opacity=eo(yv);document.querySelector('#doc .yr').style.transform=`scale(${1.5-0.5*back(yv)})`;
+ const sv=seg(t,4.9,5.06);const st=document.querySelector('#doc .st');st.style.opacity=t<4.9?0:.95;st.style.transform=`rotate(-14deg) scale(${t<5.06?2-sv*sv*sv:1+0.05*Math.max(0,1-(t-5.06)/0.12)})`; if(t>=5.04&&t<5.2)f=Math.max(f,.15);
+ // L2 presenter close 6-8.2
+ $('L2').style.opacity=eo(seg(t,6.0,6.25))*(1-seg(t,8.0,8.25));$('P1').style.transform=`scale(${1.04+0.06*seg(t,6,8.25)})`;
+ $('lower').style.opacity=eo(seg(t,6.4,6.7));$('lower').style.transform=`translateX(${40*(1-eo(seg(t,6.4,6.7)))}px)`;
+ // L3 trophy 8.2-10.1
+ $('L3').style.opacity=eo(seg(t,8.1,8.4))*(1-seg(t,9.8,10.1));$('trophy').style.transform=`scale(${0.85+0.15*back(seg(t,8.1,8.5))+0.04*seg(t,8.5,10)})`;
+ // L4 pitch 10-20 & 21.2-30
+ const p4=eo(seg(t,10.0,10.3))*(1-seg(t,19.9,20.1))+ (t>=21.1?eo(seg(t,21.1,21.35))*(1-seg(t,28.6,28.9)):0);$('L4').style.opacity=p4;
+ const order=[0,1,2,3,4];const tn=[10.5,11.3,12.0,12.7,13.5];
+ order.forEach((k,i)=>{const n=$('n'+k);const x=seg(t,tn[i],tn[i]+0.3);let op=eo(x);let tr=`scale(${1.4-0.4*back(x)})`;
+   if(t>=21.1&&k!==0){op*=0.25;} n.style.opacity=op;
+   if(k===0){const m=eo(seg(t,21.4,22.2));n.style.left=(50)+'%';n.style.top=(14+36*m)+'%';tr=`scale(${(1.4-0.4*back(x))*(1+0.25*m)})`;}
+   n.style.transform=tr;
+   const ii=n.querySelector('i'); if(ii) ii.style.opacity= k===4? eo(seg(t,14.0,14.3))*(t>=21.1?0:1) : eo(seg(t,26.0,26.3));});
+ [...lk.children].forEach((l,i)=>{const a=15.3+i*0.35;const v=eo(seg(t,a,a+0.5));l.setAttribute('stroke-dashoffset',l.dataset.L*(1-v));l.style.opacity=t>=21.1?0.12:(1-0.65*seg(t,a+0.5,a+1.2));});
+ [...wn.children].forEach((l,i)=>{const a=24.3+i*0.45;const v=eo(seg(t,a,a+0.35));l.setAttribute('stroke-dashoffset',l.dataset.L*(1-v));});
+ const b4=seg(t,26.0,26.25);$('big4').style.opacity=eo(b4)*(1-seg(t,26.85,27.05));$('big4').style.transform=`scale(${1.8-0.8*back(b4)})`; if(t>=26&&t<26.15)f=Math.max(f,.2);
+ $('dimP').style.opacity=eo(seg(t,25.9,26.15));const nd=document.querySelectorAll('#nums div');[27.1,27.9].forEach((a,i)=>{const x=seg(t,a,a+0.3);nd[i].style.opacity=eo(x);nd[i].style.transform=`scale(${1.4-0.4*back(x)})`;});
+ // L5 presenter side 20-21.2
+ $('L5').style.opacity=eo(seg(t,19.95,20.15))*(1-seg(t,21.0,21.2));$('P2').style.transform=`scale(${1.08-0.04*seg(t,20,21.2)})`;
+ // L6 evidence stamp 28.7-30
+ $('L6').style.opacity=eo(seg(t,28.6,28.75));const es=seg(t,28.7,28.87);document.querySelector('#ev .s').style.transform=`rotate(-6deg) scale(${t<28.87?2.2-1.2*es*es*es:1+0.05*Math.max(0,1-(t-28.87)/0.12)})`;
+ document.querySelector('#ev .n').style.opacity=eo(seg(t,29.3,29.6)); if(t>=28.85&&t<29)f=Math.max(f,.2);
+ // captions
+ let c='';CAP.forEach(([a,b,s])=>{if(t>=a&&t<b)c=s;});$('capt').textContent=c;$('cap').style.opacity=c?1:0;
+ $('bg').style.transform=`scale(${1+0.04*t/30})`;
+ $('flash').style.opacity=f;
+}
+window.render=render;render(0);
+</script></body></html>
