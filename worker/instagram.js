@@ -11,7 +11,7 @@ const SITE = 'https://azsport.net';
 
 async function token(env) {
   const kv = env.ARTICLES && await env.ARTICLES.get('ig:tok');
-  return kv || env.IG_TOKEN || '';
+  return String(kv || env.IG_TOKEN || '').trim().replace(/^['"]|['"]$/g, '');
 }
 
 async function gget(path, tok, params = {}) {
@@ -130,7 +130,7 @@ export async function igPublic(url, env, json) {
     try {
       const m = await me(env);
       return json({ ok: true, username: m.username, kill: (await env.ARTICLES.get('ig:kill')) === '1', refreshed: Number(await env.ARTICLES.get('ig:refreshed') || 0) || null, refresh_err: await env.ARTICLES.get('ig:refresh_err', { type: 'json' }) });
-    } catch (e) { return json({ ok: false, error: String(e.message || e).slice(0, 200) }, 200); }
+    } catch (e) { const t = await token(env); return json({ ok: false, error: String(e.message || e).slice(0, 200), token_len: t.length, token_kind: /^IG/.test(t) ? 'instagram' : /^EA/.test(t) ? 'facebook' : 'other' }, 200); }
   }
   if (url.pathname === '/ig/status') {
     const id = String(url.searchParams.get('id') || '').slice(0, 120);
