@@ -1,1 +1,21 @@
-{"date":"2026-12-04","generated":"2026-12-04T01:38:18Z","tifo":false,"matches":[]}
+{
+  "date": "2026-12-04",
+  "generated": "2026-12-04T01:38:18Z",
+  "tifo": false,
+  "matches": [
+    {
+      "id": "af1645286",
+      "utc": "2026-12-03T23:00:00Z",
+      "comp": "دوري سورينام",
+      "home": "برُوكي",
+      "away": "إنتر موينجوتابوي",
+      "status": "pending",
+      "note": "02:30Z: مصدر واحد فقط (GioScore) يعرض 1-1؛ لا مصدر مستقل ثانٍ بعد (Sofascore وScores24 محجوبان عن الجلب، وSoccerway لا يعرض النتيجة نصياً)",
+      "candidates": [
+        "https://gioscore.com/football/match/broki-inter-moengotapoe/19598777",
+        "https://us.soccerway.com/game/broki-UuEyBab6/inter-moengotapoe-lO4qHnak/?mid=0pBOAYJ0",
+        "https://www.sofascore.com/football/match/inter-moengotapoe-sv-broki/qkodswkod"
+      ]
+    }
+  ]
+}
