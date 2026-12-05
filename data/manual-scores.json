@@ -2217,5 +2217,268 @@
       "https://www.betexplorer.com/football/ghana/division-one-league/results/"
     ],
     "added": "2026-12-05T19:35:00Z"
+  },
+  "af1599780": {
+    "date": "2026-12-05",
+    "home": "أفرانش",
+    "away": "ستاد بريوشان",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Dicko",
+        "minute": "10",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Dicko",
+        "minute": "14",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Martisn",
+        "minute": "28",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/"
+    ],
+    "added": "2026-12-05T20:45:00Z"
+  },
+  "af1599784": {
+    "date": "2026-12-05",
+    "home": "لي هيربيير",
+    "away": "غرانفيل",
+    "score": {
+      "home": 8,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Geraux",
+        "minute": "29",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Rissonga Lemboma",
+        "minute": "31",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Billy",
+        "minute": "39",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Rissonga Lemboma",
+        "minute": "51",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Yenoussi",
+        "minute": "53",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Affamah",
+        "minute": "62",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Affamah",
+        "minute": "65",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Cherchour",
+        "minute": "70",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Affamah",
+        "minute": "77",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Butrot",
+        "minute": "89",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/"
+    ],
+    "added": "2026-12-05T20:45:00Z"
+  },
+  "af1599785": {
+    "date": "2026-12-05",
+    "home": "سان كولومبان لوكمينيه",
+    "away": "بايون",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Inquel",
+        "minute": "9",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Diarra",
+        "minute": "56",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Othman",
+        "minute": "90+2",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/"
+    ],
+    "added": "2026-12-05T20:45:00Z"
+  },
+  "af1600011": {
+    "date": "2026-12-05",
+    "home": "أندريزيو",
+    "away": "روميلي فالير",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Fejoz",
+        "minute": "18",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Traoré",
+        "minute": "42",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/"
+    ],
+    "added": "2026-12-05T20:45:00Z"
+  },
+  "af1633572": {
+    "date": "2026-12-05",
+    "home": "سي إس إم تارجو جيو",
+    "away": "مينيرول لوبين",
+    "score": {
+      "home": 0,
+      "away": 3
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Tiganj",
+        "minute": "63",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Popa",
+        "minute": "82",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Creciunesc",
+        "minute": "90+3",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "lineups": {
+      "home": [
+        "Șocu",
+        "Lăpădat",
+        "Elton da Silva",
+        "Lazăr",
+        "Filip",
+        "Brînzan",
+        "Habet",
+        "Bebeto",
+        "Dodoi",
+        "Voinea",
+        "Bucur"
+      ],
+      "away": [
+        "Ankrah",
+        "Ventes",
+        "Dulap",
+        "Popa",
+        "Birbic",
+        "Ursu",
+        "Bedea",
+        "Camal",
+        "Bărbat",
+        "Pancu",
+        "Tiganj"
+      ]
+    },
+    "sources": [
+      "https://www.gorjeanul.ro/actualitate/sorin-vintilescu-e-realist-dupa-infrangerea-cu-lupeni-ne-ramane-calificarea-in-play-off/"
+    ],
+    "added": "2026-12-05T20:45:00Z"
+  },
+  "af1633046": {
+    "date": "2026-12-05",
+    "home": "كورونا براشوف",
+    "away": "تريكولورول بريازا",
+    "score": {
+      "home": 5,
+      "away": 0
+    },
+    "sources": [
+      "https://za.soccerway.com/match/csm-corona-brasov-hSKWm6RO/tricolorul-breaza-zktdTdd6/"
+    ],
+    "added": "2026-12-05T20:45:00Z"
   }
 }

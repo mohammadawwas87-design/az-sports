@@ -1128,7 +1128,7 @@
       "home": "آينتراخت بامبرغ",
       "away": "كورنبرغ",
       "status": "pending",
-      "note": "19:35Z: لا نتيجة موثوقة في البحث (النتائج المتاحة لمواسم سابقة)",
+      "note": "19:35Z: لا نتيجة موثوقة في البحث (النتائج المتاحة لمواسم سابقة)؛ 20:45Z: صفحات النتائج (fussballdaten) محجوبة، ولا نتيجة في البحث — لا نتيجة",
       "candidates": []
     },
     {
@@ -1137,8 +1137,174 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سي إس إم تارجو جيو",
       "away": "مينيرول لوبين",
+      "status": "added",
+      "note": "19:35Z: لا نتيجة موثوقة في البحث؛ 20:45Z: أُضيفت 0-3 من Gorjeanul — مصدر واحد",
+      "candidates": [
+        "https://www.gorjeanul.ro/actualitate/sorin-vintilescu-e-realist-dupa-infrangerea-cu-lupeni-ne-ramane-calificarea-in-play-off/"
+      ]
+    },
+    {
+      "id": "af1599780",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري فرنسا الدرجة الرابعة",
+      "home": "أفرانش",
+      "away": "ستاد بريوشان",
+      "status": "added",
+      "note": "20:45Z: أُضيفت 3-0 من Foot Amateur (Ouest-France) — مصدر واحد",
+      "candidates": [
+        "https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/"
+      ]
+    },
+    {
+      "id": "af1599784",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري فرنسا الدرجة الرابعة",
+      "home": "لي هيربيير",
+      "away": "غرانفيل",
+      "status": "added",
+      "note": "20:45Z: أُضيفت 8-2 من Foot Amateur (Ouest-France) — مصدر واحد",
+      "candidates": [
+        "https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/"
+      ]
+    },
+    {
+      "id": "af1599785",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري فرنسا الدرجة الرابعة",
+      "home": "سان كولومبان لوكمينيه",
+      "away": "بايون",
+      "status": "added",
+      "note": "20:45Z: أُضيفت 1-2 من Foot Amateur (Ouest-France) — مصدر واحد",
+      "candidates": [
+        "https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/"
+      ]
+    },
+    {
+      "id": "af1600011",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري فرنسا الدرجة الرابعة",
+      "home": "أندريزيو",
+      "away": "روميلي فالير",
+      "status": "added",
+      "note": "20:45Z: أُضيفت 2-0 من Foot Amateur (Ouest-France) — مصدر واحد",
+      "candidates": [
+        "https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/"
+      ]
+    },
+    {
+      "id": "af1633046",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "كورونا براشوف",
+      "away": "تريكولورول بريازا",
+      "status": "added",
+      "note": "20:45Z: أُضيفت 5-0 من Soccerway — مصدر واحد",
+      "candidates": [
+        "https://za.soccerway.com/match/csm-corona-brasov-hSKWm6RO/tricolorul-breaza-zktdTdd6/"
+      ]
+    },
+    {
+      "id": "af1600023",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري فرنسا الدرجة الرابعة",
+      "home": "إستر",
+      "away": "شاسليه إم دي إيه",
       "status": "pending",
-      "note": "19:35Z: لا نتيجة موثوقة في البحث",
+      "note": "20:45Z: Foot Amateur يدرج إستر أمام تولون (1-1) في جولة اليوم لا أمام شاسليه — هوية المباراة غير مؤكدة، لا نتيجة",
+      "candidates": [
+        "https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/"
+      ]
+    },
+    {
+      "id": "af1554241",
+      "utc": "2026-12-05T12:00:00Z",
+      "comp": "دوري صربيا",
+      "home": "لوفنيتسا",
+      "away": "ميتالاك جي إم",
+      "status": "pending",
+      "note": "20:45Z: Futbol24 يدرج لوزنيتسا–ميتالاك «CANC» بتاريخ ملتبس — لا نتيجة",
+      "candidates": [
+        "https://www.futbol24.com/team/Serbia/FK-Loznica"
+      ]
+    },
+    {
+      "id": "af1607898",
+      "utc": "2026-12-05T13:00:00Z",
+      "comp": "دوري هولندا تحت 21 عاماً",
+      "home": "غرونينغن تحت 21",
+      "away": "دي غرافشاب تحت 21",
+      "status": "pending",
+      "note": "20:45Z: Voetbal op Zaterdag يدرجها اليوم بلا نتيجة بعد — لا نتيجة منشورة",
+      "candidates": [
+        "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
+      ]
+    },
+    {
+      "id": "af1607899",
+      "utc": "2026-12-05T13:45:00Z",
+      "comp": "دوري هولندا تحت 21 عاماً",
+      "home": "بي إي سي زفوله تحت 21",
+      "away": "فيلم تو تحت 21",
+      "status": "pending",
+      "note": "20:45Z: Voetbal op Zaterdag يدرجها اليوم بلا نتيجة بعد — لا نتيجة منشورة",
+      "candidates": [
+        "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
+      ]
+    },
+    {
+      "id": "af1607900",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري هولندا تحت 21 عاماً",
+      "home": "كامبور تحت 21",
+      "away": "غو أهيد إيغلز تحت 21",
+      "status": "pending",
+      "note": "20:45Z: Voetbal op Zaterdag يدرجها اليوم بلا نتيجة بعد — لا نتيجة منشورة",
+      "candidates": [
+        "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
+      ]
+    },
+    {
+      "id": "af1634142",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري بوتسوانا الممتاز",
+      "home": "إكستنشن غانرز",
+      "away": "غابورون يونايتد",
+      "status": "pending",
+      "note": "20:45Z: Futbol24 لا يدرجها ضمن نتائج اليوم (آخر نتائج 4 ديسمبر) — لا نتيجة",
+      "candidates": [
+        "https://www.futbol24.com/national/Botswana/Premier-League/2026-2027/results"
+      ]
+    },
+    {
+      "id": "af1634143",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري بوتسوانا الممتاز",
+      "home": "جالاكسي",
+      "away": "تافيك",
+      "status": "pending",
+      "note": "20:45Z: Futbol24 لا يدرجها ضمن نتائج اليوم (آخر نتائج 4 ديسمبر) — لا نتيجة",
+      "candidates": [
+        "https://www.futbol24.com/national/Botswana/Premier-League/2026-2027/results"
+      ]
+    },
+    {
+      "id": "af1646487",
+      "utc": "2026-12-05T14:00:00Z",
+      "comp": "دوري الكاميرون الدرجة الثانية",
+      "home": "فاب",
+      "away": "أتلانتيك",
+      "status": "pending",
+      "note": "20:45Z: لم يُبحث عنها بعد في هذه الجولة",
+      "candidates": []
+    },
+    {
+      "id": "af1616194",
+      "utc": "2026-12-05T17:00:00Z",
+      "comp": "دوري إسبانيا الدرجة الخامسة",
+      "home": "ويلافيردي نورتي",
+      "away": "مارينو",
+      "status": "pending",
+      "note": "20:45Z: لم يُبحث عنها بعد في هذه الجولة",
       "candidates": []
     }
   ]
