@@ -249,13 +249,14 @@ export default {
       const name = (url.searchParams.get('name') || '').trim().slice(0, 60), dob = (url.searchParams.get('dob') || '').slice(0, 10);
       if (!name) return json({ error: 'الاسم مطلوب' }, 400);
       if (dob && !/^\d{4}-\d{2}-\d{2}$/.test(dob)) return json({ error: 'تاريخ غير صحيح' }, 400);
-      const d = await cached('wdp2', encodeURIComponent(name.toLowerCase() + '|' + dob), 2592000, () => wdPlayerByName(name, dob), ctx);
+      // ملف كامل (المسيرة والقدم والوزن) بمفتاح حفظ مستقل عن wdp2 الذي تستخدمه الصور والأسماء
+      const d = await cached('wdf1', encodeURIComponent(name.toLowerCase() + '|' + dob), 604800, () => wdPlayerByName(name, dob, true), ctx);
       return d.error ? json(d, 404) : json(d, 200, 86400);
     }
     if (url.pathname === '/wplayer') {
       const id = url.searchParams.get('id') || '';
       if (!/^Q\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
-      const d = await cached('wdq2', id, 2592000, async () => { const e = await wdEntities([id]); return e[0] && isFootballer(e[0]) ? wdProfile(e[0]) : { error: 'غير موجود' }; }, ctx);
+      const d = await cached('wdqf1', id, 604800, async () => { const e = await wdEntities([id]); return e[0] && isFootballer(e[0]) ? wdProfile(e[0], null, true) : { error: 'غير موجود' }; }, ctx);
       return d.error ? json(d, 404) : json(d, 200, 86400);
     }
     if (url.pathname === '/press-preview' && env.ARTICLES) {
@@ -761,11 +762,37 @@ function wdCurrentClub(e) {
   pick.sort((a, b) => (b.st || '').localeCompare(a.st || ''));
   return pick.map(x => x.id);
 }
-async function wdProfile(e, labelsCache) {
+// مسيرة اللاعب من Wikidata (P54): الفريق والفترة والمباريات والأهداف كما وثّقها المحررون
+function wdCareer(e) {
+  const yr = q => { const v = q && q[0] && q[0].datavalue && q[0].datavalue.value; const m = v && /^[+-]?(\d{4})/.exec(v.time || ''); return m ? +m[1] : null; };
+  const num = q => { const v = q && q[0] && q[0].datavalue && q[0].datavalue.value; const n = v ? parseInt(v.amount, 10) : NaN; return isNaN(n) ? null : n; };
+  return ((e.claims || {}).P54 || []).filter(c => c.rank !== 'deprecated' && c.mainsnak && c.mainsnak.datavalue).map(c => {
+    const q = c.qualifiers || {};
+    return { id: c.mainsnak.datavalue.value.id, from: yr(q.P580), to: yr(q.P582), apps: num(q.P1350), goals: num(q.P1351), loan: !!(q.P1642 || []).length };
+  }).sort((a, b) => (a.from || 9999) - (b.from || 9999));
+}
+async function wdProfile(e, labelsCache, full) {
   const nat = wdVals(e, 'P1532').concat(wdVals(e, 'P27')).map(v => v.id);
   const born = wdVals(e, 'P19').map(v => v.id), pos = wdVals(e, 'P413').map(v => v.id), clubs = wdCurrentClub(e);
   const need = [nat[0], born[0], pos[0]].concat(clubs.slice(0, 2)).filter(Boolean);
   let L = labelsCache || {};
+  let career = null, foot = null, weight = null;
+  if (full) {
+    career = wdCareer(e);
+    const fid = (wdVals(e, 'P552')[0] || {}).id;
+    const ids = [...new Set(career.map(c => c.id).concat(fid ? [fid] : []))].slice(0, 50);
+    const LA = {}, LE = {};
+    if (ids.length) {
+      const d = await wdApi({ action: 'wbgetentities', ids: ids.join('|'), props: 'labels', languages: 'ar|en' });
+      for (const id of ids) { const x = d.entities && d.entities[id]; if (x) { LA[id] = ((x.labels || {}).ar || {}).value || ''; LE[id] = ((x.labels || {}).en || {}).value || ''; } }
+    }
+    career = career.map(c => ({ ...c, ar: /[\u0600-\u06FF]/.test(LA[c.id] || '') ? LA[c.id] : null, en: LE[c.id] || null,
+      nt: /national|olympic|منتخب/i.test((LE[c.id] || '') + ' ' + (LA[c.id] || '')), youth: [LE[c.id], LA[c.id]].some(n => /under-?\s?\d{2}|\bU-?\d{2}\b|youth|reserves|juvenil|academy|\sB$|تحت \d{2}|الرديف/i.test((n || '').trim()))}))
+      .filter(c => c.ar || c.en);
+    if (fid) { const f = (LE[fid] || '').toLowerCase(); foot = /ambidex|both/.test(f) ? 'Both' : /left/.test(f) ? 'Left' : /right/.test(f) ? 'Right' : null; }
+    const w = wdVals(e, 'P2067')[0];
+    if (w && w.amount) { const a = Math.round(parseFloat(w.amount)); if (a >= 45 && a <= 120 && /Q11570/.test(w.unit || '')) weight = a; }
+  }
   const miss = need.filter(id => !L[id]);
   if (miss.length) {
     const d = await wdApi({ action: 'wbgetentities', ids: miss.join('|'), props: 'labels', languages: 'ar|en' });
@@ -782,10 +809,11 @@ async function wdProfile(e, labelsCache) {
     born: wdDate(e), nationality_ar: nat[0] ? L[nat[0]] || null : null, birthplace_ar: born[0] && /[\u0600-\u06FF]/.test(L[born[0]] || '') ? L[born[0]] : null,
     position_ar: pos[0] && /[\u0600-\u06FF]/.test(L[pos[0]] || '') ? L[pos[0]] : null, club_ar: club || null, height,
     image: img ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(img) + '?width=330' : null,
-    imageCredit: img ? 'Wikimedia Commons' : null, credit: 'Wikidata'
+    imageCredit: img ? 'Wikimedia Commons' : null, credit: 'Wikidata',
+    ...(full ? { foot, weight, career } : {})
   };
 }
-async function wdPlayerByName(name, dob) {
+async function wdPlayerByName(name, dob, full) {
   let ids = await wdFindIds(name, 'en');
   let ents = (await wdEntities(ids)).filter(isFootballer);
   let hit = dob ? ents.find(e => wdDate(e) === dob) : ents[0];
@@ -794,7 +822,7 @@ async function wdPlayerByName(name, dob) {
     if (last && last !== name) { ents = (await wdEntities(await wdFindIds(last, 'en'))).filter(isFootballer); hit = ents.find(e => wdDate(e) === dob); }
   }
   if (!hit) return { error: 'غير موجود' };
-  return wdProfile(hit);
+  return wdProfile(hit, null, full);
 }
 async function wdBornOn(md) {
   let vals = '';

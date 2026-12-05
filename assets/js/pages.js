@@ -925,12 +925,28 @@
   function infoChips(i, withAge) {
     var c = [];
     if (i.nationality_ar) c.push('المنتخب: ' + esc(i.nationality_ar));
-    if (i.born) c.push('تاريخ الميلاد: <span class="ltr">' + esc(i.born) + '</span>' + (withAge ? '' : ' (' + Math.floor((Date.now() - new Date(i.born)) / 31557600000) + ' سنة)'));
+    if (i.born) c.push('تاريخ الميلاد:&nbsp;<span class="ltr">' + esc(i.born) + '</span>' + (withAge ? '' : ' (' + Math.floor((Date.now() - new Date(i.born)) / 31557600000) + ' سنة)'));
     if (i.birthplace_ar) c.push('مكان الميلاد: ' + esc(i.birthplace_ar));
-    if (i.height) c.push('الطول: <span class="ltr">' + i.height + ' سم</span>');
+    if (i.height) c.push('الطول:&nbsp;<span class="ltr">' + i.height + '</span>&nbsp;سم');
+    if (i.weight) c.push('الوزن:&nbsp;<span class="ltr">' + i.weight + '</span>&nbsp;كغ');
+    if (i.foot && FOOT[i.foot]) c.push('القدم المفضلة: ' + FOOT[i.foot]);
     if (i.club_ar && !withAge) c.push('النادي: ' + esc(i.club_ar));
     if (i.position_ar && !withAge) c.push('المركز: ' + esc(i.position_ar));
     return c.map(function (x) { return '<span class="chip">' + x + '</span>'; }).join('') + (i.image ? '<small class="muted" style="width:100%">الصورة: ويكيميديا كومنز · المعلومات: ويكي داتا</small>' : '');
+  }
+  // المسيرة مع الأندية والمنتخب من ويكي داتا (المباريات والأهداف كما وثّقها محررو ويكي داتا، وقد تتأخر عن آخر المباريات)
+  function careerBoxes(i) {
+    var C = (i && i.career) || []; if (!C.length) return '';
+    var nm = function (c) { return c.ar ? esc(c.ar.replace(/\s+لكرة القدم$/, '').replace(/\s+لكرة القدم للرجال$/, '')) : '<span class="ltr">' + esc(c.en) + '</span>'; };
+    var per = function (c) { return '<span class="ltr">' + (c.from || '؟') + (c.to === c.from && c.to ? '' : ' – ' + (c.to || 'الآن')) + '</span>'; };
+    var cnt = function (n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : (n % 100 >= 3 && n % 100 <= 10) ? n + ' ' + few : n + ' ' + many; };
+    var row = function (c) { return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 0;border-bottom:1px solid var(--line, rgba(127,127,127,.18))"><small class="muted" style="min-width:84px">' + per(c) + '</small><span style="flex:1 1 140px;min-width:0">' + nm(c) + (c.loan ? ' <span class="tag">إعارة</span>' : '') + (c.youth ? ' <small class="muted">(فئات سنية/رديف)</small>' : '') + '</span>' +
+      '<span style="display:flex;gap:12px;white-space:nowrap"><small class="muted">' + (c.apps != null ? cnt(c.apps, 'مباراة واحدة', 'مباراتان', 'مباريات', 'مباراة') : '—') + '</small><b>' + (c.goals != null ? (c.goals === 0 ? 'بلا أهداف' : cnt(c.goals, 'هدف واحد', 'هدفان', 'أهداف', 'هدفاً')) : '—') + '</b></span></div>'; };
+    var clubs = C.filter(function (c) { return !c.nt; }), nts = C.filter(function (c) { return c.nt; });
+    var tot = function (L, k) { var v = L.filter(function (c) { return !c.youth && c[k] != null; }); return v.length ? v.reduce(function (a, c) { return a + c[k]; }, 0) : null; };
+    var sum = function (L) { var a = tot(L, 'apps'), g = tot(L, 'goals'); return a != null ? '<small class="muted" style="display:block;margin-top:8px">المجموع (الفريق الأول): ' + cnt(a, 'مباراة واحدة', 'مباراتان', 'مباريات', 'مباراة') + (g != null ? ' و' + cnt(g, 'هدف واحد', 'هدفان', 'أهداف', 'هدفاً') : '') + '</small>' : ''; };
+    var src = '<small class="muted" style="display:block;margin-top:6px">المصدر: ويكي داتا — الأرقام كما وثّقها محرروها وقد تتأخر عن آخر المباريات.</small>';
+    return (clubs.length ? box('المسيرة مع الأندية', clubs.map(row).join('') + sum(clubs) + src) : '') + (nts.length ? box('مع المنتخبات', nts.map(row).join('') + sum(nts)) : '');
   }
   // لاعب خارج تغطية تيفو (مثل ميسي ونيمار): ملف من ويكي داتا
   function wdPlayerPage(qid) {
@@ -942,7 +958,7 @@
       $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + (i.image ? photo(i.image, n, 110) : avatar(n, 96)) +
         '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px">' + esc(n) + '</h1>' + (i.name_en && i.name_ar ? '<span class="muted ltr">' + esc(i.name_en) + '</span>' : '') + '</div>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + infoChips(i, false) + '</div></div></div>';
-      main.innerHTML = box('إحصائيات الموسم', note('هذا اللاعب يلعب في بطولة خارج تغطيتنا الحالية، لذلك نعرض ملفه الأساسي فقط.'));
+      main.innerHTML = box('إحصائيات الموسم', note('هذا اللاعب يلعب في بطولة خارج تغطيتنا الحالية، فلا تتوفر أرقام موسمه الجاري.')) + careerBoxes(i);
     }).catch(function () { $('pHead').innerHTML = ''; main.innerHTML = box('اللاعب', note('تعذّر جلب بيانات هذا اللاعب الآن.')); });
   }
   function playerPage() {
@@ -951,17 +967,18 @@
     if (!U.API || !id) { main.innerHTML = note('اختر لاعباً من صفحة اللاعبين.'); return; }
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/player?id=' + encodeURIComponent(id)); }).then(function (p) {
       var t = tteam({ id: p.team });
-      var arName = PNAMES[p.id];
+      var arName = PNAMES[p.id], tOk = !!(t.ar && t.ar !== '—');
       document.title = (arName || p.name) + ' — AZ SPORT';
       var age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
       $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + avatar(arName || p.name, 96) +
         '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px">' + esc(arName || p.name) + '</h1>' + (arName ? '<span class="muted ltr">' + esc(p.name) + '</span>' : '') + '</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (t.ar ? '<a class="chip" style="gap:6px" href="team.html?tid=' + p.team + '&name=' + encodeURIComponent(t.name || '') + '">' + img(t.logo, 18) + esc(t.ar) + '</a>' : '') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (tOk ? '<a class="chip" style="gap:6px" href="team.html?tid=' + p.team + '&name=' + encodeURIComponent(t.name || '') + '">' + img(t.logo, 18) + esc(t.ar) + '</a>' : '') +
         (p.position ? '<span class="chip">' + p.position.split(',').map(function (x) { return POS[x.trim()] || esc(x.trim()); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' / ') + '</span>' : '') + (p.number ? '<span class="chip">رقم ' + p.number + '</span>' : '') +
         (age ? '<span class="chip">العمر ' + age + '</span>' : '') + '</div><div id="pInfo" style="display:flex;gap:8px;flex-wrap:wrap"></div></div></div>';
       get('/pinfo?name=' + encodeURIComponent(p.name) + (p.dob ? '&dob=' + p.dob : '')).then(function (i) {
         if (i.image) { var av = $('pHead').querySelector('.avatar'); if (av) av.outerHTML = photo(i.image, arName || p.name, 96); }
-        $('pInfo').innerHTML = infoChips(i, true);
+        $('pInfo').innerHTML = infoChips(i, true) + (!tOk && i.club_ar ? '<span class="chip">النادي: ' + esc(i.club_ar) + '</span>' : '');
+        var pc = $('pCareer'); if (pc) pc.innerHTML = careerBoxes(i);
       }).catch(function () {});
       var kpi = function (l, v) { return '<div class="kpi"><small>' + l + '</small><b>' + (v == null ? '—' : v) + '</b></div>'; };
       // ملخص الموسم من المزود قد يتأخر عن سجل المباريات؛ نعرض الأحدث (مجموع سجل المباريات) إن كان أكبر
@@ -975,9 +992,9 @@
         var d = String(m.date || '').slice(5).replace('-', '/');
         return '<div class="plog"><small class="muted ltr pl-d">' + esc(d) + '</small><span class="pl-o">' + img(opp.logo || (m.opp ? 'https://images.fotmob.com/image_resources/logo/teamlogo/' + m.opp + '.png' : ''), 20) + '<span>' + esc(opp.ar || '—') + '</span></span><b class="ltr score pl-s">' + m['for'] + '-' + m.against + '</b>' +
           '<span class="pl-x">' + (m.goals ? '<span class="tag">' + AZ.icon('goal', 12) + ' ' + m.goals + '</span>' : '') + (m.assists ? '<span class="tag">' + AZ.icon('assist', 12) + ' ' + m.assists + '</span>' : '') + '<small class="muted">' + m.minutes + "'</small></span>" +
-          '<b class="pl-r">' + (m.rating == null ? '—' : m.rating) + '</b></div>';
+          '<b class="pl-r">' + (m.rating == null ? '—' : m.rating) + '</b></div>' + (m.team && p.team && m.team !== p.team && /[\u0600-\u06FF]/.test(tteam({ id: m.team }).ar || '') && tteam({ id: m.team }).ar !== '—' ? '<small class="muted" style="display:block;margin:-6px 0 6px">مع ' + esc(tteam({ id: m.team }).ar) + '</small>' : '');
       }).join('') : note('لا مباريات مسجلة هذا الموسم.');
-      main.innerHTML = box('إحصائيات الموسم ' + esc(p.season || ''), stats) + '<div id="pNewsWrap"></div>' + box('آخر المباريات', log) + credit();
+      main.innerHTML = box('إحصائيات الموسم ' + esc(p.season || ''), stats) + '<div id="pNewsWrap"></div>' + box('آخر المباريات', log) + '<div id="pCareer"></div>' + credit();
       tagNews('pNewsWrap', 'player:' + p.id, 'أخبار ' + (arName || p.name));
       main.insertAdjacentHTML('beforeend', '<div id="pExtra"></div>');
       get('/pextra?name=' + encodeURIComponent(p.name) + (p.dob ? '&dob=' + p.dob : '')).then(function (x) {
