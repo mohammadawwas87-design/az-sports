@@ -165,12 +165,14 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#070405;font-fam
  <div id="notyet"><div class="stamp" style="position:relative;display:inline-block;font-size:56px">المعركة لم تنتهِ بعد</div></div></div>
 
 <!-- L10 presenter + mini table 52.6-60.6 -->
-<div class="layer" id="L10a"><div class="pres" id="P2" style="background-image:url(p2_side_explain.jpg)"></div><div class="lower" id="low10">قبل الجولة الأخيرة</div></div>
+<div class="layer" id="L10a"><div class="pres" id="P2" style="background-image:url(p12_thinking_side.jpg)"></div><div class="lower" id="low10">قبل الجولة الأخيرة</div></div>
 <div class="layer" id="L10b"><div class="tblT kicker" style="top:170px">قبل الجولة الأخيرة</div><div class="tbl" style="top:290px">
  <div class="row hl"><span class="r">1</span><span class="t">تونس</span><span class="p"><span class="n">6</span><small>نقاط</small></span></div>
  <div class="row"><span class="r">2</span><span class="t">لبنان</span><span class="p"><span class="n">4</span><small>نقاط</small></span></div>
  <div class="row"><span class="r">3</span><span class="t">سوريا</span><span class="p"><span class="n">4</span><small>نقاط</small></span></div></div></div>
 
+<!-- L10c presenter p11 60.8-62.9 (family B) -->
+<div class="layer" id="L10c"><div class="pres" id="P4" style="background-image:url(p11_serious_chin.jpg)"></div></div>
 <!-- L11 tie scenario 65-70.2 -->
 <div class="layer" id="L11"><div id="ifLbl">لو خسرت تونس…</div><div id="tie"><div><b>تونس</b><span class="n">6</span></div><div><b>لبنان</b><span class="n">6</span></div><div><b>سوريا</b><span class="n">6</span></div></div></div>
 
@@ -205,6 +207,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#070405;font-fam
  <div class="row"><span class="r">4</span><span class="t">الكويت</span><span class="p"><span class="n">2</span><small>نقطتان</small></span></div>
  <div class="row"><span class="r">5</span><span class="t">الأردن</span><span class="p"><span class="n">0</span><small>نقاط</small></span></div></div></div>
 
+<!-- L16b presenter p10 99.45-101.6 (family B), then gold zoom into 4/4 -->
+<div class="layer" id="L16b"><div class="pres" id="P5" style="background-image:url(p10_standing_explain.jpg)"></div></div>
 <!-- L17 4/4 99.4-106.2 -->
 <div class="layer" id="L17"><div id="b44"><div class="big"><span class="n">4/4</span></div><div class="t">أربع مباريات · أربعة انتصارات</div></div></div>
 <!-- L18 11 vs 1 106.2-112.4 -->
@@ -266,7 +270,7 @@ function render(t){
    const ii=n.querySelector('i');if(ii)ii.style.opacity=eo(seg(t,15.5,15.8))*(t>=60?0:1);}
  [...lk.children].forEach((l,i)=>{const a=16.4+i*0.38;const v=eo(seg(t,a,a+0.5));l.setAttribute('stroke-dashoffset',l.dataset.L*(1-v));l.style.opacity=t>=60?0.1:(1-0.65*seg(t,a+0.5,a+1.3));});
  const sl=pop(t,18.0);$('sysLbl').style.opacity=sl.o*(t<60?1:0);$('sysLbl').style.transform=`scale(${sl.s})`;
- fl.setAttribute('stroke-dashoffset',FL*(1-eo(seg(t,61.6,62.4))));fl.style.opacity=t>=60?1:0;
+ fl.setAttribute('stroke-dashoffset',FL*(1-eo(seg(t,63.0,63.8))));fl.style.opacity=t>=60?1:0;
  // L5 Tunisia-Syria 21.75-37.6
  $('L5').style.opacity=win(t,21.75,37.6,0.3,0.3);
  document.querySelectorAll('#L5 .team').forEach((e,i)=>{const p=pop(t,22.2+i*0.25);setPop(e,p);});
@@ -284,6 +288,8 @@ function render(t){
  $('L10a').style.opacity=win(t,52.65,55.4,0.2,0.25);$('P2').style.transform=`scale(${1.04+0.05*seg(t,52.6,55.4)})`;$('low10').style.opacity=eo(seg(t,52.9,53.2));
  $('L10b').style.opacity=win(t,55.3,60.8,0.25,0.3);
  document.querySelectorAll('#L10b .row').forEach((e,i)=>{const a=[55.5,58.0,58.7][i];const x=seg(t,a,a+0.3);e.style.opacity=eo(x);e.style.transform=`translateX(${-60*(1-eo(x))}px)`;});
+ // L10c presenter p11 60.8-62.9
+ $('L10c').style.opacity=win(t,60.8,62.95,0.2,0.25);$('P4').style.transform=`scale(${1.03+0.04*seg(t,60.8,62.95)})`;
  // L11 tie 65.1-70.3
  $('L11').style.opacity=win(t,65.0,70.35,0.3,0.3);
  const il=pop(t,65.3);$('ifLbl').style.opacity=il.o;
@@ -307,8 +313,10 @@ function render(t){
  // L16 table
  $('L16').style.opacity=win(t,95.0,99.5,0.25,0.3);
  document.querySelectorAll('#ft .row').forEach((e,i)=>{const a=95.3+i*0.22;const x=seg(t,a,a+0.3);e.style.opacity=eo(x);e.style.transform=`translateX(${-60*(1-eo(x))}px)`;});
+ // L16b presenter p10 99.45-101.6: slow push then fast gold zoom out to 4/4
+ $('L16b').style.opacity=win(t,99.45,101.75,0.2,0.2);$('P5').style.transform=`scale(${1.03+0.03*seg(t,99.45,101.2)+0.5*Math.pow(seg(t,101.2,101.75),2)})`;if(t>=101.55&&t<101.75)f=Math.max(f,.22);
  // L17 4/4
- $('L17').style.opacity=win(t,99.5,106.3,0.25,0.3);const b4=pop(t,99.7);$('b44').style.opacity=b4.o;$('b44').style.transform=`scale(${b4.s+0.03*seg(t,100,106)})`;if(t>=99.7&&t<99.85)f=Math.max(f,.08);
+ $('L17').style.opacity=win(t,101.6,106.3,0.15,0.3);const b4=pop(t,101.7);$('b44').style.opacity=b4.o;$('b44').style.transform=`scale(${b4.s+0.03*seg(t,100,106)})`;if(t>=101.7&&t<101.85)f=Math.max(f,.08);
  // L18 11/1
  $('L18').style.opacity=win(t,106.3,112.45,0.25,0.3);document.querySelectorAll('#gf div').forEach((e,i)=>setPop(e,pop(t,[106.6,109.2][i])));
  // L19 champion + timeline
