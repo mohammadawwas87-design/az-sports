@@ -128,6 +128,8 @@ export default {
 
     if (url.pathname === '/afsync' && env.ARTICLES && /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('day') || '')) { // تشخيص المطابقة: أسماء API-Football المحفوظة ليوم (KV فقط، بلا طلبات جديدة)
       const k = await env.ARTICLES.get('afday:' + url.searchParams.get('day'), 'json');
+      const pid = url.searchParams.get('id'), pm = pid && k && k.matches ? k.matches.find(m => m.id === pid) : null;   // تشخيص ترجمة مباراة واحدة: ?id=af123
+      if (pm) { const tr = await teamTr(env); return json({ raw: pm, ar: afToAr(pm, tr), tid: [TR_TID[pm.home.id] || null, TR_TID[pm.away.id] || null] }); }
       return json({ at: k && k.at, list: k && k.matches ? k.matches.map(m => [m.utcDate, m.home.name, m.away.name, m.status, m.competition && m.competition.name].join(' | ')) : [] });
     }
     if (url.pathname === '/afsync' && env.ARTICLES) { // حالة الخطة الاحتياطية (بدون أسرار)
