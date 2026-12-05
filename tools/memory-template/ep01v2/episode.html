@@ -57,10 +57,10 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#070405;font-fam
 #six .t{font-size:70px;font-weight:900;margin-top:10px;direction:rtl}
 #notyet{position:absolute;left:0;right:0;top:760px;text-align:center;opacity:0}
 /* table */
-.tbl{position:absolute;left:560px;width:800px;direction:rtl}
-.row{display:flex;align-items:center;height:96px;margin-bottom:14px;background:#1c0b10;border:3px solid #4a2a1c;border-radius:12px;padding:0 36px;opacity:0}
+.tbl{position:absolute;left:460px;width:1000px;direction:rtl}
+.row{display:flex;align-items:center;height:104px;margin-bottom:14px;background:#1c0b10;border:3px solid #4a2a1c;border-radius:12px;padding:0 36px;opacity:0}
 .row .r{width:60px;font-size:40px;font-weight:900;color:#b8955a}
-.row .t{flex:1;font-size:54px;font-weight:900}
+.row .t{flex:1;font-size:60px;font-weight:900}
 .row .p{font-size:64px;font-weight:900;color:#e7b54f}
 .row .p small{font-size:30px;color:#b8955a;margin-right:10px}
 .row.hl{background:#6d1a2c;border-color:#e7b54f}
@@ -95,7 +95,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#070405;font-fam
 .card{width:300px;text-align:center;opacity:0}
 .card i{display:block;margin:0 auto;width:170px;height:240px;background:linear-gradient(160deg,#d8263f,#8a0f20);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.7),0 0 40px rgba(216,38,63,.35)}
 .card b{display:block;font-size:56px;font-weight:900;margin-top:26px}
-#held{position:absolute;left:0;right:0;top:760px;text-align:center;opacity:0}
+#held{position:absolute;left:0;right:0;top:700px;text-align:center;opacity:0}
 /* L17-18 */
 #b44{position:absolute;left:0;right:0;top:250px;text-align:center;opacity:0}
 #b44 .big{font-size:320px}
@@ -114,7 +114,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#070405;font-fam
 .tk i{display:block;margin:44px auto 0;width:38px;height:38px;border-radius:50%;background:#e7b54f;box-shadow:0 0 20px rgba(231,181,79,.6)}
 .tk b{display:block;font-size:52px;font-weight:900;margin-top:16px}
 .tk.gap i{background:transparent;border:4px dashed #8e2238}
-.tk.gap b{color:#8f7a63;font-size:40px}
+.tk.gap b{color:#b8955a;font-size:46px}
 /* end */
 #endC{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
 #endC img{height:150px}
@@ -152,8 +152,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#070405;font-fam
 <!-- L5 Tunisia-Syria 21.7-37.5 -->
 <div class="layer" id="L5"><div class="duel"><div class="team win"><div class="nm">تونس</div><div class="sc" id="sc5a">1</div></div><div class="vs">×</div><div class="team lose"><div class="nm">سوريا</div><div class="sc">0</div></div></div>
  <div class="sub" id="sub5"><span>رؤوف بن عمر · الدقيقة <span class="n">20</span></span></div>
- <div class="sub" id="sub6"><span>سوريا… وصيف البطولة في النهاية</span></div>
- <div class="stamp" id="st5" style="left:50%;top:150px;margin-left:-260px;width:520px;font-size:56px;opacity:0">الاختبار الأول</div></div>
+ <div class="stamp" id="st5" style="left:50%;top:700px;margin-left:-400px;width:800px;font-size:58px;white-space:nowrap;opacity:0">سوريا · وصيف البطولة</div></div>
 
 <!-- L7 Jordan 37.5-42.3 -->
 <div class="layer" id="L7"><div class="duel"><div class="team win"><div class="nm">تونس</div><div class="sc">4</div></div><div class="vs">×</div><div class="team lose"><div class="nm">الأردن</div><div class="sc">0</div></div></div></div>
@@ -195,8 +194,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#070405;font-fam
  <div class="duel"><div class="team lose"><div class="nm">لبنان</div><div class="sc">0</div></div><div class="vs">×</div><div class="team win"><div class="nm">تونس</div><div class="sc">1</div></div></div></div></div>
 
 <!-- L15 red cards 87.5-95 -->
-<div class="layer" id="L15"><div id="cards"><div class="card" id="c1"><i></i><b>لبنان</b></div><div class="card" id="c2"><i></i><b>تونس</b></div></div>
- <div id="held"><div class="stamp" style="position:relative;display:inline-block;font-size:60px">صمد هدف تونس · <span class="n">1–0</span></div></div></div>
+<div class="layer" id="L15"><div id="hot" class="tblT" style="top:150px;font-size:64px;font-weight:900;color:#c02a45;opacity:0">مباراةٌ مشحونة</div><div id="cards"><div class="card" id="c1"><i></i><b>لبنان</b></div><div class="card" id="c2"><i></i><b>تونس</b></div></div><div id="sent" class="tblT" style="top:640px;font-size:50px;font-weight:900;opacity:0">طُرد لاعبٌ من كل فريق</div>
+ <div id="held"><div class="stamp" style="position:relative;display:inline-block;font-size:60px"><span class="n">1–0</span> حتى صافرة النهاية</div></div></div>
 
 <!-- L16 final table 95-99.4 -->
 <div class="layer" id="L16"><div class="tblT kicker" style="top:110px">الترتيب النهائي · كأس العرب 1963</div><div class="tbl" style="top:190px" id="ft">
@@ -252,7 +251,7 @@ function render(t){
  $('L1').style.opacity=1-seg(t,5.3,5.6);
  const r=$('hbr');const per=2*(1312+552);r.setAttribute('stroke-dasharray',per);r.setAttribute('stroke-dashoffset',per*(1-eo(seg(t,0.05,1.2))));
  $('h1').style.opacity=eo(seg(t,0,0.25));
- const h2=seg(t,4.8,5.05);$('h2').style.opacity=eo(h2);$('h2').style.transform=`scale(${1.8-0.8*back(h2)})`;if(t>=4.8&&t<4.95)f=Math.max(f,.18);
+ const h2=seg(t,1.7,1.95);$('h2').style.opacity=eo(h2);$('h2').style.transform=`scale(${(1.8-0.8*back(h2))*(1+0.06*Math.max(0,Math.sin((t-4.85)*Math.PI/0.4))*(t>4.85&&t<5.25?1:0))})`;if(t>=1.7&&t<1.85)f=Math.max(f,.18);if(t>=4.85&&t<4.95)f=Math.max(f,.1);
  // L2 doc
  $('L2').style.opacity=win(t,5.45,11.25,0.25,0.3);
  $('doc1').style.transform=`scale(${1.06-0.06*eo(seg(t,5.45,6))+0.03*seg(t,6,11.2)}) rotate(${-1+0.6*seg(t,5.45,11.2)}deg)`;
@@ -272,8 +271,7 @@ function render(t){
  $('L5').style.opacity=win(t,21.75,37.6,0.3,0.3);
  document.querySelectorAll('#L5 .team').forEach((e,i)=>{const p=pop(t,22.2+i*0.25);setPop(e,p);});
  const s5=pop(t,28.6);$('sub5').style.opacity=s5.o*(1-seg(t,31.4,31.7));
- const s6=pop(t,33.4);$('sub6').style.opacity=s6.o;
- const st5=stampF(t,32.0);$('st5').style.opacity=st5.o;$('st5').style.transform=`rotate(-5deg) scale(${st5.s})`;if(t>=32.15&&t<32.3)f=Math.max(f,.14);
+  const st5=stampF(t,33.4);$('st5').style.opacity=st5.o;$('st5').style.transform=`rotate(-5deg) scale(${st5.s})`;if(t>=33.55&&t<33.7)f=Math.max(f,.14);
  // L7, L8
  $('L7').style.opacity=win(t,37.6,42.35,0.25,0.25);document.querySelectorAll('#L7 .team').forEach((e,i)=>setPop(e,pop(t,38.6+i*0.2)));
  $('L8').style.opacity=win(t,42.35,46.5,0.25,0.25);document.querySelectorAll('#L8 .team').forEach((e,i)=>setPop(e,pop(t,43.3+i*0.2)));
@@ -292,7 +290,7 @@ function render(t){
  document.querySelectorAll('#tie div').forEach((e,i)=>setPop(e,pop(t,67.4+i*0.3)));
  // L12 match doc 70.35-77.7
  $('L12').style.opacity=win(t,70.35,77.75,0.3,0.3);$('doc2').style.transform=`scale(${1.04-0.04*eo(seg(t,70.35,71))+0.02*seg(t,71,77.7)})`;
- const cv=seg(t,74.2,75.4);document.querySelector('#doc2 .c').style.opacity=eo(seg(t,74.1,74.3));$('cnt').textContent=Math.round(20000*eo(cv)).toLocaleString('en-US');
+ const cv=pop(t,74.2);const ce=document.querySelector('#doc2 .c');ce.style.opacity=cv.o;ce.style.transform=`scale(${cv.s})`;$('cnt').textContent='20,000';if(t>=74.2&&t<74.32)f=Math.max(f,.08);
  document.querySelector('#doc2 .cl').style.opacity=eo(seg(t,75.3,75.6));
  // L13 goal 77.7-82.35
  $('L13').style.opacity=win(t,77.7,82.4,0.25,0.25);
@@ -303,8 +301,8 @@ function render(t){
  $('L14').style.opacity=win(t,82.35,87.55,0.25,0.3);$('doc3').style.transform=`scale(${1.05-0.05*eo(seg(t,82.35,82.9))})`;
  document.querySelectorAll('#L14 .team').forEach((e,i)=>setPop(e,pop(t,82.7+i*0.25)));
  // L15 cards 87.55-95
- $('L15').style.opacity=win(t,87.55,95.0,0.25,0.3);
- [['c1',89.4],['c2',89.9]].forEach(([id,a])=>{const x=seg(t,a,a+0.3);const e=$(id);e.style.opacity=eo(x);e.style.transform=`translateY(${-80*(1-eo(x))}px) rotate(${(id=='c1'?-8:8)*(1-eo(x))}deg)`;});
+ $('L15').style.opacity=win(t,87.4,95.0,0.2,0.3);$('hot').style.opacity=eo(seg(t,87.6,87.9));$('sent').style.opacity=eo(seg(t,89.3,89.6))*(1-seg(t,91.2,91.4));if(t>=89.1&&t<89.25)f=Math.max(f,.12);
+ [['c1',89.1],['c2',89.1]].forEach(([id,a])=>{const x=seg(t,a,a+0.3);const e=$(id);e.style.opacity=eo(x);e.style.transform=`translateY(${-80*(1-eo(x))}px) rotate(${(id=='c1'?-8:8)*(1-eo(x))}deg)`;});
  const hd=stampF(t,91.4);$('held').style.opacity=hd.o;$('held').style.transform=`rotate(-4deg) scale(${hd.s})`;if(t>=91.55&&t<91.7)f=Math.max(f,.14);
  // L16 table
  $('L16').style.opacity=win(t,95.0,99.5,0.25,0.3);
@@ -323,7 +321,7 @@ function render(t){
  const ec=eo(seg(t,127.9,128.4));$('endC').style.opacity=ec;$('endC').style.transform=`scale(${0.94+0.06*ec})`;
  const chrome=1-seg(t,127.8,128.1);$('brand').style.opacity=chrome;$('logo').style.opacity=.85*chrome;
  // captions
- let c='';CAP.forEach(([a,b,s])=>{if(t>=a-0.05&&t<b+0.12)c=s;});$('capt').textContent=c;$('cap').style.opacity=c&&t<127.8?1:0;
+ let c='';CAP.forEach(([a,b,s])=>{if(t>=a-0.05&&t<b+0.12)c=s;});$('capt').textContent=c;$('cap').style.opacity=c&&t>5.45&&t<127.8?1:0;
  $('bg').style.transform=`scale(${1+0.05*((t%40)/40)})`;
  $('flash').style.opacity=f;
 }
