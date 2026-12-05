@@ -173,5 +173,19 @@
     "at": "2026-12-05T05:00:00Z",
     "type": "story",
     "url": "/assets/social/digest/2026-12-05-am/01.jpg"
+  },
+  {
+    "id": "results-2026-12-05-reel",
+    "at": "2026-12-05T11:44:48Z",
+    "type": "reel",
+    "url": "/tools/tiktok/queue/results-2026-12-04.mp4",
+    "caption": "✅ نتائج مباريات أمس | الجمعة 4 ديسمبر 2026\n⚽ أبرز النتائج من كل البطولات\n🔴 كل التفاصيل على azsport.net\n\n👇 أي نتيجة صدمتك أكثر؟ قلّنا بالتعليقات\n\n#AZSPORT #ازسبورت #نتائج_المباريات #كرة_القدم #football"
+  },
+  {
+    "id": "results-2026-12-05-story",
+    "at": "2026-12-05T11:44:48Z",
+    "type": "story",
+    "url": "/tools/tiktok/queue/results-2026-12-04.mp4",
+    "caption": ""
   }
 ]
