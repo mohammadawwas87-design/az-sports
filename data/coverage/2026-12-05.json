@@ -10,7 +10,7 @@
       "home": "كارنبي/ماونت بليزانت",
       "away": "لا هوركيتا رينجرز",
       "status": "pending",
-      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة",
+      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد",
       "candidates": [
         "https://us.soccerway.com/game/carnbee-mt-pleasant-z3hvVHXq/la-horquetta-GSC7hOKE/",
         "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/",
@@ -25,7 +25,7 @@
       "home": "كونوبيا",
       "away": "بوليس",
       "status": "pending",
-      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ BetExplorer يدرج بوليس أمام Eagles FC في هذا الموعد — تحقق من هوية المضيف قبل الإضافة؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة",
+      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ BetExplorer يدرج بوليس أمام Eagles FC في هذا الموعد — تحقق من هوية المضيف قبل الإضافة؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد",
       "candidates": [
         "https://www.betexplorer.com/football/trinidad-and-tobago/tt-premier-league/results/",
         "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/results/"
@@ -38,7 +38,7 @@
       "home": "مورفانت كاليدونيا يونايتد",
       "away": "كوينز بارك",
       "status": "pending",
-      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة",
+      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد",
       "candidates": [
         "https://www.betexplorer.com/football/trinidad-and-tobago/tt-premier-league/results/",
         "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/results/"
@@ -51,9 +51,35 @@
       "home": "أتلتيك كلوب",
       "away": "فينيكس",
       "status": "pending",
-      "note": "02:30Z: لا نتيجة منشورة؛ BetExplorer يدرج Police–1976 Phoenix FC «مؤجلة» ليلة 4 ديسمبر، فهوية المباراة غير مؤكدة",
+      "note": "02:30Z: لا نتيجة منشورة؛ BetExplorer يدرج Police–1976 Phoenix FC «مؤجلة» ليلة 4 ديسمبر، فهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد",
       "candidates": [
         "https://www.betexplorer.com/football/trinidad-and-tobago/tt-premier-league/results/"
+      ]
+    },
+    {
+      "id": "af1654169",
+      "utc": "2026-12-05T00:00:00Z",
+      "comp": "دوري ترينيداد وتوباجو للمحترفين",
+      "home": "سنترال",
+      "away": "بوينت فورتين",
+      "status": "pending",
+      "note": "03:30Z: لا نتيجة منشورة بعد؛ BetExplorer يدرج Central FC - Point Fortin ضمن المواعيد بلا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/trinidad-and-tobago/tt-premier-league/results/",
+        "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/results/"
+      ]
+    },
+    {
+      "id": "af1654173",
+      "utc": "2026-12-05T00:00:00Z",
+      "comp": "دوري ترينيداد وتوباجو للمحترفين",
+      "home": "ديفينس فورس",
+      "away": "سان خوان جابلوته",
+      "status": "pending",
+      "note": "03:30Z: لا نتيجة منشورة بعد؛ BetExplorer يدرج Defence Force - San Juan Jabloteh ضمن المواعيد بلا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/trinidad-and-tobago/tt-premier-league/results/",
+        "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/results/"
       ]
     }
   ]
