@@ -559,5 +559,1117 @@
       "https://riadi.alwehda.gov.sy/?p=176526"
     ],
     "added": "2026-12-05T15:35:00Z"
+  },
+  "af1632913": {
+    "date": "2026-12-05",
+    "home": "تشياهلول بياترا نيامتس",
+    "away": "إف سي باكاو 2",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Alessandro Bobârnac",
+        "minute": "60",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Cosmin Popescu",
+        "minute": "73",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1632915": {
+    "date": "2026-12-05",
+    "home": "تارغو سيكويسك",
+    "away": "سي إس إم فاسلوي",
+    "score": {
+      "home": 4,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Alpar Gergely",
+        "minute": "34",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Norbert Barta",
+        "minute": "61",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Norbert Varga",
+        "minute": "63",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Zsolt Dobos",
+        "minute": "76",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1632916": {
+    "date": "2026-12-05",
+    "home": "يو إس في ياش",
+    "away": "سي إس إم أديود",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Giani Unghianu",
+        "minute": "29",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Giani Unghianu",
+        "minute": "44",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Kolade Adeniji",
+        "minute": "50",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Mihai Asofiei",
+        "minute": "54",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1632917": {
+    "date": "2026-12-05",
+    "home": "فييتورول أونيسشتي",
+    "away": "غيورغيني",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Cristian Românescu",
+        "minute": "45+1",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Cristian Românescu",
+        "minute": "69",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Alex Moței",
+        "minute": "73",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633044": {
+    "date": "2026-12-05",
+    "home": "إيه سي إس ميدياش 2022",
+    "away": "كارباتي كوفاسنا",
+    "score": {
+      "home": 6,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Azdren Llullaku",
+        "minute": "22",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Raul Hăjmășan",
+        "minute": "27",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Eduard Avram",
+        "minute": "30",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Bogdan Tăgîrță",
+        "minute": "32",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Sergiu Luca",
+        "minute": "36",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Andrei Steinu",
+        "minute": "75",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Paolo Stan",
+        "minute": "82",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633045": {
+    "date": "2026-12-05",
+    "home": "بايكوي",
+    "away": "آرو موسسيلول كامبولونغ",
+    "score": {
+      "home": 2,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Răzvan Florea",
+        "minute": "29",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Constantin Dumitrașcu",
+        "minute": "44",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Marian Dinu",
+        "minute": "69",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Takayuki Seto",
+        "minute": "89",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633047": {
+    "date": "2026-12-05",
+    "home": "أوليمبيك زارنيشتي",
+    "away": "كيدز تامبا براشوف",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Rareș Coltofean",
+        "minute": "42",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Bogdan Marinescu",
+        "minute": "59",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Constantin Budescu",
+        "minute": "69",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Răzvan Zota",
+        "minute": "71",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Horia Ilie",
+        "minute": "76",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633049": {
+    "date": "2026-12-05",
+    "home": "فالينيتي دي مونتي",
+    "away": "ساشيلي",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Raul Dumitrovici",
+        "minute": "47",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Tiberiu Calofir",
+        "minute": "78",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633178": {
+    "date": "2026-12-05",
+    "home": "بروغريسول دراغانيستي",
+    "away": "بيركا",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Marian Radu",
+        "minute": "1",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Yanis Răducanu",
+        "minute": "34",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Valentin Lungoci",
+        "minute": "44",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633179": {
+    "date": "2026-12-05",
+    "home": "توناري",
+    "away": "باوليشتي",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "David Moisei",
+        "minute": "14",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Alexandru Munteanu",
+        "minute": "32",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Andrei Păun",
+        "minute": "35",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633181": {
+    "date": "2026-12-05",
+    "home": "فوينتسا كريفيديا",
+    "away": "رومنيكو سارات",
+    "score": {
+      "home": 5,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Andrei Zătreanu",
+        "minute": "6",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Albert Dima",
+        "minute": "24",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Andrei Zătreanu",
+        "minute": "26",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Albert Dima",
+        "minute": "58",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Ilie Ioniță",
+        "minute": "81",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633308": {
+    "date": "2026-12-05",
+    "home": "أكسيوبوليس",
+    "away": "بروغريسول فوندوليا",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Antonio Nedelcu",
+        "minute": "76",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Antonio Burnaz",
+        "minute": "88",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Ionuț Voicu",
+        "minute": "89",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Alexandru Trofimov",
+        "minute": "90+2",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633309": {
+    "date": "2026-12-05",
+    "home": "غلوريا بانياسا",
+    "away": "أوتسيلول غالاتسي 2",
+    "score": {
+      "home": 2,
+      "away": 3
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Raul Cojoc",
+        "minute": "39",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Christian Irobiso",
+        "minute": "44",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "David Ene",
+        "minute": "59",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "David Domnițeanu",
+        "minute": "77",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Răzvan Plopeanu",
+        "minute": "88",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633310": {
+    "date": "2026-12-05",
+    "home": "بورتول كونستانتسا",
+    "away": "إينانتي موديلو",
+    "score": {
+      "home": 2,
+      "away": 7
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Mario Petre",
+        "minute": "14",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Cristian Chiriță",
+        "minute": "17",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Marius Țigmeanu",
+        "minute": "41",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Cristian Chiriță",
+        "minute": "50",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Ștefan Rus",
+        "minute": "52",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Mircea Manole",
+        "minute": "55",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Gabriel Oancea",
+        "minute": "63",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Gabriel Oancea",
+        "minute": "65",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Yanis Preda",
+        "minute": "80",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633311": {
+    "date": "2026-12-05",
+    "home": "ريكولتا جورجي دوجا",
+    "away": "أدريكولا بورسيا",
+    "score": {
+      "home": 0,
+      "away": 6
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Roberto Vasile",
+        "minute": "32",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Andrei Vasilescu",
+        "minute": "44",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Cristian Delciu",
+        "minute": "62",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Andrei Vasilescu",
+        "minute": "64",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Cristian Delciu",
+        "minute": "72",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Cristian Delciu",
+        "minute": "85",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633313": {
+    "date": "2026-12-05",
+    "home": "اونيريا برانيشتيا",
+    "away": "أجيجيا",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Andrei Fadei",
+        "minute": "15",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Constantin Beșleagă",
+        "minute": "32",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Gabriel Vișan",
+        "minute": "36",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Edis Abibula",
+        "minute": "59",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633443": {
+    "date": "2026-12-05",
+    "home": "بروجريسول موغوشوايا",
+    "away": "أوميغا سبورت",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Mario Bobea",
+        "minute": "12",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Robert Barfă",
+        "minute": "78",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633444": {
+    "date": "2026-12-05",
+    "home": "أوكسيجين بوخارست",
+    "away": "أكسي أدوناتسي-كوباسيني",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Ianis Croitoru",
+        "minute": "4",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633445": {
+    "date": "2026-12-05",
+    "home": "بوغريصول سبارتاك",
+    "away": "دورينا 2020 جورجيو",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Robert Dinu",
+        "minute": "83",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633573": {
+    "date": "2026-12-05",
+    "home": "سي إس يو كرايوفا 2",
+    "away": "فيلياشي",
+    "score": {
+      "home": 6,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Mihai Ninaci",
+        "minute": "2",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Gabriel Motîntău",
+        "minute": "19",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Moses Baidoo",
+        "minute": "35",
+        "pen": false,
+        "og": true
+      },
+      {
+        "team": "home",
+        "name": "Robert Chifa",
+        "minute": "37",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Joao Andrade",
+        "minute": "78",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Mihai Ninaci",
+        "minute": "82",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633575": {
+    "date": "2026-12-05",
+    "home": "فولتوريل فاركاشيشتي",
+    "away": "سي إس دروبيتا تورنو سيفيرين",
+    "score": {
+      "home": 0,
+      "away": 3
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Luca Screciu",
+        "minute": "63",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Korblah Kedzie",
+        "minute": "71",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Mubarik Kadiri Abdul",
+        "minute": "81",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633576": {
+    "date": "2026-12-05",
+    "home": "جيول بيتروشاني",
+    "away": "أكاديميكا بالش",
+    "score": {
+      "home": 0,
+      "away": 3
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Andrei Matei",
+        "minute": "11",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Andrei Matei",
+        "minute": "17",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Andrei Matei",
+        "minute": "45",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633704": {
+    "date": "2026-12-05",
+    "home": "سيل بلاج",
+    "away": "بولي تيميشوارا 2",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Ștefan Blănaru",
+        "minute": "44",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Alex Băican",
+        "minute": "45+1",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Ioan Macarie",
+        "minute": "69",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Sebastian Avrămescu",
+        "minute": "89",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633707": {
+    "date": "2026-12-05",
+    "home": "اونيريا سانتانا",
+    "away": "تشيتاتي ديفا",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Andrei Haloș",
+        "minute": "9",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Ciprian Rus",
+        "minute": "69",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Alexandru Doboș",
+        "minute": "81",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633836": {
+    "date": "2026-12-05",
+    "home": "ميناور بايا ماري",
+    "away": "ساناتاتيا كلوج",
+    "score": {
+      "home": 0,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Denis Paul",
+        "minute": "90+2",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Hussaini Sanusi",
+        "minute": "90+3",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633838": {
+    "date": "2026-12-05",
+    "home": "سيغيتو مارماتسي",
+    "away": "بيهورول بييوش",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Răzvan Mărieș",
+        "minute": "6",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Claudiu Bercea",
+        "minute": "85",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Răzvan Mărieș",
+        "minute": "90+6",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
+  },
+  "af1633839": {
+    "date": "2026-12-05",
+    "home": "أكاديمية ترانزيلفانيا الرياضية",
+    "away": "أكاديميكا ريتشيا",
+    "score": {
+      "home": 0,
+      "away": 3
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Iannis Negruț",
+        "minute": "12",
+        "pen": false,
+        "og": true
+      },
+      {
+        "team": "away",
+        "name": "Carlo Erdei",
+        "minute": "42",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Andrei Orosz",
+        "minute": "58",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
+    ],
+    "added": "2026-12-05T17:05:00Z"
   }
 }
