@@ -1234,7 +1234,7 @@
       "home": "غرونينغن تحت 21",
       "away": "دي غرافشاب تحت 21",
       "status": "pending",
-      "note": "20:45Z: Voetbal op Zaterdag يدرجها اليوم بلا نتيجة بعد — لا نتيجة منشورة",
+      "note": "20:45Z: Voetbal op Zaterdag يدرجها اليوم بلا نتيجة بعد — لا نتيجة منشورة؛ 22:30Z: Voetbal op Zaterdag ما زال يدرجها بلا نتيجة — لا نتيجة منشورة",
       "candidates": [
         "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
       ]
@@ -1246,7 +1246,7 @@
       "home": "بي إي سي زفوله تحت 21",
       "away": "فيلم تو تحت 21",
       "status": "pending",
-      "note": "20:45Z: Voetbal op Zaterdag يدرجها اليوم بلا نتيجة بعد — لا نتيجة منشورة",
+      "note": "20:45Z: Voetbal op Zaterdag يدرجها اليوم بلا نتيجة بعد — لا نتيجة منشورة؛ 22:30Z: Voetbal op Zaterdag ما زال يدرجها بلا نتيجة — لا نتيجة منشورة",
       "candidates": [
         "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
       ]
@@ -1258,7 +1258,7 @@
       "home": "كامبور تحت 21",
       "away": "غو أهيد إيغلز تحت 21",
       "status": "pending",
-      "note": "20:45Z: Voetbal op Zaterdag يدرجها اليوم بلا نتيجة بعد — لا نتيجة منشورة",
+      "note": "20:45Z: Voetbal op Zaterdag يدرجها اليوم بلا نتيجة بعد — لا نتيجة منشورة؛ 22:30Z: Voetbal op Zaterdag ما زال يدرجها بلا نتيجة — لا نتيجة منشورة",
       "candidates": [
         "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
       ]
@@ -1308,6 +1308,56 @@
       "status": "pending",
       "note": "20:45Z: لم يُبحث عنها بعد في هذه الجولة",
       "candidates": []
+    },
+    {
+      "id": "af1559212",
+      "utc": "2026-12-05T19:00:00Z",
+      "comp": "دوري بلجيكا الدرجة الثانية",
+      "home": "بيرتشوت",
+      "away": "كلوب بروج ب",
+      "status": "pending",
+      "note": "22:30Z: Sporza يدرج مباراة Beerschot–Club NXT يوم الأربعاء 16 ديسمبر لا 5 ديسمبر — لا نتيجة (موعد مختلف)",
+      "candidates": [
+        "https://sporza.be/nl/sport/voetbal/~3340467/"
+      ]
+    },
+    {
+      "id": "af1582953",
+      "utc": "2026-12-05T19:00:00Z",
+      "comp": "دوري بلجيكا الدرجة الثانية",
+      "home": "يونيون نامور",
+      "away": "آيواي",
+      "status": "pending",
+      "note": "22:30Z: RTBF يدرج Namur–Aywaille FC بلا نتيجة (NC)، وترتيب DH محدّث لكنه متناقض (أهداف نامور وآيواي لا تتطابق) — لا نتيجة صريحة",
+      "candidates": [
+        "https://www.rtbf.be/sport/direct/football/d2-ffa-ou-vv/ffa/resultats/2026-12-05",
+        "https://www.dhnet.be/sports/resultats/division-2-ffa-football-national-messieurs/64244-1-32-151/"
+      ]
+    },
+    {
+      "id": "af1582957",
+      "utc": "2026-12-05T19:00:00Z",
+      "comp": "دوري بلجيكا الدرجة الثانية",
+      "home": "أكرين ليسين",
+      "away": "هوي",
+      "status": "pending",
+      "note": "22:30Z: RTBF يدرج RES Acrenoise–Union Hutoise بلا نتيجة (NC)، وDH لا يعرض النتيجة صراحة — لا نتيجة",
+      "candidates": [
+        "https://www.rtbf.be/sport/direct/football/d2-ffa-ou-vv/ffa/resultats/2026-12-05",
+        "https://www.dhnet.be/sports/resultats/division-2-ffa-football-national-messieurs/64244-1-32-151/"
+      ]
+    },
+    {
+      "id": "af1645287",
+      "utc": "2026-12-05T19:00:00Z",
+      "comp": "دوري سورينام الدرجة الأولى",
+      "home": "فورفارتس",
+      "away": "إف سي إنتر واديكا",
+      "status": "pending",
+      "note": "22:30Z: RSSSF (آخر تحديث 4 ديسمبر) يدرجها ضمن الجولة 10 بلا نتيجة — لا نتيجة منشورة بعد",
+      "candidates": [
+        "https://rsssf.org/tabless/suri2027.html"
+      ]
     }
   ]
 }
