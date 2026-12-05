@@ -2682,7 +2682,7 @@ function afToAr(m, tr, tfList) {
   const x = JSON.parse(JSON.stringify(m)), comp = x.competition || {};
   const ac = arComp(null, comp.name, afCC(comp.country)), ckey = 'L:' + (comp.country || '') + ':' + comp.name;
   x.competition = { ...comp, name: (/[\u0600-\u06FF]/.test(ac || '') ? ac : ((okAr(tr[ckey]) && tr[ckey]) || ac || comp.name)) };
-  for (const s of ['home', 'away']) { const n = x[s].name, t = TR_TID[x[s].id]; x[s] = { ...x[s], en: n, name: (t && t[0] === n && t[1]) || (okAr(tr[n]) && tr[n]) || n }; }
+  for (const s of ['home', 'away']) { const n = x[s].name, t = TR_TID[x[s].id], nn = String(n || '').normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); x[s] = { ...x[s], en: n, name: (t && t[0].toLowerCase() === nn && t[1]) || (okAr(tr[n]) && tr[n]) || n }; }
   return x;
 }
 function ccOf(country) { const c = String(country || '').toLowerCase(); return ISO_CC[c] || ''; }
