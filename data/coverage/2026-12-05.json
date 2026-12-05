@@ -9,8 +9,8 @@
       "comp": "دوري ترينيداد وتوباجو للمحترفين",
       "home": "كارنبي/ماونت بليزانت",
       "away": "لا هوركيتا رينجرز",
-      "status": "pending",
-      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 04:30Z: BetExplorer وForza Football ما زالا يدرجانها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 05:25Z: BetExplorer يدرج مباريات الليلة «مؤجلة» وForza Football ما زال يعرضها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة؛ 06:20Z: BetExplorer يدرج المباراة نفسها «Carnbee/Mt. Pleasant - La Horquetta» مؤجلة (POSTP.) — لا نتيجة، تبقى معلّقة حتى انقضاء 24 ساعة؛ 07:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 08:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 09:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 10:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 11:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 12:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 13:23Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 14:35Z: ما زالت مؤجلة بلا نتيجة؛ 15:35Z: ما زالت مؤجلة بلا نتيجة؛ 19:35Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة",
+      "status": "unavailable",
+      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 04:30Z: BetExplorer وForza Football ما زالا يدرجانها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 05:25Z: BetExplorer يدرج مباريات الليلة «مؤجلة» وForza Football ما زال يعرضها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة؛ 06:20Z: BetExplorer يدرج المباراة نفسها «Carnbee/Mt. Pleasant - La Horquetta» مؤجلة (POSTP.) — لا نتيجة، تبقى معلّقة حتى انقضاء 24 ساعة؛ 07:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 08:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 09:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 10:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 11:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 12:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 13:23Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 14:35Z: ما زالت مؤجلة بلا نتيجة؛ 15:35Z: ما زالت مؤجلة بلا نتيجة؛ 19:35Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 21:25Z: مرّت 24 ساعة والمباراة مؤجلة (POSTP.) في BetExplorer — لا نتيجة",
       "candidates": [
         "https://us.soccerway.com/game/carnbee-mt-pleasant-z3hvVHXq/la-horquetta-GSC7hOKE/",
         "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/",
@@ -1269,10 +1269,11 @@
       "comp": "دوري بوتسوانا الممتاز",
       "home": "إكستنشن غانرز",
       "away": "غابورون يونايتد",
-      "status": "pending",
-      "note": "20:45Z: Futbol24 لا يدرجها ضمن نتائج اليوم (آخر نتائج 4 ديسمبر) — لا نتيجة",
+      "status": "added",
+      "note": "20:45Z: Futbol24 لا يدرجها ضمن نتائج اليوم (آخر نتائج 4 ديسمبر) — لا نتيجة؛ 21:25Z: 0-2 من BetExplorer (Extension Gunners 0:2 Gaborone Utd) — مصدر واحد",
       "candidates": [
-        "https://www.futbol24.com/national/Botswana/Premier-League/2026-2027/results"
+        "https://www.futbol24.com/national/Botswana/Premier-League/2026-2027/results",
+        "https://www.betexplorer.com/football/botswana/premier-league/results/"
       ]
     },
     {
@@ -1281,10 +1282,11 @@
       "comp": "دوري بوتسوانا الممتاز",
       "home": "جالاكسي",
       "away": "تافيك",
-      "status": "pending",
-      "note": "20:45Z: Futbol24 لا يدرجها ضمن نتائج اليوم (آخر نتائج 4 ديسمبر) — لا نتيجة",
+      "status": "added",
+      "note": "20:45Z: Futbol24 لا يدرجها ضمن نتائج اليوم (آخر نتائج 4 ديسمبر) — لا نتيجة؛ 21:25Z: 1-0 من BetExplorer (Jwaneng Galaxy 1:0 Tafic FC) — مصدر واحد",
       "candidates": [
-        "https://www.futbol24.com/national/Botswana/Premier-League/2026-2027/results"
+        "https://www.futbol24.com/national/Botswana/Premier-League/2026-2027/results",
+        "https://www.betexplorer.com/football/botswana/premier-league/results/"
       ]
     },
     {

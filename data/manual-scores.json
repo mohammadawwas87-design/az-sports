@@ -2480,5 +2480,31 @@
       "https://za.soccerway.com/match/csm-corona-brasov-hSKWm6RO/tricolorul-breaza-zktdTdd6/"
     ],
     "added": "2026-12-05T20:45:00Z"
+  },
+  "af1634142": {
+    "date": "2026-12-05",
+    "home": "إكستنشن غانرز",
+    "away": "غابورون يونايتد",
+    "score": {
+      "home": 0,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/botswana/premier-league/results/"
+    ],
+    "added": "2026-12-05T21:25:00Z"
+  },
+  "af1634143": {
+    "date": "2026-12-05",
+    "home": "جالاكسي",
+    "away": "تافيك",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/botswana/premier-league/results/"
+    ],
+    "added": "2026-12-05T21:25:00Z"
   }
 }
