@@ -42,5 +42,12 @@
   "highlight": "النتائج",
   "status": "done",
   "added": "2026-12-05T13:10:00Z"
+ },
+ {
+  "id": "tomorrow-2026-12-06-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-05T14:03:00Z",
+  "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"
  }
 ]
