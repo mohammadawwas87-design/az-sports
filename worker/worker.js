@@ -213,7 +213,7 @@ export default {
       const name = (url.searchParams.get('name') || '').slice(0, 80), dob = (url.searchParams.get('dob') || '').slice(0, 10);
       if (!name) return json({ error: 'الاسم مطلوب' }, 400);
       const d = await cached('pex2', encodeURIComponent(name + '|' + dob), 604800, () => playerExtra(env, name, dob), ctx);
-      if (d && Array.isArray(d.trophies)) d.trophies = d.trophies.filter((t, i, A) => t.season ? A.findIndex(x => x.en === t.en && x.season === t.season) === i : !A.some(x => x.en === t.en && x.season)).map(t => TROPHY_AR[String(t.en || '').trim()] ? Object.assign({}, t, { league: TROPHY_AR[String(t.en).trim()] }) : t);
+      if (d && Array.isArray(d.trophies)) d.trophies = d.trophies.filter((t, i, A) => t.season ? A.findIndex(x => x.en === t.en && x.season === t.season) === i : !A.some(x => x.en === t.en && x.season)).map(t => trophyAr(t.en, t.season) ? Object.assign({}, t, { league: trophyAr(t.en, t.season) }) : t);
       return json(d, 200, 86400);
     }
     if (url.pathname === '/player') {
@@ -1265,6 +1265,8 @@ const ART_FIXES_MORE = [
   ['n9a90c991653896', { rep: [['بعد مواجهة الدرعية في الدوري السعودي.', 'بعد مواجهة الدرعية.'], ['يحتل المركز 1 برصيد 33 نقطة بعد 12 مباراة (فاز 11 وتعادل 0 وخسر 1)', 'يحتل المركز الأول برصيد 33 نقطة بعد 12 مباراة (11 فوزاً وخسارة واحدة)']] }],
 ];
 const ART_FIXES = {
+  // فحص ساعي 5 ديسمبر (03:30 مكة): الخبر شائعة فتُنسب للمصدر، و«الواجهة» خطأ إملائي، وجملة «نقطة انطلاق لفترة الانتقالات» غير موجودة في المصدر
+  nd49f374a16fdec: { title: 'إندريك: ريال مدريد يحسم موقفه من رحيله في الميركاتو الشتوي (شبكة تواصل)', rep: [['يستعد للواجهة الكبيرة أمام', 'يستعد لمواجهة'], ['## ما بعد الميركاتو\nوستكون هذه المباراة نقطة انطلاق لفترة الانتقالات الشتوية التي قد تشهد تغييرات كبيرة في صفوف النادي الملكي.\n\n', '']] },
   // فحص ساعي 5 ديسمبر: عنوان أوضح للبحث، و«ودون صناعة» صياغة ركيكة
   nddf22eace8d0e3: { title: 'بوستيكوغلو: رونالدو متحمس ومتوتر لتدريب ابنه إلى جانبه في النصر', rep: [['وقد سجل 8 أهداف ودون صناعة في 963 دقيقة', 'وقد سجل 8 أهداف دون أي تمريرة حاسمة في 963 دقيقة']] },
   // ينس فيسينغ مدرب الاتحاد (عُيّن في يوليو 2026) لا لاعب فيه؛ وجملة تأثير الأنباء على تركيز الفريق غير موجودة في المصدر
@@ -2756,6 +2758,8 @@ async function afGet(env, path, tries = 2) {
   }
 }
 // ألقاب بأسماء علم لا تترجمها arComp (ظهرت بالإنجليزية في صفحة اللاعب)
+// API-Football يدرج ألقاب كأس العالم للأندية (2005–2023) تحت اسم «FIFA Intercontinental Cup» الذي صار اسم بطولة أخرى منذ 2024
+const trophyAr = (en, season) => { const k = String(en || '').trim(), y = parseInt(String(season || '').slice(0, 4)); return k === 'FIFA Intercontinental Cup' && y >= 2005 && y <= 2023 ? 'كأس العالم للأندية' : TROPHY_AR[k]; };
 const TROPHY_AR = { 'FIFA World Cup': 'كأس العالم', 'Leagues Cup': 'كأس الدوريات', 'Trofeo Joan Gamper': 'كأس خوان غامبر', 'FIFA Intercontinental Cup': 'كأس القارات للأندية', 'FIFA Club World Cup': 'كأس العالم للأندية', 'Olympics Men': 'الألعاب الأولمبية', 'Olympics': 'الألعاب الأولمبية', 'Copa America': 'كوبا أمريكا', 'CONMEBOL UEFA Finalissima': 'الفيناليسيما', 'CONMEBOL/UEFA Finalissima': 'الفيناليسيما', 'CONMEBOL Copa America': 'كوبا أمريكا', 'Trophée des Champions': 'كأس الأبطال الفرنسية', 'Copa Catalunya': 'كأس كتالونيا' };
 async function playerExtra(env, name, dob) {
   const last = name.normalize('NFKD').replace(/[̀-ͯ]/g, '').split(/\s+/).filter(w => w.length > 2).pop() || name;
@@ -2767,7 +2771,7 @@ async function playerExtra(env, name, dob) {
   if (env.ARTICLES) { const fake = ((trf[0] || {}).transfers || []).map(t => ({ utcDate: '1970-01-01T00:00:00Z', home: { name: t.teams && t.teams.out && t.teams.out.name }, away: { name: t.teams && t.teams.in && t.teams.in.name } })).filter(m => m.home.name && m.away.name); if (fake.length) await trFill(env, fake, today()).catch(() => null); }
   const tr = env.ARTICLES ? (await env.ARTICLES.get('tr:teams', 'json')) || {} : {}, team = n => tr[n] || n;
   return { found: true, af: id,
-    trophies: tro.filter(t => /winner/i.test(t.place || '')).map(t => ({ league: TROPHY_AR[String(t.league || '').trim()] || arComp(null, t.league, ccOf(t.country)) || t.league, en: t.league, season: t.season })),
+    trophies: tro.filter(t => /winner/i.test(t.place || '')).map(t => ({ league: trophyAr(t.league, t.season) || arComp(null, t.league, ccOf(t.country)) || t.league, en: t.league, season: t.season })),
     transfers: ((trf[0] || {}).transfers || []).map(t => ({ date: t.date, type: t.type, from: team(t.teams && t.teams.out && t.teams.out.name), to: team(t.teams && t.teams.in && t.teams.in.name), fromLogo: t.teams && t.teams.out && t.teams.out.logo, toLogo: t.teams && t.teams.in && t.teams.in.logo })).slice(0, 25),
     sidelined: sid.map(x => ({ type: x.type, start: x.start, end: x.end })).sort((a, b) => String(b.start).localeCompare(String(a.start))).slice(0, 15) };
 }
@@ -3156,7 +3160,7 @@ async function ssr(request, env, ctx, url) {
     // بعد منتصف الليل بتوقيت مكة تبقى مباريات الأمس الجارية في ملف الأمس، فنضمّها
     const pd = new Date(Date.now() + TZ_OFFSET_H * 3600e3).getUTCHours() < 4 ? await (await matches(shift(today(), -1), env, ctx)).json().catch(() => null) : null;
     const L = (((pd && pd.matches) || []).concat((d && d.matches) || [])).filter((m, i, a) => (m.status === 'IN_PLAY' || m.status === 'PAUSED') && a.findIndex(x => x.id === m.id) === i);
-    meta = { title: 'المباشر الآن' + (L.length ? ' (' + L.length + ' مباراة)' : '') + ' — AZ SPORT', desc: L.length ? L.slice(0, 6).map(m => m.home.name + ' ' + m.score.home + '-' + m.score.away + ' ' + m.away.name).join(' · ') : 'كل مباريات كرة القدم الجارية الآن بالنتائج المباشرة' };
+    meta = { title: 'المباشر الآن' + (L.length ? ' (' + (L.length === 1 ? 'مباراة واحدة' : L.length === 2 ? 'مباراتان' : L.length + (L.length <= 10 ? ' مباريات' : ' مباراة')) + ')' : '') + ' — AZ SPORT', desc: L.length ? L.slice(0, 6).map(m => m.home.name + ' ' + m.score.home + '-' + m.score.away + ' ' + m.away.name).join(' · ') : 'كل مباريات كرة القدم الجارية الآن بالنتائج المباشرة' };
     body = L.length ? L.map(m => '<div class="mrow"><span>' + hx(m.minute ? m.minute + "'" : 'مباشر') + '</span><span>' + hx(m.home.name) + '</span><b class="ltr">' + hx(m.score.home) + ' - ' + hx(m.score.away) + '</b><span>' + hx(m.away.name) + '</span><small class="muted">' + hx(m.competition.name || '') + '</small></div>').join('') : '<p class="muted" style="padding:18px">لا توجد مباريات مباشرة الآن.</p>';
     target = '#groups';
   } else if (page === 'player' && /^\d+$/.test(url.searchParams.get('id') || '')) {

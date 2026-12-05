@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-05",
+  "generated": "2026-12-05T00:30:00Z",
+  "tifo": false,
+  "matches": [
+    {
+      "id": "af1654172",
+      "utc": "2026-12-04T21:00:00Z",
+      "comp": "دوري ترينيداد وتوباجو للمحترفين",
+      "home": "كارنبي/ماونت بليزانت",
+      "away": "لا هوركيتا رينجرز",
+      "status": "pending",
+      "note": "00:30Z: لا نتيجة منشورة نصياً بعد (Soccerway وFlashscore لا يعرضان النتيجة عند الجلب)؛ يُعاد البحث في الجولات التالية",
+      "candidates": [
+        "https://us.soccerway.com/game/carnbee-mt-pleasant-z3hvVHXq/la-horquetta-GSC7hOKE/",
+        "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/"
+      ]
+    }
+  ]
+}

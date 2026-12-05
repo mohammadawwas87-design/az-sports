@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v18') { schemaReady = true; return true; }
+  if (ver === 'v19') { schemaReady = true; return true; }
+  if (ver === 'v18') { // كأس العالم: حذف 1942/1946، والهدّافون بمعيار الأهداف فقط، وإنجلترا بدل المملكة المتحدة
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='fifa-world-cup'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v19'); schemaReady = true; return true; }
   if (ver === 'v17') { // كأس الأردن: تصحيح عنواني الجزيرة ومنشية بني حسن في ويكيبيديا
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='jordan-fa-cup'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v18'); schemaReady = true; return true; }
@@ -351,6 +354,9 @@ const CURATED = {
     champions: { 1980: "Al-Faisaly SC", 1981: "Al-Faisaly SC", 1982: "Al-Wehdat SC", 1983: "Al-Faisaly SC", 1984: "Al-Jazeera SC (Amman)", 1985: "Al-Wehdat SC", 1986: "Al-Arabi SC (Irbid)", 1987: "Al-Faisaly SC", 1988: "Al-Wehdat SC", 1989: "Al-Faisaly SC", 1990: "Al-Ramtha SC", 1991: "Al-Ramtha SC", 1992: "Al-Faisaly SC", 1993: "Al-Faisaly SC", 1994: "Al-Faisaly SC", 1995: "Al-Faisaly SC", 1996: "Al-Wehdat SC", 1997: "Al-Wehdat SC", 1998: "Al-Faisaly SC", 1999: "Al-Faisaly SC", 2000: "Al-Wehdat SC", 2001: "Al-Faisaly SC", 2002: "Al-Faisaly SC", 2003: "Al-Faisaly SC", 2004: "Al-Faisaly SC", 2005: "Shabab Al-Ordon Club", 2006: "Shabab Al-Ordon Club", 2007: "Al-Faisaly SC", 2008: "Al-Wehdat SC", 2009: "Al-Wehdat SC", 2010: "Al-Wehdat SC", 2011: "Al-Faisaly SC", 2012: "That Ras Club", 2013: "Al-Wehdat SC", 2014: "Al-Faisaly SC", 2015: "Al-Ahli SC (Amman)", 2016: "Al-Faisaly SC", 2017: "Al-Jazeera SC (Amman)", 2018: "Al-Faisaly SC", 2021: "Al-Faisaly SC", 2022: "Al-Wehdat SC", 2023: "Al-Wehdat SC", 2024: "Al-Wehdat SC", 2025: "Al-Hussein SC (Irbid)" },
     runners_up: { 1980: "Al-Baqa'a SC", 1981: "Al-Ramtha SC", 1982: "Al-Ramtha SC", 1983: "Al-Ramtha SC", 1984: "Al-Ahli SC (Amman)", 1985: "Al-Faisaly SC", 1986: "Al-Jazeera SC (Amman)", 1987: "Al-Hussein SC (Irbid)", 1988: "Al-Faisaly SC", 1989: "Al-Ramtha SC", 1990: "Al-Hussein SC (Irbid)", 1991: "Al-Wehdat SC", 1992: "Al-Wehdat SC", 1993: "Al-Ramtha SC", 1994: "Al-Ramtha SC", 1995: "Al-Ramtha SC", 1996: "Al-Ramtha SC", 1997: "Al-Ramtha SC", 1998: "Al-Wehdat SC", 1999: "Al-Wehdat SC", 2000: "Al-Faisaly SC", 2001: "Al-Hussein SC (Irbid)", 2002: "Al-Hussein SC (Irbid)", 2003: "Al-Hussein SC (Irbid)", 2004: "Shabab Al-Hussein SC", 2005: "Al-Faisaly SC", 2006: "Al-Faisaly SC", 2007: "Shabab Al-Ordon Club", 2008: "Shabab Al-Ordon Club", 2009: "Al-Arabi SC (Irbid)", 2010: "Mansheyat Bani Hasan SC", 2011: "Mansheyat Bani Hasan SC", 2012: "Al-Ramtha SC", 2013: "Al-Baqa'a SC", 2014: "That Ras Club", 2015: "Shabab Al-Ordon Club", 2016: "Al-Jazeera SC (Amman)", 2017: "Shabab Al-Ordon Club", 2018: "Al-Ramtha SC", 2021: "Al-Salt SC", 2022: "Al-Aqaba SC", 2023: "Al-Hussein SC (Irbid)", 2024: "Al-Hussein SC (Irbid)", 2025: "Al-Ramtha SC" }
   },
+  'fifa-world-cup': {   // النسخ الفعلية فقط (لم تُقم نسختا 1942 و1946 بسبب الحرب العالمية الثانية)
+    page: 'FIFA World Cup', editions: [1930, 1934, 1938, 1950, 1954, 1958, 1962, 1966, 1970, 1974, 1978, 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026], champions: {}
+  },
   'arab-cup': {
     page: 'List of FIFA Arab Cup finals',
     editions: [1963, 1964, 1966, 1985, 1988, 1992, 1998, 2002, 2009, 2012, 2021, 2025],
@@ -424,8 +430,10 @@ export async function importCompetition(env, c, jobId) {
   const tbl = await rq(`SELECT ?s ?team ?rk WHERE { { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} } ?s p:P1923 ?pst . ?pst ps:P1923 ?team ; pq:P1352 ?rk . FILTER(?rk <= 3) } LIMIT 3000`).catch(() => []);
   for (const b of tbl) { const s = S[qid(qv(b, 's'))]; if (s) { const rk = parseInt(qv(b, 'rk')); s.table = s.table || {}; (s.table[rk] = s.table[rk] || []).push(qid(qv(b, 'team'))); } }
   // الهدافون (قائد إحصائي من نوع الأهداف) مع عدد الأهداف
-  const sc = await rq(`SELECT ?s ?p ?g ?ofl ?pen ?par WHERE { { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} } ?s p:P3279 ?st . ?st ps:P3279 ?p . OPTIONAL { ?st pq:P1351 ?g } OPTIONAL { ?st pq:P642 ?of . ?of rdfs:label ?ofl FILTER(lang(?ofl)='en') } OPTIONAL { ?p rdfs:label ?pen FILTER(lang(?pen)='en') } OPTIONAL { ?p rdfs:label ?par FILTER(lang(?par)='ar') } } LIMIT 3000`).catch(() => []);
-  for (const b of sc) { const s = S[qid(qv(b, 's'))]; if (!s || (qv(b, 'ofl') && !/goal/i.test(qv(b, 'ofl')))) continue; const p = qid(qv(b, 'p')); s.scorers = s.scorers || []; if (!s.scorers.some(x => x.p === p)) s.scorers.push({ p, g: qv(b, 'g') ? parseInt(qv(b, 'g')) : null, en: qv(b, 'pen') || '', ar: qv(b, 'par') || '' }); }
+  const sc = await rq(`SELECT ?s ?p ?g ?ofl ?pen ?par WHERE { { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} } ?s p:P3279 ?st . ?st ps:P3279 ?p . OPTIONAL { ?st pq:P1351 ?g } OPTIONAL { ?st pq:P642 ?of . ?of rdfs:label ?ofl FILTER(lang(?ofl)='en') } OPTIONAL { ?st pq:P1013 ?cr . ?cr rdfs:label ?crl FILTER(lang(?crl)='en') } OPTIONAL { ?p rdfs:label ?pen FILTER(lang(?pen)='en') } OPTIONAL { ?p rdfs:label ?par FILTER(lang(?par)='ar') } } LIMIT 3000`).catch(() => []);
+  for (const b of sc) { const s = S[qid(qv(b, 's'))]; // P3279 يحمل أيضاً جوائز (أفضل لاعب/حارس/لاعب شاب) بمعيار P1013: نقبل معيار الأهداف فقط
+    const isG = v => !v || /scor|\bgoals\b/i.test(v) && !/keeper/i.test(v);
+    if (!s || !isG(qv(b, 'ofl')) || !isG(qv(b, 'crl'))) continue; const p = qid(qv(b, 'p')); s.scorers = s.scorers || []; if (!s.scorers.some(x => x.p === p)) s.scorers.push({ p, g: qv(b, 'g') ? parseInt(qv(b, 'g')) : null, en: qv(b, 'pen') || '', ar: qv(b, 'par') || '' }); }
   for (const b of fparts) { const s = S[qid(qv(b, 's'))]; if (s) { const pt = qid(qv(b, 'part')); if (!s.parts.includes(pt)) s.parts.push(pt); } }
   // النهائيات: تُستخدم لاستكمال البطل والوصيف للنسخة نفسها فقط (لا تُعرض كمواسم مستقلة)
   const SUB = /qualif|knockout|group stage|play-?off|preliminary|round|women|youth|u-?\d\d|under-\d|squad|statistics|bracket|draw|semi|quarter/i;
@@ -484,7 +492,8 @@ export async function importCompetition(env, c, jobId) {
     const inc = (claims(e, 'P571')[0] || {}).time, cq = (claims(e, 'P17')[0] || {}).id, vq = k === 'club' ? (curClaim(e, 'P115') || {}).id : null;
     // المنتخب الأول يُسمّى باسم دولته دائماً، ولا يُقبل ربط تيفو إذا كان اسمه العربي لا يحمل اسم الدولة (مثل ربط الأردن بنادٍ اسمه «ليبورتيدي»)
     if (k === 'national_team' && cq && lab(C[cq], 'ar') && !/women|under|u-?\d\d|olympic|youth|b team/i.test(lab(e, 'en'))) {
-      const ca = lab(C[cq], 'ar'); if (tifoId && cands[0][1] && !arN(cands[0][1]).includes(arN(ca))) tifoId = null; nameAr = ca; }
+      // منتخبات بريطانيا الأربعة تتبع المملكة المتحدة في Wikidata لكنها تلعب باسمها (بطل 1966 إنجلترا لا «المملكة المتحدة»)
+      const ca = { England: 'إنجلترا', Scotland: 'اسكتلندا', Wales: 'ويلز', 'Northern Ireland': 'أيرلندا الشمالية' }[String(lab(e, 'en')).replace(/ national (association )?football team$/i, '')] || lab(C[cq], 'ar'); if (tifoId && cands[0][1] && !arN(cands[0][1]).includes(arN(ca))) tifoId = null; nameAr = ca; }
     plan.push({ id, k, e, tifoId, extra: { name_ar: nameAr, data: { founded: inc ? inc.slice(1, 5) : null, country: cq ? (lab(C[cq], 'ar') || lab(C[cq], 'en')) : null, stadium: vq && C[vq] ? (lab(C[vq], 'ar') || lab(C[vq], 'en')) : null, stadiumWd: vq || null, tifo: tifoId, wlogo: String(claims(e, 'P154')[0] || '').slice(0, 200) || null } } });
     entityOf[id] = true;
   }
