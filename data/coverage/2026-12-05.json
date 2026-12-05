@@ -484,6 +484,30 @@
       "candidates": [
         "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
       ]
+    },
+    {
+      "id": "af1653334",
+      "utc": "2026-12-05T13:00:00Z",
+      "comp": "دوري الجزائر الدرجة الثانية",
+      "home": "اتحاد الحراش",
+      "away": "البليدة",
+      "status": "added",
+      "note": "17:15Z: 0-3 من موقع الرابطة الوطنية لكرة القدم الهاوية (مصدر رسمي، الجولة 11 وسط-غرب)",
+      "candidates": [
+        "https://lnfa.dz/"
+      ]
+    },
+    {
+      "id": "af1653339",
+      "utc": "2026-12-05T13:00:00Z",
+      "comp": "دوري الجزائر الدرجة الثانية",
+      "home": "وداد تلمسان",
+      "away": "حسين داي",
+      "status": "added",
+      "note": "17:15Z: 1-1 من موقع الرابطة الوطنية لكرة القدم الهاوية (مصدر رسمي، الجولة 11 وسط-غرب)",
+      "candidates": [
+        "https://lnfa.dz/"
+      ]
     }
   ]
 }

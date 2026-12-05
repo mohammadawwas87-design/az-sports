@@ -1671,5 +1671,31 @@
       "https://liga2.prosport.ro/liga-3/etapa-16-din-liga-3-penultima-etapa-programata-in-2026-debuteaza-astazi-cu-18-jocuri-19409897"
     ],
     "added": "2026-12-05T17:05:00Z"
+  },
+  "af1653334": {
+    "date": "2026-12-05",
+    "home": "اتحاد الحراش",
+    "away": "البليدة",
+    "score": {
+      "home": 0,
+      "away": 3
+    },
+    "sources": [
+      "https://lnfa.dz/"
+    ],
+    "added": "2026-12-05T17:15:00Z"
+  },
+  "af1653339": {
+    "date": "2026-12-05",
+    "home": "وداد تلمسان",
+    "away": "حسين داي",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://lnfa.dz/"
+    ],
+    "added": "2026-12-05T17:15:00Z"
   }
 }
