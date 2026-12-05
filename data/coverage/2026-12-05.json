@@ -508,6 +508,126 @@
       "candidates": [
         "https://lnfa.dz/"
       ]
+    },
+    {
+      "id": "af1606243",
+      "utc": "2026-12-05T12:00:00Z",
+      "comp": "دوري بلغاريا الدرجة الثالثة",
+      "home": "نيفتوتشيميك بورغاس",
+      "away": "جيغانت سايدينيني",
+      "status": "added",
+      "note": "17:50Z: 1-0 من BetExplorer (Neftochimic Burgas 1:0 Gigant Saedinenie) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-south-east/results/"
+      ]
+    },
+    {
+      "id": "af1606248",
+      "utc": "2026-12-05T12:00:00Z",
+      "comp": "دوري بلغاريا الدرجة الثالثة",
+      "home": "بوتيف بلوفديف الثاني",
+      "away": "أتلتيك كوكلين",
+      "status": "added",
+      "note": "17:50Z: 3-0 من BetExplorer (Botev Plovdiv II 3:0 Atletik Kuklen) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-south-east/results/"
+      ]
+    },
+    {
+      "id": "af1606249",
+      "utc": "2026-12-05T12:00:00Z",
+      "comp": "دوري بلغاريا الدرجة الثالثة",
+      "home": "لوكوموتيف بلوفديف الثاني",
+      "away": "سبارتاك بلوفديف",
+      "status": "added",
+      "note": "17:50Z: 2-1 من BetExplorer (Lok. Plovdiv II 2:1 Spartak Plovdiv) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-south-east/results/"
+      ]
+    },
+    {
+      "id": "af1626945",
+      "utc": "2026-12-05T12:00:00Z",
+      "comp": "دوري بلغاريا الدرجة الثالثة",
+      "home": "أوليمبيك فارنا",
+      "away": "فراطريا الثاني",
+      "status": "added",
+      "note": "17:50Z: 3-0 من BetExplorer (Olympic Varna 3:0 Fratria II) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+      ]
+    },
+    {
+      "id": "af1626941",
+      "utc": "2026-12-05T12:00:00Z",
+      "comp": "دوري بلغاريا الدرجة الثالثة",
+      "home": "أقساكوفو",
+      "away": "أوستريم دونشيفو",
+      "status": "added",
+      "note": "17:50Z: 4-0 من BetExplorer (المصدر يكتبها Ustrem Donchevo 0:4 Aksakovo (المضيف مقلوب عن موقعنا) — 4-0 لأقساكوفو) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+      ]
+    },
+    {
+      "id": "af1634141",
+      "utc": "2026-12-05T14:00:00Z",
+      "comp": "دوري بوتسوانا الممتاز",
+      "home": "بي دي إف إيليفن",
+      "away": "بوليس إيليفن",
+      "status": "added",
+      "note": "17:50Z: 3-0 من BetExplorer (BDF XI 3:0 Police XI) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/botswana/premier-league/results/"
+      ]
+    },
+    {
+      "id": "af1634145",
+      "utc": "2026-12-05T14:00:00Z",
+      "comp": "دوري بوتسوانا الممتاز",
+      "home": "سوا فلامينغوز",
+      "away": "سنتر تشيفز",
+      "status": "added",
+      "note": "17:50Z: 2-1 من BetExplorer (Sua Flamingoes 2:1 Centre Chiefs) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/botswana/premier-league/results/"
+      ]
+    },
+    {
+      "id": "af1634146",
+      "utc": "2026-12-05T14:00:00Z",
+      "comp": "دوري بوتسوانا الممتاز",
+      "home": "بريسونز إيليفن",
+      "away": "تونوتا",
+      "status": "added",
+      "note": "17:50Z: 2-2 من BetExplorer (Prisons XI Gaborone 2:2 Tonota) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/botswana/premier-league/results/"
+      ]
+    },
+    {
+      "id": "af1578814",
+      "utc": "2026-12-05T14:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "موسيلبرغ أثلتيك",
+      "away": "سيفيل سيرفيس سترولرز",
+      "status": "added",
+      "note": "17:50Z: 2-1 من Football Web Pages (Musselburgh Athletic 2-1 Civil Service Strollers (FT)) — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
+      ]
+    },
+    {
+      "id": "af1634144",
+      "utc": "2026-12-05T14:00:00Z",
+      "comp": "دوري بوتسوانا الممتاز",
+      "home": "أورابا يونايتد",
+      "away": "نيكو يونايتد",
+      "status": "pending",
+      "note": "17:50Z: BetExplorer يدرج Orapa United 2:2 Nico United بتاريخ 4 ديسمبر (أمس) لا 5 ديسمبر — تاريخ غير مؤكد فلم تُضف",
+      "candidates": [
+        "https://www.betexplorer.com/football/botswana/premier-league/results/"
+      ]
     }
   ]
 }
