@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="ltr"><head><meta charset="utf-8">
+<!-- توقعات الجماهير ح2 — غرافيك الحلقة بنسخة «رائد» (مسودة v2).
+     ?mode=main  : 0–15.8 ث  البطاقتان ← «ماذا تتوقع الجماهير؟» ← كشف التعادل/توتنهام/آرسنال ← تجميع + شريط المصدر
+     ?mode=end   : 0–2.8 ث   شعار AZ SPORT والرابط
+     ?mode=ovl&k=open|hand|cta : طبقة شفافة فوق لقطات رائد (render(t) أيضاً)
+     النسب من آخر قراءة Sofascore وتُحدَّث قبل النشر. -->
+<style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf)}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{font-family:Cairo;position:relative;background:#05060a}
+body.ovl{background:transparent}
+.abs{position:absolute}
+.bg{inset:0;background:radial-gradient(ellipse 900px 1200px at 50% 45%,#2a0710 0%,#12040a 45%,#05060a 80%)}
+.lines{inset:-200px;background:repeating-linear-gradient(115deg,transparent 0 120px,rgba(201,162,74,.07) 120px 124px);}
+.grain{inset:0;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+.vig{inset:0;background:radial-gradient(ellipse 700px 1000px at 50% 50%,transparent 45%,rgba(0,0,0,.6) 100%)}
+.t{direction:rtl;text-align:center;width:100%;left:0;font-weight:900;color:#fff;text-shadow:0 8px 30px rgba(0,0,0,.8)}
+.gold{color:#e2bd62}
+.card{width:470px;height:640px;top:560px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:3px solid rgba(226,189,98,.6)}
+.card b{font-size:96px;font-weight:900;direction:rtl}
+.card i{font-style:normal;font-size:40px;opacity:.85;direction:rtl;margin-top:6px}
+.ars{left:50px;background:linear-gradient(165deg,#c4142b,#4f0912);color:#fff}
+.spurs{right:50px;background:linear-gradient(195deg,#f4f5f8 0%,#cfd5e4 35%,#14214a 80%);color:#0d1838}
+.spurs i{color:#fff}
+.vs{left:0;width:100%;top:820px;text-align:center;font-size:110px;font-weight:900;color:#e2bd62;text-shadow:0 0 40px rgba(226,189,98,.6)}
+.bar{left:90px;width:900px;height:46px;top:1430px;border-radius:23px;overflow:hidden;display:flex;background:rgba(255,255,255,.08);border:2px solid rgba(226,189,98,.5);direction:ltr}
+.bar div{height:100%}
+.pct{direction:ltr;font-weight:900;text-align:center;width:100%;left:0;line-height:1}
+.src{left:90px;width:900px;top:1560px;padding:18px 0;text-align:center;direction:rtl;font-size:31px;font-weight:700;color:#d9d9e0;border-top:2px solid rgba(226,189,98,.5);border-bottom:2px solid rgba(226,189,98,.5)}
+.row3{top:1050px;left:0;width:100%;display:flex;justify-content:center;gap:40px;direction:rtl}
+.chip{width:300px;padding:26px 0;text-align:center;border:3px solid rgba(226,189,98,.55);background:rgba(0,0,0,.35)}
+.chip b{display:block;font-size:110px;line-height:1;direction:ltr;font-weight:900}
+.chip i{font-style:normal;font-size:44px;font-weight:800;color:#fff}
+.top{top:40px;left:0;width:100%;display:flex;justify-content:center}
+.top img{height:56px}
+.prog{top:100px}
+.lt{left:60px;width:960px;bottom:260px;height:190px;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(90deg,rgba(90,10,22,.92),rgba(20,4,10,.92));border:3px solid #c9a24a;direction:rtl}
+.lt b{font-size:58px;font-weight:900;color:#fff}
+.lt i{font-style:normal;font-size:36px;color:#e2bd62;font-weight:800}
+.flash{inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,236,190,.95),rgba(201,162,74,.5) 35%,transparent 70%);opacity:0}
+</style></head><body>
+<div id="root" class="abs" style="inset:0"></div>
+<script>
+const P=new URLSearchParams(location.search), mode=P.get('mode')||'main', K=P.get('k')||'open';
+const R=document.getElementById('root'); const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), e3=x=>1-Math.pow(1-cl(x),3);
+const D={tot:18, draw:10, ars:72, votes:'نحو 24 ألف صوت'};
+if(mode==='ovl') document.body.classList.add('ovl');
+function H(html){R.innerHTML=html}
+if(mode==='main'||mode==='end') H(`<div class="abs bg"></div><div class="abs lines" id="ln"></div><div id="s" class="abs" style="inset:0"></div><div class="abs vig"></div><div class="abs grain"></div><div class="abs flash" id="fl"></div>`);
+else H(`<div id="s" class="abs" style="inset:0"></div><div class="abs flash" id="fl"></div>`);
+const S=document.getElementById('s');
+function fade(t,a,b,d=.25){return cl((t-a)/d)*(1-cl((t-b)/d))}
+function render(t){
+ const fl=document.getElementById('fl');
+ if(mode==='ovl'){
+  if(K==='open'){ const a=fade(t,.15,9), y=40*(1-e3((t-.15)/.4));
+   S.innerHTML=`<div class="abs top" style="opacity:${a}"><img src="logo-wide.png"></div>
+   <div class="abs t prog" style="opacity:${a};font-size:84px;transform:translateY(${y}px)">توقعات <span class="gold">الجماهير</span></div>
+   <div class="abs lt" style="opacity:${fade(t,.8,9)};transform:translateX(${-60*(1-e3((t-.8)/.4))}px)"><b>توتنهام × آرسنال</b><i>ديربي شمال لندن · الأحد 8:30 م</i></div>`; fl.style.opacity=0;}
+  if(K==='hand'){ S.innerHTML=`<div class="abs top"><img src="logo-wide.png"></div>`; fl.style.opacity=cl((t-2.7)/.45); }
+  if(K==='cta'){ const a=fade(t,.25,9);
+   S.innerHTML=`<div class="abs top"><img src="logo-wide.png"></div><div class="abs lt" style="opacity:${a};transform:scale(${.94+.06*e3((t-.25)/.35)})"><b>تابع المباراة مباشرة</b><i>azsport.net</i></div>`; fl.style.opacity=0;}
+  return;}
+ document.getElementById('ln').style.transform=`translateX(${t*-18}px)`;
+ if(mode==='end'){ const a=e3(t/.5);
+  S.innerHTML=`<div class="abs" style="top:760px;left:0;width:100%;display:flex;justify-content:center;opacity:${a};transform:scale(${.9+.1*a})"><img src="logo-wide.png" style="height:150px"></div>
+  <div class="abs t" style="top:1000px;font-size:64px;opacity:${e3((t-.4)/.5)}">azsport.net</div>
+  <div class="abs t gold" style="top:1100px;font-size:44px;opacity:${e3((t-.7)/.5)}">نتابع القمة من قرب</div>`; fl.style.opacity=Math.max(0,1-t/.35); return;}
+ // main
+ fl.style.opacity=Math.max(0,1-t/.35)*.9;
+ let h='';
+ // 0–3.8 البطاقتان
+ const c=fade(t,0,3.6,.3), ca=e3(t/.45);
+ if(c>0) h+=`<div class="abs t" style="top:300px;font-size:64px;opacity:${c}">ديربي <span class="gold">شمال لندن</span></div>
+  <div class="abs card ars" style="opacity:${c};transform:translateX(${-560*(1-ca)}px)"><b>آرسنال</b><i>الضيف</i></div>
+  <div class="abs card spurs" style="opacity:${c};transform:translateX(${560*(1-ca)}px)"><b>توتنهام</b><i>المضيف</i></div>
+  <div class="abs vs" style="opacity:${c*e3((t-.4)/.3)};transform:scale(${1.6-.6*e3((t-.4)/.3)})">×</div>
+  <div class="abs t" style="top:1290px;font-size:46px;opacity:${c*e3((t-.8)/.4)}">الأحد · <span class="gold">8:30 م</span> بتوقيت الإمارات</div>`;
+ // 3.8–6.3 السؤال
+ const q=fade(t,3.8,6.1,.25);
+ if(q>0) h+=`<div class="abs t" style="top:780px;font-size:100px;line-height:1.15;opacity:${q};transform:scale(${1.08-.08*e3((t-3.8)/.4)})">ماذا تتوقع<br><span class="gold">الجماهير؟</span></div>`;
+ // 6.3–15.8 الكشف + التجميع
+ if(t>=6.3){
+  const rv=(k)=>{const s=[6.5,8.6,10.7][k]; return e3((t-s)/.45)};
+  const cnt=(v,k)=>Math.round(v*cl((t-[6.5,8.6,10.7][k])/.6));
+  const big=t<13? (t<8.6?['تعادل',cnt(D.draw,0),'#e2bd62']: t<10.7?['توتنهام',cnt(D.tot,1),'#ffffff']:['آرسنال',cnt(D.ars,2),'#ff4053']) : null;
+  const ia=fade(t,6.3,99,.3);
+  if(big){ const k=t<8.6?0:t<10.7?1:2; const p=rv(k);
+   h+=`<div class="abs t" style="top:360px;font-size:56px;opacity:${ia}">توقعات <span class="gold">الجماهير</span></div>
+   <div class="abs pct" style="top:640px;font-size:330px;color:${big[2]};opacity:${p};transform:scale(${1.25-.25*p});text-shadow:0 0 80px ${big[2]}55">${big[1]}%</div>
+   <div class="abs t" style="top:1000px;font-size:96px;opacity:${p}">${big[0]}</div>`;}
+  else { const a=e3((t-13)/.4);
+   h+=`<div class="abs t" style="top:360px;font-size:56px">توقعات <span class="gold">الجماهير</span></div>
+   <div class="abs pct" style="top:560px;font-size:300px;color:#ff4053;opacity:${a};text-shadow:0 0 80px #ff405355">${D.ars}%</div>
+   <div class="abs t" style="top:880px;font-size:80px;opacity:${a}">آرسنال</div>
+   <div class="abs row3" style="opacity:${e3((t-13.3)/.4)}"><div class="chip"><b style="color:#fff">${D.tot}%</b><i>توتنهام</i></div><div class="chip"><b class="gold">${D.draw}%</b><i>تعادل</i></div></div>`;}
+  const w=(v,k)=>v*cl((t-[6.5,8.6,10.7][k])/.6);
+  h+=`<div class="abs bar" style="opacity:${ia}"><div style="width:${w(D.ars,2)}%;background:linear-gradient(90deg,#8a1020,#ff4053)"></div><div style="width:${w(D.draw,0)}%;background:#e2bd62"></div><div style="flex:1"></div><div style="width:${w(D.tot,1)}%;background:linear-gradient(90deg,#14214a,#f4f5f8)"></div></div>
+  <div class="abs src" style="opacity:${e3((t-13.5)/.4)}">المصدر: Sofascore · ${D.votes} · آخر تحديث قبل النشر</div>`;
+ }
+ S.innerHTML=h;
+}
+render(+(P.get('t')||1));
+</script></body></html>
