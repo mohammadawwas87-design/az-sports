@@ -2113,5 +2113,109 @@
       "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
     ],
     "added": "2026-12-05T18:45:00Z"
+  },
+  "af1620752": {
+    "date": "2026-12-05",
+    "home": "أو أس سوبيماب",
+    "away": "دجيفا",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-05T19:35:00Z"
+  },
+  "af1620753": {
+    "date": "2026-12-05",
+    "home": "كافالييرز",
+    "away": "لوتو بوبو",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-05T19:35:00Z"
+  },
+  "af1620754": {
+    "date": "2026-12-05",
+    "home": "كوتون سبورت أويداه",
+    "away": "أسباك",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-05T19:35:00Z"
+  },
+  "af1620755": {
+    "date": "2026-12-05",
+    "home": "كراكي",
+    "away": "دينامو أبومي",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-05T19:35:00Z"
+  },
+  "af1620756": {
+    "date": "2026-12-05",
+    "home": "بانثيرز",
+    "away": "أو أس كوتونو",
+    "score": {
+      "home": 2,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-05T19:35:00Z"
+  },
+  "af1631004": {
+    "date": "2026-12-05",
+    "home": "إنتر ألايز",
+    "away": "أترام دي فيسر",
+    "score": {
+      "home": 4,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-05T19:35:00Z"
+  },
+  "af1631008": {
+    "date": "2026-12-05",
+    "home": "نيو إدوبياسي",
+    "away": "نايشونز",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-05T19:35:00Z"
+  },
+  "af1631009": {
+    "date": "2026-12-05",
+    "home": "نورثرن سيتي",
+    "away": "نادي كاليبي",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-05T19:35:00Z"
   }
 }

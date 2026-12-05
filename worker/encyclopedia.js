@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v24') { schemaReady = true; return true; }
+  if (ver === 'v25') { schemaReady = true; return true; }
+  if (ver === 'v24') { // كأس الخليج: النسخة 23 (بطلها عُمان) أقيمت 2017–18 لا 2016
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='gulf-cup'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v25'); schemaReady = true; return true; }
   if (ver === 'v23') { // الدوري الإنجليزي: حذف صف «2020» المكرر (عنصر Wikidata بسنة مفردة) وأهداف هاسلبانك هدّاف 2000/01 = 23 لا 18
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='premier-league'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v24'); schemaReady = true; return true; }
@@ -391,6 +394,10 @@ const CURATED = {
     drop: ['Q106542969'],
     goals: { Q833562: { Q223176: 23 } }
   },
+  'gulf-cup': {   // Wikidata تضع النسخة 23 (Q16120998) في 2016، والصحيح أنها أقيمت في الكويت 22 ديسمبر 2017 – 5 يناير 2018 (بطلها عُمان)
+    page: 'Arabian Gulf Cup', champions: {},
+    years: { Q16120998: 2017 }
+  },
   'arab-cup': {
     page: 'List of FIFA Arab Cup finals',
     editions: [1963, 1964, 1966, 1985, 1988, 1992, 1998, 2002, 2009, 2012, 2021, 2025],
@@ -486,6 +493,7 @@ export async function importCompetition(env, c, jobId) {
     let y1 = m ? +m[1] : (s.start ? +s.start.slice(0, 4) : null), y2 = m && m[2] ? (m[2].length === 2 ? Math.floor(y1 / 100) * 100 + +m[2] : +m[2]) : (s.end ? +s.end.slice(0, 4) : y1);
     if (y2 && y1 && y2 < y1) y2 += 100;
     if (/_nt$/.test(c.type) && y2 && y1 && y2 - y1 > 1) y2 = y1;
+    if (KF.years && KF.years[s.wd]) y1 = y2 = KF.years[s.wd];   // سنة نسخة خاطئة في Wikidata تُصحَّح من القائمة المراجعة
     return { ...s, y1, y2 };
   }).filter(s => s.y1 && s.y1 > 1850 && s.y1 <= new Date().getUTCFullYear() && (/\d{4}/.test(s.label) || s.start));
   // استكمال من النهائي (سنة النهائي = سنة نهاية الموسم) ومنع ازدواج النسخة نفسها
