@@ -250,13 +250,13 @@ export default {
       if (!name) return json({ error: 'الاسم مطلوب' }, 400);
       if (dob && !/^\d{4}-\d{2}-\d{2}$/.test(dob)) return json({ error: 'تاريخ غير صحيح' }, 400);
       // ملف كامل (المسيرة والقدم والوزن) بمفتاح حفظ مستقل عن wdp2 الذي تستخدمه الصور والأسماء
-      const d = await cached('wdf1', encodeURIComponent(name.toLowerCase() + '|' + dob), 604800, () => wdPlayerByName(name, dob, true), ctx);
+      const d = await cached('wdf2', encodeURIComponent(name.toLowerCase() + '|' + dob), 604800, () => wdPlayerByName(name, dob, true), ctx);
       return d.error ? json(d, 404) : json(d, 200, 86400);
     }
     if (url.pathname === '/wplayer') {
       const id = url.searchParams.get('id') || '';
       if (!/^Q\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
-      const d = await cached('wdqf1', id, 604800, async () => { const e = await wdEntities([id]); return e[0] && isFootballer(e[0]) ? wdProfile(e[0], null, true) : { error: 'غير موجود' }; }, ctx);
+      const d = await cached('wdqf2', id, 604800, async () => { const e = await wdEntities([id]); return e[0] && isFootballer(e[0]) ? wdProfile(e[0], null, true) : { error: 'غير موجود' }; }, ctx);
       return d.error ? json(d, 404) : json(d, 200, 86400);
     }
     if (url.pathname === '/press-preview' && env.ARTICLES) {
@@ -768,7 +768,7 @@ function wdCareer(e) {
   const num = q => { const v = q && q[0] && q[0].datavalue && q[0].datavalue.value; const n = v ? parseInt(v.amount, 10) : NaN; return isNaN(n) ? null : n; };
   return ((e.claims || {}).P54 || []).filter(c => c.rank !== 'deprecated' && c.mainsnak && c.mainsnak.datavalue).map(c => {
     const q = c.qualifiers || {};
-    return { id: c.mainsnak.datavalue.value.id, from: yr(q.P580), to: yr(q.P582), apps: num(q.P1350), goals: num(q.P1351), loan: !!(q.P1642 || []).length };
+    return { id: c.mainsnak.datavalue.value.id, from: yr(q.P580), to: yr(q.P582), apps: num(q.P1350), goals: num(q.P1351) };
   }).sort((a, b) => (a.from || 9999) - (b.from || 9999));
 }
 async function wdProfile(e, labelsCache, full) {
@@ -787,7 +787,7 @@ async function wdProfile(e, labelsCache, full) {
       for (const id of ids) { const x = d.entities && d.entities[id]; if (x) { LA[id] = ((x.labels || {}).ar || {}).value || ''; LE[id] = ((x.labels || {}).en || {}).value || ''; } }
     }
     career = career.map(c => ({ ...c, ar: /[\u0600-\u06FF]/.test(LA[c.id] || '') ? LA[c.id] : null, en: LE[c.id] || null,
-      nt: /national|olympic|منتخب/i.test((LE[c.id] || '') + ' ' + (LA[c.id] || '')), youth: [LE[c.id], LA[c.id]].some(n => /under-?\s?\d{2}|\bU-?\d{2}\b|youth|reserves|juvenil|academy|\sB$|تحت \d{2}|الرديف/i.test((n || '').trim()))}))
+      nt: /national|olympic|منتخب/i.test((LE[c.id] || '') + ' ' + (LA[c.id] || '')), youth: [LE[c.id], LA[c.id]].some(n => /under-?\s?\d{2}|\bU-?\d{2}\b|youth|reserves|juvenil|academy|\s[BC]$|atl[eè]tic$|تحت \d{2}|الرديف/i.test((n || '').trim()))}))
       .filter(c => c.ar || c.en);
     if (fid) { const f = (LE[fid] || '').toLowerCase(); foot = /ambidex|both/.test(f) ? 'Both' : /left/.test(f) ? 'Left' : /right/.test(f) ? 'Right' : null; }
     const w = wdVals(e, 'P2067')[0];
