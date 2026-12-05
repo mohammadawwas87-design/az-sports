@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf)}
+*{margin:0;box-sizing:border-box}
+body{width:1280px;height:720px;overflow:hidden;background:#070505;font-family:Cairo;position:relative}
+.bg{position:absolute;inset:0;background:
+  radial-gradient(ellipse 620px 520px at 74% 52%,rgba(122,18,36,.55),transparent 72%),#070505}
+.face{position:absolute;left:0;top:0;width:620px;height:720px;
+  background:url(p11_serious_chin.jpg) no-repeat;background-size:auto 900px;background-position:-640px -40px;
+  -webkit-mask:linear-gradient(90deg,#000 62%,transparent 100%);filter:saturate(.9) contrast(1.05)}
+.vig{position:absolute;inset:0;background:linear-gradient(0deg,rgba(7,5,5,.85),transparent 30%),linear-gradient(180deg,rgba(7,5,5,.5),transparent 18%)}
+.grain{position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+.txt{position:absolute;right:56px;top:70px;width:640px;text-align:center}
+.s1{color:#f3ece0;font-size:150px;font-weight:900;line-height:1;text-shadow:0 8px 0 rgba(0,0,0,.65)}
+.s2{font-size:230px;font-weight:900;line-height:1.02;margin-top:-10px;
+  background:linear-gradient(180deg,#f6e3a1 0%,#d4ad55 48%,#8f6a22 100%);-webkit-background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 0 rgba(0,0,0,.65))}
+.s3{display:inline-block;margin-top:6px;background:#7a1224;border:4px solid #c9a24a;color:#f6e3a1;
+  font-size:84px;font-weight:900;line-height:1.15;padding:0 34px 4px;box-shadow:0 18px 40px rgba(0,0,0,.7)}
+.flag{display:inline-block;vertical-align:top;margin-top:12px;margin-right:22px;width:132px;height:88px;box-shadow:0 10px 26px rgba(0,0,0,.7);border:2px solid rgba(201,162,74,.8)}
+.logo{position:absolute;right:40px;bottom:30px;height:48px;opacity:.85}
+</style></head><body>
+<div class="bg"></div><div class="face"></div><div class="vig"></div><div class="grain"></div>
+<div class="txt"><div class="s1">سرّ</div><div class="s2">تونس</div><div class="s3">1963</div><svg class="flag" viewBox="0 0 120 80"><rect width="120" height="80" fill="#e70013"/><circle cx="60" cy="40" r="20" fill="#fff"/><circle cx="62" cy="40" r="15" fill="#e70013"/><circle cx="66" cy="40" r="12" fill="#fff"/><polygon fill="#e70013" points="61.5,40.0 75.1,35.6 66.7,47.1 66.7,32.9 75.1,44.4"/></svg></div>
+<img class="logo" src="logo-wide.png" alt="">
+</body></html>
