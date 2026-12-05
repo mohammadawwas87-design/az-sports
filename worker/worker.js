@@ -129,7 +129,7 @@ export default {
     if (url.pathname === '/afsync' && env.ARTICLES && /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('day') || '')) { // تشخيص المطابقة: أسماء API-Football المحفوظة ليوم (KV فقط، بلا طلبات جديدة)
       const k = await env.ARTICLES.get('afday:' + url.searchParams.get('day'), 'json');
       const pid = url.searchParams.get('id'), pm = pid && k && k.matches ? k.matches.find(m => m.id === pid) : null;   // تشخيص ترجمة مباراة واحدة: ?id=af123
-      if (pm) { const tr = await teamTr(env); return json({ raw: pm, ar: afToAr(pm, tr), tid: [TR_TID[pm.home.id] || null, TR_TID[pm.away.id] || null], enc: encodeURIComponent(afToAr(pm, tr).home.name), nn: String(pm.home.name || '').normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim().toLowerCase() }); }
+      if (pm) { const tr = await teamTr(env); return json({ raw: pm, ar: afToAr(pm, tr), tid: [TR_TID[pm.home.id] || null, TR_TID[pm.away.id] || null], enc: encodeURIComponent(afToAr(pm, tr).home.name), t0: encodeURIComponent((TR_TID[pm.home.id] || [''])[0]), nn: String(pm.home.name || '').normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim().toLowerCase() }); }
       return json({ at: k && k.at, list: k && k.matches ? k.matches.map(m => [m.utcDate, m.home.name, m.away.name, m.status, m.competition && m.competition.name].join(' | ')) : [] });
     }
     if (url.pathname === '/afsync' && env.ARTICLES) { // حالة الخطة الاحتياطية (بدون أسرار)
@@ -2701,7 +2701,7 @@ function afToAr(m, tr, tfList) {
   const x = JSON.parse(JSON.stringify(m)), comp = x.competition || {};
   const ac = arComp(null, comp.name, afCC(comp.country)), ckey = 'L:' + (comp.country || '') + ':' + comp.name;
   x.competition = { ...comp, name: (/[\u0600-\u06FF]/.test(ac || '') ? ac : ((okAr(tr[ckey]) && tr[ckey]) || ac || comp.name)) };
-  for (const s of ['home', 'away']) { const n = x[s].name, t = TR_TID[x[s].id], nn = String(n || '').normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); x[s] = { ...x[s], en: n, name: (t && t[0].toLowerCase() === nn && t[1]) || (okAr(tr[n]) && tr[n]) || n }; }
+  for (const s of ['home', 'away']) { const n = x[s].name, t = TR_TID[x[s].id], nn = String(n || '').normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); x[s] = { ...x[s], en: n, name: (t && t[1]) || (okAr(tr[n]) && tr[n]) || n }; }   // رقم الفريق عند API-Football ثابت وفريد: الترجمة بالرقم مباشرة
   return x;
 }
 function ccOf(country) { const c = String(country || '').toLowerCase(); return ISO_CC[c] || ''; }
