@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v20') { schemaReady = true; return true; }
+  if (ver === 'v21') { schemaReady = true; return true; }
+  if (ver === 'v20') { // كأس أمم أفريقيا: النسخ الفعلية فقط (لا نسخة 2009)، وبطل نسخة 2025 السنغال لا «جارٍ»، والهدّافون بعدد أهداف فقط
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='africa-cup-of-nations'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v21'); schemaReady = true; return true; }
   if (ver === 'v19') { // دوري أبطال أوروبا: إعادة استيراد بفلتر الهدّافين (لا حراس/جوائز) وبلا صفوف سنة مفردة مكررة لموسم ممتد
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='uefa-champions-league'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v20'); schemaReady = true; return true; }
@@ -360,6 +363,12 @@ const CURATED = {
   'fifa-world-cup': {   // النسخ الفعلية فقط (لم تُقم نسختا 1942 و1946 بسبب الحرب العالمية الثانية)
     page: 'FIFA World Cup', editions: [1930, 1934, 1938, 1950, 1954, 1958, 1962, 1966, 1970, 1974, 1978, 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026], champions: {}
   },
+  'africa-cup-of-nations': {   // النسخ الفعلية فقط (لم تُقم نسخة 2009)؛ نهائي نسخة 2025 أقيم في الرباط 18 يناير 2026: السنغال 1-0 المغرب بعد التمديد
+    page: 'List of Africa Cup of Nations finals',
+    editions: [1957, 1959, 1962, 1963, 1965, 1968, 1970, 1972, 1974, 1976, 1978, 1980, 1982, 1984, 1986, 1988, 1990, 1992, 1994, 1996, 1998, 2000, 2002, 2004, 2006, 2008, 2010, 2012, 2013, 2015, 2017, 2019, 2021, 2023, 2025],
+    champions: { 2025: 'Senegal national football team' },
+    runners_up: { 2025: 'Morocco national football team' }
+  },
   'arab-cup': {
     page: 'List of FIFA Arab Cup finals',
     editions: [1963, 1964, 1966, 1985, 1988, 1992, 1998, 2002, 2009, 2012, 2021, 2025],
@@ -504,6 +513,8 @@ export async function importCompetition(env, c, jobId) {
   }
   const yrS = new Date().getUTCFullYear();
   for (const s of seasons) {
+    // إذا حمل بعض المدرجين عدد أهداف فالبقية جوائز أخرى بلا معيار (حارس/أفضل لاعب) — لا يُعرضون هدّافين
+    if (s.scorers && s.scorers.some(x => x.g != null)) s.scorers = s.scorers.filter(x => x.g != null);
     if (!s.scorers || !s.scorers.length || s.scorers.length > 4 || (s.y2 || s.y1) >= yrS && !s.winners.length) { s.scorers = []; continue; }
     for (const x of s.scorers) if (x.en && !plan.some(p => p.id === x.p)) plan.push({ id: x.p, k: 'player', e: { labels: { en: { value: x.en }, ...(x.ar ? { ar: { value: x.ar } } : {}) } }, extra: { name_ar: x.ar || null, data: {} } });
   }
@@ -737,7 +748,7 @@ async function pageComp(env, slug) {
   const E = {}; if (ids.length) (await env.DB.prepare('SELECT * FROM entities WHERE id IN (SELECT value FROM json_each(?))').bind(JSON.stringify(ids)).all()).results.forEach(e => { E[e.id] = e; });
   const pick = (s, k) => { const a = JSON.parse(s.ach || '[]').filter(x => x.k === k && x.t !== 'conflict'); return a.length === 1 ? E[a[0].e] : null; };
   const hasThird = ss.results.some(s => pick(s, 'third'));
-  const scor = s => JSON.parse(s.ach || '[]').filter(x => x.k === 'top_scorer').map(x => E[x.e] ? teamChip(E[x.e]) + (x.v ? ' <small class="muted">' + hx(x.v) + '</small>' : '') : '').join(' ');
+  const scor = s => JSON.parse(s.ach || '[]').filter(x => x.k === 'top_scorer').map(x => E[x.e] ? teamChip(E[x.e]) + (x.v ? ' <small class="muted">' + hx(x.v) + '</small>' : '') : '').filter(Boolean).join(' ');
   const hasSc = ss.results.some(s => scor(s));
   const done = ss.results.filter(s => s.status === 'complete' || s.status === 'partial').length;
   const first = ss.results.length ? ss.results[ss.results.length - 1] : null;
@@ -748,7 +759,7 @@ async function pageComp(env, slug) {
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الجهة المنظمة' ? orgHtml(f[1], d.key) : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
     (top.results.length ? '<section><h2>الأكثر تتويجاً</h2><div class="enc-rank">' + top.results.map((e, i) => '<div><b class="n">' + (i + 1) + '</b>' + teamChip(e) + '<b class="enc-num">' + e.t + '</b><small class="muted">' + lqb(e.t) + '</small></div>').join('') + '</div></section>' : '') +
     '<section><h2>سجل الأبطال والنسخ</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الموسم</th><th>البطل</th><th>الوصيف</th>' + (hasThird ? '<th>الثالث</th>' : '') + (hasSc ? '<th>الهدّاف</th>' : '') + '<th>الحالة</th></tr></thead><tbody>' +
-    ss.results.map(s => '<tr><td><a href="/encyclopedia/season/' + hx(s.slug) + '">' + hx(s.label) + '</a></td><td>' + teamChip(pick(s, 'champion')) + '</td><td>' + teamChip(pick(s, 'runner_up')) + '</td>' + (hasThird ? '<td>' + teamChip(pick(s, 'third')) + '</td>' : '') + (hasSc ? '<td>' + (scor(s) || '<span class="muted">—</span>') + '</td>' : '') + '<td>' + badge(s.status) + '</td></tr>').join('') +
+    ss.results.map(s => '<tr><td><a href="/encyclopedia/season/' + hx(s.slug) + '">' + hx(s.label) + '</a></td><td>' + teamChip(pick(s, 'champion')) + '</td><td>' + teamChip(pick(s, 'runner_up')) + '</td>' + (hasThird ? '<td>' + teamChip(pick(s, 'third')) + '</td>' : '') + (hasSc ? '<td>' + (scor(s).trim() || '<span class="muted">—</span>') + '</td>' : '') + '<td>' + badge(s.status) + '</td></tr>').join('') +
     '</tbody></table></div></section>' + srcNote('معرّف البطولة في Wikidata موثّق في صفحات المواسم.');
   const desc = `تاريخ ${nm(c)}: ${ss.results.length} نسخة مسجلة${top.results[0] ? '، والأكثر تتويجاً في أرشيفها ' + nm(top.results[0]) + ' بـ' + top.results[0].t + ' ' + lqb(top.results[0].t) : ''}. سجل الأبطال والوصفاء لكل موسم مع المصادر.`;
   return { title: 'تاريخ ' + nm(c) + ': الأبطال وكل النسخ — موسوعة AZ SPORT', desc, html, index: done > 0, ld: { '@type': 'SportsOrganization', name: nm(c), alternateName: c.name_en, sport: 'كرة القدم' } };
