@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="ltr"><head><meta charset="utf-8">
+<!-- توقعات الجماهير ح2 — خطّاف الافتتاح 0–3 ث (بلا مذيع). قرار الجولة الساعية: فكرة ChatGPT «اصطدام الديربي» بتعديلات Gemini وClaude.
+     0–1: خطّان ضوئيان (أحمر آرسنال يساراً، أبيض/كحلي توتنهام يميناً) يندفعان لنقطة اصطدام، بلا نص.
+     1–2: سطحا الفريقين يندفعان مع اهتزاز، الاسم داخل السطح فقط.
+     2–3: كرة تدور بموجة عنابية/ذهبية + نص واحد كبير «الديربي يبدأ هنا».
+     render(t) يرسم الإطار عند الثانية t (يستعمله render-hook.js لتصدير 90 إطاراً). -->
+<style>
+@font-face{font-family:Cairo;src:url(Cairo.ttf)}
+*{margin:0;box-sizing:border-box}
+html{overflow:hidden;width:1080px;height:1920px}
+body{width:1080px;height:1920px;overflow:hidden;background:#05060a;font-family:Cairo;position:relative}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;transform-origin:50% 50%}
+.beam{position:absolute;top:50%;height:14px;width:900px;border-radius:14px;filter:blur(1px)}
+.beam.l{left:0;transform-origin:0 50%;background:linear-gradient(90deg,transparent,#ff2a3c 70%,#fff 100%);box-shadow:0 0 60px 18px rgba(230,30,50,.55)}
+.beam.r{right:0;transform-origin:100% 50%;background:linear-gradient(270deg,transparent,#2b4fae 55%,#ffffff 100%);box-shadow:0 0 60px 18px rgba(200,215,255,.5)}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.95),rgba(201,162,74,.35) 25%,transparent 55%);opacity:0}
+.slab{position:absolute;top:620px;width:510px;height:680px;display:flex;align-items:center;justify-content:center;
+ font-weight:900;font-size:104px;color:#fff;direction:ltr;text-shadow:0 8px 30px rgba(0,0,0,.7);opacity:0}
+.slab.ars{left:20px;background:linear-gradient(160deg,#c4142b,#5c0a14);clip-path:polygon(0 0,100% 0,82% 100%,0 100%);justify-content:center;padding-right:40px}
+.slab.spurs{right:20px;background:linear-gradient(200deg,#f4f5f8 0%,#c9cfdf 30%,#14214a 75%);clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);color:#0d1838;text-shadow:none;justify-content:center;padding-left:40px}
+.slab span{display:block;margin-top:-220px;direction:rtl}
+.wave{position:absolute;left:50%;top:50%;border-radius:50%;border:10px solid #c9a24a;transform:translate(-50%,-50%);opacity:0;
+ box-shadow:0 0 80px 20px rgba(122,20,40,.7),inset 0 0 60px rgba(201,162,74,.6)}
+#ball{position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;opacity:0}
+.txt{position:absolute;top:1240px;width:100%;direction:rtl;text-align:center;font-weight:900;line-height:1.02;opacity:0;text-shadow:0 10px 40px rgba(0,0,0,.95)}
+.txt .a{display:block;font-size:120px;color:#fff}
+.txt .b{display:block;font-size:170px;color:#e2bd62}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse 640px 900px at 50% 50%,transparent 45%,rgba(0,0,0,.6) 100%);pointer-events:none}
+.grain{position:absolute;inset:0;opacity:.14;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>")}
+.dust{position:absolute;width:6px;height:6px;border-radius:50%;background:#e2bd62;opacity:.5}
+</style></head><body>
+<div id="stage">
+  <div class="slab ars"><span>آرسنال</span></div>
+  <div class="slab spurs"><span>توتنهام</span></div>
+  <div class="beam l"></div><div class="beam r"></div>
+  <div class="flash"></div>
+  <div class="wave" id="w1"></div><div class="wave" id="w2"></div>
+  <svg id="ball" viewBox="-50 -50 100 100"><defs><radialGradient id="g" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#d9d9de"/><stop offset="1" stop-color="#8a8a93"/></radialGradient></defs>
+    <g id="spin"><circle r="48" fill="url(#g)" stroke="#c9a24a" stroke-width="2"/>
+    <polygon points="0,-16 15,-5 9,13 -9,13 -15,-5" fill="#111"/>
+    <polygon points="0,-48 10,-38 0,-28 -10,-38" fill="#111"/><polygon points="40,-22 46,-6 34,0 30,-14" fill="#111"/>
+    <polygon points="-40,-22 -30,-14 -34,0 -46,-6" fill="#111"/><polygon points="26,38 18,28 28,20 36,30" fill="#111"/><polygon points="-26,38 -36,30 -28,20 -18,28" fill="#111"/></g></svg>
+  <div class="txt"><span class="a">الديربي</span><span class="b">يبدأ هنا</span></div>
+</div>
+<div class="vig"></div><div class="grain"></div>
+<script>
+const $=s=>document.querySelector(s), cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), e3=x=>1-Math.pow(1-cl(x),3), ei=x=>cl(x)*cl(x)*cl(x);
+for(let i=0;i<26;i++){const d=document.createElement('div');d.className='dust';d.dataset.x=Math.random()*1080;d.dataset.y=Math.random()*1920;d.dataset.z=.3+Math.random()*1.4;document.getElementById('stage').appendChild(d);}
+function render(t){
+  // كاميرا: اندفاع مستمر للأمام + اهتزاز عند الاصطدامات (1.0 و2.0)
+  const push=1+0.10*e3(t/1)+0.06*cl(t-1)+0.10*e3((t-2)/1);
+  const sh=(c,dur)=>{const k=t-c; return k>=0&&k<dur?(1-k/dur)*18*Math.sin(k*90):0};
+  const sx=sh(1.0,.35)+sh(2.0,.3), sy=sh(1.0,.35)*.6-sh(2.0,.3)*.5;
+  $('#stage').style.transform=`translate(${sx}px,${sy}px) scale(${push})`;
+  // 0–1: الخطّان يمتدان للمنتصف
+  const b=e3(t/0.95); const vis=t<1.15?1:cl(1-(t-1.15)/.2);
+  $('.beam.l').style.transform=`translateY(-50%) scaleX(${0.05+0.55*b}) rotate(-6deg)`;
+  $('.beam.r').style.transform=`translateY(-50%) scaleX(${0.05+0.55*b}) rotate(-6deg)`;
+  $('.beam.l').style.opacity=$('.beam.r').style.opacity=vis*cl(t/.15);
+  // وميض الاصطدام عند 1.0 ث وعند 2.0 ث
+  const f=k=>{const d=t-k; return d>=0?Math.max(0,1-d/.28):0};
+  $('.flash').style.opacity=Math.max(f(1.0),f(2.0)*.8);
+  // 1–2: السطحان يندفعان من الجانبين ويتراجعان قليلاً عند 2
+  const s=e3((t-1)/.35), out=cl((t-2)/.35);
+  $('.slab.ars').style.opacity=$('.slab.spurs').style.opacity=cl((t-1)/.1)*(1-out*.55);
+  $('.slab.ars').style.transform=`translateX(${-700*(1-s)-120*out}px) scale(${1+0.06*cl(t-1.1)})`;
+  $('.slab.spurs').style.transform=`translateX(${700*(1-s)+120*out}px) scale(${1+0.06*cl(t-1.1)})`;
+  // 2–3: الكرة تدور + موجتان عنابيتان ذهبيتان
+  const ballIn=e3((t-1.9)/.3);
+  $('#ball').style.opacity=ballIn; $('#ball').style.transform=`scale(${0.4+0.6*ballIn})`;
+  $('#spin').setAttribute('transform',`rotate(${t*520})`);
+  [['#w1',2.0],['#w2',2.25]].forEach(([id,k])=>{const d=cl((t-k)/.8); const el=$(id); el.style.opacity=t>=k?(1-d)*.9:0; const sz=300+900*e3(d); el.style.width=el.style.height=sz+'px';});
+  // نص واحد كبير
+  const tx=e3((t-2.05)/.25); $('.txt').style.opacity=tx; $('.txt').style.transform=`scale(${1.25-0.25*tx})`;
+  // غبار ذهبي بعمق (Parallax)
+  document.querySelectorAll('.dust').forEach(d=>{const z=+d.dataset.z; d.style.left=(540+(d.dataset.x-540)*(1+0.35*z*t/3))+'px'; d.style.top=(960+(d.dataset.y-960)*(1+0.35*z*t/3))+'px'; d.style.transform=`scale(${z})`;});
+}
+render(+(new URLSearchParams(location.search).get('t')||2.6));
+</script>
+</body></html>
