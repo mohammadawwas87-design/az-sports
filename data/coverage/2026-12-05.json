@@ -10,7 +10,7 @@
       "home": "كارنبي/ماونت بليزانت",
       "away": "لا هوركيتا رينجرز",
       "status": "pending",
-      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 04:30Z: BetExplorer وForza Football ما زالا يدرجانها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 05:25Z: BetExplorer يدرج مباريات الليلة «مؤجلة» وForza Football ما زال يعرضها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة؛ 06:20Z: BetExplorer يدرج المباراة نفسها «Carnbee/Mt. Pleasant - La Horquetta» مؤجلة (POSTP.) — لا نتيجة، تبقى معلّقة حتى انقضاء 24 ساعة؛ 07:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 08:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 09:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 10:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 11:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 12:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة",
+      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 04:30Z: BetExplorer وForza Football ما زالا يدرجانها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 05:25Z: BetExplorer يدرج مباريات الليلة «مؤجلة» وForza Football ما زال يعرضها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة؛ 06:20Z: BetExplorer يدرج المباراة نفسها «Carnbee/Mt. Pleasant - La Horquetta» مؤجلة (POSTP.) — لا نتيجة، تبقى معلّقة حتى انقضاء 24 ساعة؛ 07:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 08:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 09:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 10:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 11:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 12:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 13:23Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة",
       "candidates": [
         "https://us.soccerway.com/game/carnbee-mt-pleasant-z3hvVHXq/la-horquetta-GSC7hOKE/",
         "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/",
@@ -81,6 +81,21 @@
       "candidates": [
         "https://www.betexplorer.com/football/trinidad-and-tobago/tt-premier-league/results/",
         "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/results/"
+      ]
+    },
+    {
+      "id": "af1629500",
+      "utc": "2026-12-05T10:00:00Z",
+      "comp": "دوري تركيا تحت 19 عاماً",
+      "home": "آمد سبور تحت 19",
+      "away": "ألانيا سبور تحت 19",
+      "status": "pending",
+      "note": "13:23Z: المباراة مؤكدة (الجولة 14 من دوري U19، 13:00 بتوقيت تركيا، ملعب Seyrantepe 1 في ديار بكر حسب ملّي غزته) لكن لا نتيجة نهائية منشورة بعد: Mackolik لم يحدّث الترتيب (الفريقان 13 مباراة) وFootballTransfers يعرضها ضمن المواعيد",
+      "candidates": [
+        "https://www.milligazete.com.tr/amedspor-u19-alanyaspor-u19-maci-nereden-izlenir-u19-paf-ligi-mac-saati-stat-ve-yayin-bilgileri",
+        "https://www.mackolik.com/puan-durumu/t%C3%BCrkiye-u19-paf-ligi/2026-2027/76gwmzaegzz167uv8yyja2tmv",
+        "https://www.footballtransfers.com/en/teams/tr/alanyaspor-1/fixtures-results",
+        "https://www.sahadan.com/takim/amed-sk-u19/29h1gpf4jhsfthfsxjjss7f35"
       ]
     }
   ]

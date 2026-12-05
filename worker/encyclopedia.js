@@ -20,7 +20,7 @@ export const ENC_COMPS = [
   { key: 'bundesliga', en: 'Bundesliga', ar: 'الدوري الألماني', qid: 'Q82595', type: 'league', scope: 'ألمانيا', org: 'DFL', tifo: 54, pr: 1 },
   { key: 'ligue-1', en: 'Ligue 1', ar: 'الدوري الفرنسي', qid: 'Q13394', type: 'league', scope: 'فرنسا', org: 'LFP', tifo: 53, pr: 1 },
   { key: 'uefa-euro', en: 'UEFA European Championship', ar: 'كأس أمم أوروبا', qid: 'Q260858', type: 'continental_nt', scope: 'أوروبا', org: 'UEFA', tifo: 50, pr: 1 },
-  { key: 'africa-cup-of-nations', en: 'Africa Cup of Nations', ar: 'كأس أمم أفريقيا', qid: 'Q132387', type: 'continental_nt', scope: 'أفريقيا', org: 'CAF', pr: 1 },
+  { key: 'africa-cup-of-nations', en: 'Africa Cup of Nations', ar: 'كأس أمم أفريقيا', qid: 'Q83145', type: 'continental_nt', scope: 'أفريقيا', org: 'CAF', pr: 1 },
   { key: 'afc-asian-cup', en: 'AFC Asian Cup', ar: 'كأس آسيا', type: 'continental_nt', scope: 'آسيا', org: 'AFC', pr: 1 },
   { key: 'copa-america', en: 'Copa América', ar: 'كوبا أمريكا', type: 'continental_nt', scope: 'أمريكا الجنوبية', org: 'CONMEBOL', pr: 1 },
   { key: 'saudi-pro-league', en: 'Saudi Pro League', ar: 'الدوري السعودي للمحترفين', type: 'league', scope: 'السعودية', org: 'SAFF', tifo: 536, pr: 1 },
@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v22') { schemaReady = true; return true; }
+  if (ver === 'v23') { schemaReady = true; return true; }
+  if (ver === 'v22') { // كأس أمم أفريقيا: إعادة الاستيراد بالمعرّف الصحيح Q83145 (المعرّف السابق Q132387 لرسام جورجي، فصارت البطولة بلا نسخ)
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='africa-cup-of-nations'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v23'); schemaReady = true; return true; }
   if (ver === 'v21') { // كوبا أمريكا: بطل 1993 الأرجنتين لا كولومبيا، وإعادة نسخة 1983 (أوروغواي)، والهدّافون بمعيار الأهداف فقط (لا أفضل لاعب/حارس)
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='copa-america'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v22'); schemaReady = true; return true; }
@@ -260,8 +263,9 @@ async function log(env, job, level, msg) { await env.DB.prepare('INSERT INTO imp
 async function resolveComp(c) {
   // نجمع كل العناصر التي يطابق اسمها الإنجليزي اسم البطولة، ثم نختار عنصر كرة القدم صاحب أكبر عدد نسخ مسجلة
   // (أسماء مثل «Coppa Italia» تتكرر لرياضات أخرى، فلا نكتفي بأول نتيجة)
-  if (c.qid) return c.qid; // عنصر محدد يدوياً يتقدم على البحث بالاسم
   const ok = e => e && (nkey(lab(e, 'en')) === nkey(c.en) || ((e.aliases || {}).en || []).some(a => nkey(a.value) === nkey(c.en)));
+  // عنصر محدد يدوياً يتقدم على البحث بالاسم — بعد التحقق أنه عنصر كرة قدم أو يحمل اسم البطولة (كان معرّف كأس أمم أفريقيا يشير لرسام جورجي فمُسحت نسخها)
+  if (c.qid) { const q0 = (await wdGet([c.qid], 'labels|aliases|claims').catch(() => ({})))[c.qid]; if (q0 && (ok(q0) || claims(q0, 'P641').some(v => v.id === 'Q2736'))) return c.qid; }
   const ids = new Set(c.qid ? [c.qid] : []);
   for (const q of [c.en, c.en + ' football']) {
     const s2 = await wdApi({ action: 'wbsearchentities', search: q, language: 'en', uselang: 'en', type: 'item', limit: '15' }).catch(() => ({}));
