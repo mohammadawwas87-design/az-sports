@@ -487,5 +487,77 @@
       "https://www.fr-fans.nl/nieuws/80216/feyenoord-o21-wint-op-varkenoord-van-fc-twenteheracles-o21"
     ],
     "added": "2026-12-05T14:35:00Z"
+  },
+  "af1645714": {
+    "date": "2026-12-05",
+    "home": "دمشق الأهلي",
+    "away": "الوحدة",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "سامر خانكان",
+        "minute": "85",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://riadi.alwehda.gov.sy/?p=176520"
+    ],
+    "added": "2026-12-05T15:35:00Z"
+  },
+  "af1645716": {
+    "date": "2026-12-05",
+    "home": "حمص الفداء",
+    "away": "النواعير",
+    "score": {
+      "home": 4,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "هورسو مواكو",
+        "minute": "9",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "هورسو مواكو",
+        "minute": "51",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "جياني بوليتينو توما",
+        "minute": "59",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "صامويل أجيمانغ",
+        "minute": "67",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "صبحي شوفان",
+        "minute": "87",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://riadi.alwehda.gov.sy/?p=176526"
+    ],
+    "added": "2026-12-05T15:35:00Z"
   }
 }

@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v23') { schemaReady = true; return true; }
+  if (ver === 'v24') { schemaReady = true; return true; }
+  if (ver === 'v23') { // الدوري الإنجليزي: حذف صف «2020» المكرر (عنصر Wikidata بسنة مفردة) وأهداف هاسلبانك هدّاف 2000/01 = 23 لا 18
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='premier-league'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v24'); schemaReady = true; return true; }
   if (ver === 'v22') { // كأس أمم أفريقيا: إعادة الاستيراد بالمعرّف الصحيح Q83145 (المعرّف السابق Q132387 لرسام جورجي، فصارت البطولة بلا نسخ)
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='africa-cup-of-nations'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v23'); schemaReady = true; return true; }
@@ -383,6 +386,11 @@ const CURATED = {
     champions: { 1983: 'Uruguay national football team', 1993: 'Argentina national football team' },
     runners_up: { 1983: 'Brazil national football team', 1993: 'Mexico national football team' }
   },
+  'premier-league': {   // Wikidata: عنصر «2020 Premier League» بسنة مفردة يكرر موسم 2019/20، وأهداف هاسلبانك في 2000/01 مسجلة 18 (رقمه في 1998/99) والصحيح 23
+    page: 'Premier League Golden Boot', champions: {},
+    drop: ['Q106542969'],
+    goals: { Q833562: { Q223176: 23 } }
+  },
   'arab-cup': {
     page: 'List of FIFA Arab Cup finals',
     editions: [1963, 1964, 1966, 1985, 1988, 1992, 1998, 2002, 2009, 2012, 2021, 2025],
@@ -462,6 +470,9 @@ export async function importCompetition(env, c, jobId) {
   for (const b of sc) { const s = S[qid(qv(b, 's'))]; // P3279 يحمل أيضاً جوائز (أفضل لاعب/حارس/لاعب شاب) بمعيار P1013: نقبل معيار الأهداف فقط
     const isG = v => !v || /scor|\bgoals\b/i.test(v) && !/keeper/i.test(v);
     if (!s || !isG(qv(b, 'ofl')) || !isG(qv(b, 'crl'))) continue; const p = qid(qv(b, 'p')); s.scorers = s.scorers || []; if (!s.scorers.some(x => x.p === p)) s.scorers.push({ p, g: qv(b, 'g') ? parseInt(qv(b, 'g')) : null, en: qv(b, 'pen') || '', ar: qv(b, 'par') || '' }); }
+  const KF = CURATED[c.key] || {};   // تصحيحات يدوية موثّقة: نسخ مكررة تُحذف، وأعداد أهداف خاطئة في Wikidata
+  for (const w of KF.drop || []) delete S[w];
+  for (const [sw, m] of Object.entries(KF.goals || {})) for (const x of ((S[sw] || {}).scorers || [])) if (m[x.p] != null) x.g = m[x.p];
   for (const b of fparts) { const s = S[qid(qv(b, 's'))]; if (s) { const pt = qid(qv(b, 'part')); if (!s.parts.includes(pt)) s.parts.push(pt); } }
   // النهائيات: تُستخدم لاستكمال البطل والوصيف للنسخة نفسها فقط (لا تُعرض كمواسم مستقلة)
   const SUB = /qualif|knockout|group stage|play-?off|preliminary|round|women|youth|u-?\d\d|under-\d|squad|statistics|bracket|draw|semi|quarter/i;
