@@ -904,6 +904,30 @@
       "candidates": [
         "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
       ]
+    },
+    {
+      "id": "af1626948",
+      "utc": "2026-12-05T12:00:00Z",
+      "comp": "دوري بلغاريا الدرجة الثالثة",
+      "home": "فولوف شومن",
+      "away": "بنكوفسكي إسبريه",
+      "status": "pending",
+      "note": "18:50Z: BetExplorer يدرجها مؤجلة (POSTP.) — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+      ]
+    },
+    {
+      "id": "af1626943",
+      "utc": "2026-12-05T12:30:00Z",
+      "comp": "دوري بلغاريا الدرجة الثالثة",
+      "home": "تشيرنو مور الثاني",
+      "away": "سيوبتيمفري دراغويفو",
+      "status": "pending",
+      "note": "18:50Z: BetExplorer يدرجها مؤجلة (POSTP.) — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+      ]
     }
   ]
 }
