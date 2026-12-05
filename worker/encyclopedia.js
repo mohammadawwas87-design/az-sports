@@ -649,7 +649,8 @@ async function encCron1(env, force, onlyKey) {
 
 /* ---------- قراءات مشتركة ---------- */
 async function entityBySlug(env, kinds, slug) { return env.DB.prepare(`SELECT * FROM entities WHERE slug=? AND kind IN (${kinds.map(() => '?').join(',')}) AND deleted_at IS NULL`).bind(slug, ...kinds).first(); }
-const nm = e => { const n = (e && (e.name_ar || e.name_en)) || ''; return e && e.kind === 'national_team' ? n.replace(/^منتخب\s+/, '').replace(/\s+(الوطني\s+)?(لكرة القدم|للرجال)(\s+للرجال)?$/, '').trim() : n.replace(/^نادي\s+(?=\S+\s+\S)/, ''); };
+const AR_EN = { 'Bursaspor': 'بورصة سبور', 'Malmö FF Herr': 'مالمو', 'Malmö FF': 'مالمو' };   // أندية بلا اسم عربي في Wikidata ظهرت بالإنجليزية
+const nm = e => { const n = (e && (e.name_ar || AR_EN[e.name_en] || e.name_en)) || ''; return e && e.kind === 'national_team' ? n.replace(/^منتخب\s+/, '').replace(/\s+(الوطني\s+)?(لكرة القدم|للرجال)(\s+للرجال)?$/, '').trim() : n.replace(/^نادي\s+(?=\S+\s+\S)/, ''); };
 const D = e => { try { return JSON.parse(e.data || '{}'); } catch (x) { return {}; } };
 const logo = tid => tid ? `https://images.fotmob.com/image_resources/logo/teamlogo/${tid}.png` : null;
 // أعلام المنتخبات: اسم الدولة بالإنجليزية (من Wikidata) ← رمز ISO ← صورة العلم من flagcdn
