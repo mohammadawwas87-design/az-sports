@@ -22,5 +22,19 @@
   "highlight": "في مثل هذا اليوم",
   "status": "done",
   "added": "2026-12-04T22:10:16Z"
+ },
+ {
+  "id": "memory-ep01-story",
+  "highlight": "ذاكرة الكرة",
+  "status": "done",
+  "added": "2026-12-05T01:45:00Z",
+  "note": "ضُمّت يدوياً سابقاً حسب ملاحظة ig-queue"
+ },
+ {
+  "id": "tomorrow-2026-12-05-v2-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-05T01:45:00Z",
+  "note": "ضُمّت يدوياً سابقاً حسب ملاحظة ig-queue"
  }
 ]
