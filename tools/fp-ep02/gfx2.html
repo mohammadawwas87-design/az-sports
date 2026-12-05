@@ -59,7 +59,7 @@ body.ovl{background:transparent}
 const P=new URLSearchParams(location.search), mode=P.get('mode')||'main', K=P.get('k')||'open';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), e3=x=>1-Math.pow(1-cl(x),3), eb=x=>{x=cl(x);const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
 const fade=(t,a,b,d=.25)=>cl((t-a)/d)*(1-cl((t-b)/d));
-const D={tot:18,draw:10,ars:72,votes:'نحو 24 ألف صوت'};
+const D={tot:18,draw:10,ars:72,votes:'نحو 32 ألف صوت'};
 const ARS='crests/arsenal.png', TOT='crests/tottenham.png', LOGO='logo-wide.png';
 const BG=document.getElementById('bg'), S=document.getElementById('s'), FX=document.getElementById('fx');
 let rnd=7; const R=()=>{rnd=(rnd*16807)%2147483647; return rnd/2147483647};
@@ -128,7 +128,7 @@ function render(t){
      <div class="a t" style="top:1000px;font-size:66px;opacity:${e3((t-12.9)/.4)}">الكفّة تميل <span class="metal">لآرسنال</span></div>`;}
    h+=`<div class="a bar" style="top:${t<12.5?1300:1150}px;opacity:${ia};box-shadow:0 0 ${t>12.5?24+16*Math.sin(t*4):0}px rgba(226,189,98,.55),inset 0 2px 8px rgba(0,0,0,.6)"><div style="width:${w(D.ars,2)}%;background:linear-gradient(90deg,#7a0f20,#ff4a5c)"></div><div style="width:${w(D.draw,0)}%;background:linear-gradient(90deg,#c9a24a,#f0d38a)"></div><div style="flex:1"></div><div style="width:${w(D.tot,1)}%;background:linear-gradient(90deg,#14214a,#eef1f7)"></div></div>
     <div class="a endcrest" style="top:${t<12.5?1268:1118}px;left:20px;opacity:${ia}"><img src="${ARS}"></div><div class="a endcrest" style="top:${t<12.5?1268:1118}px;right:20px;opacity:${ia}"><img src="${TOT}" style="background:#fff;border-radius:50%;padding:6px"></div>
-    <div class="a src glass" style="opacity:${e3((t-13.0)/.4)}">المصدر: Sofascore · ${D.votes} · تحديث قبل النشر</div>`;}
+    <div class="a src glass" style="opacity:${e3((t-13.0)/.4)}">المصدر: Sofascore · ${D.votes} · 6 ديسمبر</div>`;}
  }
  else if(mode==='end'){ const a=e3(t/.5);
   h+=`<div class="a" style="top:700px;left:0;width:100%;display:flex;justify-content:center;opacity:${a};transform:scale(${.9+.1*a})"><img src="${LOGO}" style="height:170px;filter:drop-shadow(0 0 40px rgba(226,189,98,.45))"></div><div class="a" style="left:${-300+t*1100}px;top:640px;width:200px;height:300px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg)"></div>

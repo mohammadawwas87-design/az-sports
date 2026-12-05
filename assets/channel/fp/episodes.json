@@ -1,3 +1,39 @@
-{"show":"توقعات الجماهير","episodes":[
- {"id":"2026-12-05-chelsea-liverpool-pre","date":"2026-12-05","publish":"2026-12-04T05:36:00+04:00","kind":"قبل المباراة","title":"توقعات الجماهير: تشيلسي × ليفربول","match":"الدوري الإنجليزي الممتاز · السبت 5 ديسمبر · 4:30 م بتوقيت الإمارات","file":"assets/channel/fp/2026-12-05-chelsea-liverpool-pre.mp4","poster":"assets/channel/fp/2026-12-05-chelsea-liverpool-pre.jpg","duration":"25 ثانية","items":["فوز ليفربول 66%","تعادل 11%","فوز تشيلسي 23%","أكثر من 23 ألف صوت (Sofascore)"]}
-]}
+{
+ "show": "توقعات الجماهير",
+ "episodes": [
+  {
+   "id": "2026-12-06-tottenham-arsenal-pre",
+   "date": "2026-12-06",
+   "publish": "2026-12-06T01:40:30+04:00",
+   "kind": "قبل المباراة",
+   "title": "توقعات الجماهير: توتنهام × آرسنال",
+   "match": "الدوري الإنجليزي الممتاز · ديربي شمال لندن · الأحد 6 ديسمبر · 8:30 م بتوقيت الإمارات",
+   "file": "assets/channel/fp/2026-12-06-tottenham-arsenal-pre.mp4",
+   "poster": "assets/channel/fp/2026-12-06-tottenham-arsenal-pre.jpg",
+   "duration": "28 ثانية",
+   "items": [
+    "فوز آرسنال 72%",
+    "تعادل 10%",
+    "فوز توتنهام 18%",
+    "نحو 32 ألف صوت (Sofascore)"
+   ]
+  },
+  {
+   "id": "2026-12-05-chelsea-liverpool-pre",
+   "date": "2026-12-05",
+   "publish": "2026-12-04T05:36:00+04:00",
+   "kind": "قبل المباراة",
+   "title": "توقعات الجماهير: تشيلسي × ليفربول",
+   "match": "الدوري الإنجليزي الممتاز · السبت 5 ديسمبر · 4:30 م بتوقيت الإمارات",
+   "file": "assets/channel/fp/2026-12-05-chelsea-liverpool-pre.mp4",
+   "poster": "assets/channel/fp/2026-12-05-chelsea-liverpool-pre.jpg",
+   "duration": "25 ثانية",
+   "items": [
+    "فوز ليفربول 66%",
+    "تعادل 11%",
+    "فوز تشيلسي 23%",
+    "أكثر من 23 ألف صوت (Sofascore)"
+   ]
+  }
+ ]
+}
