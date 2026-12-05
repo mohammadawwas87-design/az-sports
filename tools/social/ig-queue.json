@@ -156,6 +156,8 @@
   },
   {
     "id": "digest-2026-12-05-am",
+    "manual": true,
+    "note": "نُشر يدوياً من الجوال بعد فشل API",
     "at": "2026-12-05T05:00:00Z",
     "type": "carousel",
     "urls": [
@@ -170,6 +172,8 @@
   },
   {
     "id": "digest-2026-12-05-am-story",
+    "manual": true,
+    "note": "نُشر يدوياً من الجوال بعد فشل API",
     "at": "2026-12-05T05:00:00Z",
     "type": "story",
     "url": "/assets/social/digest/2026-12-05-am/01.jpg"
