@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v21') { schemaReady = true; return true; }
+  if (ver === 'v22') { schemaReady = true; return true; }
+  if (ver === 'v21') { // كوبا أمريكا: بطل 1993 الأرجنتين لا كولومبيا، وإعادة نسخة 1983 (أوروغواي)، والهدّافون بمعيار الأهداف فقط (لا أفضل لاعب/حارس)
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='copa-america'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v22'); schemaReady = true; return true; }
   if (ver === 'v20') { // كأس أمم أفريقيا: النسخ الفعلية فقط (لا نسخة 2009)، وبطل نسخة 2025 السنغال لا «جارٍ»، والهدّافون بعدد أهداف فقط
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='africa-cup-of-nations'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v21'); schemaReady = true; return true; }
@@ -369,6 +372,13 @@ const CURATED = {
     champions: { 2025: 'Senegal national football team' },
     runners_up: { 2025: 'Morocco national football team' }
   },
+  'copa-america': {   // Wikidata تنسب نسخة 1993 لكولومبيا (البطل الأرجنتين 2-1 على المكسيك في النهائي)، ونسخة 1983 بلا اسم إنجليزي صالح فتُسقط (البطل أوروغواي على البرازيل)
+    page: 'List of Copa América finals',
+    override: [1993],
+    extra: { 1983: { wd: 'Q765782', label: '1983 Copa América' } },
+    champions: { 1983: 'Uruguay national football team', 1993: 'Argentina national football team' },
+    runners_up: { 1983: 'Brazil national football team', 1993: 'Mexico national football team' }
+  },
   'arab-cup': {
     page: 'List of FIFA Arab Cup finals',
     editions: [1963, 1964, 1966, 1985, 1988, 1992, 1998, 2002, 2009, 2012, 2021, 2025],
@@ -381,6 +391,8 @@ const CURATED = {
 async function curatedFill(c, seasons) {
   const K = CURATED[c.key]; if (!K) return 0;
   const RU = K.runners_up || {};
+  // نسخ بطلها في Wikidata خاطئ: يُستبدل البطل (والوصيف إن وُثّق) بالمرجع المعتمد
+  for (const s of seasons) if ((K.override || []).includes(s.y1) && K.champions[s.y1]) s.winners = s.winners.filter(x => !(x.rk == null || x.rk === 1 || (RU[s.y1] && x.rk === 2)));
   const miss = seasons.filter(s => K.champions[s.y1] && !s.winners.some(x => x.rk == null || x.rk === 1));
   const missRu = seasons.filter(s => RU[s.y1] && !s.winners.some(x => x.rk === 2));
   if (!miss.length && !missRu.length) return 0;
@@ -442,7 +454,7 @@ export async function importCompetition(env, c, jobId) {
   const tbl = await rq(`SELECT ?s ?team ?rk WHERE { { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} } ?s p:P1923 ?pst . ?pst ps:P1923 ?team ; pq:P1352 ?rk . FILTER(?rk <= 3) } LIMIT 3000`).catch(() => []);
   for (const b of tbl) { const s = S[qid(qv(b, 's'))]; if (s) { const rk = parseInt(qv(b, 'rk')); s.table = s.table || {}; (s.table[rk] = s.table[rk] || []).push(qid(qv(b, 'team'))); } }
   // الهدافون (قائد إحصائي من نوع الأهداف) مع عدد الأهداف
-  const sc = await rq(`SELECT ?s ?p ?g ?ofl ?pen ?par WHERE { { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} } ?s p:P3279 ?st . ?st ps:P3279 ?p . OPTIONAL { ?st pq:P1351 ?g } OPTIONAL { ?st pq:P642 ?of . ?of rdfs:label ?ofl FILTER(lang(?ofl)='en') } OPTIONAL { ?st pq:P1013 ?cr . ?cr rdfs:label ?crl FILTER(lang(?crl)='en') } OPTIONAL { ?p rdfs:label ?pen FILTER(lang(?pen)='en') } OPTIONAL { ?p rdfs:label ?par FILTER(lang(?par)='ar') } } LIMIT 3000`).catch(() => []);
+  const sc = await rq(`SELECT ?s ?p ?g ?ofl ?crl ?pen ?par WHERE { { ?s wdt:P3450 wd:${Q} } UNION { ?s wdt:P179 wd:${Q} } ?s p:P3279 ?st . ?st ps:P3279 ?p . OPTIONAL { ?st pq:P1351 ?g } OPTIONAL { ?st pq:P642 ?of . ?of rdfs:label ?ofl FILTER(lang(?ofl)='en') } OPTIONAL { ?st pq:P1013 ?cr . ?cr rdfs:label ?crl FILTER(lang(?crl)='en') } OPTIONAL { ?p rdfs:label ?pen FILTER(lang(?pen)='en') } OPTIONAL { ?p rdfs:label ?par FILTER(lang(?par)='ar') } } LIMIT 3000`).catch(() => []);
   for (const b of sc) { const s = S[qid(qv(b, 's'))]; // P3279 يحمل أيضاً جوائز (أفضل لاعب/حارس/لاعب شاب) بمعيار P1013: نقبل معيار الأهداف فقط
     const isG = v => !v || /scor|\bgoals\b/i.test(v) && !/keeper/i.test(v);
     if (!s || !isG(qv(b, 'ofl')) || !isG(qv(b, 'crl'))) continue; const p = qid(qv(b, 'p')); s.scorers = s.scorers || []; if (!s.scorers.some(x => x.p === p)) s.scorers.push({ p, g: qv(b, 'g') ? parseInt(qv(b, 'g')) : null, en: qv(b, 'pen') || '', ar: qv(b, 'par') || '' }); }
@@ -484,7 +496,7 @@ export async function importCompetition(env, c, jobId) {
     if (one(2) && !s.winners.some(x => x.rk === 2)) { s.winners.push({ w: one(2), rk: 2, viaTable: true }); tableUsed++; }
     if (c.type === 'league' && one(3) && !s.winners.some(x => x.rk === 3)) s.winners.push({ w: one(3), rk: 3, viaTable: true });
   }
-  if (CURATED[c.key]) { const ed = new Set(CURATED[c.key].editions); for (let i = seasons.length - 1; i >= 0; i--) if (!ed.has(seasons[i].y1)) seasons.splice(i, 1); }
+  if (CURATED[c.key] && CURATED[c.key].editions) { const ed = new Set(CURATED[c.key].editions); for (let i = seasons.length - 1; i >= 0; i--) if (!ed.has(seasons[i].y1)) seasons.splice(i, 1); }
   const wpUsed = await wpFill(c, seasons).catch(() => { counts.errors++; return 0; }) + await curatedFill(c, seasons).catch(() => { counts.errors++; return 0; });
   counts.received = seasons.length;
 
