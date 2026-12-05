@@ -628,6 +628,282 @@
       "candidates": [
         "https://www.betexplorer.com/football/botswana/premier-league/results/"
       ]
+    },
+    {
+      "id": "af1547056",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "برورا رينجرز",
+      "away": "فورمارتين يونايتد",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/highland-league/20261205"
+      ]
+    },
+    {
+      "id": "af1547057",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "كلاكناكودين",
+      "away": "هانتلي",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/highland-league/20261205"
+      ]
+    },
+    {
+      "id": "af1547058",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "فوريس ميكانيكس",
+      "away": "إنفيروري لوكو وركس",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/highland-league/20261205"
+      ]
+    },
+    {
+      "id": "af1547059",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "فريزربورو",
+      "away": "روثس",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/highland-league/20261205"
+      ]
+    },
+    {
+      "id": "af1547060",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "لوسيموث",
+      "away": "إنفرغوردون",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/highland-league/20261205"
+      ]
+    },
+    {
+      "id": "af1547061",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "نايرن كاونتي",
+      "away": "كيث",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/highland-league/20261205"
+      ]
+    },
+    {
+      "id": "af1547062",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "ستراثسباي ثيسل",
+      "away": "ويك أكاديمي",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/highland-league/20261205"
+      ]
+    },
+    {
+      "id": "af1547063",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "توريف يونايتد",
+      "away": "ديفيرونفيل",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/highland-league/20261205"
+      ]
+    },
+    {
+      "id": "af1578802",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "ألبيون روفرز",
+      "away": "نيوتن ستيوارت",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261205"
+      ]
+    },
+    {
+      "id": "af1578803",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "بيث",
+      "away": "دالباتي ستار",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261205"
+      ]
+    },
+    {
+      "id": "af1578804",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "بيرويك رينجرز",
+      "away": "دونيبيس",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
+      ]
+    },
+    {
+      "id": "af1578805",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "بروكسبرن أثلتيك",
+      "away": "بونيرايغ روز أثلتيك",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
+      ]
+    },
+    {
+      "id": "af1578806",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "كلايدبانك",
+      "away": "كامنوك جونيورز",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261205"
+      ]
+    },
+    {
+      "id": "af1578807",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "كاودينبيث",
+      "away": "بونيس يونايتد",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
+      ]
+    },
+    {
+      "id": "af1578808",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "كمبرنولد كولتس",
+      "away": "سلتيك ب",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261205"
+      ]
+    },
+    {
+      "id": "af1578809",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "غالا فيريدين روفرز",
+      "away": "جامعة ستيرلينغ",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
+      ]
+    },
+    {
+      "id": "af1578810",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "جونستون بيرغ",
+      "away": "أوشينليك تالبوت",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261205"
+      ]
+    },
+    {
+      "id": "af1578811",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "لارغز ثيستل",
+      "away": "كاليدونيان بريفز",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261205"
+      ]
+    },
+    {
+      "id": "af1578812",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "لينليثغو روز",
+      "away": "بريتشين سيتي",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
+      ]
+    },
+    {
+      "id": "af1578813",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "لوتشي يونايتد",
+      "away": "إيست ستيرلينغشاير",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
+      ]
+    },
+    {
+      "id": "af1578815",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "بولوك",
+      "away": "كيلوينينغ رينجرز",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261205"
+      ]
+    },
+    {
+      "id": "af1578816",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "رينفرو",
+      "away": "غريتنا 2008",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261205"
+      ]
+    },
+    {
+      "id": "af1578817",
+      "utc": "2026-12-05T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "تراننت جونيورز",
+      "away": "هيل أوف بيث هاوثورن",
+      "status": "added",
+      "note": "18:45Z: النتيجة النهائية من Football Web Pages — مصدر واحد",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261205"
+      ]
     }
   ]
 }
