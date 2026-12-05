@@ -212,5 +212,26 @@
     "url": "/tools/tiktok/queue/tomorrow-2026-12-06.mp4",
     "manual": true,
     "note": "نُشر يدوياً من الجوال بعد فشل API"
+  },
+  {
+    "id": "digest-2026-12-05-pm",
+    "at": "2026-12-05T17:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-05-pm/01.jpg",
+      "/assets/social/digest/2026-12-05-pm/02.jpg",
+      "/assets/social/digest/2026-12-05-pm/03.jpg",
+      "/assets/social/digest/2026-12-05-pm/04.jpg",
+      "/assets/social/digest/2026-12-05-pm/05.jpg",
+      "/assets/social/digest/2026-12-05-pm/06.jpg",
+      "/assets/social/digest/2026-12-05-pm/07.jpg"
+    ],
+    "caption": "🌙 موجز المساء | السبت 5 ديسمبر 2026\n\n1️⃣ تشيلسي يكتسح ليفربول بثلاثية نظيفة في ستامفورد بريدج\n2️⃣ رسمياً: تأجيل انطلاق مباراة مانشستر يونايتد وكوفنتري\n3️⃣ الزمالك يعود من الجزائر بفوز ثمين على المولودية\n4️⃣ بولونيا يُسقط روما بهدف نظيف في الدوري الإيطالي\n5️⃣ المغربي ياسر الزابيري أفضل لاعب في الليجا لشهر نوفمبر\n\n🔗 التفاصيل على azsport.net\n\n👇 أي خبر يهمك أكثر؟ اكتبه بالتعليقات\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football"
+  },
+  {
+    "id": "digest-2026-12-05-pm-story",
+    "at": "2026-12-05T17:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-05-pm/01.jpg"
   }
 ]
