@@ -457,5 +457,35 @@
       "https://www.fotmob.com/matches/buckie-thistle-vs-banks-odee/5lscut1"
     ],
     "added": "2026-12-04T23:25:00Z"
+  },
+  "af1607897": {
+    "date": "2026-12-05",
+    "home": "فاينورد تحت 21",
+    "away": "تفينتي / هيراكليس تحت 21",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Boaz Plantinga",
+        "minute": "32",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Pieter van Maarschalkerwaard",
+        "minute": "67",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.fr12.nl/feyenoord-academy/feyenoord-onder-21-ontvangt-fc-twenteheracles-onder-21-op-varkenoord",
+      "https://www.fr-fans.nl/nieuws/80216/feyenoord-o21-wint-op-varkenoord-van-fc-twenteheracles-o21"
+    ],
+    "added": "2026-12-05T14:35:00Z"
   }
 }

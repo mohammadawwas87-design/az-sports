@@ -10,7 +10,7 @@
       "home": "كارنبي/ماونت بليزانت",
       "away": "لا هوركيتا رينجرز",
       "status": "pending",
-      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 04:30Z: BetExplorer وForza Football ما زالا يدرجانها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 05:25Z: BetExplorer يدرج مباريات الليلة «مؤجلة» وForza Football ما زال يعرضها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة؛ 06:20Z: BetExplorer يدرج المباراة نفسها «Carnbee/Mt. Pleasant - La Horquetta» مؤجلة (POSTP.) — لا نتيجة، تبقى معلّقة حتى انقضاء 24 ساعة؛ 07:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 08:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 09:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 10:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 11:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 12:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 13:23Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة",
+      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ 02:30Z: BetExplorer يدرج مباريات الدوري لليلة 4 ديسمبر «مؤجلة» بأزواج مختلفة عن API-Football (Port of Spain–La Horquetta، Carnbee–Point Fortin، Police–1976 Phoenix) — لا نتيجة، وهوية المباراة غير مؤكدة؛ 03:30Z: BetExplorer ما زال يدرجها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 04:30Z: BetExplorer وForza Football ما زالا يدرجانها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة بعد؛ 05:25Z: BetExplorer يدرج مباريات الليلة «مؤجلة» وForza Football ما زال يعرضها ضمن المواعيد بلا نتيجة — لا نتيجة منشورة؛ 06:20Z: BetExplorer يدرج المباراة نفسها «Carnbee/Mt. Pleasant - La Horquetta» مؤجلة (POSTP.) — لا نتيجة، تبقى معلّقة حتى انقضاء 24 ساعة؛ 07:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 08:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 09:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 10:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 11:30Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 12:25Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 13:23Z: BetExplorer ما زال يدرجها مؤجلة (POSTP.) — لا نتيجة؛ 14:35Z: ما زالت مؤجلة بلا نتيجة",
       "candidates": [
         "https://us.soccerway.com/game/carnbee-mt-pleasant-z3hvVHXq/la-horquetta-GSC7hOKE/",
         "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/",
@@ -90,12 +90,51 @@
       "home": "آمد سبور تحت 19",
       "away": "ألانيا سبور تحت 19",
       "status": "pending",
-      "note": "13:23Z: المباراة مؤكدة (الجولة 14 من دوري U19، 13:00 بتوقيت تركيا، ملعب Seyrantepe 1 في ديار بكر حسب ملّي غزته) لكن لا نتيجة نهائية منشورة بعد: Mackolik لم يحدّث الترتيب (الفريقان 13 مباراة) وFootballTransfers يعرضها ضمن المواعيد",
+      "note": "13:23Z: المباراة مؤكدة (الجولة 14 من دوري U19، 13:00 بتوقيت تركيا، ملعب Seyrantepe 1 في ديار بكر حسب ملّي غزته) لكن لا نتيجة نهائية منشورة بعد: Mackolik لم يحدّث الترتيب (الفريقان 13 مباراة) وFootballTransfers يعرضها ضمن المواعيد؛ 14:35Z: لا نتيجة منشورة بعد في البحث",
       "candidates": [
         "https://www.milligazete.com.tr/amedspor-u19-alanyaspor-u19-maci-nereden-izlenir-u19-paf-ligi-mac-saati-stat-ve-yayin-bilgileri",
         "https://www.mackolik.com/puan-durumu/t%C3%BCrkiye-u19-paf-ligi/2026-2027/76gwmzaegzz167uv8yyja2tmv",
         "https://www.footballtransfers.com/en/teams/tr/alanyaspor-1/fixtures-results",
         "https://www.sahadan.com/takim/amed-sk-u19/29h1gpf4jhsfthfsxjjss7f35"
+      ]
+    },
+    {
+      "id": "af1607897",
+      "utc": "2026-12-05T11:15:00Z",
+      "comp": "دوري هولندا تحت 21 عاماً",
+      "home": "فاينورد تحت 21",
+      "away": "تفينتي / هيراكليس تحت 21",
+      "status": "added",
+      "note": "14:35Z: 3-0 لفاينورد باتفاق FR12 وFR-Fans؛ هدف الدقيقة 85 مختلف على مسجّله (Verdonk/Peters) فلم يُدرج",
+      "candidates": [
+        "https://www.fr12.nl/feyenoord-academy/feyenoord-onder-21-ontvangt-fc-twenteheracles-onder-21-op-varkenoord",
+        "https://www.fr-fans.nl/nieuws/80216/feyenoord-o21-wint-op-varkenoord-van-fc-twenteheracles-o21"
+      ]
+    },
+    {
+      "id": "af1654239",
+      "utc": "2026-12-05T11:15:00Z",
+      "comp": "مباريات ودية للسيدات",
+      "home": "منتخب سورينام للسيدات",
+      "away": "منتخب أروبا للسيدات",
+      "status": "pending",
+      "note": "14:35Z: المباراة مؤكدة (ملعب DHC في دلفت، هولندا، 12:00 محلياً حسب Haaglanden Voetbal) لكن لا نتيجة منشورة بعد",
+      "candidates": [
+        "https://haaglandenvoetbal.nl/nieuws/194419/zaterdag-op-terrein-dhc-vrouweninterland-suriname-aruba/",
+        "https://www.sofascore.com/football/match/aruba-suriname/nRocszeae"
+      ]
+    },
+    {
+      "id": "af1634462",
+      "utc": "2026-12-05T11:10:00Z",
+      "comp": "دوري المملكة العربية السعودية الدرجة الثانية",
+      "home": "جبة",
+      "away": "الوشم",
+      "status": "pending",
+      "note": "14:35Z: لا نتيجة منشورة بعد في البحث",
+      "candidates": [
+        "https://www.saff.com.sa/championship.php?id=417",
+        "https://saffplus.sa/"
       ]
     }
   ]
