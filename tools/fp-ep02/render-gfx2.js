@@ -1,6 +1,6 @@
 // يصدّر غرافيك v2 (شعارات الأندية): node render-gfx2.js <outdir>
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
-const jobs=[['hook','',3.0,'jpeg'],['main','',15.8,'jpeg'],['end','',2.8,'jpeg'],['ovl','open',3.0,'png'],['ovl','hand',3.2,'png'],['ovl','cta',2.2,'png']];
+const jobs=[['hook','',3.0,'jpeg'],['main','',15.3,'jpeg'],['end','',2.0,'jpeg'],['ovl','open',3.0,'png'],['ovl','hand',2.6,'png'],['ovl','cta',2.2,'png']];
 (async()=>{const out=process.argv[2]; const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1080,height:1920}});
 for(const [m,k,dur,fmt] of jobs){const dir=`${out}/${m}${k}`; fs.mkdirSync(dir,{recursive:true});
  await p.goto('file://'+path.resolve(__dirname,'gfx2.html')+`?mode=${m}&k=${k}`); await p.evaluate(()=>document.fonts.ready);

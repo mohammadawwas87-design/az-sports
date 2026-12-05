@@ -14,7 +14,7 @@ body.ovl{background:transparent}
 .base{inset:0;background:radial-gradient(ellipse 1100px 1300px at 50% 42%,#3a0a16 0%,#1a050c 42%,#060408 78%)}
 .floor{left:-10%;width:120%;bottom:0;height:520px;background:linear-gradient(180deg,transparent,rgba(201,162,74,.10) 60%,rgba(201,162,74,.18));transform:perspective(600px) rotateX(58deg);transform-origin:50% 100%;
  background-image:linear-gradient(180deg,transparent,rgba(0,0,0,.2)),repeating-linear-gradient(90deg,rgba(226,189,98,.20) 0 2px,transparent 2px 90px),repeating-linear-gradient(0deg,rgba(226,189,98,.14) 0 2px,transparent 2px 90px)}
-.streak{height:3px;width:900px;background:linear-gradient(90deg,transparent,rgba(255,215,140,.55),transparent);filter:blur(.6px)}
+.streak{height:2px;width:900px;background:linear-gradient(90deg,transparent,rgba(255,215,140,.28),transparent);filter:blur(.6px)}
 .bok{border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55),rgba(255,214,140,0) 70%)}
 .vig{inset:0;background:radial-gradient(ellipse 720px 1050px at 50% 48%,transparent 50%,rgba(0,0,0,.62) 100%)}
 .grain{inset:0;opacity:.10;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
@@ -25,7 +25,7 @@ body.ovl{background:transparent}
 .card{width:440px;height:760px;top:500px;display:flex;flex-direction:column;align-items:center}
 .card .kit{left:0;right:0;top:0;height:100%;opacity:.85}
 .card .name{position:relative;margin-top:28px;font-size:84px;font-weight:900;color:#fff;direction:rtl;text-shadow:0 6px 24px rgba(0,0,0,.7)}
-.card .role{position:relative;font-size:34px;font-weight:800;color:#e9cf86;direction:rtl;letter-spacing:1px}
+.card .role{position:relative;font-size:46px;font-weight:800;color:#e9cf86;direction:rtl;letter-spacing:1px}
 .crestwrap{position:relative;margin-top:80px;width:330px;height:380px;display:flex;align-items:center;justify-content:center}
 .crestwrap img{max-width:100%;max-height:100%;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
 .disc{width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffffff,#e7eaf2 60%,#c9cfdd);box-shadow:0 0 0 6px rgba(233,207,134,.8),0 20px 50px rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
@@ -33,9 +33,9 @@ body.ovl{background:transparent}
 .vs{width:190px;height:190px;left:445px;top:785px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 40% 35%,#2a0710,#0b0306);border:4px solid #e9cf86;box-shadow:0 0 60px rgba(226,189,98,.55),inset 0 0 30px rgba(226,189,98,.3);font-size:96px;font-weight:900}
 .ring{border-radius:50%;border:6px solid rgba(233,207,134,.9);box-shadow:0 0 50px rgba(226,189,98,.7)}
 .pill{left:240px;width:600px;height:96px;top:1330px;display:flex;align-items:center;justify-content:center;direction:rtl;font-size:42px;font-weight:800;color:#fff;border-radius:48px}
-.bar{left:110px;width:860px;height:38px;top:1420px;border-radius:19px;overflow:hidden;display:flex;direction:ltr;background:rgba(255,255,255,.06);border:2px solid rgba(233,207,134,.55);box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+.bar{left:110px;width:860px;height:38px;top:1150px;border-radius:19px;overflow:hidden;display:flex;direction:ltr;background:rgba(255,255,255,.06);border:2px solid rgba(233,207,134,.55);box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
 .bar div{height:100%}
-.endcrest{top:1388px;width:100px;height:100px;display:flex;align-items:center;justify-content:center}
+.endcrest{top:1118px;width:100px;height:100px;display:flex;align-items:center;justify-content:center}
 .endcrest img{max-height:96px;max-width:96px}
 .panel{left:90px;width:900px}
 .pct{direction:ltr;font-weight:900;text-align:center;width:100%;left:0;line-height:1}
@@ -45,7 +45,7 @@ body.ovl{background:transparent}
 .col .d img{height:116px}
 .col b{display:block;margin-top:26px;font-size:104px;line-height:1;direction:ltr;font-weight:900}
 .col i{font-style:normal;margin-top:14px;font-size:42px;font-weight:800;color:#fff;direction:rtl}
-.src{left:110px;width:860px;top:1570px;height:84px;display:flex;align-items:center;justify-content:center;direction:rtl;font-size:32px;font-weight:700;color:#e4e4ea;border-radius:42px}
+.src{left:110px;width:860px;top:1250px;height:84px;display:flex;align-items:center;justify-content:center;direction:rtl;font-size:32px;font-weight:700;color:#e4e4ea;border-radius:42px}
 .lt{left:60px;width:960px;bottom:260px;height:190px;display:flex;align-items:center;justify-content:center;flex-direction:column;direction:rtl;border-radius:24px}
 .lt b{font-size:58px;font-weight:900;color:#fff;display:flex;align-items:center;gap:22px}
 .lt b img{height:70px}
@@ -67,17 +67,18 @@ const bok=[...Array(22)].map(()=>({x:R()*1080,y:R()*1920,s:20+R()*90,z:.3+R()*1.
 const str=[...Array(5)].map((_,i)=>({y:250+i*330+R()*120,sp:120+R()*160,ph:R()*2000,r:-14+R()*6}));
 if(mode==='ovl') document.body.classList.add('ovl');
 function drawBG(t){ if(mode==='ovl'){BG.innerHTML='';return;}
+ const pl=mode==='main'?Math.max(...[6.0,8.1,10.2,12.5].map(k=>t>=k?Math.max(0,1-(t-k)/.5):0)):0; BG.style.transform=`scale(${1+.03*pl})`;
  let h=`<div class="a base"></div><div class="a floor" style="background-position:${-t*40}px 0, 0 ${t*60}px"></div>`;
  str.forEach(s=>{const x=((t*s.sp*3+s.ph)%2400)-1200; h+=`<div class="a streak" style="left:${x}px;top:${s.y}px;transform:rotate(${s.r}deg)"></div>`});
  bok.forEach(b=>{h+=`<div class="a bok" style="left:${b.x-b.s/2 + Math.sin(t*.6+b.z*5)*30*b.z}px;top:${b.y-b.s/2 - t*14*b.z}px;width:${b.s}px;height:${b.s}px;opacity:${b.o}"></div>`});
- BG.innerHTML=h+`<div class="a vig"></div><div class="a grain"></div>`;}
+ BG.innerHTML=h+`<div class="a" style="left:${-300+Math.sin(t*.35)*120}px;top:300px;width:1100px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,74,.10),transparent 65%)"></div><div class="a" style="left:${300-Math.sin(t*.3)*140}px;top:900px;width:1000px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(150,20,40,.18),transparent 65%)"></div><div class="a vig"></div><div class="a grain"></div>`;}
 const crestCard=(side,t0,t)=>{const ars=side==='ars', p=eb((t-t0)/.55), x=(ars?-1:1)*700*(1-cl(p)), rot=(ars?14:-14)*(1-.0)+(ars?-1:1)*0;
  const sw=((t-t0-.5)*900)%1400-300;
  return `<div class="a card glass" style="${ars?'left:55px':'right:55px'};transform:perspective(1400px) translateX(${x}px) rotateY(${ars?12:-12}deg)">
   <div class="a kit" style="background:${ars?'linear-gradient(170deg,rgba(220,20,45,.85),rgba(90,8,20,.9) 60%,rgba(20,3,8,.95))':'linear-gradient(190deg,rgba(235,238,245,.30),rgba(20,33,74,.85) 45%,rgba(6,10,26,.95))'}"></div>
-  <div class="crestwrap">${ars?`<img src="${ARS}">`:`<div class="disc"><img src="${TOT}"></div>`}</div>
+  <div class="crestwrap" style="transform:translateX(${x*.18}px) translateY(${-8*Math.sin((t-t0)*2)}px)">${ars?`<img src="${ARS}">`:`<div class="disc"><img src="${TOT}"></div>`}</div>
   <div class="name">${ars?'آرسنال':'توتنهام'}</div><div class="role">${ars?'الضيف':'المضيف'}</div>
-  <div class="a sweep" style="left:${sw}px"></div></div>`;};
+  <div class="a sweep" style="left:${sw}px"></div></div><div class="a" style="${ars?'left:85px':'right:85px'};top:1275px;width:380px;height:60px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.65),transparent 70%);opacity:${cl(p)};transform:translateX(${x}px)"></div>`;};
 function render(t){
  drawBG(t); let h='', fx='';
  if(mode==='hook'){
@@ -100,46 +101,47 @@ function render(t){
    const r=e3((t-.45)/.35); h+=`<div class="a vs" style="transform:scale(${1.5-.5*r});opacity:${r}"><span class="metal">×</span></div>
    <div class="a pill glass" style="opacity:${e3((t-.9)/.4)}">الأحد · <span class="metal" style="margin:0 12px">8:30 م</span> بتوقيت الإمارات</div></div>`;}
   // السؤال 3.8–6.3
-  const q=fade(t,3.8,6.05,.25);
+  const q=fade(t,3.8,5.55,.25);
   if(q>0){ const s=1.06-.06*e3((t-3.8)/.5);
    h+=`<div class="a glass" style="left:90px;width:900px;top:640px;height:620px;opacity:${q};transform:scale(${s})"><div class="a sweep" style="left:${(t-3.8)*700-200}px"></div></div>
    <div class="a t" style="top:760px;line-height:1.12;opacity:${q};transform:scale(${s})"><div style="font-size:104px">ماذا تتوقع</div><div class="metal" style="font-size:150px">الجماهير؟</div></div>
    <div class="a" style="left:300px;width:480px;top:1180px;height:4px;background:linear-gradient(90deg,transparent,#e9cf86,transparent);opacity:${q}"></div>`;}
   // الكشف 6.3–13 ثم التجميع
-  if(t>=6.3){ const ia=cl((t-6.3)/.3), ts=[6.5,8.6,10.7];
+  if(t>=5.8){ const ia=cl((t-5.8)/.3), ts=[6.0,8.1,10.2];
    const w=(v,k)=>v*e3((t-ts[k])/.7);
    h+=`<div class="a t" style="top:250px;font-size:58px;opacity:${ia}">توقعات <span class="metal">الجماهير</span></div>`;
-   if(t<13){ const k=t<8.6?0:t<10.7?1:2, p=e3((t-ts[k])/.45), n=Math.round([D.draw,D.tot,D.ars][k]*cl((t-ts[k])/.6));
+   if(t<12.5){ const k=t<8.1?0:t<10.2?1:2, p=e3((t-ts[k])/.45), n=[D.draw,D.tot,D.ars][k];
     const col=['#e9cf86','#ffffff','#ff4a5c'][k], nm=['تعادل','توتنهام','آرسنال'][k];
     const icon=k===0?`<div class="a" style="left:415px;top:430px;width:250px;height:250px;display:flex;align-items:center;justify-content:center;gap:0;opacity:${p}"><img src="${TOT}" style="height:170px;background:#fff;border-radius:50%;padding:12px;box-shadow:0 0 0 4px #e9cf86"><img src="${ARS}" style="height:170px;margin-left:-30px"></div>`
       : k===1?`<div class="a" style="left:420px;top:410px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#dfe3ec);box-shadow:0 0 0 6px #e9cf86,0 0 60px rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;opacity:${p};transform:scale(${.8+.2*p})"><img src="${TOT}" style="height:200px"></div>`
       : `<div class="a" style="left:420px;top:400px;width:240px;height:280px;display:flex;align-items:center;justify-content:center;opacity:${p};transform:scale(${.8+.2*p})"><img src="${ARS}" style="height:270px;filter:drop-shadow(0 0 40px rgba(255,60,80,.5))"></div>`;
     h+=icon+`<div class="a glass" style="left:140px;width:800px;top:720px;height:520px;opacity:${p}"><div class="a sweep" style="left:${(t-ts[k])*900-200}px"></div></div>
-    <div class="a pct" style="top:760px;font-size:300px;color:${col};opacity:${p};transform:scale(${1.2-.2*p});text-shadow:0 10px 0 rgba(0,0,0,.5),0 0 90px ${col}66">${n}%</div>
+    ${k===2?`<div class="a" style="left:40px;top:560px;width:1000px;height:800px;background:radial-gradient(ellipse at 50% 50%,rgba(255,40,70,${.45*p}),transparent 62%)"></div>`:""}<div class="a pct" style="top:${k===2?730:760}px;font-size:${k===2?340:290}px;color:${col};opacity:${p};transform:scale(${(k===2?1.45:1.2)-(k===2?.45:.2)*p});text-shadow:0 10px 0 rgba(0,0,0,.5),0 0 90px ${col}66">${n}%</div>
     <div class="a t" style="top:1080px;font-size:92px;opacity:${p}">${nm}</div>`;
-    fx+=`<div class="a flash" style="opacity:${Math.max(0,1-(t-ts[k])/.25)*.55}"></div>`;}
-   else{ const a=e3((t-13)/.45), hl=.5+.5*Math.sin((t-13)*5);
+    fx+=`<div class="a flash" style="opacity:${Math.max(0,1-(t-ts[k])/.25)*(k===2?.8:.5)}"></div>`;
+    if(k===2){const d=cl((t-ts[2])/.7),sz=300+1100*e3(d); fx+=`<div class="a ring" style="left:${540-sz/2}px;top:${960-sz/2}px;width:${sz}px;height:${sz}px;border-color:rgba(255,80,100,.9);box-shadow:0 0 60px rgba(255,40,70,.7);opacity:${(1-d)*.9}"></div><div class="a" style="left:${-400+(t-ts[2])*2600}px;top:700px;width:260px;height:560px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg)"></div>`; S.style.transform=`translateX(${(t-ts[2])<.3?(.3-(t-ts[2]))*50*Math.sin(t*110):0}px)`;} else S.style.transform='';}
+   else{ const a=e3((t-12.5)/.45), hl=.5+.5*Math.sin((t-12.5)*5);
     h+=`<div class="a panel" style="top:470px;display:flex;justify-content:space-between;direction:ltr;opacity:${a};transform:translateY(${40*(1-a)}px)">
-     <div class="col glass" style="border-color:#ff4a5c;box-shadow:0 0 ${30+30*hl}px rgba(255,60,80,.45),inset 0 0 60px rgba(0,0,0,.35)"><img src="${ARS}"><b style="color:#ff4a5c">${D.ars}%</b><i>آرسنال</i></div>
-     <div class="col glass"><div style="height:130px;display:flex;align-items:center;font-size:90px;font-weight:900" class="metal">=</div><b class="metal">${D.draw}%</b><i>تعادل</i></div>
-     <div class="col glass"><div class="d"><img src="${TOT}"></div><b style="color:#fff">${D.tot}%</b><i>توتنهام</i></div></div>
-     <div class="a t" style="top:1010px;font-size:54px;opacity:${e3((t-13.4)/.4)}">الكفّة تميل <span class="metal">لآرسنال</span></div>`;}
-   h+=`<div class="a bar" style="opacity:${ia}"><div style="width:${w(D.ars,2)}%;background:linear-gradient(90deg,#7a0f20,#ff4a5c)"></div><div style="width:${w(D.draw,0)}%;background:linear-gradient(90deg,#c9a24a,#f0d38a)"></div><div style="flex:1"></div><div style="width:${w(D.tot,1)}%;background:linear-gradient(90deg,#14214a,#eef1f7)"></div></div>
-    <div class="a endcrest" style="left:20px;opacity:${ia}"><img src="${ARS}"></div><div class="a endcrest" style="right:20px;opacity:${ia}"><img src="${TOT}" style="background:#fff;border-radius:50%;padding:6px"></div>
-    <div class="a src glass" style="opacity:${e3((t-13.5)/.4)}">المصدر: Sofascore · ${D.votes} · تحديث قبل النشر</div>`;}
+     <div class="col glass" style="width:320px;height:500px;margin-top:-15px;border-color:#ff4a5c;box-shadow:0 0 ${30+30*hl}px rgba(255,60,80,.45),inset 0 0 60px rgba(0,0,0,.35)"><img src="${ARS}"><b style="color:#ff4a5c">${D.ars}%</b><i>آرسنال</i><div class="a sweep" style="left:${((t-12.5)*600)%900-250}px"></div></div>
+     <div style="width:3px;align-self:center;height:380px;background:linear-gradient(180deg,transparent,#e9cf86,transparent)"></div><div class="col glass" style="width:250px;opacity:.95"><div style="height:130px;display:flex;align-items:center;font-size:90px;font-weight:900" class="metal">=</div><b class="metal">${D.draw}%</b><i>تعادل</i></div>
+     <div style="width:3px;align-self:center;height:380px;background:linear-gradient(180deg,transparent,#e9cf86,transparent)"></div><div class="col glass" style="width:250px;opacity:.95"><div class="d"><img src="${TOT}"></div><b style="color:#fff">${D.tot}%</b><i>توتنهام</i></div></div>
+     <div class="a t" style="top:1000px;font-size:66px;opacity:${e3((t-12.9)/.4)}">الكفّة تميل <span class="metal">لآرسنال</span></div>`;}
+   h+=`<div class="a bar" style="top:${t<12.5?1300:1150}px;opacity:${ia};box-shadow:0 0 ${t>12.5?24+16*Math.sin(t*4):0}px rgba(226,189,98,.55),inset 0 2px 8px rgba(0,0,0,.6)"><div style="width:${w(D.ars,2)}%;background:linear-gradient(90deg,#7a0f20,#ff4a5c)"></div><div style="width:${w(D.draw,0)}%;background:linear-gradient(90deg,#c9a24a,#f0d38a)"></div><div style="flex:1"></div><div style="width:${w(D.tot,1)}%;background:linear-gradient(90deg,#14214a,#eef1f7)"></div></div>
+    <div class="a endcrest" style="top:${t<12.5?1268:1118}px;left:20px;opacity:${ia}"><img src="${ARS}"></div><div class="a endcrest" style="top:${t<12.5?1268:1118}px;right:20px;opacity:${ia}"><img src="${TOT}" style="background:#fff;border-radius:50%;padding:6px"></div>
+    <div class="a src glass" style="opacity:${e3((t-13.0)/.4)}">المصدر: Sofascore · ${D.votes} · تحديث قبل النشر</div>`;}
  }
  else if(mode==='end'){ const a=e3(t/.5);
-  h+=`<div class="a" style="top:700px;left:0;width:100%;display:flex;justify-content:center;opacity:${a};transform:scale(${.9+.1*a})"><img src="${LOGO}" style="height:170px;filter:drop-shadow(0 0 40px rgba(226,189,98,.45))"></div>
+  h+=`<div class="a" style="top:700px;left:0;width:100%;display:flex;justify-content:center;opacity:${a};transform:scale(${.9+.1*a})"><img src="${LOGO}" style="height:170px;filter:drop-shadow(0 0 40px rgba(226,189,98,.45))"></div><div class="a" style="left:${-300+t*1100}px;top:640px;width:200px;height:300px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg)"></div>
   <div class="a t" style="top:960px;font-size:66px;opacity:${e3((t-.4)/.5)}">azsport.net</div>
   <div class="a t" style="top:1060px;font-size:46px;opacity:${e3((t-.7)/.5)}"><span class="metal">نتابع القمة من قرب</span></div>`;
-  fx+=`<div class="a flash" style="opacity:${Math.max(0,1-t/.35)}"></div>`;}
+  {const d=cl(t/1.0),sz=200+1000*e3(d); fx+=`<div class="a ring" style="left:${540-sz/2}px;top:${785-sz/2}px;width:${sz}px;height:${sz}px;opacity:${(1-d)*.8}"></div>`;} fx+=`<div class="a flash" style="opacity:${Math.max(0,1-t/.35)}"></div>`;}
  else { // ovl
   const top=`<div class="a" style="top:40px;left:0;width:100%;display:flex;justify-content:center"><img src="${LOGO}" style="height:56px"></div>`;
   if(K==='open'){ const a=fade(t,.15,9), y=40*(1-e3((t-.15)/.4));
    h+=top+`<div class="a t" style="top:100px;font-size:84px;opacity:${a};transform:translateY(${y}px)">توقعات <span class="metal">الجماهير</span></div>
    <div class="a tag" style="opacity:${fade(t,.5,9)};transform:translateX(${-80*(1-e3((t-.5)/.4))}px)">مع رائد</div>
    <div class="a lt glass" style="opacity:${fade(t,.8,9)};transform:translateY(${50*(1-e3((t-.8)/.4))}px);background:linear-gradient(90deg,rgba(110,12,28,.92),rgba(18,4,10,.92))"><b><img src="${TOT}" style="background:#fff;border-radius:50%;padding:5px">توتنهام × آرسنال<img src="${ARS}"></b><i>ديربي شمال لندن · الأحد 8:30 م</i></div>`;}
-  if(K==='hand'){ h+=top; fx+=`<div class="a flash" style="opacity:${cl((t-2.7)/.45)}"></div>`;}
+  if(K==='hand'){ h+=top; fx+=`<div class="a flash" style="opacity:${cl((t-2.1)/.45)}"></div>`;}
   if(K==='cta'){ const a=fade(t,.25,9);
    h+=top+`<div class="a lt glass" style="opacity:${a};transform:scale(${.94+.06*e3((t-.25)/.35)});background:linear-gradient(90deg,rgba(110,12,28,.92),rgba(18,4,10,.92))"><b>تابع المباراة مباشرة</b><i>azsport.net</i></div>`;}
  }
