@@ -10,10 +10,38 @@
       "home": "كارنبي/ماونت بليزانت",
       "away": "لا هوركيتا رينجرز",
       "status": "pending",
-      "note": "00:30Z: لا نتيجة منشورة نصياً بعد (Soccerway وFlashscore لا يعرضان النتيجة عند الجلب)؛ يُعاد البحث في الجولات التالية",
+      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)",
       "candidates": [
         "https://us.soccerway.com/game/carnbee-mt-pleasant-z3hvVHXq/la-horquetta-GSC7hOKE/",
-        "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/"
+        "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/",
+        "https://www.betexplorer.com/football/trinidad-and-tobago/tt-premier-league/results/",
+        "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/results/"
+      ]
+    },
+    {
+      "id": "af1654168",
+      "utc": "2026-12-04T22:00:00Z",
+      "comp": "دوري ترينيداد وتوباجو للمحترفين",
+      "home": "كونوبيا",
+      "away": "بوليس",
+      "status": "pending",
+      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)؛ BetExplorer يدرج بوليس أمام Eagles FC في هذا الموعد — تحقق من هوية المضيف قبل الإضافة",
+      "candidates": [
+        "https://www.betexplorer.com/football/trinidad-and-tobago/tt-premier-league/results/",
+        "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/results/"
+      ]
+    },
+    {
+      "id": "af1654171",
+      "utc": "2026-12-04T22:00:00Z",
+      "comp": "دوري ترينيداد وتوباجو للمحترفين",
+      "home": "مورفانت كاليدونيا يونايتد",
+      "away": "كوينز بارك",
+      "status": "pending",
+      "note": "01:25Z: لا نتيجة منشورة بعد (BetExplorer ما زال يدرجها ضمن المواعيد)",
+      "candidates": [
+        "https://www.betexplorer.com/football/trinidad-and-tobago/tt-premier-league/results/",
+        "https://www.flashscoreusa.com/soccer/trinidad-and-tobago/tt-premier-league/results/"
       ]
     }
   ]
