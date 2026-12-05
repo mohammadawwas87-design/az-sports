@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v25') { schemaReady = true; return true; }
+  if (ver === 'v26') { schemaReady = true; return true; }
+  if (ver === 'v25') { // كأس ليبرتادوريس: أبطال 1991 (كولو كولو) و1993 (ساو باولو) و1997 (كروزيرو) و1998 (فاسكو دا غاما) خاطئة أو ناقصة في Wikidata
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='copa-libertadores'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v26'); schemaReady = true; return true; }
   if (ver === 'v24') { // كأس الخليج: النسخة 23 (بطلها عُمان) أقيمت 2017–18 لا 2016
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='gulf-cup'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v25'); schemaReady = true; return true; }
@@ -388,6 +391,12 @@ const CURATED = {
     extra: { 1983: { wd: 'Q765782', label: '1983 Copa América' } },
     champions: { 1983: 'Uruguay national football team', 1993: 'Argentina national football team' },
     runners_up: { 1983: 'Brazil national football team', 1993: 'Mexico national football team' }
+  },
+  'copa-libertadores': {   // Wikidata تنسب 1991 لسانتياغو واندررز و1997 لسبورتينغ كريستال و1998 لأتلتيكو بوكارامانغا، وتخلو 1993 من بطل — المرجع: قائمة نهائيات ليبرتادوريس
+    page: 'List of Copa Libertadores finals',
+    override: [1991, 1993, 1997, 1998],
+    champions: { 1991: 'Colo-Colo', 1993: 'São Paulo FC', 1997: 'Cruzeiro Esporte Clube', 1998: 'CR Vasco da Gama' },
+    runners_up: { 1991: 'Club Olimpia', 1993: 'Club Deportivo Universidad Católica', 1997: 'Club Sporting Cristal', 1998: 'Barcelona S.C.' }
   },
   'premier-league': {   // Wikidata: عنصر «2020 Premier League» بسنة مفردة يكرر موسم 2019/20، وأهداف هاسلبانك في 2000/01 مسجلة 18 (رقمه في 1998/99) والصحيح 23
     page: 'Premier League Golden Boot', champions: {},
