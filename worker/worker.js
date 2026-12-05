@@ -1729,6 +1729,10 @@ const ART_FIXES = {
   n77156b8b289c9a: { title: 'النصر الإماراتي يحدد قائمة لاعبيه لموسم 2026/27', card: { source: 'دونغ تشيو دي' }, rep: [['ذكرت منصة "懂球帝" أن', 'ذكرت منصة «دونغ تشيو دي» الصينية أن']] },
   // «تجاوز حاجز الـ 6» و«يتصدر القائمة بفارق كبير» غير واردين في البيانات، وجملة مشوّهة «دون أي بلا فوز»؛ «يحطم الرقم القياسي التاريخي» مبالغة
   's47-8678-2026-12-05': { title: 'بورنموث يحقق 6 انتصارات متتالية: أطول سلسلة فوز في تاريخه بالدوري', rep: [['حيث تجاوز حاجز الـ 6 انتصارات متتالية', 'حيث حقق 6 انتصارات متتالية'], ['يتصدر بورنموث القائمة بفارق كبير مع منافسيه، حيث يحصد 6 انتصارات متتالية دون أي بلا فوز.', 'يواصل بورنموث سلسلة من 6 انتصارات متتالية.']] },
+  // خبر ليفاندوفسكي: «فوز ريال مدريد 4-0 على مضيفه ريال سوسيداد» غير موجود في البيانات (آخر مباراة للريال في الدوري خسارته 1-2 أمام ألافيس)، نص مبتور «\نتظر»، و«الصيفي» غير وارد في المصدر
+  'n6da11d9af4a57d': { title: 'ليفاندوفسكي: حقيقة عودته إلى بايرن وريال مدريد يستهدف دوناروما (جول)', rep: [['ذكرت شبكة تواصل الإخبارية ونشرت جول خبراً بعنوان', 'نقلت شبكة تواصل الإخبارية عن جول خبراً بعنوان'], ['يلعب اللاعب حالياً', 'يلعب ليفاندوفسكي حالياً'], ['أما في الجانب الآخر، فقد حقق الفريق فوزاً ساحقاً بنتيجة 4-0 على مضيفه ريال سوسيداد، وتواجه المباراة القادمة أمام أتلتيك بلباو', 'أما ريال مدريد فيواجه مضيفه أتلتيك بلباو'], ['\\نتظر', '\nتنتظر'], ['لسوق الانتقالات الصيفي.', 'لسوق الانتقالات.']], untag: [8560] },
+  // إلتشي عادل رقمه (5 مباريات خارج أرضه بلا خسارة، والأطول 5 في 1968/1969) ولم يكسره، والعنوان «بفوزه» و«حاجز الصداع» غير صحيحين
+  's87-10268-2026-12-05': { title: 'إلتشي بلا خسارة في 5 مباريات خارج أرضه ويعادل رقم 1968/1969', rep: [['حقق فريق إلتشي إنجازاً تاريخياً في الدوري الإسباني بتجاوز رقم قياسي قديم للفريق يرجع لستينيات القرن الماضي، وذلك بتحقيق سلسلة من المباريات خارج أرضه دون خسارة.', 'عادل فريق إلتشي أطول سلسلة له خارج أرضه دون خسارة في الدوري الإسباني، وهي 5 مباريات مسجلة منذ موسم 1968/1969.'], ['حقق فريق إلتشي إنجازاً تاريخياً ملفتاً للنظر في الدوري الإسباني، حيث نجح في تجاوز حاجز الصداع الذي عانى منه لسنوات طويلة، وذلك بتحقيق سلسلة من المباريات خارج أرضه دون أن تتوقف عن الحصول على نتيجة إيجابية.', 'يواصل فريق إلتشي نتائجه الإيجابية خارج أرضه في الدوري الإسباني دون خسارة.'], ['وهو رقم قياسي جديد للفريق تحقق هذا الموسم، متجاوزاً بذلك الرقم القياسي السابق الذي كان مسجلاً بـ 5 مباريات في موسم 1968/1969. وتشير الإحصائيات إلى أن هذه السلسلة هي الأطول في تاريخ النادي منذ بداية البيانات المتاحة.', 'معادلاً بذلك أطول سلسلة للفريق، وهي 5 مباريات في موسم 1968/1969.'], ['## إنجاز تاريخي', '## سلسلة خارج الأرض'], ['يأتي هذا الإنجاز', 'تأتي هذه السلسلة'], ['والحفاظ على هذا الرقم القياسي.', 'ولمحاولة الانفراد بالرقم القياسي.']] },
 };
 async function generate(env, KV, facts, kindKey, G) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
@@ -2066,7 +2070,7 @@ async function storyArticle(env, KV, PN) {
         const f = all.sort((a, b) => (b.record_at_stake ? 100 : 0) + b.current - ((a.record_at_stake ? 100 : 0) + a.current))[0];
         const same = all.filter(x => x.team === f.team).slice(0, 4);
         const nm = await cached('nm', 'all', 86400, fetchNames, { waitUntil: () => {} }), tn = ((nm.teams || {})[f.team] || [])[1] || '';
-        const facts = [`الدوري: ${lname}`, `الفريق: ${tn}`, 'أرقام وسلاسل الفريق الحالية قبل مباراته القادمة:'].concat(same.map(x => '- ' + x.text_ar + (x.record_at_stake ? (x.record != null && x.current >= x.record ? ' (رقم قياسي جديد للفريق تحقق هذا الموسم)' : ' (الرقم القياسي مهدد)') : '') + (x.record != null && x.record_season ? ` [الرقم الأطول: ${x.record} في موسم ${x.record_season}]` : '')))
+        const facts = [`الدوري: ${lname}`, `الفريق: ${tn}`, 'أرقام وسلاسل الفريق الحالية قبل مباراته القادمة:'].concat(same.map(x => '- ' + x.text_ar + (x.record_at_stake ? (x.record != null && x.current > x.record ? ' (رقم قياسي جديد للفريق تحقق هذا الموسم)' : x.record != null && x.current === x.record ? ' (معادلة الرقم القياسي للفريق، لا تجاوزه)' : ' (الرقم القياسي مهدد)') : '') + (x.record != null && x.record_season ? ` [الرقم الأطول: ${x.record} في موسم ${x.record_season}]` : '')))
           .concat(fx.since ? [`ملاحظة: «منذ ${fx.since}» تعني بداية البيانات المتاحة فقط، وليست موسم أي رقم؛ موسم كل رقم مذكور بين قوسين مربعين.`] : []).join('\n');
         const g = await generate(env, KV, facts, 'story');
         if (g.error) return { error: g.error, status: g.status };
@@ -2554,7 +2558,7 @@ const CC_SUB = { 'GB-ENG': 'إنجلترا', 'GB-SCT': 'اسكتلندا', 'GB-W
 function countryAr(cc) { const c2 = cc && (cc.length === 2 ? String(cc).toUpperCase() : CC3[String(cc).toUpperCase()]); if (cc && CC_SUB[String(cc).toUpperCase()]) return CC_SUB[String(cc).toUpperCase()]; if (!c2) return ''; let n = ''; try { n = new Intl.DisplayNames(['ar'], { type: 'region' }).of(c2) || ''; } catch (e) {} return /[؀-ۿ]/.test(n) && !/[A-Za-z]/.test(n) ? n : (CC_AR[c2] || ''); }
 // ترجمة محفوظة صالحة: حروف عربية فقط (مع أرقام ومسافات وعلامات بسيطة)، لا حروف هندية/كورية/لاتينية متسربة من نموذج الترجمة
 // حروف فارسية تظهر أحياناً في الترجمة الآلية (پرسپولیس، کولراين) ← مقابلها العربي
-const faAr = v => String(v).replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/گ/g, 'غ').replace(/پ/g, 'ب').replace(/چ/g, 'تش').replace(/ژ/g, 'ج');
+const faAr = v => String(v).replace(/[ھہە]/g, 'ه').replace(/ۃ/g, 'ة').replace(/ی/g, 'ي').replace(/ک/g, 'ك').replace(/گ/g, 'غ').replace(/پ/g, 'ب').replace(/چ/g, 'تش').replace(/ژ/g, 'ج');
 const okAr = v => typeof v === 'string' && /[؀-ۿ]/.test(v) && /^[؀-ۿ\s0-9().\-'·—–/&:«»]+$/.test(v);
 function arComp(ar, en, cc) {
   if (ar && !/[A-Za-z]/.test(ar)) return /^دوري الدرجة (الأولى|الثانية|الثالثة|الرابعة)$/.test(ar.trim()) && cc && countryAr(cc) ? ar + ' (' + countryAr(cc) + ')' : ar;
@@ -2648,7 +2652,7 @@ async function fetchAF(date, env) {
       competition: { code: 'AF' + x.league.id, id: x.league.id, name: x.league.name, country: x.league.country, emblem: x.league.logo, round: x.league.round },
       home: { name: x.teams.home.name, crest: x.teams.home.logo, id: x.teams.home.id },
       away: { name: x.teams.away.name, crest: x.teams.away.logo, id: x.teams.away.id },
-      score: { home: x.goals.home, away: x.goals.away }
+      score: /^(CANC|PST)$/.test(x.fixture.status?.short || '') ? { home: null, away: null } : { home: x.goals.home, away: x.goals.away }   // ملغاة/مؤجلة لم تُلعب: لا «0-0» وهمية
     }))
   };
 }
@@ -2693,7 +2697,7 @@ function overlay(afList, fdList) {
 let TR_MEM = null, TR_AT = 0;
 // أسماء يختلف فيها المزوّدان كثيراً (تُستخدم للمطابقة فقط)
 const TR_SEED = { 'Heart Of Midlothian': 'هارتس', 'Hearts': 'هارتس', 'Sarıyer': 'سارير', 'Çorum FK': 'تشوروم', 'Ivory Coast W': 'كوت ديفوار (سيدات)', 'FC København (W)': 'كوبنهاغن (سيدات)', 'Universidad de Chile': 'يونيفرسيداد دي تشيلي', 'Persepolis FC': 'برسيبوليس', 'Sepahan FC': 'سباهان', 'Gol Gohar': 'كل كهر', 'Chadormalu SC': 'تشادرملو', 'Charlton Athletic U21': 'تشارلتون أثلتيك تحت 21', 'Coleraine FC': 'كولرين', 'Al Gottah': 'القوطة', 'Point Fortin': 'بوينت فورتين', 'Entebbe UPPC': 'عنتيبي يو بي بي سي', 'Team': 'تيم إف سي', 'Caen': 'كاين', 'Canon': 'كانون ياوندي', 'Khalidiya': 'الخالدية', 'VfL Osnabrück': 'أوسنابروك', 'Plopeni': 'بلوبيني', 'Monaco U21': 'موناكو تحت 21', 'Santanyí': 'سانتاني', 'Burgos': 'بورغوس', 'União de Leiria': 'يونياو ليريا', 'Once Caldas': 'أونس كالداس', 'Almudévar': 'ألموديفار', 'Audace Cerignola': 'أوداتشي تشيرينيولا', 'H&W Welders': 'إتش آند دبليو ويلدرز', 'Imisli FK': 'إيميشلي', 'Flacăra Moreni': 'فلاكارا موريني', 'SC Paderborn 07': 'بادربورن' };   // أسماء API-Football ← أسماء تيفو (اسم الخصم يكفي للمطابقة حين يختلف المزوّدان في اسم المضيف)
-async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; const [a, b] = await Promise.all([env.ARTICLES.get('tr:teams', 'json'), env.ARTICLES.get('idmap', 'json')]); TR_MEM = { ...(a || {}), ...TR_SEED }; ID_MEM = b || {}; TR_AT = Date.now(); return TR_MEM; }   // الأسماء اليدوية (TR_SEED) تتقدّم على الترجمة الآلية
+async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_MEM; const [a, b] = await Promise.all([env.ARTICLES.get('tr:teams', 'json'), env.ARTICLES.get('idmap', 'json')]); TR_MEM = { ...(a || {}), ...TR_SEED }; for (const k in TR_MEM) if (/[ھہەۃیکگپچژ]/.test(TR_MEM[k])) TR_MEM[k] = faAr(TR_MEM[k]); ID_MEM = b || {}; TR_AT = Date.now(); return TR_MEM; }   // الأسماء اليدوية (TR_SEED) تتقدّم على الترجمة الآلية
 // ربط دائم: رقم الفريق عند تيفو ← رقمه عند API-Football (يُتعلّم من المطابقات المؤكدة، فتصبح المطابقة بالأرقام لا بالأسماء)
 let ID_MEM = {};
 const GBX = { ENG: 'GB-ENG', SCO: 'GB-SCT', WAL: 'GB-WLS', NIR: 'GB-NIR' };
@@ -2807,6 +2811,7 @@ async function trFill(env, list, d) {
       await env.ARTICLES.put('tr:last', JSON.stringify({ at: new Date().toISOString(), asked: miss.length, added, sample: txt.slice(0, 200) }));
     } catch (e) { await env.ARTICLES.put('tr:last', JSON.stringify({ at: new Date().toISOString(), err: String(e.message || e).slice(0, 300) })); }
   }
+  for (const k in tr) if (/[ھہەۃیکگپچژ]/.test(tr[k])) tr[k] = faAr(tr[k]);   // حروف فارسية/أردية في ترجمات قديمة (مثل «باشوندھارا»)
   await env.ARTICLES.put('tr:teams', JSON.stringify(tr));
 }
 

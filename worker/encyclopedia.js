@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v19') { schemaReady = true; return true; }
+  if (ver === 'v20') { schemaReady = true; return true; }
+  if (ver === 'v19') { // دوري أبطال أوروبا: إعادة استيراد بفلتر الهدّافين (لا حراس/جوائز) وبلا صفوف سنة مفردة مكررة لموسم ممتد
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='uefa-champions-league'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v20'); schemaReady = true; return true; }
   if (ver === 'v18') { // كأس العالم: حذف 1942/1946، والهدّافون بمعيار الأهداف فقط، وإنجلترا بدل المملكة المتحدة
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='fifa-world-cup'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v19'); schemaReady = true; return true; }
@@ -457,6 +460,8 @@ export async function importCompetition(env, c, jobId) {
   if (KS) for (const y of KS.editions) if (!seasons.some(s => s.y1 === y)) { const y2 = (KS.spans || {})[y] || y; seasons.push({ wd: 'cur-' + c.key + '-' + y, synth: true, label: (y2 !== y ? y + '–' + String(y2).slice(2) : y) + ' ' + KS.en, start: '', end: '', winners: [], parts: [], y1: y, y2 }); }
   const byYear = {}; for (const s of seasons) { const k = s.y1 + '-' + s.y2; if (!byYear[k] || s.winners.length > byYear[k].winners.length) byYear[k] = s; }
   seasons.splice(0, seasons.length, ...Object.values(byYear));
+  // بطولات المواسم الممتدة: صف بسنة مفردة (مثل «2020») يكرر موسم 2019/2020 الموجود — لا يُعدّ نسخة مستقلة
+  if (!/_nt$/.test(c.type)) { const span = new Set(seasons.filter(s => s.y2 === s.y1 + 1).map(s => s.y2)); seasons.splice(0, seasons.length, ...seasons.filter(s => !(s.y1 === s.y2 && !s.synth && !String(s.wd).startsWith('cur-') && !(KX && KX[s.y1]) && span.has(s.y1)))); }
   let tableUsed = 0;
   const yr0 = new Date().getUTCFullYear();
   for (const s of seasons) {
