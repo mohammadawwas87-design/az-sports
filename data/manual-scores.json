@@ -2643,5 +2643,33 @@
       "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
     ],
     "added": "2026-12-06T15:25:00Z"
+  },
+  "af1592587": {
+    "date": "2026-12-06",
+    "home": "سونسبيك",
+    "away": "إس سي سانت تونييس",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "scorers": [],
+    "sources": [
+      "https://www.fussball.de/mgc.newsdetail/-/article-uuid/032U2P6TUC000000VS5489BVVVRBK7T0",
+      "https://www.fussball.de/spiel/sv-sonsbeck-sc-st-toenis-11-20/-/spiel/031EE4O7QK000000VS5489BTVUS470OH"
+    ],
+    "added": "2026-12-06T16:25:00Z"
+  },
+  "af1633312": {
+    "date": "2026-12-06",
+    "home": "سبورتينغ ليستي",
+    "away": "دوناريا كالاراشي",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "sources": [
+      "https://afcdunarea.com/infrangere-la-liesti-dupa-o-prestatie-buna-a-baietilor-nostri/"
+    ],
+    "added": "2026-12-06T16:25:00Z"
   }
 }

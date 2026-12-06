@@ -84,7 +84,7 @@
       "home": "أرضروم سبور تحت 19",
       "away": "كوجالي سبور تحت 19",
       "status": "pending",
-      "note": "13:25Z: Sporzip ما زال يعرضها «اليوم 13:00» بلا نتيجة؛ البحث لا يعرض نتيجة بعد — لا نتيجة؛ 14:40Z: Sporzip ما زال يعرضها «اليوم 13:00» بلا نتيجة؛ لا نتيجة منشورة في البحث بعد — لا نتيجة؛ 15:25Z: BetExplorer وSporzip لا يعرضان نتيجة بعد — لا نتيجة",
+      "note": "13:25Z: Sporzip ما زال يعرضها «اليوم 13:00» بلا نتيجة؛ البحث لا يعرض نتيجة بعد — لا نتيجة؛ 14:40Z: Sporzip ما زال يعرضها «اليوم 13:00» بلا نتيجة؛ لا نتيجة منشورة في البحث بعد — لا نتيجة؛ 15:25Z: BetExplorer وSporzip لا يعرضان نتيجة بعد — لا نتيجة؛ 16:25Z: عنوان في çağdaş kocaeli يفيد بخسارة كوجالي سبور تحت 19 في أرضروم دون نتيجة مقروءة — لا نتيجة",
       "candidates": []
     },
     {
@@ -142,11 +142,12 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سبورتينغ ليستي",
       "away": "دوناريا كالاراشي",
-      "status": "pending",
-      "note": "15:25Z: المباراة مؤكدة (Viața Liberă وموقع دوناريا: الأحد 6 ديسمبر 14:00 في ليستي)؛ LiveSoccerTV يعرضها منتهية بلا نتيجة — لا نتيجة بعد",
+      "status": "added",
+      "note": "15:25Z: المباراة مؤكدة (Viața Liberă وموقع دوناريا: الأحد 6 ديسمبر 14:00 في ليستي)؛ LiveSoccerTV يعرضها منتهية بلا نتيجة — لا نتيجة بعد؛ 16:25Z: أُضيفت 2-0 من موقع نادي دوناريا الرسمي (تقرير الهزيمة في ليستي) — مصدر رسمي واحد",
       "candidates": [
         "https://www.viata-libera.ro/sport/266097-echipele-galatene-din-liga-a-iii-a,-la-penultima-etapa-din-2026",
-        "https://afcdunarea.com/"
+        "https://afcdunarea.com/",
+        "https://afcdunarea.com/infrangere-la-liesti-dupa-o-prestatie-buna-a-baietilor-nostri/"
       ]
     },
     {
@@ -160,6 +161,118 @@
       "candidates": [
         "https://www.betexplorer.com/football/kenya/super-league/results/"
       ]
+    },
+    {
+      "id": "af1580320",
+      "utc": "2026-12-06T13:00:00Z",
+      "comp": "دوري ألمانيا الدرجة الخامسة",
+      "home": "في إف آر نويمنستر",
+      "away": "فينيكس لوبيك ب",
+      "status": "unavailable",
+      "note": "16:25Z: مؤجلة: fussball.de (الصفحة الرسمية للاتحاد) يدرجها «Ausfall» — لم تُلعب",
+      "candidates": [
+        "https://www.fussball.de/spieltag/flens-oberliga-schleswig-holstein-oberliga-schleswig-holstein-herren-saison2627-schleswig-holstein/-/staffel/031AVH9TIC000004VS5489BTVSK8S3O6-G"
+      ]
+    },
+    {
+      "id": "af1581223",
+      "utc": "2026-12-06T13:00:00Z",
+      "comp": "دوري ألمانيا الدرجة الخامسة",
+      "home": "كاسل",
+      "away": "هادامار",
+      "status": "unavailable",
+      "note": "16:25Z: مؤجلة: hessenschau يدرج CSC Kassel – RW Hadamar مؤجلة إلى 29 مارس 2027",
+      "candidates": [
+        "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-178~team_id-2306.html"
+      ]
+    },
+    {
+      "id": "af1581224",
+      "utc": "2026-12-06T13:00:00Z",
+      "comp": "دوري ألمانيا الدرجة الخامسة",
+      "home": "هاناو 1960",
+      "away": "آينتراخت شتادالندورف",
+      "status": "unavailable",
+      "note": "16:25Z: مؤجلة: صفحة المباراة الرسمية في fussball.de «Ausfall» — لم تُلعب",
+      "candidates": [
+        "https://www.fussball.de/spiel/sc-1960-hanau-tsv-eintr-stadtallendorf/-/spiel/031990IOFO000000VS5489BUVV628VP4"
+      ]
+    },
+    {
+      "id": "af1592587",
+      "utc": "2026-12-06T13:15:00Z",
+      "comp": "دوري ألمانيا الدرجة الخامسة",
+      "home": "سونسبيك",
+      "away": "إس سي سانت تونييس",
+      "status": "added",
+      "note": "16:25Z: أُضيفت 0-0 من fussball.de (بيانات الاتحاد الألماني الرسمية: تقرير المباراة وصفحتها)",
+      "candidates": [
+        "https://www.fussball.de/spiel/sv-sonsbeck-sc-st-toenis-11-20/-/spiel/031EE4O7QK000000VS5489BTVUS470OH"
+      ]
+    },
+    {
+      "id": "af1619648",
+      "utc": "2026-12-06T13:00:00Z",
+      "comp": "دوري بوروندي",
+      "home": "أكاديمي نيفر غيف أب",
+      "away": "بومامورو",
+      "status": "pending",
+      "note": "16:25Z: لا نتيجة منشورة في البحث بعد",
+      "candidates": []
+    },
+    {
+      "id": "af1649734",
+      "utc": "2026-12-06T13:00:00Z",
+      "comp": "دوري الكونغو - برازافيل",
+      "home": "كارا برازافيل",
+      "away": "ريد ستارز",
+      "status": "pending",
+      "note": "16:25Z: afreeque يعرضها «موعد غير مؤكد» — ربما أُجّلت، لا نتيجة",
+      "candidates": [
+        "https://afreeque.com/en/football/team/red-stars"
+      ]
+    },
+    {
+      "id": "af1649735",
+      "utc": "2026-12-06T13:00:00Z",
+      "comp": "دوري الكونغو - برازافيل",
+      "home": "كي إف إيه",
+      "away": "فيتا كلوب موكاندا",
+      "status": "pending",
+      "note": "16:25Z: afreeque يعرض الموعد فقط بلا نتيجة",
+      "candidates": [
+        "https://afreeque.com/en/football/match/kfa-v-club-mokanda-2026-12-06"
+      ]
+    },
+    {
+      "id": "af1653268",
+      "utc": "2026-12-06T13:00:00Z",
+      "comp": "دوري السودان الممتاز",
+      "home": "الأهلي الأمدي",
+      "away": "هلال الفاشر",
+      "status": "pending",
+      "note": "16:25Z: لا نتيجة منشورة في البحث بعد",
+      "candidates": []
+    },
+    {
+      "id": "af1653269",
+      "utc": "2026-12-06T13:00:00Z",
+      "comp": "دوري السودان الممتاز",
+      "home": "الأمير دنقلا",
+      "away": "الهلال كريمة",
+      "status": "pending",
+      "note": "16:25Z: لا نتيجة منشورة في البحث بعد",
+      "candidates": []
+    },
+    {
+      "id": "af1653271",
+      "utc": "2026-12-06T13:00:00Z",
+      "comp": "دوري السودان الممتاز",
+      "home": "التقدم",
+      "away": "الميرغني كسلا",
+      "status": "pending",
+      "note": "16:25Z: لا نتيجة منشورة في البحث بعد",
+      "candidates": []
     }
   ]
 }
