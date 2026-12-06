@@ -2545,5 +2545,64 @@
       "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
     ],
     "added": "2026-12-06T01:25:00Z"
+  },
+  "af1629508": {
+    "date": "2026-12-06",
+    "home": "طرابزون سبور تحت 19",
+    "away": "تشوروم تحت 19",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Mümin Barış Nazlı",
+        "minute": "23",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Oğuzhan Ertem",
+        "minute": "73",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Oğuzhan Ertem",
+        "minute": "80",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.haberts.com/trabzonspor-u19-corum-fkyi-3-1-maglup-etti",
+      "https://www.61saat.com/trabzonspor-corum-fkyi-maglup-etti"
+    ],
+    "added": "2026-12-06T14:40:00Z"
+  },
+  "af1629502": {
+    "date": "2026-12-06",
+    "home": "بيشكتاش تحت 19",
+    "away": "سامسون سبور تحت 19",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Tuna Baran Demir",
+        "minute": "24",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.duhuliye.com/futbol/besiktas-u19dan-kritik-galibiyet-93675"
+    ],
+    "added": "2026-12-06T14:40:00Z"
   }
 }
