@@ -1034,13 +1034,23 @@
     if (!U.API) { main.innerHTML = note('تظهر البيانات بعد ربط الخزنة.'); return; }
     main.innerHTML = note('جارٍ التحميل…');
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/transfers'); }).then(function (d) {
-      var club = function (c) { if (!c) return '—'; var k = U.tifoTeam(c.id) || {}; return (k.logo ? img(k.logo, 20) : '') + esc(c.name_ar || k.name_ar || c.name || k.name || '—'); };
+      var club = function (c) { if (!c) return '—'; var k = U.tifoTeam(c.id) || {}; var n = c.name_ar || k.name_ar || c.name || k.name || '—'; if (/^free agent$/i.test(n)) n = 'لاعب حر'; return (k.logo ? img(k.logo, 20) : '') + esc(n); };
       var STC = { 'إشاعة': 'muted', 'مفاوضات': 'warn', 'اتفاق': 'acc2', 'رسمي': 'ok' };
-      var rum = d.rumours.map(function (r) {
+      // بطاقة واحدة لكل لاعب: الأحدث تبقى، والوجهات الأخرى المطروحة تُذكر داخلها بدل تكرار البطاقة
+      var RANK = { 'رسمي': 4, 'اتفاق': 3, 'مفاوضات': 2, 'إشاعة': 1 }, byP = {}, uniq = [];
+      d.rumours.forEach(function (r) {
+        var key = r.pid || r.name, cur = byP[key];
+        if (!cur) { byP[key] = r; r.alt = []; uniq.push(r); return; }
+        var better = (RANK[r.stage] || 0) > (RANK[cur.stage] || 0) || ((RANK[r.stage] || 0) === (RANK[cur.stage] || 0) && String(r.last || '') > String(cur.last || ''));
+        var keep = better ? r : cur, drop = better ? cur : r;
+        keep.alt = (cur.alt || []).concat(drop.to && (!keep.to || drop.to.id !== keep.to.id) ? [drop.to] : []);
+        if (better) { uniq[uniq.indexOf(cur)] = r; byP[key] = r; }
+      });
+      var rum = uniq.map(function (r) {
         return '<div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:16px"><a href="player.html?id=' + r.pid + '">' + esc(r.name) + '</a></b>' +
           '<span class="tag" style="color:var(--' + (r.done ? 'ok' : STC[r.stage] || 'muted') + ')">' + (r.done ? 'تمّت' : r.stage) + '</span>' + (r.fee ? '<small class="muted">' + money(r.fee) + '</small>' : '') + '</div>' +
           '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="display:inline-flex;gap:6px;align-items:center">' + club(r.from) + '</span><b class="muted">←</b><span style="display:inline-flex;gap:6px;align-items:center">' + club(r.to) + '</span></div>' +
-          (r.story ? '<small class="muted">' + esc(r.story[1]) + (r.story[3] ? ' — ' + esc(r.story[3]) : '') + '</small>' : '') + '<small class="muted">آخر تحديث ' + esc(r.last || '') + '</small></div>';
+          (r.alt && r.alt.length ? '<small class="muted">وجهات أخرى مطروحة: ' + r.alt.filter(function (c, i, a) { return a.findIndex(function (x) { return x.id === c.id; }) === i; }).map(club).join('، ') + '</small>' : '') + (r.story ? '<small class="muted">' + esc(r.story[1]) + (r.story[3] ? ' — ' + esc(r.story[3]) : '') + '</small>' : '') + '<small class="muted">آخر تحديث ' + esc(r.last || '') + '</small></div>';
       }).join('') || note('لا إشاعات الآن.');
       var mv = d.moves.map(function (m) {
         return '<div class="lrow"><span style="flex:1"><a href="player.html?id=' + m.pid + '">' + pname(m.pid, m.name) + '</a> <small class="muted">' + club(m.from) + ' ← ' + club(m.to) + '</small></span><small class="muted">' + esc(m.date) + '</small><b style="width:110px;text-align:left">' + (m.fee ? money(m.fee) : 'مجاناً/غير معلن') + '</b></div>';
