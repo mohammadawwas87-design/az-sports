@@ -8,6 +8,8 @@ import json,subprocess,sys,os,tempfile
 HERE=os.path.dirname(os.path.abspath(__file__)); EP=os.path.join(HERE,'..','fp-ep02')
 spec_p=sys.argv[1]; spec=json.load(open(spec_p))
 if not spec.get('pct'): sys.exit('لا نسب في spec: لا بناء')
+# توحيد الأسماء (الأولوية 6): تهجئة مخالفة للقاموس تمنع البناء والنشر
+if subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','names-lint.py'),spec_p]).returncode: sys.exit('مخالفة تسمية: لا بناء')
 p=spec['pct']; assert p['h']+p['x']+p['a']==100, 'مجموع النسب ليس 100'
 out=sys.argv[2] if len(sys.argv)>2 else os.path.join(HERE,'out',spec['id']+'-pre-v.mp4')
 os.makedirs(os.path.dirname(out),exist_ok=True)

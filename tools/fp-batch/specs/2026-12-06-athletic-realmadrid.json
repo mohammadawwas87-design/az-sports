@@ -11,13 +11,13 @@
  "hookB": "تبدأ هنا",
  "home": {
   "key": "athletic",
-  "name": "أتلتيك بيلباو",
+  "name": "أتلتيك بلباو",
   "crest": "crests/athletic.png",
   "color": "#ff3b3b",
   "kit": "200,20,30",
   "kit2": "60,6,10",
   "tags": [
-   "#أتلتيك_بيلباو"
+   "#أتلتيك_بلباو"
   ],
   "espn": 93
  },
