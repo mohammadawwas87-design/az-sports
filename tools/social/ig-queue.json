@@ -272,5 +272,18 @@
   "url": "/assets/channel/fp/2026-12-06-tottenham-arsenal-pre-v.mp4",
   "manual": true,
   "note": "نُشر يدوياً من الجوال بعد فشل API"
+ },
+ {
+  "id": "today-2026-12-06-reel",
+  "at": "2026-12-06T01:30:28Z",
+  "type": "reel",
+  "url": "/tools/tiktok/queue/today-2026-12-06.mp4",
+  "caption": "📅 جدول مباريات اليوم | الأحد 6 ديسمبر 2026\n⚽ أبرز مواجهات اليوم بتوقيت مكة المكرمة\n🔴 النتائج لحظة بلحظة على azsport.net\n\n👇 أي مباراة ما رح تفوّتها اليوم؟ اكتبها بالتعليقات\n\n#AZSPORT #ازسبورت #مباريات_اليوم #جدول_المباريات #كرة_القدم #football"
+ },
+ {
+  "id": "today-2026-12-06-story",
+  "at": "2026-12-06T01:30:28Z",
+  "type": "story",
+  "url": "/tools/tiktok/queue/today-2026-12-06.mp4"
  }
 ]
