@@ -307,6 +307,268 @@
       "status": "pending",
       "note": "17:25Z: BetExplorer (Oberliga بادن-فورتمبيرغ، الجولة 19) لا يدرجها ضمن النتائج (ربما مؤجلة) — لا نتيجة",
       "candidates": []
+    },
+    {
+      "id": "af1620757",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري بنين",
+      "home": "أَسْفو",
+      "away": "باني غانسيه",
+      "status": "added",
+      "note": "18:30Z: 1-0 من BetExplorer (ASVO 1:0 Bani Ganse) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ]
+    },
+    {
+      "id": "af1620758",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري بنين",
+      "home": "بوفليس",
+      "away": "هوديو",
+      "status": "added",
+      "note": "18:30Z: 1-0 من BetExplorer (Buffles du Borgou 1:0 Hodio) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ]
+    },
+    {
+      "id": "af1620759",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري بنين",
+      "home": "داميسّا",
+      "away": "إسبوار سافالو",
+      "status": "added",
+      "note": "18:30Z: 1-1 من BetExplorer (Damissa 1:1 Espoir) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ]
+    },
+    {
+      "id": "af1620760",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري بنين",
+      "home": "دراغونز",
+      "away": "أييما",
+      "status": "added",
+      "note": "18:30Z: 0-2 من BetExplorer (Dragons 0:2 Ayema) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ]
+    },
+    {
+      "id": "af1631001",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "جريت أوليمبيكس",
+      "away": "أوكواوو",
+      "status": "added",
+      "note": "18:30Z: 3-0 من BetExplorer (Great Olympics 3:0 Okwawu) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631003",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "هوم ستارز",
+      "away": "نوكونو",
+      "status": "added",
+      "note": "18:30Z: 1-0 من BetExplorer (Home Stars 1:0 Nukunu) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631018",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "وافا",
+      "away": "أكرا لايونز",
+      "status": "added",
+      "note": "18:30Z: 1-1 من BetExplorer (WAFA 1:1 Accra Lions) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1630998",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "نادي إبوني",
+      "away": "إلمينا شاركس",
+      "status": "added",
+      "note": "18:30Z: 3-0 من BetExplorer (Ebony FC 3:0 Elmina Sharks) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1630999",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "إيبوسوا دوارفز",
+      "away": "باك أكاديمي",
+      "status": "added",
+      "note": "18:30Z: 4-2 من BetExplorer (Ebusua 4:2 Pac Academy) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631013",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "سكاي",
+      "away": "سيفوي أور ستارز",
+      "status": "added",
+      "note": "18:30Z: 0-0 من BetExplorer (Skyy 0:0 Sefwi All Stars) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631007",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "مايتي رويالز",
+      "away": "كاك سوكر",
+      "status": "added",
+      "note": "18:30Z: 2-1 من BetExplorer (Mighty Royals 2:1 KAC Soccer) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631015",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "تيكيمان ليبرتي",
+      "away": "يابيي",
+      "status": "added",
+      "note": "18:30Z: 1-0 من BetExplorer (Techiman Liberty 1:0 Yapei) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631017",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "في سي واريورز",
+      "away": "دورما",
+      "status": "added",
+      "note": "18:30Z: 3-1 من BetExplorer (VC Warriors 3:1 Dormaa) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631011",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "ريال تامالي",
+      "away": "بريكوم سيتي",
+      "status": "added",
+      "note": "18:30Z: 3-0 من BetExplorer (Real Tamale 3:0 Berekum City) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631019",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "وا باور",
+      "away": "تامالي سيتي",
+      "status": "added",
+      "note": "18:30Z: 0-0 من BetExplorer (Wa Power 0:0 Tamale City) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1613127",
+      "utc": "2026-12-06T14:45:00Z",
+      "comp": "دوري إسبانيا الدرجة الخامسة",
+      "home": "أنديس",
+      "away": "ليالتاد",
+      "status": "added",
+      "note": "18:30Z: 0-2 من BetExplorer (Andes 0:2 Lealtad، الجولة 14) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/spain/tercera-rfef-group-2/results/"
+      ]
+    },
+    {
+      "id": "af1630997",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "بيكتيرو ساسانا",
+      "away": "إسيفن ووندرز",
+      "status": "pending",
+      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631000",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "فيتييمان يونايتد",
+      "away": "إيبييمو",
+      "status": "pending",
+      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631002",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "نادي حقل",
+      "away": "كوفوريدوا",
+      "status": "pending",
+      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631005",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "كينغ فيصل",
+      "away": "سوكر إنتيليكتشوالز",
+      "status": "pending",
+      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631006",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "كوتوكو رويالز",
+      "away": "نانيا",
+      "status": "pending",
+      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1605806",
+      "utc": "2026-12-06T15:00:00Z",
+      "comp": "دوري البرتغال الدرجة الرابعة",
+      "home": "بنفيكا كاستيلو برانكو",
+      "away": "نازارينوس",
+      "status": "pending",
+      "note": "18:30Z: لا نتيجة منشورة في البحث بعد",
+      "candidates": []
     }
   ]
 }
