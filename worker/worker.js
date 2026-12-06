@@ -3508,9 +3508,9 @@ async function seoTeam(env, ctx, id) {
   const row = st && st.groups && st.groups.flatMap(g => g.rows || []).find(r => r.team && r.team.id == id);
   const news = await seoNews(env, a => (a.tags || []).some(x => x.kind === 'team' && String(x.id) === String(id)), 8);
   const last = res[0];
-  const desc = `أخبار ${ar} اليوم، نتائج مباريات ${ar} ومواعيد مبارياته القادمة${lname ? '، وترتيبه في ' + lname : ''}، واللاعبون والإحصائيات` + (row ? ` — المركز ${row.rank} برصيد ${row.pts} نقطة` : '') + (last ? `. آخر نتيجة: ${tn(last.home)} ${last.score.home}-${last.score.away} ${tn(last.away)}` : '') + '.';
+  const desc = `أخبار ${ar} اليوم، نتائج مباريات ${ar} ومواعيد مبارياته القادمة${lname ? '، وترتيبه في ' + lname : ''}، واللاعبون والإحصائيات` + (row ? ` — المركز ${row.rank} برصيد ${nPts(row.pts)}` : '') + (last ? `. آخر نتيجة: ${tn(last.home)} ${last.score.home}-${last.score.away} ${tn(last.away)}` : '') + '.';
   let body = '<section class="box"><h2>' + hx(ar) + ': الأخبار والنتائج والمباريات</h2><p>' + hx(`ملف ${ar}${en ? ' (' + en + ')' : ''} على AZ SPORT: آخر الأخبار، النتائج، مواعيد المباريات القادمة${lname ? '، والترتيب في ' + lname : ''}، وتشكيلة اللاعبين وأرقامهم.`) + '</p>' +
-    (row ? '<p>' + hx(`يحتل ${ar} المركز ${row.rank}${lname ? ' في ' + lname : ''} برصيد ${row.pts} نقطة من ${row.p} مباراة (فاز ${row.w} وتعادل ${row.d} وخسر ${row.l}).`) + '</p>' : '') + '</section>';
+    (row ? '<p>' + hx(`يحتل ${ar} المركز ${row.rank}${lname ? ' في ' + lname : ''} برصيد ${nPts(row.pts)} من ${nGames(row.p)} (فاز ${row.w} وتعادل ${row.d} وخسر ${row.l}).`) + '</p>' : '') + '</section>';
   if (res.length) body += '<section class="box"><h2>نتائج مباريات ' + hx(ar) + ' الأخيرة</h2><ul>' + res.map(m => '<li>' + hx(`${tn(m.home)} ${m.score.home}-${m.score.away} ${tn(m.away)} — ${seoDay(m.kickoff)}`) + (m.id ? ' · <a href="/match?id=tf' + m.id + '">تفاصيل المباراة</a>' : '') + '</li>').join('') + '</ul></section>';
   if (next.length) body += '<section class="box"><h2>مباريات ' + hx(ar) + ' القادمة</h2><ul>' + next.slice(0, 5).map(m => '<li>' + hx(`${tn(m.home)} ضد ${tn(m.away)} — ${seoDay(m.kickoff)}`) + '</li>').join('') + '</ul></section>';
   body += seoNewsHtml(news, 'آخر أخبار ' + ar);
@@ -3529,9 +3529,9 @@ async function seoComp(env, ctx, id) {
   const done = all.filter(m => m.status === 'finished' && m.score && Date.parse(m.kickoff_utc) < now).sort((a, b) => Date.parse(b.kickoff_utc) - Date.parse(a.kickoff_utc)).slice(0, 8);
   const up = all.filter(m => m.status === 'scheduled' && Date.parse(m.kickoff_utc) > now).sort((a, b) => Date.parse(a.kickoff_utc) - Date.parse(b.kickoff_utc)).slice(0, 8);
   const news = await seoNews(env, a => (a.tags || []).some(x => x.kind === 'comp' && x.id == id), 8);
-  const desc = `نتائج ${name} اليوم، ترتيب ${name}، الهدافون، مواعيد مباريات ${name} القادمة وآخر الأخبار` + (rows[0] ? ` — المتصدر ${tn(rows[0].team)} برصيد ${rows[0].pts} نقطة` : '') + '.';
+  const desc = `نتائج ${name} اليوم، ترتيب ${name}، الهدافون، مواعيد مباريات ${name} القادمة وآخر الأخبار` + (rows[0] ? ` — المتصدر ${tn(rows[0].team)} برصيد ${nPts(rows[0].pts)}` : '') + '.';
   let body = '<section class="box"><h2>' + hx(name) + ': النتائج والترتيب والمباريات</h2><p>' + hx(`كل ما يخص ${name} على AZ SPORT: نتائج المباريات لحظة بلحظة، جدول الترتيب، قائمة الهدافين، مواعيد المباريات القادمة، وآخر الأخبار.`) + '</p></section>';
-  if (rows.length) body += '<section class="box"><h2>ترتيب ' + hx(name) + '</h2><ol>' + rows.slice(0, 20).map(r => '<li><a href="/team?tid=' + r.team.id + '">' + hx(tn(r.team)) + '</a> — ' + hx(`${r.pts} نقطة من ${r.p} مباراة`) + '</li>').join('') + '</ol></section>';
+  if (rows.length) body += '<section class="box"><h2>ترتيب ' + hx(name) + '</h2><ol>' + rows.slice(0, 20).map(r => '<li><a href="/team?tid=' + r.team.id + '">' + hx(tn(r.team)) + '</a> — ' + hx(`${nPts(r.pts)} من ${nGames(r.p)}`) + '</li>').join('') + '</ol></section>';
   if (done.length) body += '<section class="box"><h2>آخر نتائج ' + hx(name) + '</h2><ul>' + done.map(m => '<li>' + hx(`${tn(m.home)} ${m.score.home}-${m.score.away} ${tn(m.away)} — ${seoDay(m.kickoff_utc)}`) + '</li>').join('') + '</ul></section>';
   if (up.length) body += '<section class="box"><h2>مباريات ' + hx(name) + ' القادمة</h2><ul>' + up.map(m => '<li>' + hx(`${tn(m.home)} ضد ${tn(m.away)} — ${seoDay(m.kickoff_utc)}`) + '</li>').join('') + '</ul></section>';
   body += seoNewsHtml(news, 'آخر أخبار ' + name);
