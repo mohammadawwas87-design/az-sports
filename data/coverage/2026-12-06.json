@@ -84,7 +84,7 @@
       "home": "أرضروم سبور تحت 19",
       "away": "كوجالي سبور تحت 19",
       "status": "pending",
-      "note": "13:25Z: Sporzip ما زال يعرضها «اليوم 13:00» بلا نتيجة؛ البحث لا يعرض نتيجة بعد — لا نتيجة؛ 14:40Z: Sporzip ما زال يعرضها «اليوم 13:00» بلا نتيجة؛ لا نتيجة منشورة في البحث بعد — لا نتيجة",
+      "note": "13:25Z: Sporzip ما زال يعرضها «اليوم 13:00» بلا نتيجة؛ البحث لا يعرض نتيجة بعد — لا نتيجة؛ 14:40Z: Sporzip ما زال يعرضها «اليوم 13:00» بلا نتيجة؛ لا نتيجة منشورة في البحث بعد — لا نتيجة؛ 15:25Z: BetExplorer وSporzip لا يعرضان نتيجة بعد — لا نتيجة",
       "candidates": []
     },
     {
@@ -106,9 +106,60 @@
       "comp": "دوري بلغاريا الدرجة الثالثة",
       "home": "سيبتيمفري صوفيا ب",
       "away": "سترومسكا سلافا",
+      "status": "added",
+      "note": "14:40Z: البحث يعرض صفحات توقعات ومواجهات سابقة فقط — لا نتيجة؛ 15:25Z: 2-1 من BetExplorer (Septemvri Sofia 2 2:1 Strumska Slava) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-south-west/results/"
+      ]
+    },
+    {
+      "id": "af1626942",
+      "utc": "2026-12-06T12:00:00Z",
+      "comp": "دوري بلغاريا الدرجة الثالثة",
+      "home": "بوتيف نوفي بازار",
+      "away": "دوروستول",
+      "status": "added",
+      "note": "15:25Z: 3-0 من BetExplorer (Botev Novi Pazar 3:0 Dorostol) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+      ]
+    },
+    {
+      "id": "af1626944",
+      "utc": "2026-12-06T12:00:00Z",
+      "comp": "دوري بلغاريا الدرجة الثالثة",
+      "home": "تشيرنوموريتس بالتشيك",
+      "away": "لودوغوريتس 3",
+      "status": "added",
+      "note": "15:25Z: 1-0 من BetExplorer (Chernomorets Balchik 1:0 Ludogorets III) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+      ]
+    },
+    {
+      "id": "af1633312",
+      "utc": "2026-12-06T12:00:00Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "سبورتينغ ليستي",
+      "away": "دوناريا كالاراشي",
       "status": "pending",
-      "note": "14:40Z: البحث يعرض صفحات توقعات ومواجهات سابقة فقط — لا نتيجة",
-      "candidates": []
+      "note": "15:25Z: المباراة مؤكدة (Viața Liberă وموقع دوناريا: الأحد 6 ديسمبر 14:00 في ليستي)؛ LiveSoccerTV يعرضها منتهية بلا نتيجة — لا نتيجة بعد",
+      "candidates": [
+        "https://www.viata-libera.ro/sport/266097-echipele-galatene-din-liga-a-iii-a,-la-penultima-etapa-din-2026",
+        "https://afcdunarea.com/"
+      ]
+    },
+    {
+      "id": "af1653355",
+      "utc": "2026-12-06T12:00:00Z",
+      "comp": "دوري كينيا الممتاز",
+      "home": "لواندا فيلا",
+      "away": "كيبيرا سوكر",
+      "status": "pending",
+      "note": "15:25Z: الفريقان في الدرجة الثانية الكينية (Super League)؛ BetExplorer لا يدرجها ضمن نتائج اليوم — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/kenya/super-league/results/"
+      ]
     }
   ]
 }

@@ -2604,5 +2604,44 @@
       "https://www.duhuliye.com/futbol/besiktas-u19dan-kritik-galibiyet-93675"
     ],
     "added": "2026-12-06T14:40:00Z"
+  },
+  "af1603857": {
+    "date": "2026-12-06",
+    "home": "سيبتيمفري صوفيا ب",
+    "away": "سترومسكا سلافا",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/bulgaria/third-league-south-west/results/"
+    ],
+    "added": "2026-12-06T15:25:00Z"
+  },
+  "af1626942": {
+    "date": "2026-12-06",
+    "home": "بوتيف نوفي بازار",
+    "away": "دوروستول",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+    ],
+    "added": "2026-12-06T15:25:00Z"
+  },
+  "af1626944": {
+    "date": "2026-12-06",
+    "home": "تشيرنوموريتس بالتشيك",
+    "away": "لودوغوريتس 3",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+    ],
+    "added": "2026-12-06T15:25:00Z"
   }
 }
