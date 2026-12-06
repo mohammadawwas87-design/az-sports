@@ -780,7 +780,7 @@ async function pageCompList(env) {
 function compIntro(c, d, n, first, top) {
   const parts = [hx(nm(c) + ': ' + (TYPE_AR[d.type] || 'بطولة كرة قدم') + (d.scope ? ' في ' + d.scope : '')) + (d.org ? hx('، والجهة المنظمة ') + orgHtml(d.org, d.key) : '') + hx((d.inception ? '، وانطلقت عام ' + String(d.inception).slice(0, 4) : '') + '.')];
   if (n) parts.push(hx('يضم أرشيف الموسوعة ' + n + ' نسخة' + (first && first.label ? ' منذ ' + first.label : '') + '.'));
-  if (top && top[0] && top[0].t > 1) parts.push(hx(nm(top[0]) + ' الأكثر تتويجاً في أرشيف الموسوعة ' + (top[0].t === 2 ? 'بلقبين' : 'بـ' + top[0].t + (top[0].t <= 10 ? ' ألقاب' : ' لقباً')) + (top[1] && top[1].t > 1 ? '، يليه ' + nm(top[1]) + ' بـ' + top[1].t : '') + '.'));
+  if (top && top[0] && top[0].t > 1) parts.push(hx(nm(top[0]) + ' الأكثر تتويجاً في أرشيف الموسوعة ' + (top[0].t === 2 ? 'بلقبين' : 'بـ' + top[0].t + (top[0].t <= 10 ? ' ألقاب' : ' لقباً')) + (top[1] && top[1].t > 1 ? (top[1].t === top[0].t ? '، ويتساوى معه ' + nm(top[1]) + ' بالعدد نفسه' : '، يليه ' + nm(top[1]) + ' بـ' + top[1].t) : '') + '.'));
   return '<p class="enc-intro">' + parts.join(' ') + '</p>';
 }
 // تمييز العدد: 1 لقب، 2 لقبان، 3-10 ألقاب، 11+ لقباً
