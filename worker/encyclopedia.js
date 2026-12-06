@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v26') { schemaReady = true; return true; }
+  if (ver === 'v27') { schemaReady = true; return true; }
+  if (ver === 'v26') { // الدوري المصري: 15 موسماً بلا بطل في Wikidata (منها 2005/06 «متعارض») وموسما 2011/12 و2012/13 أُلغيا
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='egyptian-premier-league'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v27'); schemaReady = true; return true; }
   if (ver === 'v25') { // كأس ليبرتادوريس: أبطال 1991 (كولو كولو) و1993 (ساو باولو) و1997 (كروزيرو) و1998 (فاسكو دا غاما) خاطئة أو ناقصة في Wikidata
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='copa-libertadores'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v26'); schemaReady = true; return true; }
@@ -397,6 +400,12 @@ const CURATED = {
     override: [1991, 1993, 1997, 1998],
     champions: { 1991: 'Colo-Colo', 1993: 'São Paulo FC', 1997: 'Cruzeiro Esporte Clube', 1998: 'CR Vasco da Gama' },
     runners_up: { 1991: 'Club Olimpia', 1993: 'Club Deportivo Universidad Católica', 1997: 'Club Sporting Cristal', 1998: 'Barcelona S.C.' }
+  },
+  'egyptian-premier-league': {   // Wikidata تخلو من بطل 1958/59 و1960/61 و1962/63 و1979/80–1982/83 و1984/85–1986/87 و1988/89 و2025/26، وتتعارض في 2005/06 (البطل الأهلي) — المرجع: جدول أبطال الدوري المصري في ويكيبيديا؛ موسما 2011/12 و2012/13 لم يكتملا
+    page: 'Egyptian Premier League',
+    override: [2005],
+    cancelled: [2011, 2012],
+    champions: { 1958: 'Al Ahly SC', 1960: 'Al Ahly SC', 1962: 'Tersana SC', 1979: 'Al Ahly SC', 1980: 'Al Ahly SC', 1981: 'Al Ahly SC', 1982: 'Al Mokawloon Al Arab SC', 1984: 'Al Ahly SC', 1985: 'Al Ahly SC', 1986: 'Al Ahly SC', 1988: 'Al Ahly SC', 2005: 'Al Ahly SC', 2025: 'Zamalek SC' }
   },
   'premier-league': {   // Wikidata: عنصر «2020 Premier League» بسنة مفردة يكرر موسم 2019/20، وأهداف هاسلبانك في 2000/01 مسجلة 18 (رقمه في 1998/99) والصحيح 23
     page: 'Premier League Golden Boot', champions: {},
