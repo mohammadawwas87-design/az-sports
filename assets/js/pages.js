@@ -476,7 +476,7 @@
     }).then(function (r) {
       var d = r[0], pl = r[1], info = (r[2].comps || []).find(function (c) { return c.id === comp; }) || {}, sim = r[3], tor = r[4];
       var name = info.name || (TIFO_COMPS.find(function (c) { return c[0] === comp; }) || [0, ''])[1] || (d.comp && d.comp.name) || 'البطولة';
-      document.title = name + ' — AZ SPORT';
+      document.title = name + ': النتائج والترتيب والهدافون ومباريات اليوم — AZ SPORT';
       var logo = 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + comp + '.png';
       $('compTitle').innerHTML = img(logo, 48) + '<span>' + esc(name) + '</span>' + (d.season ? '<small class="muted">موسم ' + esc(d.season) + '</small>' : '') + (info.country ? '<small class="chip">' + esc(info.country) + '</small>' : '');
       if (d.built) { var tr = function (t) { if (t) t.name_ar = U.ar({ name: t.name }); }; // أسماء عربية من القاموس للبطولات المحسوبة
@@ -592,7 +592,7 @@
   function tifoTeamPage(tid, nameEn) {
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/tteam?id=' + tid); }).then(function (t) {
       var ar = t.name_ar || t.name;
-      document.title = ar + ' — ملف النادي — AZ SPORT';
+      document.title = ar + ': أخبار ' + ar + ' اليوم ونتائج المباريات والترتيب — AZ SPORT';
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = ar;
       document.querySelector('h1').textContent = ar;
       document.querySelector('h1 + .ltr').textContent = t.name || '';

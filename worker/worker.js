@@ -1,6 +1,6 @@
 import { EmailMessage } from 'cloudflare:email';
-import MANUAL from '../data/manual-scores.json';
-import KOOORA from '../data/kooora-news.json';   // أخبار كووورة المعاد صياغتها كلياً (قرار المالك 7 ديسمبر): تُنشر تلقائياً عبر koooraImport   // نتائج يدوية موثّقة لمباريات لا يغطيها أي مزوّد (مصدران متفقان على الأقل)
+import MANUAL from '../data/manual-scores.json';   // نتائج يدوية موثّقة لمباريات لا يغطيها أي مزوّد (مصدران متفقان على الأقل)
+import KOOORA from '../data/kooora-news.json';   // أخبار كووورة المعاد صياغتها كلياً (قرار المالك 7 ديسمبر): تُنشر تلقائياً عبر koooraImport
 import { igCron, igPublic } from './instagram.js';
 import { breakingApi, digestApi } from './breaking.js';   // شريط العاجل   // نشر انستغرام عبر الواجهة الرسمية
 import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
@@ -102,7 +102,7 @@ export default {
       try { return await encSSR(request, env, url); } catch (e) { return env.ASSETS.fetch(new Request(url.origin + '/encyclopedia', request)); }
     }
     // (ن) صفحات تُجهَّز من الخادم لمحركات البحث ومعاينة الروابط (واتساب/إكس)، ثم يكمل JavaScript كالمعتاد
-    if (env.ASSETS && request.method === 'GET' && /^\/(news|match|live|player)(\.html)?$/.test(url.pathname)) {
+    if (env.ASSETS && request.method === 'GET' && /^\/(news|match|live|player|team|competition)(\.html)?$/.test(url.pathname)) {
       try { return await ssr(request, env, ctx, url); } catch (e) { return env.ASSETS.fetch(request); }
     }
     // تقارير AZ SPORT: الصفحة الرئيسية للقسم وصفحة كل تقرير
@@ -1013,13 +1013,18 @@ async function sitemap(env) {
   const pages = [['', '1.0', 'hourly'], ['live.html', '0.9', 'always'], ['news.html', '0.9', 'hourly'], ['competitions.html', '0.8', 'daily'], ['players.html', '0.7', 'daily'], ['arabs.html', '0.7', 'daily'],
     ['transfers.html', '0.7', 'daily'], ['nations.html', '0.6', 'weekly'], ['about.html', '0.5', 'monthly'], ['newsroom.html', '0.5', 'monthly'], ['editorial-policy.html', '0.4', 'monthly'], ['corrections.html', '0.4', 'monthly'], ['sources.html', '0.4', 'monthly'], ['privacy.html', '0.3', 'yearly'], ['terms.html', '0.3', 'yearly'], ['contact.html', '0.5', 'monthly'], ['compare.html', '0.5', 'weekly'], ['referees.html', '0.5', 'weekly'], ['stadiums.html', '0.5', 'weekly'], ['history.html', '0.5', 'daily'], ['predictions.html', '0.5', 'daily'], ['fans.html', '0.6', 'daily'], ['videos.html', '0.5', 'daily'], ['memory.html', '0.6', 'weekly'], ['memory-2.html', '0.7', 'weekly'], ['otd.html', '0.7', 'daily']];
   const comps = [47, 87, 55, 54, 53, 42, 73, 536, 519, 538, 535, 530, 544, 516, 524, 529, 526, 525, 77, 10242];
-  let x = pages.map(p => U(p[0], p[1], p[2])).join('') + comps.map(c => U('competition.html?tifo=' + c, '0.8', 'daily')).join('');
+  let x = pages.map(p => U(p[0], p[1], p[2])).join('') + comps.map(c => U('competition?tifo=' + c, '0.8', 'daily')).join('');
   if (env.ARTICLES) {
     const idx = JSON.parse((await env.ARTICLES.get('index')) || '[]');
     x += idx.slice(0, 300).map(a => `<url><loc>https://azsport.net/news?az=${encodeURIComponent(a.id)}</loc><lastmod>${(a.at || '').slice(0, 10)}</lastmod><priority>0.7</priority></url>`).join('');
     const rps = JSON.parse((await env.ARTICLES.get('rp:index')) || '[]').filter(r => r.status === 'published');
     x += U('reports', '0.9', 'hourly') + rps.slice(0, 400).map(r => `<url><loc>https://azsport.net/reports/${encodeURIComponent(r.slug)}</loc><lastmod>${(r.updated || r.at || '').slice(0, 10)}</lastmod><priority>0.8</priority></url>`).join('');
   }
+  try {   // (س) كل البطولات والأندية: صفحة لكل منها (بحث «أخبار <النادي>» و«نتائج <البطولة>»)
+    const ctx0 = { waitUntil: () => {} }, M = await seoComps(env, ctx0), T = await seoNames(env, ctx0), top = new Set(Object.keys(M.team || {}));
+    x += (M.comp || []).filter(c => !comps.includes(c[0])).map(c => U('competition?tifo=' + c[0], '0.6', 'daily')).join('');
+    x += Object.keys(T).sort((a, b) => (top.has(b) ? 1 : 0) - (top.has(a) ? 1 : 0)).slice(0, 30000).map(id => U('team?tid=' + id, top.has(id) ? '0.7' : '0.5', 'daily')).join('');
+  } catch (e) {}
   x += await encSitemap(env);
   return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + x.replace(/&/g, '&amp;') + '</urlset>', { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }
@@ -3463,12 +3468,77 @@ async function goalWatch(env, ctx) {
 
 /* ---------- (ن) تجهيز الصفحات من الخادم ---------- */
 const hx = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// (س) تهيئة محركات البحث (المرحلة 1، طلب محمد 7 ديسمبر): صفحة لكل نادٍ وبطولة بعنوان ووصف ونص حقيقي يقرؤه جوجل مباشرة
+async function seoNames(env, ctx) {
+  const nm = await cached('nm', 'all', 86400, fetchNames, ctx).catch(() => null);
+  if (nm && nm.teams && Object.keys(nm.teams).length > 50) {
+    if (env.ARTICLES && !(await env.ARTICLES.get('seo:nm:fresh'))) { ctx.waitUntil(env.ARTICLES.put('seo:nm', JSON.stringify(nm.teams)).then(() => env.ARTICLES.put('seo:nm:fresh', '1', { expirationTtl: 86400 })).catch(() => null)); }
+    return nm.teams;
+  }
+  return (env.ARTICLES && await env.ARTICLES.get('seo:nm', 'json').catch(() => null)) || {};   // تيفو متوقف: آخر نسخة محفوظة
+}
+async function seoComps(env, ctx) {
+  const M = await classMaps().catch(() => null);
+  if (M && M.comp && M.comp.length) { if (env.ARTICLES && !(await env.ARTICLES.get('seo:cm:fresh'))) ctx.waitUntil(env.ARTICLES.put('seo:cm', JSON.stringify({ comp: M.comp, team: M.team })).then(() => env.ARTICLES.put('seo:cm:fresh', '1', { expirationTtl: 86400 })).catch(() => null)); return M; }
+  return (env.ARTICLES && await env.ARTICLES.get('seo:cm', 'json').catch(() => null)) || { comp: [], team: {} };
+}
+function seoDay(iso) { return new Date(iso).toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }); }
+async function seoNews(env, pred, n) {
+  const idx = env.ARTICLES ? JSON.parse((await env.ARTICLES.get('index')) || '[]') : [];
+  return idx.filter(a => !RETRACTED.includes(a.id) && pred(a)).slice(0, n || 6);
+}
+function seoNewsHtml(L, h) {
+  return L.length ? '<section class="box"><h2>' + hx(h) + '</h2><ul>' + L.map(a => '<li><a href="/news?az=' + encodeURIComponent(a.id) + '">' + hx(a.title) + '</a></li>').join('') + '</ul></section>' : '';
+}
+async function seoTeam(env, ctx, id) {
+  const T = await seoNames(env, ctx), nmT = T[id];
+  const t = await cached('tt', id, 21600, () => fetchTifoTeam(id), ctx).catch(() => null);
+  const ar = (t && !t.error && t.name_ar) || (nmT && nmT[1]); if (!ar) return null;
+  const en = (t && !t.error && t.name) || (nmT && nmT[0]) || '';
+  const M = await seoComps(env, ctx), lc = (t && !t.error && t.primary_comp) || (M.team || {})[id], lname = ((M.comp || []).find(c => c[0] == lc) || [])[1] || '';
+  const tn = x => (x && (x.name_ar || (T[x.id] || [])[1] || x.name)) || '';
+  const past = (t && !t.error && t.past) || [], next = (t && !t.error && t.next) || [];
+  const res = past.filter(m => m.score && m.score.home != null).slice(0, 5), nx = next[0];
+  const st = lc ? await cached('ts', String(lc), 1800, () => fetchTifoStandings(lc), ctx).catch(() => null) : null;
+  const row = st && st.groups && st.groups.flatMap(g => g.rows || []).find(r => r.team && r.team.id == id);
+  const news = await seoNews(env, a => (a.tags || []).some(x => x.kind === 'team' && String(x.id) === String(id)), 8);
+  const last = res[0];
+  const desc = `أخبار ${ar} اليوم، نتائج مباريات ${ar} ومواعيد مبارياته القادمة${lname ? '، وترتيبه في ' + lname : ''}، واللاعبون والإحصائيات` + (row ? ` — المركز ${row.rank} برصيد ${row.pts} نقطة` : '') + (last ? `. آخر نتيجة: ${tn(last.home)} ${last.score.home}-${last.score.away} ${tn(last.away)}` : '') + '.';
+  let body = '<section class="box"><h2>' + hx(ar) + ': الأخبار والنتائج والمباريات</h2><p>' + hx(`ملف ${ar}${en ? ' (' + en + ')' : ''} على AZ SPORT: آخر الأخبار، النتائج، مواعيد المباريات القادمة${lname ? '، والترتيب في ' + lname : ''}، وتشكيلة اللاعبين وأرقامهم.`) + '</p>' +
+    (row ? '<p>' + hx(`يحتل ${ar} المركز ${row.rank}${lname ? ' في ' + lname : ''} برصيد ${row.pts} نقطة من ${row.p} مباراة (فاز ${row.w} وتعادل ${row.d} وخسر ${row.l}).`) + '</p>' : '') + '</section>';
+  if (res.length) body += '<section class="box"><h2>نتائج مباريات ' + hx(ar) + ' الأخيرة</h2><ul>' + res.map(m => '<li>' + hx(`${tn(m.home)} ${m.score.home}-${m.score.away} ${tn(m.away)} — ${seoDay(m.kickoff)}`) + (m.id ? ' · <a href="/match?id=tf' + m.id + '">تفاصيل المباراة</a>' : '') + '</li>').join('') + '</ul></section>';
+  if (next.length) body += '<section class="box"><h2>مباريات ' + hx(ar) + ' القادمة</h2><ul>' + next.slice(0, 5).map(m => '<li>' + hx(`${tn(m.home)} ضد ${tn(m.away)} — ${seoDay(m.kickoff)}`) + '</li>').join('') + '</ul></section>';
+  body += seoNewsHtml(news, 'آخر أخبار ' + ar);
+  if (lc && lname) body += '<p><a href="/competition?tifo=' + lc + '">' + hx(lname + ': الترتيب والنتائج والهدافون') + '</a></p>';
+  const ld = { '@context': 'https://schema.org', '@type': 'SportsTeam', name: ar, alternateName: en || undefined, sport: 'كرة القدم', url: 'https://azsport.net/team?tid=' + id, logo: (t && t.logo) || (nmT && nmT[2]) || undefined, memberOf: lname ? { '@type': 'SportsOrganization', name: lname } : undefined };
+  return { meta: { title: `${ar}: أخبار ${ar} اليوم ونتائج المباريات والترتيب — AZ SPORT`, desc, image: (t && t.logo) || (nmT && nmT[2]) || null }, body, ld };
+}
+async function seoComp(env, ctx, id) {
+  const M = await seoComps(env, ctx), c = (M.comp || []).find(x => x[0] == id); if (!c) return null;
+  const name = c[1], T = await seoNames(env, ctx);
+  const st = await cached('ts', String(id), 1800, () => fetchTifoStandings(id), ctx).catch(() => null);
+  const rows = st && !st.error && st.groups && st.groups[0] ? st.groups[0].rows || [] : [];
+  const tn = x => (x && (x.name_ar || (T[x.id] || [])[1] || x.name)) || '';
+  const fx = await cached('ex-fixtures', String(id), 21600, () => tifo(`comp/${id}/fixtures.json`), ctx).catch(() => null);
+  const all = (fx && fx.matches) || [], now = Date.now();
+  const done = all.filter(m => m.status === 'finished' && m.score && Date.parse(m.kickoff_utc) < now).sort((a, b) => Date.parse(b.kickoff_utc) - Date.parse(a.kickoff_utc)).slice(0, 8);
+  const up = all.filter(m => m.status === 'scheduled' && Date.parse(m.kickoff_utc) > now).sort((a, b) => Date.parse(a.kickoff_utc) - Date.parse(b.kickoff_utc)).slice(0, 8);
+  const news = await seoNews(env, a => (a.tags || []).some(x => x.kind === 'comp' && x.id == id), 8);
+  const desc = `نتائج ${name} اليوم، ترتيب ${name}، الهدافون، مواعيد مباريات ${name} القادمة وآخر الأخبار` + (rows[0] ? ` — المتصدر ${tn(rows[0].team)} برصيد ${rows[0].pts} نقطة` : '') + '.';
+  let body = '<section class="box"><h2>' + hx(name) + ': النتائج والترتيب والمباريات</h2><p>' + hx(`كل ما يخص ${name} على AZ SPORT: نتائج المباريات لحظة بلحظة، جدول الترتيب، قائمة الهدافين، مواعيد المباريات القادمة، وآخر الأخبار.`) + '</p></section>';
+  if (rows.length) body += '<section class="box"><h2>ترتيب ' + hx(name) + '</h2><ol>' + rows.slice(0, 20).map(r => '<li><a href="/team?tid=' + r.team.id + '">' + hx(tn(r.team)) + '</a> — ' + hx(`${r.pts} نقطة من ${r.p} مباراة`) + '</li>').join('') + '</ol></section>';
+  if (done.length) body += '<section class="box"><h2>آخر نتائج ' + hx(name) + '</h2><ul>' + done.map(m => '<li>' + hx(`${tn(m.home)} ${m.score.home}-${m.score.away} ${tn(m.away)} — ${seoDay(m.kickoff_utc)}`) + '</li>').join('') + '</ul></section>';
+  if (up.length) body += '<section class="box"><h2>مباريات ' + hx(name) + ' القادمة</h2><ul>' + up.map(m => '<li>' + hx(`${tn(m.home)} ضد ${tn(m.away)} — ${seoDay(m.kickoff_utc)}`) + '</li>').join('') + '</ul></section>';
+  body += seoNewsHtml(news, 'آخر أخبار ' + name);
+  const ld = { '@context': 'https://schema.org', '@type': 'SportsOrganization', name, sport: 'كرة القدم', url: 'https://azsport.net/competition?tifo=' + id };
+  return { meta: { title: `${name}: النتائج والترتيب والهدافون ومباريات اليوم — AZ SPORT`, desc, image: null }, body, ld };
+}
 async function ssr(request, env, ctx, url) {
   const res = await env.ASSETS.fetch(request);
   if (res.status !== 200 || !/text\/html/.test(res.headers.get('content-type') || '')) return res;
-  const keep = new URLSearchParams(); ['az', 'id'].forEach(k => { if (url.searchParams.get(k)) keep.set(k, url.searchParams.get(k)); });
+  const keep = new URLSearchParams(); ['az', 'id', 'tid', 'tifo'].forEach(k => { if (url.searchParams.get(k)) keep.set(k, url.searchParams.get(k)); });
   const page = url.pathname.replace(/^\/|\.html$/g, ''), canon = 'https://azsport.net' + url.pathname.replace(/\.html$/, '') + (keep.toString() ? '?' + keep : '');
-  let meta = null, body = null, target = null;
+  let meta = null, body = null, target = null, ld = null;
   const sceneOf = async id => { if (!id) return null; const d = await cached('scn', String(id), 2592000, async () => { const nm = await cached('nm', 'all', 86400, fetchNames, ctx), t = (nm.teams || {})[id]; return t ? clubScene(t[0]) : { image: null }; }, ctx).catch(() => null); return d && d.image; };
   if (page === 'news' && url.searchParams.get('az') && env.ARTICLES) {
     const a = RETRACTED.includes(url.searchParams.get('az')) ? null : JSON.parse((await env.ARTICLES.get('a:' + url.searchParams.get('az'))) || 'null');
@@ -3508,10 +3578,16 @@ async function ssr(request, env, ctx, url) {
       body = '<div class="ssr"><h1>' + hx(n) + '</h1><p class="muted">' + hx(tn) + ' · ' + (p.goals || 0) + ' أهداف · ' + (p.assists || 0) + ' صناعة</p></div>';
       target = '#pHead';
     }
+  } else if (page === 'team' && /^\d+$/.test(url.searchParams.get('tid') || '')) {
+    const r = await seoTeam(env, ctx, url.searchParams.get('tid'));
+    if (r) { meta = r.meta; body = r.body; target = '#ov'; ld = r.ld; }
+  } else if (page === 'competition' && /^\d+$/.test(url.searchParams.get('tifo') || '')) {
+    const r = await seoComp(env, ctx, +url.searchParams.get('tifo'));
+    if (r) { meta = r.meta; body = r.body; target = '#compMain'; ld = r.ld; }
   }
   if (!meta) return res;
   const img = meta.image || 'https://azsport.net/assets/img/og.jpg';
-  const tags = `<meta property="og:title" content="${hx(meta.title)}"><meta property="og:description" content="${hx(meta.desc)}"><meta property="og:image" content="${hx(img)}"><meta property="og:url" content="${hx(canon)}"><meta property="og:type" content="${meta.type || 'website'}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${hx(meta.title)}"><meta name="twitter:description" content="${hx(meta.desc)}"><meta name="twitter:image" content="${hx(img)}">` + (meta.time ? `<meta property="article:published_time" content="${hx(meta.time)}">` : '');
+  const tags = `<meta property="og:title" content="${hx(meta.title)}"><meta property="og:description" content="${hx(meta.desc)}"><meta property="og:image" content="${hx(img)}"><meta property="og:url" content="${hx(canon)}"><meta property="og:type" content="${meta.type || 'website'}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${hx(meta.title)}"><meta name="twitter:description" content="${hx(meta.desc)}"><meta name="twitter:image" content="${hx(img)}">` + (meta.time ? `<meta property="article:published_time" content="${hx(meta.time)}">` : '') + (ld ? '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>' : '');
   let seenDesc = false;
   let rw = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(meta.title); } })
