@@ -1,0 +1,43 @@
+{
+ "id": "2026-12-06-schalke-dortmund",
+ "match": "af1575246",
+ "kickoff": "2026-12-06T14:30:00Z",
+ "comp": "الدوري الألماني",
+ "day": "الأحد",
+ "time": "6:30 م",
+ "ctxA": "ديربي",
+ "ctxB": "الرور",
+ "hookA": "الديربي",
+ "hookB": "يبدأ هنا",
+ "home": {
+  "key": "schalke",
+  "name": "شالكه",
+  "crest": "crests/schalke.png",
+  "color": "#3d8bff",
+  "kit": "0,75,160",
+  "kit2": "6,20,60",
+  "tags": [
+   "#شالكه"
+  ],
+  "disc": true,
+  "espn": 133
+ },
+ "away": {
+  "key": "dortmund",
+  "name": "دورتموند",
+  "crest": "crests/dortmund.png",
+  "color": "#fde100",
+  "kit": "230,200,0",
+  "kit2": "40,32,0",
+  "tags": [
+   "#دورتموند",
+   "#بوروسيا_دورتموند"
+  ],
+  "espn": 124
+ },
+ "pct": null,
+ "votes": "",
+ "srcDate": "6 ديسمبر",
+ "src": "",
+ "publish": "2026-12-06T12:00:00Z"
+}

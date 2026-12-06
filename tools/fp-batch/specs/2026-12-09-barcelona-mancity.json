@@ -1,0 +1,42 @@
+{
+ "id": "2026-12-09-barcelona-mancity",
+ "match": "af1635626",
+ "kickoff": "2026-12-08T20:00:00Z",
+ "publish": "2026-12-08T17:30:00Z",
+ "comp": "دوري أبطال أوروبا",
+ "day": "الأربعاء",
+ "time": "12:00 ص",
+ "ctxA": "قمة",
+ "ctxB": "أبطال أوروبا",
+ "hookA": "القمة",
+ "hookB": "تبدأ هنا",
+ "home": {
+  "name": "برشلونة",
+  "color": "#ff4d6d",
+  "kit": "165,0,68",
+  "kit2": "0,60,130",
+  "espn": 83,
+  "tags": [
+   "#برشلونة",
+   "#برشا"
+  ],
+  "key": "barcelona",
+  "crest": "crests/barcelona.png"
+ },
+ "away": {
+  "name": "مانشستر سيتي",
+  "color": "#7cc0ff",
+  "kit": "90,160,220",
+  "kit2": "10,30,60",
+  "espn": 382,
+  "tags": [
+   "#مانشستر_سيتي"
+  ],
+  "key": "mancity",
+  "crest": "crests/mancity.png"
+ },
+ "pct": null,
+ "votes": "",
+ "srcDate": "8 ديسمبر",
+ "src": ""
+}

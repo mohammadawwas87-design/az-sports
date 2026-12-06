@@ -1,0 +1,41 @@
+{
+ "id": "2026-12-10-liverpool-porto",
+ "match": "af1635687",
+ "kickoff": "2026-12-09T20:00:00Z",
+ "publish": "2026-12-09T17:30:00Z",
+ "comp": "دوري أبطال أوروبا",
+ "day": "الخميس",
+ "time": "12:00 ص",
+ "ctxA": "ليلة",
+ "ctxB": "أبطال أوروبا",
+ "hookA": "المواجهة",
+ "hookB": "تبدأ هنا",
+ "home": {
+  "name": "ليفربول",
+  "color": "#ff3344",
+  "kit": "200,16,46",
+  "kit2": "60,5,12",
+  "espn": 364,
+  "tags": [
+   "#ليفربول"
+  ],
+  "key": "liverpool",
+  "crest": "crests/liverpool.png"
+ },
+ "away": {
+  "name": "بورتو",
+  "color": "#4b8bff",
+  "kit": "0,64,152",
+  "kit2": "5,20,50",
+  "espn": 437,
+  "tags": [
+   "#بورتو"
+  ],
+  "key": "porto",
+  "crest": "crests/porto.png"
+ },
+ "pct": null,
+ "votes": "",
+ "srcDate": "9 ديسمبر",
+ "src": ""
+}

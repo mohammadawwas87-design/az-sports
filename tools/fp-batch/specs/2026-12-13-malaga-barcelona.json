@@ -1,0 +1,42 @@
+{
+ "id": "2026-12-13-malaga-barcelona",
+ "match": "af1570489",
+ "kickoff": "2026-12-13T16:00:00Z",
+ "publish": "2026-12-13T13:30:00Z",
+ "comp": "الدوري الإسباني",
+ "day": "الأحد",
+ "time": "8:00 م",
+ "ctxA": "اختبار",
+ "ctxB": "لاروساليدا",
+ "hookA": "المواجهة",
+ "hookB": "تبدأ هنا",
+ "home": {
+  "name": "ملقا",
+  "color": "#5ab4ff",
+  "kit": "0,110,200",
+  "kit2": "5,25,60",
+  "espn": 99,
+  "tags": [
+   "#ملقا"
+  ],
+  "key": "malaga",
+  "crest": "crests/malaga.png"
+ },
+ "away": {
+  "name": "برشلونة",
+  "color": "#ff4d6d",
+  "kit": "165,0,68",
+  "kit2": "0,60,130",
+  "espn": 83,
+  "tags": [
+   "#برشلونة",
+   "#برشا"
+  ],
+  "key": "barcelona",
+  "crest": "crests/barcelona.png"
+ },
+ "pct": null,
+ "votes": "",
+ "srcDate": "13 ديسمبر",
+ "src": ""
+}

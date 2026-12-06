@@ -1,0 +1,42 @@
+{
+ "id": "2026-12-12-liverpool-leeds",
+ "match": "af1557514",
+ "kickoff": "2026-12-12T15:00:00Z",
+ "publish": "2026-12-12T12:30:00Z",
+ "comp": "الدوري الإنجليزي",
+ "day": "السبت",
+ "time": "7:00 م",
+ "ctxA": "موقعة",
+ "ctxB": "أنفيلد",
+ "hookA": "المواجهة",
+ "hookB": "تبدأ هنا",
+ "home": {
+  "name": "ليفربول",
+  "color": "#ff3344",
+  "kit": "200,16,46",
+  "kit2": "60,5,12",
+  "espn": 364,
+  "tags": [
+   "#ليفربول"
+  ],
+  "key": "liverpool",
+  "crest": "crests/liverpool.png"
+ },
+ "away": {
+  "name": "ليدز يونايتد",
+  "color": "#ffffff",
+  "kit": "235,238,245",
+  "kit2": "20,40,110",
+  "beam": "#ffcd00",
+  "espn": 357,
+  "tags": [
+   "#ليدز"
+  ],
+  "key": "leeds",
+  "crest": "crests/leeds.png"
+ },
+ "pct": null,
+ "votes": "",
+ "srcDate": "12 ديسمبر",
+ "src": ""
+}

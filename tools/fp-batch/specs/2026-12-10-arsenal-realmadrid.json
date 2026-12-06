@@ -1,0 +1,44 @@
+{
+ "id": "2026-12-10-arsenal-realmadrid",
+ "match": "af1635610",
+ "kickoff": "2026-12-09T20:00:00Z",
+ "publish": "2026-12-09T17:00:00Z",
+ "comp": "دوري أبطال أوروبا",
+ "day": "الخميس",
+ "time": "12:00 ص",
+ "ctxA": "قمة",
+ "ctxB": "أبطال أوروبا",
+ "hookA": "القمة",
+ "hookB": "تبدأ هنا",
+ "home": {
+  "name": "أرسنال",
+  "color": "#ff4a5c",
+  "kit": "220,20,45",
+  "kit2": "90,8,20",
+  "espn": 359,
+  "tags": [
+   "#أرسنال",
+   "#آرسنال"
+  ],
+  "key": "arsenal",
+  "crest": "crests/arsenal.png"
+ },
+ "away": {
+  "name": "ريال مدريد",
+  "color": "#ffffff",
+  "kit": "235,238,245",
+  "kit2": "70,58,22",
+  "beam": "#e9cf86",
+  "espn": 86,
+  "tags": [
+   "#ريال_مدريد",
+   "#الريال"
+  ],
+  "key": "realmadrid",
+  "crest": "crests/realmadrid.png"
+ },
+ "pct": null,
+ "votes": "",
+ "srcDate": "9 ديسمبر",
+ "src": ""
+}

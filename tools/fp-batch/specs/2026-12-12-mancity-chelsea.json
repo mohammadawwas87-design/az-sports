@@ -1,0 +1,41 @@
+{
+ "id": "2026-12-12-mancity-chelsea",
+ "match": "af1557515",
+ "kickoff": "2026-12-12T17:30:00Z",
+ "publish": "2026-12-12T15:00:00Z",
+ "comp": "الدوري الإنجليزي",
+ "day": "السبت",
+ "time": "9:30 م",
+ "ctxA": "قمة",
+ "ctxB": "الدوري الإنجليزي",
+ "hookA": "القمة",
+ "hookB": "تبدأ هنا",
+ "home": {
+  "name": "مانشستر سيتي",
+  "color": "#7cc0ff",
+  "kit": "90,160,220",
+  "kit2": "10,30,60",
+  "espn": 382,
+  "tags": [
+   "#مانشستر_سيتي"
+  ],
+  "key": "mancity",
+  "crest": "crests/mancity.png"
+ },
+ "away": {
+  "name": "تشيلسي",
+  "color": "#4a7bff",
+  "kit": "3,70,148",
+  "kit2": "5,15,50",
+  "espn": 363,
+  "tags": [
+   "#تشيلسي"
+  ],
+  "key": "chelsea",
+  "crest": "crests/chelsea.png"
+ },
+ "pct": null,
+ "votes": "",
+ "srcDate": "12 ديسمبر",
+ "src": ""
+}

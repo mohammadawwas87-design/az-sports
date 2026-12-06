@@ -1,0 +1,43 @@
+{
+ "id": "2026-12-06-athletic-realmadrid",
+ "match": "af1570474",
+ "kickoff": "2026-12-06T15:15:00Z",
+ "comp": "الدوري الإسباني",
+ "day": "الأحد",
+ "time": "7:15 م",
+ "ctxA": "اختبار",
+ "ctxB": "سان ماميس",
+ "hookA": "القمة",
+ "hookB": "تبدأ هنا",
+ "home": {
+  "key": "athletic",
+  "name": "أتلتيك بيلباو",
+  "crest": "crests/athletic.png",
+  "color": "#ff3b3b",
+  "kit": "200,20,30",
+  "kit2": "60,6,10",
+  "tags": [
+   "#أتلتيك_بيلباو"
+  ],
+  "espn": 93
+ },
+ "away": {
+  "key": "realmadrid",
+  "name": "ريال مدريد",
+  "crest": "crests/realmadrid.png",
+  "color": "#ffffff",
+  "kit": "235,238,245",
+  "kit2": "70,58,22",
+  "beam": "#e9cf86",
+  "tags": [
+   "#ريال_مدريد",
+   "#الريال"
+  ],
+  "espn": 86
+ },
+ "pct": null,
+ "votes": "",
+ "srcDate": "6 ديسمبر",
+ "src": "",
+ "publish": "2026-12-06T12:45:00Z"
+}
