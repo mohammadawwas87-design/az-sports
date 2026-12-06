@@ -35,8 +35,12 @@
   "key": "mancity",
   "crest": "crests/mancity.png"
  },
- "pct": null,
- "votes": "",
- "srcDate": "8 ديسمبر",
- "src": ""
+ "pct": {
+  "h": 71,
+  "x": 8,
+  "a": 21
+ },
+ "votes": "نحو 60 ألف صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
 }

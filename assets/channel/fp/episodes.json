@@ -2,6 +2,23 @@
  "show": "توقعات الجماهير",
  "episodes": [
   {
+   "id": "2026-12-08-sevilla-malaga-pre",
+   "date": "2026-12-08",
+   "publish": "2026-12-07T20:30:00+04:00",
+   "kind": "قبل المباراة",
+   "title": "توقعات الجماهير: إشبيلية × مالقا",
+   "match": "الدوري الإسباني · ديربي الأندلس · الثلاثاء 8 ديسمبر · 12:00 ص بتوقيت الإمارات",
+   "file": "assets/channel/fp/2026-12-08-sevilla-malaga-pre.mp4",
+   "poster": "assets/channel/fp/2026-12-08-sevilla-malaga-pre.jpg",
+   "duration": "28 ثانية",
+   "items": [
+    "فوز إشبيلية 84%",
+    "تعادل 10%",
+    "فوز مالقا 6%",
+    "نحو 7 آلاف صوت (Sofascore)"
+   ]
+  },
+  {
    "id": "2026-12-06-tottenham-arsenal-pre",
    "date": "2026-12-06",
    "publish": "2026-12-06T01:40:30+04:00",

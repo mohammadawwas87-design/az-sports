@@ -34,8 +34,12 @@
   "key": "chelsea",
   "crest": "crests/chelsea.png"
  },
- "pct": null,
- "votes": "",
- "srcDate": "12 ديسمبر",
- "src": ""
+ "pct": {
+  "h": 50,
+  "x": 9,
+  "a": 41
+ },
+ "votes": "نحو 6 آلاف صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
 }

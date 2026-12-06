@@ -1,0 +1,47 @@
+{
+ "id": "2026-12-09-manutd-leipzig",
+ "match": "af1635696",
+ "kickoff": "2026-12-08T20:00:00Z",
+ "publish": "2026-12-08T17:00:00Z",
+ "comp": "دوري أبطال أوروبا",
+ "day": "الأربعاء",
+ "time": "12:00 ص",
+ "ctxA": "مواجهة",
+ "ctxB": "أبطال أوروبا",
+ "hookA": "المواجهة",
+ "hookB": "تبدأ هنا",
+ "home": {
+  "name": "مانشستر يونايتد",
+  "color": "#ff3030",
+  "kit": "218,41,28",
+  "kit2": "50,5,5",
+  "espn": 360,
+  "tags": [
+   "#مانشستر_يونايتد",
+   "#اليونايتد"
+  ],
+  "key": "manutd",
+  "crest": "crests/manutd.png"
+ },
+ "away": {
+  "name": "لايبزيغ",
+  "color": "#ffffff",
+  "kit": "235,238,245",
+  "kit2": "12,30,80",
+  "beam": "#ff5a6a",
+  "espn": 11420,
+  "tags": [
+   "#لايبزيغ"
+  ],
+  "key": "leipzig",
+  "crest": "crests/leipzig.png"
+ },
+ "pct": {
+  "h": 56,
+  "x": 10,
+  "a": 34
+ },
+ "votes": "نحو 17 ألف صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
+}

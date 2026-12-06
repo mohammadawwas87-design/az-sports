@@ -1,0 +1,46 @@
+{
+ "id": "2026-12-15-hull-tottenham",
+ "match": "af1557512",
+ "kickoff": "2026-12-14T20:00:00Z",
+ "publish": "2026-12-14T17:30:00Z",
+ "comp": "الدوري الإنجليزي",
+ "day": "الثلاثاء",
+ "time": "12:00 ص",
+ "ctxA": "مواجهة",
+ "ctxB": "الدوري الإنجليزي",
+ "hookA": "المواجهة",
+ "hookB": "تبدأ هنا",
+ "home": {
+  "name": "هال سيتي",
+  "color": "#ffb020",
+  "kit": "245,160,30",
+  "kit2": "40,25,0",
+  "espn": 306,
+  "tags": [
+   "#هال_سيتي"
+  ],
+  "key": "hull",
+  "crest": "crests/hull.png"
+ },
+ "away": {
+  "name": "توتنهام",
+  "color": "#ffffff",
+  "kit": "235,238,245",
+  "kit2": "12,22,60",
+  "disc": true,
+  "espn": 367,
+  "tags": [
+   "#توتنهام"
+  ],
+  "key": "tottenham",
+  "crest": "crests/tottenham.png"
+ },
+ "pct": {
+  "h": 33,
+  "x": 9,
+  "a": 58
+ },
+ "votes": "نحو 1500 صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
+}

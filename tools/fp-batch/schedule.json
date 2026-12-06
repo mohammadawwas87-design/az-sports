@@ -2,14 +2,6 @@
  "note": "حالة كل حلقة: scheduled ← built ← published أو skipped (مع السبب). المهام المجدولة تحدّث هذا الملف.",
  "episodes": [
   {
-   "id": "2026-12-06-athletic-realmadrid",
-   "match": "af1570474",
-   "kickoff": "2026-12-06T15:15:00Z",
-   "publish": "2026-12-06T12:45:00Z",
-   "status": "skipped",
-   "reason": "14:45 الإمارات: تصويت الموقع 0 صوت، وSofascore غير مأذون (config.sofascore=false) — لا نسب مختلقة"
-  },
-  {
    "id": "2026-12-06-schalke-dortmund",
    "match": "af1575246",
    "kickoff": "2026-12-06T14:30:00Z",
@@ -18,53 +10,92 @@
    "reason": "14:45 الإمارات: تصويت الموقع 0 صوت، وSofascore غير مأذون (config.sofascore=false) — لا نسب مختلقة"
   },
   {
+   "id": "2026-12-06-athletic-realmadrid",
+   "match": "af1570474",
+   "kickoff": "2026-12-06T15:15:00Z",
+   "publish": "2026-12-06T12:45:00Z",
+   "status": "skipped",
+   "reason": "14:45 الإمارات: تصويت الموقع 0 صوت، وSofascore غير مأذون (config.sofascore=false) — لا نسب مختلقة"
+  },
+  {
+   "id": "2026-12-08-sevilla-malaga",
+   "match": "af1570481",
+   "kickoff": "2026-12-07T20:00:00Z",
+   "publish": "2026-12-07T17:30:00Z",
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
+  },
+  {
+   "id": "2026-12-09-manutd-leipzig",
+   "match": "af1635696",
+   "kickoff": "2026-12-08T20:00:00Z",
+   "publish": "2026-12-08T17:00:00Z",
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
+  },
+  {
    "id": "2026-12-09-barcelona-mancity",
    "match": "af1635626",
    "kickoff": "2026-12-08T20:00:00Z",
    "publish": "2026-12-08T17:30:00Z",
-   "status": "scheduled"
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
   },
   {
    "id": "2026-12-10-arsenal-realmadrid",
    "match": "af1635610",
    "kickoff": "2026-12-09T20:00:00Z",
    "publish": "2026-12-09T17:00:00Z",
-   "status": "scheduled"
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
   },
   {
    "id": "2026-12-10-liverpool-porto",
    "match": "af1635687",
    "kickoff": "2026-12-09T20:00:00Z",
    "publish": "2026-12-09T17:30:00Z",
-   "status": "scheduled"
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
   },
   {
    "id": "2026-12-12-liverpool-leeds",
    "match": "af1557514",
    "kickoff": "2026-12-12T15:00:00Z",
    "publish": "2026-12-12T12:30:00Z",
-   "status": "scheduled"
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
   },
   {
    "id": "2026-12-12-mancity-chelsea",
    "match": "af1557515",
    "kickoff": "2026-12-12T17:30:00Z",
    "publish": "2026-12-12T15:00:00Z",
-   "status": "scheduled"
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
   },
   {
    "id": "2026-12-13-malaga-barcelona",
    "match": "af1570489",
    "kickoff": "2026-12-13T16:00:00Z",
    "publish": "2026-12-13T13:30:00Z",
-   "status": "scheduled"
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
   },
   {
    "id": "2026-12-13-palace-manutd",
    "match": "af1557510",
    "kickoff": "2026-12-13T19:00:00Z",
    "publish": "2026-12-13T16:30:00Z",
-   "status": "scheduled"
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
+  },
+  {
+   "id": "2026-12-15-hull-tottenham",
+   "match": "af1557512",
+   "kickoff": "2026-12-14T20:00:00Z",
+   "publish": "2026-12-14T17:30:00Z",
+   "status": "built",
+   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
   }
  ]
 }

@@ -36,8 +36,12 @@
   "key": "realmadrid",
   "crest": "crests/realmadrid.png"
  },
- "pct": null,
- "votes": "",
- "srcDate": "9 ديسمبر",
- "src": ""
+ "pct": {
+  "h": 29,
+  "x": 8,
+  "a": 63
+ },
+ "votes": "نحو 59 ألف صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
 }

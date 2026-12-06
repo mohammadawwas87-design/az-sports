@@ -35,8 +35,12 @@
   "key": "manutd",
   "crest": "crests/manutd.png"
  },
- "pct": null,
- "votes": "",
- "srcDate": "13 ديسمبر",
- "src": ""
+ "pct": {
+  "h": 34,
+  "x": 9,
+  "a": 57
+ },
+ "votes": "أكثر من 5 آلاف صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
 }

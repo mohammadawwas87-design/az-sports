@@ -34,8 +34,12 @@
   "key": "porto",
   "crest": "crests/porto.png"
  },
- "pct": null,
- "votes": "",
- "srcDate": "9 ديسمبر",
- "src": ""
+ "pct": {
+  "h": 82,
+  "x": 7,
+  "a": 11
+ },
+ "votes": "نحو 10 آلاف صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
 }

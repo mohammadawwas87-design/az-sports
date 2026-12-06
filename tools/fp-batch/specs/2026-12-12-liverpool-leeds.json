@@ -35,8 +35,12 @@
   "key": "leeds",
   "crest": "crests/leeds.png"
  },
- "pct": null,
- "votes": "",
- "srcDate": "12 ديسمبر",
- "src": ""
+ "pct": {
+  "h": 80,
+  "x": 8,
+  "a": 12
+ },
+ "votes": "نحو 3 آلاف صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
 }

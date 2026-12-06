@@ -1,0 +1,46 @@
+{
+ "id": "2026-12-08-sevilla-malaga",
+ "match": "af1570481",
+ "kickoff": "2026-12-07T20:00:00Z",
+ "publish": "2026-12-07T17:30:00Z",
+ "comp": "الدوري الإسباني",
+ "day": "الثلاثاء",
+ "time": "12:00 ص",
+ "ctxA": "ديربي",
+ "ctxB": "الأندلس",
+ "hookA": "الديربي",
+ "hookB": "يبدأ هنا",
+ "home": {
+  "name": "إشبيلية",
+  "color": "#ffffff",
+  "kit": "235,238,245",
+  "kit2": "170,20,30",
+  "beam": "#e9cf86",
+  "espn": 243,
+  "tags": [
+   "#إشبيلية"
+  ],
+  "key": "sevilla",
+  "crest": "crests/sevilla.png"
+ },
+ "away": {
+  "name": "مالقا",
+  "color": "#5ab4ff",
+  "kit": "0,110,200",
+  "kit2": "5,25,60",
+  "espn": 99,
+  "tags": [
+   "#ملقا"
+  ],
+  "key": "malaga",
+  "crest": "crests/malaga.png"
+ },
+ "pct": {
+  "h": 84,
+  "x": 10,
+  "a": 6
+ },
+ "votes": "نحو 7 آلاف صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
+}

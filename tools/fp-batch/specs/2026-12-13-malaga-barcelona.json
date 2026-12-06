@@ -11,7 +11,7 @@
  "hookA": "المواجهة",
  "hookB": "تبدأ هنا",
  "home": {
-  "name": "ملقا",
+  "name": "مالقا",
   "color": "#5ab4ff",
   "kit": "0,110,200",
   "kit2": "5,25,60",
@@ -35,8 +35,12 @@
   "key": "barcelona",
   "crest": "crests/barcelona.png"
  },
- "pct": null,
- "votes": "",
- "srcDate": "13 ديسمبر",
- "src": ""
+ "pct": {
+  "h": 8,
+  "x": 4,
+  "a": 88
+ },
+ "votes": "نحو 7 آلاف صوت",
+ "srcDate": "7 ديسمبر",
+ "src": "Sofascore"
 }
