@@ -1,5 +1,6 @@
 import { EmailMessage } from 'cloudflare:email';
-import MANUAL from '../data/manual-scores.json';   // نتائج يدوية موثّقة لمباريات لا يغطيها أي مزوّد (مصدران متفقان على الأقل)
+import MANUAL from '../data/manual-scores.json';
+import KOOORA from '../data/kooora-news.json';   // أخبار كووورة المعاد صياغتها كلياً (قرار المالك 7 ديسمبر): تُنشر تلقائياً عبر koooraImport   // نتائج يدوية موثّقة لمباريات لا يغطيها أي مزوّد (مصدران متفقان على الأقل)
 import { igCron, igPublic } from './instagram.js';
 import { breakingApi, digestApi } from './breaking.js';   // شريط العاجل   // نشر انستغرام عبر الواجهة الرسمية
 import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
@@ -68,7 +69,8 @@ export default {
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
-      const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null)); }
+      const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null));
+      if (mi % 10 === 3) ctx.waitUntil(koooraImport(env).catch(e => logErr(env, 'kooora:err', String(e && e.message || e).slice(0, 300)))); }
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
     else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env), stadiumFix(env).catch(() => null)]).catch(() => null));
     else if (event.cron === '20 * * * *') ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
@@ -2496,6 +2498,24 @@ async function retract(env) {
   const list = JSON.parse((await KV.get('index')) || '[]').filter(x => !gone.includes(x.id));
   await KV.put('index', JSON.stringify(list));
 }
+// أخبار كووورة (قرار المالك 7 ديسمبر 2026): الفحص الساعي يكتب كل ساعة 3 أخبار بصياغة AZ SPORT الكاملة في data/kooora-news.json
+// وتُنشر هنا مرة واحدة لكل id بعد النشر التلقائي. الصورة من مصدر مرخّص فقط (ويكيميديا كومنز) مع ذكر صاحبها، والمصدر رابط كووورة.
+async function koooraImport(env) {
+  const KV = env.ARTICLES, L = (KOOORA && KOOORA.articles) || [];
+  let n = 0;
+  for (const x of L.slice(0, 40)) {
+    if (!x || !/^k[a-z0-9-]{4,60}$/.test(x.id || '') || !x.title || !x.body || (await KV.get('a:' + x.id))) continue;
+    const img = x.image && /^https:\/\/upload\.wikimedia\.org\//.test(x.image) ? x.image : null;
+    const at = x.at && Date.parse(x.at) ? new Date(x.at).toISOString() : new Date().toISOString();
+    await saveArticle(KV, { id: x.id, title: String(x.title).slice(0, 120), summary: String(x.summary || '').slice(0, 400), body: String(x.body).replace(/\n*حرّره صحفيو AZ SPORT[^\n]*$/, '') + '\n\nحرّره صحفيو AZ SPORT — azsport.net',
+      image: img, imageCredit: img ? String(x.imageCredit || 'ويكيميديا كومنز') : '', card: { kind: 'press', label: x.category || 'أخبار الأندية', source: 'كووورة', team: x.team || null, player: x.player || null },
+      category: x.category || 'أخبار الأندية', author: 'صحفيو AZ SPORT', auto: false, via: 'kooora', ...(x.region ? { region: x.region } : {}), heads: [x.title],
+      sources: (x.sources || []).filter(u => /^https:\/\//.test(u)).slice(0, 3), tags: Array.isArray(x.tags) ? x.tags : [], at, updated: new Date().toISOString() }, env);
+    if (++n >= 6) break;
+  }
+  if (n) await KV.put('kooora:last', JSON.stringify({ at: new Date().toISOString(), n }), { expirationTtl: 604800 });
+  return n;
+}
 async function saveArticle(KV, a, env) {
   const isNew = !(await KV.get('a:' + a.id));
   a.tags = await enrichTags(a.tags, [a.title, a.summary, a.body, a.card && a.card.comp].join(' '), a.heads, { ARTICLES: KV }).catch(() => a.tags);
@@ -2503,7 +2523,7 @@ async function saveArticle(KV, a, env) {
   if (!a.desk && isNew) a.desk = assignDesk(a);
   await KV.put('a:' + a.id, JSON.stringify(a));
   const list = JSON.parse((await KV.get('index')) || '[]').filter(x => x.id !== a.id);
-  list.unshift({ id: a.id, title: a.title, summary: a.summary, image: null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags, desk: a.desk || null, region: a.region || null });
+  list.unshift({ id: a.id, title: a.title, summary: a.summary, image: a.image || null, card: a.card, category: a.category, author: a.author, at: a.at, tags: a.tags, desk: a.desk || null, region: a.region || null });
   await KV.put('index', JSON.stringify(list.slice(0, 500)));
   if (env && a.auto) await editorReview(env, KV, a).catch(() => null);
   if (isNew) await indexNow(['https://azsport.net/news?az=' + encodeURIComponent(a.id)]).catch(() => null);
