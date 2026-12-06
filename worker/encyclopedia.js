@@ -791,6 +791,17 @@ function orgHtml(o, key) {
   const ar = o === 'SFA' && /^scottish/.test(key || '') ? 'الاتحاد الاسكتلندي لكرة القدم' : ORG_AR[o];
   return ar ? hx(ar) : /[A-Za-z]/.test(o) ? '<span class="ltr">' + hx(o) + '</span>' : hx(o);
 }
+// إنتاج AZ SPORT الأصلي: خريطة مركزية واحدة (حلقة ← صفحات الموسوعة). from = لحظة النشر الفعلية (نفس شرط صفحة الفيديو)، والبطاقة لا تظهر قبلها.
+const ORIGINALS = [
+  { href: '/memory-2.html', from: '2026-12-06T13:00:00Z', poster: '/assets/channel/memory/ep02t.jpg', show: 'ذاكرة الكرة', title: 'الحلقة 2: ليلة لوسيل — كيف توقفت سلسلة الأرجنتين؟', meta: 'لوسيل 2022 · 3:46',
+    pages: ['competition/fifa-world-cup', 'season/fifa-world-cup-2022', 'national_team/saudi-arabia-men-s-national-football-team', 'national_team/argentina-national-football-team'] },
+  { href: '/memory.html', from: null, poster: '/assets/channel/memory/ep01c.jpg', show: 'ذاكرة الكرة', title: 'الحلقة 1: تونس تكتب أول سطر في تاريخ كأس العرب', meta: 'بيروت 1963 · 3:04',
+    pages: ['competition/arab-cup', 'season/arab-cup-1963', 'national_team/tunisia-men-s-national-football-team'] }
+];
+function originalsFor(key) {
+  const L = ORIGINALS.filter(o => o.pages.includes(key) && (!o.from || Date.now() >= Date.parse(o.from)));
+  return L.map(o => '<a class="enc-orig" href="' + o.href + '"><img src="' + o.poster + '" alt="" width="200" height="113" loading="lazy"><span class="enc-orig-t"><small>من إنتاج AZ SPORT · ' + hx(o.show) + '</small><b>' + hx(o.title) + '</b><small class="muted">' + hx(o.meta) + '</small><span class="enc-orig-b">▶ شاهد الحلقة</span></span></a>').join('');
+}
 async function pageComp(env, slug) {
   const c = await entityBySlug(env, ['competition'], slug); if (!c) return null;
   const d = D(c);
@@ -810,6 +821,7 @@ async function pageComp(env, slug) {
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات', '/encyclopedia/competitions'], [nm(c)]]) +
     '<header class="enc-head">' + compLogo(c, 72) + '<h1 class="enc-h1">' + hx(nm(c)) + '</h1>' + (c.name_en ? '<p class="muted ltr">' + hx(c.name_en) + '</p>' : '') + (d.tifo ? '<a class="btn ghost" href="/competition.html?tifo=' + d.tifo + '">الموسم الحالي: الترتيب والنتائج</a>' : '') + '</header>' +
     compIntro(c, d, ss.results.length, first, top.results) +
+    originalsFor('competition/' + slug) +
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الجهة المنظمة' ? orgHtml(f[1], d.key) : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
     (top.results.length ? '<section><h2>الأكثر تتويجاً</h2><div class="enc-rank">' + top.results.map((e, i) => '<div><b class="n">' + (i + 1) + '</b>' + teamChip(e) + '<b class="enc-num">' + e.t + '</b><small class="muted">' + lqb(e.t) + '</small></div>').join('') + '</div></section>' : '') +
     '<section><h2>سجل الأبطال والنسخ</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الموسم</th><th>البطل</th><th>الوصيف</th>' + (hasThird ? '<th>الثالث</th>' : '') + (hasSc ? '<th>الهدّاف</th>' : '') + '<th>الحالة</th></tr></thead><tbody>' +
@@ -833,6 +845,7 @@ async function pageSeason(env, slug) {
     '<header class="enc-head"><h1 class="enc-h1">' + hx(s.cname) + ' ' + hx(s.label) + '</h1>' + badge(s.status) + '</header>' +
     (scorers.length ? '<div class="enc-pod p-scorer"><small>الهدّاف</small>' + scorers.map(a => teamChip(a) + (a.value ? ' <b class="enc-num">' + hx(nG(+a.value)) + '</b>' : '')).join('<br>') + '</div>' : '') +
     (podium ? '<div class="enc-podium">' + podium + '</div>' : '<p class="muted enc-empty">' + (s.status === 'in_progress' ? 'هذا الموسم لم يُحسم بعد.' : s.status === 'conflict' ? 'المصادر المتاحة متعارضة حول بطل هذا الموسم، والسجل قيد المراجعة ولا يُعرض كحقيقة مؤكدة.' : 'لا تتوفر بيانات موثقة كافية عن نتيجة هذا الموسم بعد.') + '</p>') +
+    originalsFor('season/' + slug) +
     '<nav class="enc-pn">' + (prev ? '<a href="/encyclopedia/season/' + hx(prev.slug) + '">→ ' + hx(prev.label) + '</a>' : '<span></span>') + '<a href="/encyclopedia/competition/' + hx(s.cslug) + '">كل نسخ ' + hx(s.cname) + '</a>' + (next ? '<a href="/encyclopedia/season/' + hx(next.slug) + '">' + hx(next.label) + ' ←</a>' : '<span></span>') + '</nav>' +
     srcNote('مرجع هذا الموسم: ' + srcs.map(x => '<a href="' + hx(x.url) + '" target="_blank" rel="noopener">' + hx(x.title) + '</a>').join('، ') + ' · آخر تحقق: ' + hx((s.checked_at || '').slice(0, 10)) + '.');
   const ch = pos('champion')[0];
@@ -856,6 +869,7 @@ async function pageTeam(env, kind, slug) {
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [kind === 'club' ? 'الأندية' : 'المنتخبات', kind === 'club' ? '/encyclopedia/clubs' : '/encyclopedia/national-teams'], [nm(e)]]) +
     '<header class="enc-head">' + ((logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) ? '<img src="' + (logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) + '" alt="" width="64" height="64" style="object-fit:contain">' : '') + '<h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (d.tifo ? '<a class="btn ghost" href="/team.html?tid=' + d.tifo + '&name=' + encodeURIComponent(e.name_en || '') + '">صفحة ' + (kind === 'club' ? 'النادي' : 'المنتخب') + ' الحالية</a>' : '') + '</header>' +
     intro(e, kind, d, T, total, fed) +
+    originalsFor(kind + '/' + slug) +
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الملعب' && /^Q\d+$/.test(d.stadiumWd || '') ? '<a href="/encyclopedia/stadium/' + d.stadiumWd + '">' + hx(f[1]) + '</a>' : f[0] === 'الاتحاد' ? '<a href="/encyclopedia/federation/' + fed.q + '">' + hx(f[1]) + '</a>' : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
     '<section><h2>سجل الإنجازات</h2>' + (T.length ? T.map(g => '<div class="enc-tg"><h3><a href="/encyclopedia/competition/' + hx(g.slug) + '">' + hx(g.comp) + '</a></h3>' +
       ['champion', 'runner_up', 'third'].filter(k => g[k].length).map(k => '<div class="enc-tr-row"><b>' + KIND_AR[k] + ' (' + g[k].length + ')</b><div class="enc-chips">' + g[k].map(x => '<a href="/encyclopedia/season/' + hx(x.slug) + '">' + hx(x.label) + '</a>').join('') + '</div></div>').join('') + '</div>').join('') : '<p class="muted">لا توجد إنجازات موثقة في البطولات المؤرشفة حالياً.</p>') + '</section>' + srcNote();

@@ -1060,3 +1060,12 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
   .pg-home main.wrap>section[aria-labelledby="ftH"]{order:12}
   .pg-home main.wrap>section[aria-labelledby="otdH"]{display:none}
 }
+
+/* بطاقة إنتاج AZ SPORT الأصلي داخل الموسوعة (أولوية 9) */
+.enc-orig{display:flex;gap:14px;align-items:center;margin:4px 0 16px;padding:10px;border:1px solid var(--line);border-inline-start:3px solid var(--gold,#c9a227);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;max-width:640px}
+.enc-orig:hover{border-color:var(--gold,#c9a227)}
+.enc-orig img{width:200px;height:113px;object-fit:cover;border-radius:8px;flex:none}
+.enc-orig-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.enc-orig-t b{font-size:16px;line-height:1.5}
+.enc-orig-b{margin-top:4px;font-weight:700;font-size:14px;color:var(--gold,#c9a227)}
+@media (max-width:560px){.enc-orig img{width:120px;height:68px}.enc-orig-t b{font-size:14px}}
