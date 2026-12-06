@@ -6,14 +6,16 @@
    "match": "af1570474",
    "kickoff": "2026-12-06T15:15:00Z",
    "publish": "2026-12-06T12:45:00Z",
-   "status": "scheduled"
+   "status": "skipped",
+   "reason": "14:45 الإمارات: تصويت الموقع 0 صوت، وSofascore غير مأذون (config.sofascore=false) — لا نسب مختلقة"
   },
   {
    "id": "2026-12-06-schalke-dortmund",
    "match": "af1575246",
    "kickoff": "2026-12-06T14:30:00Z",
    "publish": "2026-12-06T12:00:00Z",
-   "status": "scheduled"
+   "status": "skipped",
+   "reason": "14:45 الإمارات: تصويت الموقع 0 صوت، وSofascore غير مأذون (config.sofascore=false) — لا نسب مختلقة"
   },
   {
    "id": "2026-12-09-barcelona-mancity",
