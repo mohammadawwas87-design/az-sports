@@ -330,5 +330,18 @@
     "url": "/tools/tiktok/queue/results-2026-12-05.mp4",
     "manual": true,
     "note": "نُشر يدوياً من الجوال بعد فشل API"
+  },
+  {
+    "id": "tomorrow-2026-12-07-reel",
+    "at": "2026-12-06T13:02:29Z",
+    "type": "reel",
+    "url": "/tools/tiktok/queue/tomorrow-2026-12-07.mp4",
+    "caption": "🗓️ جدول مباريات الغد | الإثنين 7 ديسمبر 2026\n⚽ لا تفوّت مواجهات الغد بتوقيت مكة المكرمة\n🔴 تابعنا على azsport.net\n\n#AZSPORT #ازسبورت #مباريات_الغد #جدول_المباريات #كرة_القدم #football"
+  },
+  {
+    "id": "tomorrow-2026-12-07-story",
+    "at": "2026-12-06T13:02:29Z",
+    "type": "story",
+    "url": "/tools/tiktok/queue/tomorrow-2026-12-07.mp4"
   }
 ]
