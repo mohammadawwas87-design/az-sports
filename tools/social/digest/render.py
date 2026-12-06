@@ -11,7 +11,7 @@ for x in items:
   x['summary']=sm
 assert len(items)>=3,'NOT_ENOUGH_NEWS'
 title='موجز الصباح' if kind=='am' else 'موجز المساء'
-q='أي خبر يهمك أكثر اليوم؟' if kind=='am' else 'أي خبر كان الأهم اليوم برأيك؟'
+q='التفاصيل الكاملة لكل خبر' # قانون التفاعل 6 ديسمبر: لا سؤال قبل 100 متابع على إنستغرام
 os.makedirs(out,exist_ok=True)
 base={'title':title,'date':date_txt,'items':items,'q':q}
 slides=[dict(base,slide='cover')]+[dict(base,slide='item',i=i) for i in range(len(items))]+[dict(base,slide='end')]

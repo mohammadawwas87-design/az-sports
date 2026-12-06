@@ -38,7 +38,7 @@ if(D.slide==='cover'){
   h=`<div class="s"></div><div class="in cv">${TOP}<h1 class="gold">${esc(D.title)}</h1><div class="d">${esc(D.date)} · أهم ${AR(D.items.length)} أخبار</div>
   <ol>${D.items.map((x,i)=>`<li><b>${AR(i+1)}</b><span>${esc(x.title)}</span></li>`).join('')}</ol>${foot('اسحب ←')}</div>`;
 }else if(D.slide==='end'){
-  h=`<div class="s"></div><div class="in en">${TOP}<h1 class="gold">${esc(D.q)}</h1><p>👇 اكتبه بالتعليقات<br>والتفاصيل الكاملة لكل خبر على موقعنا</p><div class="url gold">azsport.net</div>${foot('تابعنا ليصلك الموجز يومياً')}</div>`;
+  h=`<div class="s"></div><div class="in en">${TOP}<h1 class="gold">${esc(D.q)}</h1><p>على موقعنا، تتحدّث على مدار الساعة</p><div class="url gold">azsport.net</div>${foot('تابعنا ليصلك الموجز يومياً')}</div>`;
 }else{
   const x=D.items[D.i];
   h=`<div class="s"></div><div class="in it">${TOP}<div class="num gold">${AR(D.i+1)}</div><div class="cat"><span class="chip">${esc(x.category)}</span>${x.level?'<span class="brk">عاجل</span>':''}</div>
