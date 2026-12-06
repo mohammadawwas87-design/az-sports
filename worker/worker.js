@@ -77,6 +77,11 @@ export default {
 
   // سياسة التسمية في AZ SPORT (قرار المالك): لا يظهر اسم «إسرائيل» في أي محتوى يقدّمه الخادم
   async fetch(request, env, ctx) {
+    // طلب HEAD لصفحات الخادم (الموسوعة/الأخبار/المباراة/التقارير) كان يعيد 404 فيظنها فاحصو الروابط مكسورة: نخدمه كـ GET بلا جسم
+    if (request.method === 'HEAD' && /^\/(encyclopedia|reports|news|match|live|player)(\.html)?(\/.*)?$/.test(new URL(request.url).pathname)) {
+      const g = await this.fetch(new Request(request.url, { method: 'GET', headers: request.headers }), env, ctx);
+      return new Response(null, { status: g.status, statusText: g.statusText, headers: g.headers });
+    }
     const res = await this.fetch0(request, env, ctx);
     const ct = res.headers.get('Content-Type') || '';
     if (!/json|text\/html/.test(ct) || res.status === 304 || !res.body) return res;
