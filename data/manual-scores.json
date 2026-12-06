@@ -2905,5 +2905,57 @@
       "https://www.betexplorer.com/football/spain/tercera-rfef-group-2/results/"
     ],
     "added": "2026-12-06T18:30:00Z"
+  },
+  "af1630997": {
+    "date": "2026-12-06",
+    "home": "بيكتيرو ساسانا",
+    "away": "إسيفن ووندرز",
+    "score": {
+      "home": 5,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-06T19:25:00Z"
+  },
+  "af1631000": {
+    "date": "2026-12-06",
+    "home": "فيتييمان يونايتد",
+    "away": "إيبييمو",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-06T19:25:00Z"
+  },
+  "af1631005": {
+    "date": "2026-12-06",
+    "home": "كينغ فيصل",
+    "away": "سوكر إنتيليكتشوالز",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-06T19:25:00Z"
+  },
+  "af1631006": {
+    "date": "2026-12-06",
+    "home": "كوتوكو رويالز",
+    "away": "نانيا",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-06T19:25:00Z"
   }
 }

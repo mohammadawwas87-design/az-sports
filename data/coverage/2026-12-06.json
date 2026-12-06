@@ -251,7 +251,7 @@
       "home": "الأهلي الأمدي",
       "away": "هلال الفاشر",
       "status": "pending",
-      "note": "16:25Z: لا نتيجة منشورة في البحث بعد؛ 17:25Z: BetExplorer لا يدرجها ضمن نتائج الدوري السوداني — لا نتيجة",
+      "note": "19:25Z: BetExplorer لا يدرجها بعد — لا نتيجة؛ 16:25Z: لا نتيجة منشورة في البحث بعد؛ 17:25Z: BetExplorer لا يدرجها ضمن نتائج الدوري السوداني — لا نتيجة",
       "candidates": []
     },
     {
@@ -261,7 +261,7 @@
       "home": "الأمير دنقلا",
       "away": "الهلال كريمة",
       "status": "pending",
-      "note": "16:25Z: لا نتيجة منشورة في البحث بعد؛ 17:25Z: BetExplorer لا يدرجها ضمن نتائج الدوري السوداني — لا نتيجة",
+      "note": "19:25Z: BetExplorer لا يدرجها بعد — لا نتيجة؛ 16:25Z: لا نتيجة منشورة في البحث بعد؛ 17:25Z: BetExplorer لا يدرجها ضمن نتائج الدوري السوداني — لا نتيجة",
       "candidates": []
     },
     {
@@ -506,8 +506,8 @@
       "comp": "دوري غانا الدرجة الأولى",
       "home": "بيكتيرو ساسانا",
       "away": "إسيفن ووندرز",
-      "status": "pending",
-      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "status": "added",
+      "note": "19:25Z: 5-1 من BetExplorer (Bectero Sasana 5:1 Eleven Wonders، الجولة 10) — مصدر واحد؛ 18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
       "candidates": [
         "https://www.betexplorer.com/football/ghana/division-one-league/results/"
       ]
@@ -518,8 +518,8 @@
       "comp": "دوري غانا الدرجة الأولى",
       "home": "فيتييمان يونايتد",
       "away": "إيبييمو",
-      "status": "pending",
-      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "status": "added",
+      "note": "19:25Z: 2-1 من BetExplorer (Fettehman United 2:1 Ebiemo FC، الجولة 10) — مصدر واحد؛ 18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
       "candidates": [
         "https://www.betexplorer.com/football/ghana/division-one-league/results/"
       ]
@@ -531,7 +531,7 @@
       "home": "نادي حقل",
       "away": "كوفوريدوا",
       "status": "pending",
-      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "note": "19:25Z: BetExplorer ما زال لا يدرجها — لا نتيجة؛ 18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
       "candidates": [
         "https://www.betexplorer.com/football/ghana/division-one-league/results/"
       ]
@@ -542,8 +542,8 @@
       "comp": "دوري غانا الدرجة الأولى",
       "home": "كينغ فيصل",
       "away": "سوكر إنتيليكتشوالز",
-      "status": "pending",
-      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "status": "added",
+      "note": "19:25Z: 1-0 من BetExplorer (King Faisal 1:0 Soccer Intellectuals، الجولة 10) — مصدر واحد؛ 18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
       "candidates": [
         "https://www.betexplorer.com/football/ghana/division-one-league/results/"
       ]
@@ -554,8 +554,8 @@
       "comp": "دوري غانا الدرجة الأولى",
       "home": "كوتوكو رويالز",
       "away": "نانيا",
-      "status": "pending",
-      "note": "18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
+      "status": "added",
+      "note": "19:25Z: 1-0 من BetExplorer (Kotoku Royals 1:0 Nania، الجولة 10) — مصدر واحد؛ 18:30Z: BetExplorer لا يدرجها ضمن نتائج الجولة 10 اليوم — لا نتيجة",
       "candidates": [
         "https://www.betexplorer.com/football/ghana/division-one-league/results/"
       ]
@@ -569,6 +569,42 @@
       "status": "pending",
       "note": "18:30Z: لا نتيجة منشورة في البحث بعد",
       "candidates": []
+    },
+    {
+      "id": "af1645901",
+      "utc": "2026-12-06T16:00:00Z",
+      "comp": "دوري الكاميرون الممتاز",
+      "home": "إيغل رويال دو مونغو",
+      "away": "يونيسبيورت بافانغ",
+      "status": "pending",
+      "note": "19:25Z: BetExplorer (الدوري الكاميروني) لا يدرجها ضمن نتائج اليوم (كوتون سبورت لعب اليوم أمام بانتير 2-2) — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/cameroon/elite-one/results/"
+      ]
+    },
+    {
+      "id": "af1645904",
+      "utc": "2026-12-06T16:00:00Z",
+      "comp": "دوري الكاميرون الممتاز",
+      "home": "كوتون سبورت",
+      "away": "إيغل رويال",
+      "status": "pending",
+      "note": "19:25Z: BetExplorer (الدوري الكاميروني) لا يدرجها ضمن نتائج اليوم (كوتون سبورت لعب اليوم أمام بانتير 2-2) — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/cameroon/elite-one/results/"
+      ]
+    },
+    {
+      "id": "af1645905",
+      "utc": "2026-12-06T16:00:00Z",
+      "comp": "دوري الكاميرون الممتاز",
+      "home": "غازيل",
+      "away": "بي دبليو دي باميندا",
+      "status": "pending",
+      "note": "19:25Z: BetExplorer (الدوري الكاميروني) لا يدرجها ضمن نتائج اليوم (كوتون سبورت لعب اليوم أمام بانتير 2-2) — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/cameroon/elite-one/results/"
+      ]
     }
   ]
 }
