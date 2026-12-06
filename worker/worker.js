@@ -2503,7 +2503,7 @@ async function retract(env) {
 async function koooraImport(env) {
   const KV = env.ARTICLES, L = (KOOORA && KOOORA.articles) || [];
   let n = 0;
-  for (const x of L.slice(0, 40)) {
+  for (const x of L.slice(0, 40).reverse()) {   // الأقدم أولاً حتى يستقر الأحدث في أعلى قائمة الأخبار
     if (!x || !/^k[a-z0-9-]{4,60}$/.test(x.id || '') || !x.title || !x.body || (await KV.get('a:' + x.id))) continue;
     const img = x.image && /^https:\/\/upload\.wikimedia\.org\//.test(x.image) ? x.image : null;
     const at = x.at && Date.parse(x.at) ? new Date(x.at).toISOString() : new Date().toISOString();
