@@ -28,7 +28,7 @@
     if (!U.API || !id) return false;
     if (/^tf\d+$/.test(id)) return tifoMatchPage(id.slice(2));
     U.loadNames().then(function () { return get('/match?id=' + encodeURIComponent(id)); }).then(function (m) {
-      var H = m.home, A = m.away, st = U.status(m), started = m.score.home != null;
+      var H = m.home, A = m.away, st = U.status(m), started = m.score.home != null, live = st[0] === 'live';
       var title = U.ar(H) + ' × ' + U.ar(A);
       document.title = title + ' — AZ SPORT';
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = title;
@@ -36,7 +36,7 @@
       document.querySelector('.hero').innerHTML =
         '<div class="muted" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:14px"><b style="color:var(--tx)">' + esc(U.compName(m.competition)) + '</b>' +
         '<span>' + when.toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long' }) + '</span>' +
-        (m.venue && m.venue.name ? '<span>' + esc(m.venue.name) + (m.venue.city ? '، ' + esc(m.venue.city) : '') + '</span>' : '') + '</div>' +
+        (m.venue && m.venue.name ? '<span class="ltr">' + esc(m.venue.name) + (m.venue.city ? ', ' + esc(m.venue.city) : '') + '</span>' : '') + '</div>' +
         '<div class="row"><div class="team">' + img(H.crest, 96) + '<h2 style="font-size:22px">' + teamLink(H) + '</h2><small class="muted">المضيف</small></div>' +
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px">' + (st[0] === 'live' ? '<span class="live"><i></i>' + st[1] + '</span>' : '<span class="muted">' + st[1] + '</span>') +
         '<b class="score big ltr">' + (started ? m.score.away + ' - ' + m.score.home : U.hm(m.utcDate)) + '</b></div>' +

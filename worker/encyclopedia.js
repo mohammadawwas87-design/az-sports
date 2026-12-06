@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v27') { schemaReady = true; return true; }
+  if (ver === 'v28') { schemaReady = true; return true; }
+  if (ver === 'v27') { // الدوري الكويتي 2012/13: البطل نادي الكويت لا «مدينة الكويت» — الاستيراد السابق (1 ديسمبر) سبق تصحيح WP_TITLE_FIX فيُعاد استيراد البطولة
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='kuwaiti-premier-league'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v28'); schemaReady = true; return true; }
   if (ver === 'v26') { // الدوري المصري: 15 موسماً بلا بطل في Wikidata (منها 2005/06 «متعارض») وموسما 2011/12 و2012/13 أُلغيا
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='egyptian-premier-league'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v27'); schemaReady = true; return true; }
