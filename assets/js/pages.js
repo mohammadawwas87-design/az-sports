@@ -668,6 +668,7 @@
   var KIND = { transfer: 'انتقالات', injury: 'إصابات', official: 'رسمي', statement: 'تصريحات', match: 'مباريات', other: 'أخبار' };
   var CREDIT = '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>';
   function ago(iso) {
+    if (window.AZTime) return AZTime.html(iso);
     var m = Math.max(1, Math.round((Date.now() - new Date(iso)) / 60000));
     function n(k, one, two, few, many) { return k === 1 ? one : k === 2 ? two : k <= 10 ? k + ' ' + few : k + ' ' + many; }
     return m < 60 ? 'قبل ' + n(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : m < 1440 ? 'قبل ' + n(Math.round(m / 60), 'ساعة', 'ساعتين', 'ساعات', 'ساعة') : 'قبل ' + n(Math.round(m / 1440), 'يوم', 'يومين', 'أيام', 'يوماً');

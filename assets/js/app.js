@@ -8,6 +8,51 @@
   function setTheme(t) { root.setAttribute('data-theme', t); try { localStorage.setItem('az-theme', t); } catch (e) {} }
   setTheme(getTheme());
 
+  // ---------- وقت حي (أولوية 8): نسبي حتى 23 ساعة ثم تاريخ وساعة، يتحدث كل دقيقة، والتاريخ الكامل بالمؤشر أو النقر ----------
+  (function () {
+    var L = 'ar-u-nu-latn';
+    function has(k) { try { return typeof Intl !== 'undefined' && !!Intl[k]; } catch (e) { return false; } }
+    var rtf = has('RelativeTimeFormat') ? new Intl.RelativeTimeFormat(L, { numeric: 'auto' }) : null;
+    function hm(d) { return d.toLocaleTimeString(L, { hour: '2-digit', minute: '2-digit', hour12: false }); }
+    function dm(d) { return d.toLocaleDateString(L, { day: 'numeric', month: 'long' }); }
+    function full(d) { return d.toLocaleString(L, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); }
+    function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+    function rel(n, u) {
+      if (rtf) return rtf.format(-n, u).replace(' واحدة', '');
+      return 'قبل ' + n + (u === 'minute' ? ' د' : ' س');
+    }
+    function lat(s) { return String(s).replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x0660; }).replace(/[\u06F0-\u06F9]/g, function (c) { return c.charCodeAt(0) - 0x06F0; }); }
+    function text(iso) { return lat(raw(iso)); }
+    function raw(iso) {
+      var t = Date.parse(iso); if (!isFinite(t)) return '';
+      var d = new Date(t), now = new Date(), m = (now - d) / 60000;
+      if (m < 0) { var tm = new Date(now); tm.setDate(tm.getDate() + 1); return (sameDay(d, now) ? 'اليوم' : sameDay(d, tm) ? 'غداً' : dm(d)) + ' · ' + hm(d); } // المستقبلي لا يظهر «الآن» أبداً، و«اليوم/غداً» بمنتصف ليل الزائر
+      if (m < 1) return 'الآن';
+      if (m < 60) return rel(Math.floor(m), 'minute');
+      if (m < 1440) return rel(Math.floor(m / 60), 'hour');
+      return dm(d) + ' · ' + hm(d);
+    }
+    function html(iso, cls) {
+      var s = text(iso); if (!s) return '';
+      var t = Date.parse(iso), d = new Date(t);
+      return '<time class="az-ago' + (cls ? ' ' + cls : '') + '" datetime="' + d.toISOString() + '" title="' + lat(full(d)) + '">' + s + '</time>';
+    }
+    function refresh() {
+      var els = document.querySelectorAll('time.az-ago:not(.az-full)');
+      for (var i = 0; i < els.length; i++) { var s = text(els[i].getAttribute('datetime')); if (s && els[i].textContent !== s) els[i].textContent = s; }
+    }
+    setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) refresh(); });
+    // النقر على الوقت يعرض التاريخ الكامل (للجوال) دون فتح رابط البطاقة
+    document.addEventListener('click', function (e) {
+      var el = e.target && e.target.closest && e.target.closest('time.az-ago'); if (!el) return;
+      e.preventDefault(); e.stopPropagation();
+      if (el.classList.toggle('az-full')) el.textContent = el.getAttribute('title');
+      else el.textContent = text(el.getAttribute('datetime'));
+    }, true);
+    window.AZTime = { text: text, html: html, refresh: refresh };
+  })();
+
   // ---------- ألوان شارات الفرق (من قاموس الفرق) ----------
   var TEAMS = {
     'ريال مدريد': ['#FFFFFF', '#C9A227', '#1B2A4A', 'ر'], 'برشلونة': ['#A50044', '#004D98', '#FFFFFF', 'ب'],
