@@ -159,6 +159,7 @@
     spotlight(data.matches, liveOnes);
     var liveBox = document.getElementById('live');
     if (liveBox && state.date === ymd(new Date())) {
+      var lsec = liveBox.closest('section'); if (lsec) lsec.classList.toggle('m-empty', !liveOnes.length && !(otherLive > 0));   // الجوال: يُخفى القسم حين لا مباشر
       liveBox.innerHTML = liveOnes.length ? liveOnes.map(function (m) {
         var href = /^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '';
         return (href ? '<a class="lcard" href="' + href + '" aria-label="' + esc(ar(m.home) + ' ضد ' + ar(m.away)) + '">' : '<div class="lcard">') + '<div class="top"><span>' + esc(compName(m.competition)) + '</span><span style="color:var(--bad);font-weight:700">● ' + status(m)[1] + '</span></div>' +
@@ -202,6 +203,20 @@
       '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: ' + esc(String(data.source || '').replace(/\s*\([^)]*\)/g, '')).replace('تيفو', '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>') + ' · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
     var more = document.getElementById('moreComps');
     if (more) more.onclick = function () { document.getElementById('moreBox').innerHTML = other.map(function (k) { return block(k, 99); }).join(''); more.parentNode.remove(); };
+    // الجوال (أولوية 7): الرئيسية تعرض المجموعات الأولى حتى ~8 مباريات، والباقي خلف زر واحد
+    if (state.page !== 'live' && f === 'all' && !state.allGroups && window.matchMedia && matchMedia('(max-width:760px)').matches) {
+      var gs = box.querySelectorAll(':scope > details.cgrp'), n = 0, hid = 0, cut = false;
+      for (var gi = 0; gi < gs.length; gi++) {
+        var c = gs[gi].querySelectorAll('.mrow').length;
+        if (cut) { gs[gi].classList.add('m-cut'); hid += c; } else { n += c; if (n >= 8) cut = true; }
+      }
+      if (hid) {
+        var last = gs[gs.length - 1], wrap = document.createElement('div');
+        wrap.className = 'm-all'; wrap.innerHTML = '<button type="button" class="btn ghost" style="width:100%">كل مباريات البطولات الكبرى (' + nMatches(hid) + ' أخرى)</button>';
+        last.after(wrap);
+        wrap.firstChild.onclick = function () { state.allGroups = 1; box.querySelectorAll('.m-cut').forEach(function (x) { x.classList.remove('m-cut'); }); wrap.remove(); };
+      }
+    }
   }
 
   // (4) هيكل تحميل بدل النص

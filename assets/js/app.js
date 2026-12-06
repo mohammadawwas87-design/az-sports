@@ -107,7 +107,10 @@
       '<nav class="nav" aria-label="التنقل الرئيسي">' + nav + '</nav>' +
       '<div class="tools"><label class="search">' + ICON.search + '<span class="sr">بحث</span><input type="search" placeholder="ابحث عن فريق، لاعب، بطولة..."></label>' +
       '<button class="ibtn" type="button" id="accBtn" aria-label="حسابي">' + icon('player', 20) + '</button>' +
-      '<button class="ibtn" type="button" id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري"></button></div></div></header>' +
+      '<button class="ibtn" type="button" id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري"></button></div></div>' +
+      // شريط الجوال: الوجهات غير الموجودة في الشريط السفلي فقط (أولوية 7)
+      '<nav class="mnav" aria-label="وجهات سريعة"><div class="wrap">' + [['live.html', 'مباشر', 'live'], ['predictions.html', 'التوقعات', 'pred'], ['fans.html', 'توقعات الجماهير', 'fans'], ['competitions.html', 'البطولات', 'comps']].map(function (l) { return '<a href="' + l[0] + '"' + (l[2] === active ? ' class="on" aria-current="page"' : '') + '>' + (l[2] === 'live' ? '<i class="mn-dot" aria-hidden="true"></i>' : '') + l[1] + '</a>'; }).join('') +
+      '</div></nav></header>' +
       (active === 'home' ? '<nav class="sports" aria-label="بطولات سريعة"><div class="wrap"><a class="pill on" href="index.html#today">كل المباريات</a>' +
         quick.map(function (q) { return '<a class="pill" href="' + q[0] + '">' + q[1] + '</a>'; }).join('') +
         '</div></nav>' : '');
@@ -144,7 +147,7 @@
   };
 
   function footer(active) {
-    var b = [['index.html', 'الرئيسية', 'home', 'home'], ['index.html#today', 'المباريات', 'matches', 'ball'], ['competitions.html', 'البطولات', 'comps', 'cup'], ['news.html', 'الأخبار', 'news', 'news'], ['#more', 'المزيد', 'more', 'more']];
+    var b = [['index.html', 'الرئيسية', 'home', 'home'], ['index.html#today', 'المباريات', 'matches', 'ball'], ['news.html', 'الأخبار', 'news', 'news'], ['videos.html', 'الفيديو', 'videos', 'tv'], ['#more', 'المزيد', 'more', 'more']];
     return '<footer class="ftr"><div class="wrap">' +
       '<div class="col col-brand"><img src="assets/img/logo-wide.webp" alt="AZ SPORT — كرة القدم بكل تفاصيلها، لحظة بلحظة" width="260" height="100" style="height:auto;max-width:100%"><span style="line-height:1.8">كرة القدم بكل تفاصيلها، لحظة بلحظة. النتائج المباشرة، المباريات، البطولات، الفرق، اللاعبون والأخبار في مكان واحد.</span><div class="soc"><a href="https://www.instagram.com/azsportnet/" target="_blank" rel="noopener me" aria-label="AZ SPORT على إنستغرام"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>إنستغرام</span></a><a href="https://www.facebook.com/profile.php?id=61597099977904" target="_blank" rel="noopener me" aria-label="AZ SPORT على فيسبوك"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H7v4h2v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg><span>فيسبوك</span></a></div></div>' +
       '<div class="col col-pages"><b>الصفحات</b><div class="pg"><a href="index.html#today">المباريات</a><a href="competition.html?tifo=47">البطولات</a><a href="players.html">اللاعبون</a><a href="arabs.html">العرب في الملاعب</a><a href="nations.html">المنتخبات</a><a href="compare.html">المقارنة</a><a href="referees.html">الحكام</a><a href="stadiums.html">الملاعب والجماهير</a><a href="history.html">في مثل هذا اليوم</a><a href="guess.html">اعرف اللاعب</a><a href="live.html">المباشر الآن</a><a href="transfers.html">الانتقالات</a><a href="news.html">الأخبار</a><a href="reports">تقارير AZ SPORT</a><a href="encyclopedia">موسوعة AZ SPORT</a><a href="predictions.html">التوقعات</a></div></div>' +
@@ -154,7 +157,7 @@
       '<div class="copy">© 2026 AZ SPORT — منصة كرة القدم العربية من AZ Systems · البيانات: API-Football، football-data.org، <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a></div></footer>' +
       '<a class="wa-fab" href="https://wa.me/971558650726?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20AZ%20SPORT" target="_blank" rel="noopener" aria-label="تواصل معنا عبر واتساب" title="واتساب AZ SPORT"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path fill="#fff" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.3c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4a10.4 10.4 0 0 1-1.7-5.6C5.1 9.9 10 5.2 16 5.2s10.9 4.7 10.9 10.6S22 26.3 16 26.3zm6-7.9c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2l-1 1.3c-.2.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.7c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.5c-.3-.6-.5-.5-.8-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.9 5.1 2.2.9 3 .9 4.1.8.7-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.3-.6-.4z"/></svg></a>' +
       '<nav class="bnav" aria-label="التنقل السفلي">' + b.map(function (x) { return '<a href="' + x[0] + '"' + (x[2] === active ? ' class="on"' : '') + (x[2] === 'more' ? ' id="moreBtn"' : '') + '>' + icon(x[3], 22) + '<span>' + x[1] + '</span></a>'; }).join('') + '</nav>' +
-      '<div class="sheet" id="moreSheet" hidden><div class="sheet-in">' + [['live.html', 'المباشر الآن', 'ball'], ['nations.html', 'المنتخبات', 'cup'], ['compare.html', 'المقارنة', 'player'], ['referees.html', 'الحكام', 'card'], ['stadiums.html', 'الملاعب والجماهير', 'club'], ['history.html', 'في مثل هذا اليوم', 'star'], ['guess.html', 'اعرف اللاعب', 'goal'], ['players.html', 'اللاعبون والهدافون', 'player'], ['arabs.html', 'العرب في الملاعب', 'star'], ['transfers.html', 'سوق الانتقالات', 'sub'], ['videos.html', 'الفيديو', 'tv'], ['memory.html', 'ذاكرة الكرة', 'star'], ['otd.html', 'حدث في مثل هذا اليوم', 'tv'], ['predictions.html', 'تحدي التوقعات', 'goal'], ['team.html', 'الأندية', 'club']].map(function (x) {
+      '<div class="sheet" id="moreSheet" hidden><div class="sheet-in">' + [['competitions.html', 'البطولات', 'cup'], ['live.html', 'المباشر الآن', 'ball'], ['fans.html', 'توقعات الجماهير', 'goal'], ['reports', 'تقارير AZ SPORT', 'news'], ['encyclopedia', 'موسوعة AZ SPORT', 'news'], ['nations.html', 'المنتخبات', 'cup'], ['compare.html', 'المقارنة', 'player'], ['referees.html', 'الحكام', 'card'], ['stadiums.html', 'الملاعب والجماهير', 'club'], ['history.html', 'في مثل هذا اليوم', 'star'], ['guess.html', 'اعرف اللاعب', 'goal'], ['players.html', 'اللاعبون والهدافون', 'player'], ['arabs.html', 'العرب في الملاعب', 'star'], ['transfers.html', 'سوق الانتقالات', 'sub'], ['videos.html', 'الفيديو', 'tv'], ['memory.html', 'ذاكرة الكرة', 'star'], ['otd.html', 'حدث في مثل هذا اليوم', 'tv'], ['predictions.html', 'تحدي التوقعات', 'goal'], ['team.html', 'الأندية', 'club']].map(function (x) {
         return '<a href="' + x[0] + '">' + icon(x[2], 22) + x[1] + '</a>'; }).join('') +
         '<button type="button" class="install-btn" id="installBtn" hidden>' + icon('star', 22) + 'ثبّت تطبيق AZ SPORT</button>' +
         '<p class="ios-tip" id="iosTip" hidden>لتثبيت التطبيق على آيفون: اضغط زر المشاركة في سفاري ثم «إضافة إلى الشاشة الرئيسية».</p></div></div>';
@@ -164,6 +167,7 @@
     document.body.insertAdjacentHTML('afterbegin', header(active));
     document.body.insertAdjacentHTML('beforeend', footer(active));
     var mb = document.getElementById('moreBtn'), sh = document.getElementById('moreSheet');
+    document.body.classList.add('pg-' + active);
     if (mb) mb.addEventListener('click', function (e) { e.preventDefault(); sh.hidden = !sh.hidden; });
     if (sh) sh.addEventListener('click', function (e) { if (e.target === sh) sh.hidden = true; });
     pwa(); setTimeout(goalAlerts, 4000); account();
@@ -257,6 +261,7 @@
     var SUG = [[8633, 'Real Madrid', 'ريال مدريد'], [8634, 'Barcelona', 'برشلونة'], [8650, 'Liverpool', 'ليفربول'], [8456, 'Manchester City', 'مانشستر سيتي'], [9825, 'Arsenal', 'أرسنال'], [9823, 'Bayern München', 'بايرن ميونخ']];
     var logo = function (id) { return 'https://images.fotmob.com/image_resources/logo/teamlogo/' + id + '.png'; };
     var C = club.get();
+    var fs = $('favs'); if (fs) fs.classList.toggle('m-empty', !l.length && !C);
     el.innerHTML = (C ? '<div class="club-line">' + '<img src="' + logo(C.id) + '" alt="" width="22" height="22"> ❤ أشجّع <b>' + (C.ar || C.name) + '</b></div>' : '') + (l.length ? l.map(function (t) {
       var isC = C && +C.id === +t.id;
       return '<span class="chip" style="gap:6px"><a href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '" style="display:inline-flex;gap:6px;align-items:center"><img src="' + (t.logo || logo(t.id)) + '" alt="" width="20" height="20">' + (t.ar || t.name) + '</a><button type="button" class="heart' + (isC ? ' on' : '') + '" data-club="' + t.id + '" title="الفريق الذي أشجّعه">' + (isC ? '❤' : '♡') + '</button></span>';

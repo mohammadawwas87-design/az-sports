@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://images.fotmob.com">
 <link rel="dns-prefetch" href="https://upload.wikimedia.org">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/style.css?v=202612060425">
+<link rel="stylesheet" href="assets/css/style.css?v=202612061100">
 </head>
 <body>
 <main class="wrap">
@@ -126,9 +126,17 @@
   </section>
 </main>
 <script src="assets/js/config.js?v=202612010925"></script>
-<script src="assets/js/app.js?v=202612060800"></script><script src="assets/js/search.js?v=202612010925"></script>
-<script src="assets/js/live.js?v=202612060700"></script>
+<script src="assets/js/app.js?v=202612061100"></script><script src="assets/js/search.js?v=202612010925"></script>
+<script src="assets/js/live.js?v=202612061100"></script>
 <script src="assets/js/reports.js?v=202612060800"></script><script src="assets/js/pages.js?v=202612060800"></script>
-<script>AZ.mount('home'); AZ.home(AZLive.init()); AZPages.news('newsBox', 9, null, 'hero'); AZPages.arabLeagueNews('arabLgBox', 6); AZPages.homeVideos('azVideosBox'); AZPages.arabs('arabsHome', 6); AZPages.homePred(); AZPages.homeHistory(); AZPages.bigCountdown(); AZReports.home('rpHome');</script>
+<script>
+var isM = window.matchMedia && matchMedia('(max-width:760px)').matches;
+// الجوال: وحدات أسفل الصفحة لا تُجلب بياناتها حتى يقترب الزائر منها
+function near(el, fn) { if (!isM || !el || !('IntersectionObserver' in window)) return fn(); var o = new IntersectionObserver(function (e) { if (e.some(function (x) { return x.isIntersecting; })) { o.disconnect(); fn(); } }, { rootMargin: '700px 0px' }); o.observe(el); }
+AZ.mount('home'); AZ.home(AZLive.init()); AZPages.news('newsBox', isM ? 5 : 9, null, 'hero'); AZPages.homeVideos('azVideosBox'); AZPages.homePred(); AZPages.bigCountdown(); AZReports.home('rpHome');
+var bigBox = document.querySelector('section[aria-labelledby="bigH"]');
+near(bigBox, function () { AZPages.arabs('arabsHome', 6); AZPages.arabLeagueNews('arabLgBox', 6); });
+if (!isM) AZPages.homeHistory();
+</script>
 </body>
 </html>
