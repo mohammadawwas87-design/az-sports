@@ -1100,8 +1100,8 @@
   function videosPage() {
     var main = $('vidMain');
     if (!U.API) { main.innerHTML = note('قريباً.'); return; }
-    U.loadNames().then(function () { return get('/videos'); }).then(function (d) {
-      if (d.error === 'no-token' || !d.videos.length) { main.innerHTML = box('ملخصات المباريات', note('ملخصات وأهداف المباريات الرسمية قريباً على AZ SPORT.')); return; }
+    U.loadNames().then(function () { return fetch(U.API + '/videos').then(function (r) { return r.json(); }); }).then(function (d) {
+      if (d.error || !d.videos || !d.videos.length) { main.innerHTML = box('ملخصات المباريات', note('ملخصات وأهداف المباريات الرسمية قريباً على AZ SPORT.')); return; }
       var comps = [];
       d.videos.forEach(function (v) { if (comps.indexOf(v.comp) < 0) comps.push(v.comp); });
       function grid(list) {

@@ -196,7 +196,7 @@
     var otherCount = other.reduce(function (n, k) { return n + groups[k].length; }, 0);
     box.innerHTML = (favRows.length ? '<div><div class="comp-h" style="color:var(--gold)">★ مباريات فرقي</div>' + favRows.map(row).join('') + '</div>' : '') + (main.length ? main.map(function (k, i) { return block(k, i); }).join('') : '<p class="muted" style="padding:18px;margin:0">لا مباريات في البطولات الرئيسية بهذا التاريخ.</p>') +
       (other.length ? '<div style="padding:12px 18px"><button class="pill" id="moreComps">بطولات أخرى حول العالم (' + otherCount + (otherCount >= 3 && otherCount <= 10 ? ' مباريات)' : ' مباراة)') + '</button></div><div id="moreBox"></div>' : '') +
-      '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: ' + esc(data.source || '').replace('تيفو', '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>') + ' · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
+      '<p class="muted" style="font-size:12px;padding:10px 18px;margin:0">المصدر: ' + esc(String(data.source || '').replace(/\s*\([^)]*\)/g, '')).replace('تيفو', '<a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a>') + ' · آخر تحديث ' + hm(data.fetchedAt) + '</p>';
     var more = document.getElementById('moreComps');
     if (more) more.onclick = function () { document.getElementById('moreBox').innerHTML = other.map(function (k) { return block(k, 99); }).join(''); more.parentNode.remove(); };
   }
