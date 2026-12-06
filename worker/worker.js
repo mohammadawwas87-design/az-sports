@@ -1280,19 +1280,21 @@ async function repairArticles(KV) {
   for (const [id, f] of ART_FIXES_MORE) fixList.set(id, (fixList.get(id) || []).concat([f]));
   for (const [id, fs] of fixList) {
     const a = JSON.parse((await KV.get('a:' + id)) || 'null'); if (!a) continue;
-    const before = JSON.stringify([a.title, a.summary, a.body, a.card, a.tags]);
+    const before = JSON.stringify([a.title, a.summary, a.body, a.card, a.tags, a.region || null]);
     for (const f of fs) {
     if (f.title) a.title = f.title;
     for (const [o, n] of f.rep || []) { a.title = a.title.split(o).join(n); a.summary = (a.summary || '').split(o).join(n); a.body = (a.body || '').split(o).join(n); }
     // card: دمج حقول البطاقة (مثل player: null لإزالة لاعب نُسب خطأً)، untag: إزالة وسوم بمعرّفها
     if (f.card && a.card) a.card = Object.assign({}, a.card, f.card);
     if (f.untag && a.tags) a.tags = a.tags.filter(t => !f.untag.includes(t.id));
+    // region: نقل الخبر إلى قسم دوري عربي آخر، أو null لإخراجه من أقسام الدوريات العربية
+    if ('region' in f) { if (f.region) a.region = f.region; else delete a.region; }
     }
-    if (JSON.stringify([a.title, a.summary, a.body, a.card, a.tags]) === before) continue;
+    if (JSON.stringify([a.title, a.summary, a.body, a.card, a.tags, a.region || null]) === before) continue;
     a.updated = new Date().toISOString();
     a.history = (a.history || []).concat([{ at: a.updated, what: 'تصحيح تحريري' }]);
     await KV.put('a:' + id, JSON.stringify(a));
-    const it = idx.find(x => x.id === id); if (it) { it.title = a.title; it.summary = a.summary; it.card = a.card; it.tags = a.tags; }
+    const it = idx.find(x => x.id === id); if (it) { it.title = a.title; it.summary = a.summary; it.card = a.card; it.tags = a.tags; it.region = a.region || null; }
     fixed++;
   }
   if (fixed) await KV.put('index', JSON.stringify(idx));
@@ -1311,6 +1313,9 @@ const ART_FIXES_MORE = [
   ['n9a90c991653896', { rep: [['بعد مواجهة الدرعية في الدوري السعودي.', 'بعد مواجهة الدرعية.'], ['يحتل المركز 1 برصيد 33 نقطة بعد 12 مباراة (فاز 11 وتعادل 0 وخسر 1)', 'يحتل المركز الأول برصيد 33 نقطة بعد 12 مباراة (11 فوزاً وخسارة واحدة)']] }],
 ];
 const ART_FIXES = {
+  // أخبار كووورة 7 ديسمبر (قرار محمد): عنوان نتيجة بصيغة «المضيف X-Y الضيف» للبحث، وجائزة كاف القارية ليست خبر دوري مغربي محلي
+  'k-d865043a870c7ac9': { title: 'توتنهام 1-1 أرسنال: خامس تعادل متتالٍ للمتصدر في كل المسابقات' },
+  'k-5ca40ccd0e1e146a': { region: null },
   // فحص ساعي 7 ديسمبر 00:30 مكة: خطأ لغوي «وتستعد الفريق»، وبطاقة «انتقالات» لخبر استئناف لا صفقة؛ ونسبة الخبر لمصدره
   nf0fc9a0b7faf05: { title: 'مانشستر سيتي يعترض على قرار لجنة الدوري الإنجليزي ويرسل أدلته الكاملة (شبكة تواصل)', card: { label: 'أخبار الأندية' }, rep: [['وتستعد الفريق لمواجهة تشيلسي يوم السبت', 'ويستعد الفريق لمواجهة تشيلسي في الدوري الإنجليزي يوم السبت']] },
   // عنوان أوضح بالحدث الحقيقي من النص (عكاظ والشرق: المدرب ينز فيسينغ يحذر من قوة الوصل)
