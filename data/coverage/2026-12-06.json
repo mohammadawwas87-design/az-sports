@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-06",
+  "generated": "2026-12-06T01:30:00Z",
+  "tifo": false,
+  "matches": [
+    {
+      "id": "af1645288",
+      "utc": "2026-12-05T21:30:00Z",
+      "comp": "دوري سورينام الدرجة الأولى",
+      "home": "بي في في",
+      "away": "فلورا",
+      "status": "pending",
+      "note": "01:30Z: لا نتيجة منشورة في البحث بعد",
+      "candidates": [
+        "https://www.sofascore.com/es-la/equipo/futbol/sv-flora/460144"
+      ]
+    }
+  ]
+}

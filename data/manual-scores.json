@@ -2506,5 +2506,44 @@
       "https://www.betexplorer.com/football/botswana/premier-league/results/"
     ],
     "added": "2026-12-05T21:25:00Z"
+  },
+  "af1607898": {
+    "date": "2026-12-05",
+    "home": "غرونينغن تحت 21",
+    "away": "دي غرافشاب تحت 21",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "sources": [
+      "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
+    ],
+    "added": "2026-12-06T01:25:00Z"
+  },
+  "af1607899": {
+    "date": "2026-12-05",
+    "home": "بي إي سي زفوله تحت 21",
+    "away": "فيلم تو تحت 21",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
+    ],
+    "added": "2026-12-06T01:25:00Z"
+  },
+  "af1607900": {
+    "date": "2026-12-05",
+    "home": "كامبور تحت 21",
+    "away": "غو أهيد إيغلز تحت 21",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "http://www.voetbalopzaterdag.nl/mannen/competities/2627/1AO21/competitie.cfm"
+    ],
+    "added": "2026-12-06T01:25:00Z"
   }
 }
