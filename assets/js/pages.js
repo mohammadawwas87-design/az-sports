@@ -1108,11 +1108,35 @@
     var m = /src=['"](https:\/\/www\.scorebat\.com\/embed\/[^'"]+)['"]/.exec(html || '');
     return m ? '<iframe src="' + esc(m[1]) + '" allowfullscreen allow="autoplay; fullscreen" loading="lazy" title="ملخص المباراة"></iframe>' : note('تعذّر تشغيل هذا الفيديو.');
   }
+  // صفحة الفيديو: برامج AZ SPORT الأصلية أولاً (أحدث حلقة منشورة لكل برنامج)، والملخصات تظهر فقط عند وجودها
+  var NEW_MS = 48 * 3600 * 1000;
+  function originals() {
+    var box_ = $('origBox'); if (!box_) return;
+    var now = Date.now(), live = function (t) { return !t || Date.parse(t) <= now; };
+    var badge = function (t) { var d = t ? now - Date.parse(t) : -1; return d >= 0 && d < NEW_MS ? 'جديد' : ''; };
+    var card = function (v, big) {
+      return '<div class="vp-item' + (big ? ' big' : '') + '"><a class="vd-card' + (big ? ' big' : '') + '" href="' + esc(v.href) + '"><span class="vd-th"><img src="' + esc(v.poster) + '" alt="" loading="' + (big ? 'eager' : 'lazy') + '"><i class="vd-play" aria-hidden="true"></i>' + (v.badge ? '<em class="vd-badge">' + esc(v.badge) + '</em>' : '') + '</span><span class="vd-tx"><small>' + esc(v.show) + '</small><b>' + esc(v.title) + '</b><span class="muted">' + esc(v.meta) + '</span></span></a>' +
+        '<a class="vp-all" href="' + esc(v.all) + '">' + esc(v.allTx) + ' ‹</a></div>';
+    };
+    var mem = MEMORY_EPS.filter(function (e) { return live(e.from); });
+    var m = mem[0];
+    var memCard = { href: m.href, poster: m.poster, show: 'ذاكرة الكرة', title: m.title, meta: m.meta, badge: badge(m.from), all: 'memory.html#eps', allTx: mem.length > 1 ? 'شاهد جميع الحلقات (' + mem.length + ')' : 'صفحة البرنامج' };
+    var j = function (u) { return fetch(u + '?t=' + Math.floor(now / 6e4)).then(function (r) { return r.json(); }).catch(function () { return {}; }); };
+    Promise.all([j('assets/channel/fp/episodes.json'), j('assets/channel/otd/episodes.json')]).then(function (r) {
+      var latest = function (d) { return (d.episodes || []).filter(function (e) { return Date.parse(e.publish) <= now; }).sort(function (a, b) { return Date.parse(b.publish) - Date.parse(a.publish); }); };
+      var fp = latest(r[0]), otd = latest(r[1]), L = [card(memCard, true)];
+      if (fp[0]) L.push(card({ href: 'fans-tv.html#' + (fp[0].id || fp[0].date), poster: fp[0].poster, show: 'توقعات الجماهير', title: fp[0].title, meta: (fp[0].kind ? fp[0].kind + ' · ' : '') + fp[0].duration, badge: badge(fp[0].publish), all: 'fans-tv.html', allTx: 'جميع الحلقات (' + fp.length + ')' }));
+      if (otd[0]) L.push(card({ href: 'otd.html#' + otd[0].date, poster: otd[0].poster, show: 'حدث في مثل هذا اليوم', title: otd[0].title, meta: otd[0].duration + ' · ' + (otd[0].items || []).length + ' أحداث', badge: badge(otd[0].publish), all: 'otd.html', allTx: 'أرشيف الحلقات (' + otd.length + ')' }));
+      box_.innerHTML = L.join('');
+    });
+  }
   function videosPage() {
-    var main = $('vidMain');
-    if (!U.API) { main.innerHTML = note('قريباً.'); return; }
+    originals();
+    var main = $('vidMain'), sec = $('hlSec');
+    if (!U.API || !main) return;
     U.loadNames().then(function () { return fetch(U.API + '/videos').then(function (r) { return r.json(); }); }).then(function (d) {
-      if (d.error || !d.videos || !d.videos.length) { main.innerHTML = box('ملخصات المباريات', note('ملخصات وأهداف المباريات الرسمية قريباً على AZ SPORT.')); return; }
+      if (d.error || !d.videos || !d.videos.length) return;
+      if (sec) sec.hidden = false;
       var comps = [];
       d.videos.forEach(function (v) { if (comps.indexOf(v.comp) < 0) comps.push(v.comp); });
       function grid(list) {
@@ -1133,7 +1157,7 @@
         $('player').innerHTML = '<div class="box"><b style="font-size:18px">' + b.querySelector('b').innerHTML + '</b><div class="embed">' + (v.embed || '') + '</div><small class="muted">فيديو رسمي عبر ScoreBat</small></div>';
         $('player').scrollIntoView({ behavior: 'smooth' });
       });
-    }).catch(function () { main.innerHTML = note('تعذّر جلب الفيديوهات الآن.'); });
+    }).catch(function () {});
   }
 
   // للوحة التحرير: مسودة تقرير نصية من بيانات مباراة
