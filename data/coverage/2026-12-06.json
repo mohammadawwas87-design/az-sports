@@ -1,6 +1,6 @@
 {
   "date": "2026-12-06",
-  "generated": "2026-12-06T01:30:00Z",
+  "generated": "2026-12-06T01:45:00Z",
   "tifo": false,
   "matches": [
     {
@@ -13,7 +13,30 @@
       "note": "01:30Z: لا نتيجة منشورة في البحث بعد",
       "candidates": [
         "https://www.sofascore.com/es-la/equipo/futbol/sv-flora/460144"
+      ],
+      "cc": "SR",
+      "homeEn": "PVV",
+      "awayEn": "SV Flora",
+      "sources": [
+        "https://rsssf.org/tabless/suri2027.html",
+        "https://www.sofascore.com/es-la/equipo/futbol/sv-flora/460144"
       ]
+    },
+    {
+      "id": "af1647139",
+      "utc": "2026-12-05T22:30:00Z",
+      "comp": "دوري أروبا",
+      "cc": "AW",
+      "home": "إستريلا",
+      "away": "داكوتا",
+      "homeEn": "Estrella",
+      "awayEn": "Dakota",
+      "sources": [
+        "https://www.betexplorer.com/football/team/estrella/hh4MyDNE/",
+        "https://footballpredictions.ai/football-predictions/estrella-vs-dakota-predictions-tips-05-dec-2026/"
+      ],
+      "status": "pending",
+      "note": "الجولة 7 من Division di Honor؛ مدرجة في missing (لا نتيجة عند API-Football)"
     }
   ]
 }
