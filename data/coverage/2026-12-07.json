@@ -32,6 +32,21 @@
       "candidates": [
         "https://www.betexplorer.com/football/team/old-road/42qJbj5G/"
       ]
+    },
+    {
+      "id": "af1654451",
+      "utc": "2026-12-07T10:00:00Z",
+      "comp": "دوري ليبيريا الدرجة الأولى",
+      "cc": "LR",
+      "home": "باينسفيل",
+      "away": "غولدن دريم",
+      "homeEn": "Paynesville",
+      "awayEn": "Golden Dream",
+      "status": "pending",
+      "note": "13:20Z: RSSSF (آخر تحديث 14 نوفمبر) متوقف عند الجولة 8، ولا نتيجة منشورة في البحث — لا نتيجة",
+      "candidates": [
+        "https://rsssf.org/tablesl/liber2027.html"
+      ]
     }
   ]
 }
