@@ -243,11 +243,12 @@ export default {
       const id = url.searchParams.get('id') || url.searchParams.get('comp') || '';
       if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
       if (url.pathname === '/tmatch') return tifoMatch(id, ctx, env);
+      let afE = null;
       // تيفو متوقف: نسخة API-Football بمفتاح مستقل، ولا نحفظ النسخة المجمّدة إن فشل الطلب (حتى لا تبقى 30 دقيقة)
-      if (url.pathname === '/tstandings' && TF2AF[id] && env.API_FOOTBALL_KEY && await tfDownNow()) { const a = await cached('ts-af', id, 900, async () => { const r = await fetchTifoStandings(id); if (r.src !== 'af') throw new Error('af-fail'); return r; }, ctx); if (!a.error) return json(a, 200, 600); }
+      if (url.pathname === '/tstandings' && TF2AF[id] && env.API_FOOTBALL_KEY && await tfDownNow()) { const a = await cached('ts-af', id, 900, async () => { const r = await fetchTifoStandings(id); if (r.src !== 'af') throw new Error('af-fail: ' + (r.afError || '')); return r; }, ctx); if (!a.error) return json(a, 200, 600); afE = a.error; }
       const [tag, ttl, fn] = url.pathname === '/tteam' ? ['tt', 21600, () => fetchTifoTeam(id)] : ['ts', 1800, () => fetchTifoStandings(id)];
-      const d = await cached(tag, id, ttl, fn, ctx);
-      return d.error ? json(d, /404/.test(d.error) ? 404 : 502) : json(d, 200, 600);
+      const d = await cached(tag, id, ttl, fn, ctx); if (afE && !d.error) d.afError = afE;
+      return d.error ? json(d, /404/.test(d.error) ? 404 : 502) : json(d, 200, afE ? 60 : 600);
     }
 
     if (url.pathname === '/arabs') {
@@ -685,7 +686,7 @@ async function afStandingsTF(comp, frozen) {
 async function fetchTifoStandings(comp) {
   let s = null, err = null; try { s = await fetchTifoStandings0(comp); } catch (e) { err = e; }
   if (TF2AF[comp] && ENV0 && ENV0.API_FOOTBALL_KEY && (err || await tfDownNow())) {
-    try { return await afMemo('afst-tf3/' + comp, 1800, () => afStandingsTF(comp, s)); } catch (e) { if (!s) throw e; }
+    try { return await afMemo('afst-tf3/' + comp, 1800, () => afStandingsTF(comp, s)); } catch (e) { if (!s) throw e; return Object.assign({}, s, { afError: String(e && e.message || e).slice(0, 200) }); }
   }
   if (err) throw err; return s;
 }
