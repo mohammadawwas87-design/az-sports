@@ -120,8 +120,8 @@ function Tool-Status($p) {
 function Tool-Screenshot($p) {
   $tmp = Join-Path $env:TEMP 'az_cap.png'
   if (Test-Path $tmp) { Remove-Item $tmp -Force }
-  $null = Sh 'screencap -p /sdcard/az_cap.png'
-  $r = A @('pull', '/sdcard/az_cap.png', $tmp)
+  $null = Sh 'rm -f /sdcard/az_cap.png /sdcard/az_ui.xml; screencap -p /data/local/tmp/az_cap.png'
+  $r = A @('pull', '/data/local/tmp/az_cap.png', $tmp)
   if (-not (Test-Path $tmp)) { throw ('screenshot pull failed: ' + $r.Out) }
   $img = [System.Drawing.Image]::FromFile($tmp)
   try {
@@ -148,8 +148,8 @@ function Tool-Screenshot($p) {
 
 function Tool-Ui($p) {
   Ensure-Factor
-  $o = Sh 'uiautomator dump /sdcard/az_ui.xml' 40000
-  $xt = (A @('exec-out', 'cat', '/sdcard/az_ui.xml')).Out
+  $o = Sh 'uiautomator dump /data/local/tmp/az_ui.xml' 40000
+  $xt = (A @('exec-out', 'cat', '/data/local/tmp/az_ui.xml')).Out
   $i = $xt.IndexOf('<?xml')
   if ($i -lt 0) { $i = $xt.IndexOf('<hierarchy') }
   if ($i -lt 0) { throw ('UI dump failed (screens with playing video often fail; use phone_screenshot): ' + $o) }
