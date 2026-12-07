@@ -3589,7 +3589,7 @@ async function resultsPage(request, env, ctx, url) {
     .on('meta[property="og:title"], meta[property="og:description"], meta[property="og:url"], meta[property="og:type"]', { element(e) { e.remove(); } })
     .on('head', { element(e) { e.append(tags, { html: true }); } })
     .on('#res', { element(e) { e.setInnerContent(body, { html: true }); } })
-    .on('nav[aria-label="مسار التنقل"] span:last-child', { element(e) { e.setInnerContent(kind === 'd' ? H : H); } })
+    .on('#crumb', { element(e) { e.setInnerContent(H); } })
     .transform(shell);
   const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=' + (kind === 't' || day >= t ? 60 : 3600)); h.delete('ETag');
   return new Response(out.body, { status: 200, headers: h });
