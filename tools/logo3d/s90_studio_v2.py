@@ -491,6 +491,10 @@ else:
     r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGBA'
     r.resolution_percentage = 50 if MODE == "check" else 100
     names = ONLY or (["Cam_Wide"] if MODE == "check" else list(CAMS))
+    if MODE == "nocon":   # booth plates without the 3D console (Grok contestant shots bring their own desk)
+        for o in scn.objects:
+            if "_Con_" in o.name: o.hide_render = True
+        names = ONLY or [n for n in CAMS if n[4:] in BOOTH_INFO]
     if MODE == "fg":   # console foreground with alpha, for sandwiching the contestant between booth and console
         r.film_transparent = True
         keep = lambda o: ("_Con_" in o.name) or o.type in ('LIGHT', 'CAMERA')
@@ -498,6 +502,6 @@ else:
         names = ONLY or [n for n in CAMS if n[4:] in BOOTH_INFO]
     for n in names:
         scn.camera = CAMS[n]
-        pre = {"check": "check_", "fg": "fg_"}.get(MODE, "plate_")
+        pre = {"check": "check_", "fg": "fg_", "nocon": "plate_nocon_"}.get(MODE, "plate_")
         render_tiled(os.path.join(OUT, pre + n + ".png"), fg=(MODE == "fg"))
 log("done")
