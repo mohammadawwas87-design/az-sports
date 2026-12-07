@@ -414,7 +414,7 @@ export default {
     if (url.pathname === '/extra') {
       const comp = url.searchParams.get('comp') || '', kind = url.searchParams.get('kind') || '';
       if (!/^\d+$/.test(comp) || !['sim', 'team-of-round', 'live-table', 'records', 'facts', 'referees', 'attendance', 'alltime', 'xg', 'bump', 'cards', 'shots', 'fixtures'].includes(kind)) return json({ error: 'طلب غير صحيح' }, 400);
-      if (kind === 'fixtures' && TF2AF[comp] && env.API_FOOTBALL_KEY && await tfDownNow()) { const a = await cached('afx-tf', comp, 1800, () => afFixturesTF(comp), ctx); if (!a.error && a.matches && a.matches.length) return json(a, 200, 900); }
+      if (kind === 'fixtures' && TF2AF[comp] && env.API_FOOTBALL_KEY && await tfDownNow()) { const a = await fxCached(+comp, ctx).catch(() => null); if (a && a.src === 'af') return json(a, 200, 900); }
       const d = await cached('ex-' + kind, comp, 21600, () => tifo(`comp/${comp}/${kind}.json`), ctx);
       return d.error ? json(d, 404) : json(d, 200, 1800);
     }
@@ -710,6 +710,11 @@ async function afFixturesTF(comp) {
     return { id: 'af' + f.fixture.id, kickoff_utc: f.fixture.date, home: m(f.teams.home), away: m(f.teams.away), status: FIN.includes(c) ? 'finished' : LIVE.includes(c) ? 'live' : (['PST', 'CANC', 'ABD', 'SUSP'].includes(c) ? 'postponed' : 'scheduled'),
       score: { home: f.goals.home, away: f.goals.away }, round_ar: /Regular Season|League Stage/i.test(f.league.round || '') && r ? 'الجولة ' + r[1] : '' }; }) };
 }
+// مباريات البطولة (ملف تيفو)؛ أثناء توقف تيفو نسخة API-Football للدوريات الكبرى بنفس الصيغة — لصفحات البطولات والسيو وتعليمات كتابة التقارير والمعاينات
+async function fxCached(c, ctx) {
+  if (TF2AF[c] && ENV0 && ENV0.API_FOOTBALL_KEY && await tfDownNow()) { try { const a = await afMemo('afx-tf/' + c, 1800, () => afFixturesTF(c)); if (a && a.matches && a.matches.length) return a; } catch (e) {} }
+  return cached('ex-fixtures', String(c), 21600, () => tifo(`comp/${c}/fixtures.json`), ctx || { waitUntil: () => {} });
+}
 async function fetchTifoStandings0(comp) {
   const s = await tifo('comp/' + comp + '/standings.json');
   return {
@@ -974,7 +979,7 @@ async function bigMatches(ctx) {
   const comps = [42, 47, 87, 55, 54, 53, 536], now = Date.now(), out = [];
   const isDerby = (a, b) => DERBIES.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
   for (const c of comps) {
-    const [fx, st] = await Promise.all([cached('ex-fixtures', String(c), 21600, () => tifo(`comp/${c}/fixtures.json`), ctx).catch(() => null), cached('ts', String(c), 1800, () => fetchTifoStandings(c), ctx).catch(() => null)]);
+    const [fx, st] = await Promise.all([fxCached(c, ctx).catch(() => null), cached('ts', String(c), 1800, () => fetchTifoStandings(c), ctx).catch(() => null)]);
     if (!fx || !fx.matches) continue;
     const rank = {}; ((st && st.groups) || []).forEach(g => (g.rows || []).forEach(r => { rank[r.team.id] = r.rank; }));
     for (const m of fx.matches) {
@@ -2367,7 +2372,7 @@ async function contextFacts(env, ents, PN) {
     const st = await cached('ts', String(comp), 1800, () => fetchTifoStandings(comp), { waitUntil: () => {} }).catch(() => null);
     const row = st && st.groups && st.groups.flatMap(g => g.rows || []).find(r => r.team && r.team.id === id);
     const lg = ((M.comp || []).find(x => x[0] == comp) || [])[1];  // اسم الدوري مع المركز: المقالات كانت تنسب ترتيب الدوري المحلي للمباراة القارية
-    const fx = await cached('ex-fixtures', String(comp), 21600, () => tifo(`comp/${comp}/fixtures.json`), { waitUntil: () => {} }).catch(() => null);
+    const fx = await fxCached(comp, { waitUntil: () => {} }).catch(() => null);
     const mine = ((fx && fx.matches) || []).filter(m => m.home.id === id || m.away.id === id).map(m => ({ ...m }));
     // تيفو متوقف أو ملفه قديم: نكمل نتيجة المباراة المنتهية من لقطة API-Football المحفوظة (كُتب «نيوم يفرض التعادل على الخلود» من عنوان قديم وقد فاز الخلود 3-1)
     if (env.ARTICLES) for (const m of mine.filter(m => m.status !== 'finished' && !/postpon|cancel|abandon|suspend/i.test(m.status || '') && Date.parse(m.kickoff_utc) < Date.now() - 108e5 && Date.now() - Date.parse(m.kickoff_utc) < 3 * 86400000)) try {
@@ -3629,7 +3634,7 @@ async function seoComp(env, ctx, id) {
   const st = await cached('ts', String(id), 1800, () => fetchTifoStandings(id), ctx).catch(() => null);
   const rows = st && !st.error && st.groups && st.groups[0] ? st.groups[0].rows || [] : [];
   const tn = x => (x && (x.name_ar || (T[x.id] || [])[1] || x.name)) || '';
-  const fx = await cached('ex-fixtures', String(id), 21600, () => tifo(`comp/${id}/fixtures.json`), ctx).catch(() => null);
+  const fx = await fxCached(id, ctx).catch(() => null);
   const all = (fx && fx.matches) || [], now = Date.now();
   const done = all.filter(m => m.status === 'finished' && m.score && Date.parse(m.kickoff_utc) < now).sort((a, b) => Date.parse(b.kickoff_utc) - Date.parse(a.kickoff_utc)).slice(0, 8);
   const up = all.filter(m => m.status === 'scheduled' && Date.parse(m.kickoff_utc) > now).sort((a, b) => Date.parse(a.kickoff_utc) - Date.parse(b.kickoff_utc)).slice(0, 8);
@@ -3945,7 +3950,7 @@ async function rpMatchData(id, env) {
   const PN = (await playerNamesAr(env)).map || {}, pn = p => (p && (PN[p.id] || p.name)) || '';
   const comp = m.comp, st = await cached('ts', String(comp), 1800, () => fetchTifoStandings(comp), NOCTX).catch(() => null);
   const rows = ((st && st.groups) || []).flatMap(g => g.rows || []);
-  const fx = await cached('ex-fixtures', String(comp), 21600, () => tifo(`comp/${comp}/fixtures.json`), NOCTX).catch(() => null);
+  const fx = await fxCached(comp, NOCTX).catch(() => null);
   const pl = await cached('pl', String(comp), 21600, () => fetchPlayers(String(comp)), NOCTX).catch(() => null);
   const side = t => {
     const row = rows.find(r => r.team && r.team.id === t.id);
@@ -4160,7 +4165,7 @@ ${(r.sections.find(s => s.key === 'prediction') || {}).body || ''}
 async function rpPlayerCandidates(env, cfg) {
   const now = Date.now(), out = [], ARAB = ARAB_SET;
   for (const c of cfg.comps.slice(0, 9)) {
-    const fx = await cached('ex-fixtures', String(c), 21600, () => tifo(`comp/${c}/fixtures.json`), NOCTX).catch(() => null);
+    const fx = await fxCached(c, NOCTX).catch(() => null);
     for (const x of ((fx && fx.matches) || []).filter(x => x.status === 'finished' && now - Date.parse(x.kickoff_utc) < 40 * 3600e3 && now - Date.parse(x.kickoff_utc) > 2.5 * 3600e3)) {
       const m = await cached('rpm', String(x.id), 86400, () => tifo('match/' + x.id + '.json'), NOCTX).catch(() => null); if (!m) continue;
       const g = {}, a = {};
