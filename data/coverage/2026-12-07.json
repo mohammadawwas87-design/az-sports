@@ -56,11 +56,57 @@
       "away": "غوزتيبي تحت 19",
       "homeEn": "Kasımpaşa U19",
       "awayEn": "Göztepe U19",
-      "status": "pending",
-      "note": "15:35Z: Sporzip وMackolik لا يعرضان نتيجتها بعد، ولا نتيجة منشورة في البحث — لا نتيجة",
+      "status": "added",
+      "note": "16:35Z: 0-0 من Sofascore (Kasımpaşa U19 0-0 Göztepe U19، الجولة 14 من دوري تحت 19، انتهت 7 ديسمبر 12:00Z) — مصدر واحد؛ 15:35Z: Sporzip وMackolik لا يعرضان نتيجتها بعد، ولا نتيجة منشورة في البحث — لا نتيجة",
       "candidates": [
         "https://sporzip.com/kasimpasa-sk-u19"
+      ],
+      "sources": [
+        "https://www.sofascore.com/football/match/kasimpasa-u19-goztepe-u19/ZrWbsYNXb"
       ]
+    },
+    {
+      "id": "af1654445",
+      "utc": "2026-12-07T12:30:00Z",
+      "comp": "دوري ليبيريا الدرجة الأولى",
+      "cc": "LR",
+      "home": "ليسكر",
+      "away": "بورو",
+      "homeEn": "LISCR",
+      "awayEn": "BYC",
+      "status": "pending",
+      "note": "16:35Z: لا نتيجة منشورة في البحث بعد — لا نتيجة",
+      "candidates": [
+        "https://rsssf.org/tablesl/liber2027.html"
+      ]
+    },
+    {
+      "id": "af1654446",
+      "utc": "2026-12-07T12:30:00Z",
+      "comp": "دوري ليبيريا الدرجة الأولى",
+      "cc": "LR",
+      "home": "واتانغا",
+      "away": "شايتا",
+      "homeEn": "Watanga",
+      "awayEn": "Shaita",
+      "status": "pending",
+      "note": "16:35Z: لا نتيجة منشورة في البحث بعد — لا نتيجة",
+      "candidates": [
+        "https://rsssf.org/tablesl/liber2027.html"
+      ]
+    },
+    {
+      "id": "af1644951",
+      "utc": "2026-12-07T13:00:00Z",
+      "comp": "دوري الكونغو - كينشاسا",
+      "cc": "CD",
+      "home": "إيه إس نيو سوجير",
+      "away": "مالولي",
+      "homeEn": "AS New Soger",
+      "awayEn": "Malole",
+      "status": "pending",
+      "note": "16:35Z: لا نتيجة منشورة في البحث بعد — لا نتيجة",
+      "candidates": []
     }
   ]
 }
