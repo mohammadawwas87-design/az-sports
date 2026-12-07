@@ -8,6 +8,10 @@ if (Test-Path $pk) {
     $targets += (Join-Path $_.FullName 'LocalCache\Roaming\Claude\claude_desktop_config.json')
   }
 }
+Get-ChildItem $env:LOCALAPPDATA -Directory -Filter 'claude_*' -ErrorAction SilentlyContinue | ForEach-Object {
+  $c = Join-Path $_.FullName 'Claude-Data\claude_desktop_config.json'
+  if (Test-Path $c) { $targets = @($c) + $targets }
+}
 $done = 0
 foreach ($f in $targets) {
   $dir = Split-Path $f
