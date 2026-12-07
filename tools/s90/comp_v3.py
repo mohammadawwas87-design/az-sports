@@ -6,7 +6,7 @@ python3 comp_v3.py clip.webm plate.png out.mp4 targetH feetX feetY [speed] [dur]
 import subprocess as sp, sys, numpy as np
 clip, plate, out = sys.argv[1:4]; TH, FX, FY = map(int, sys.argv[4:7])
 SPD = float(sys.argv[7]) if len(sys.argv) > 7 else 1.0
-DUR = float(sys.argv[8]) if len(sys.argv) > 8 else None
+DUR = float(sys.argv[8]) if len(sys.argv) > 8 and sys.argv[8] else None
 PP = len(sys.argv) > 9 and sys.argv[9] == "pp"
 raw = sp.run(['ffmpeg','-v','error','-c:v','libvpx-vp9','-i',clip,'-vf','fps=2,scale=640:352','-f','rawvideo','-pix_fmt','rgba','-'],capture_output=True,stdin=sp.DEVNULL).stdout
 A = np.frombuffer(raw, np.uint8).reshape(-1, 352, 640, 4)[..., 3] > 128
