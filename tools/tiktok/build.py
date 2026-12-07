@@ -51,7 +51,10 @@ def main():
         # kind: today | tomorrow (نسبةً لتاريخ اليوم الممرَّر) ؛ ويمكن تمرير تاريخ هدف صريح كوسيط سادس YYYY-MM-DD
         day = dt.date.fromisoformat(sys.argv[6]) if len(sys.argv) > 6 else mecca_today + (dt.timedelta(days=1) if kind == 'tomorrow' else dt.timedelta(0))
         L = [m for m in rows if m.get('state') == 'FIXTURE' and m.get('k') and m['k'].date() == day]
-        L.sort(key=pr); L = L[:12]; L.sort(key=lambda m: m['k'])
+        L.sort(key=pr); L = L[:12]
+        # خطاف المباراة الكبرى (قرار جولة 7 ديسمبر 17:40): أعلى مباراة أولوية تُطبع لأول سطر في الوصف
+        if L: print('HERO', f"{L[0]['home']} × {L[0]['away']}", '|', L[0]['comp'], '|', L[0]['k'].strftime('%H:%M'))
+        L.sort(key=lambda m: m['k'])
         ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': m['k'].strftime('%H:%M'), 'note': ''} for m in L]
         seg = {'title': 'مباريات الغد' if kind == 'tomorrow' else 'مباريات اليوم', 'sub': label(day) + ' · بتوقيت مكة المكرمة', 'voice': str(HERE / ('voice/tomorrow.wav' if kind == 'tomorrow' else 'voice/today.wav'))}
     if not ms: print('NO_MATCHES'); sys.exit(2)
