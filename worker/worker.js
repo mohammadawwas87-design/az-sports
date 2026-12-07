@@ -3549,7 +3549,12 @@ async function seoComp(env, ctx, id) {
   return { meta: { title: `${name}: النتائج والترتيب والهدافون ومباريات اليوم — AZ SPORT`, desc, image: null }, body, ld };
 }
 // (س) صفحات «نتائج مباريات اليوم/أمس» و«مباريات الغد» وأرشيف كل يوم: /results و/results/yesterday و/results/tomorrow و/results/YYYY-MM-DD
-const SEO_TOP = /أبطال أوروبا|الإنجليزي الممتاز|الإسباني|الإيطالي|الألماني|الفرنسي|روشن|السعودي|المصري|الإماراتي|القطري|المغربي|الجزائري|التونسي|العراقي|الأردني|أبطال آسيا|أبطال أفريقيا|الكونفدرالية|كأس العالم|كأس العرب|الأوروبي/;
+const SEO_RANK = [/أبطال أوروبا/, /إنجلترا الممتاز|الإنجليزي الممتاز/, /^دوري إسبانيا$|الإسباني الممتاز|لاليغا/, /إيطاليا الممتاز|الإيطالي الممتاز/, /^دوري ألمانيا$|ألمانيا الممتاز|الألماني الممتاز|بوندسليغا/, /^دوري فرنسا$|الفرنسي الممتاز/,
+  /روشن|السعودي للمحترفين|السعودية للمحترفين|^دوري السعودية$/, /^دوري مصر|المصري الممتاز/, /أبطال آسيا|أبطال أفريقيا|الكونفدرالية|كأس العرب|كأس العالم|الدوري الأوروبي|دوري المؤتمر|كأس الملك|كأس مصر|كأس الإمارات|كأس الأمير/,
+  /الإمارات|الإماراتي|قطر|القطري|^دوري المغرب$|المغربي|الجزائر|الجزائري|تونس|التونسي|العراق|العراقي|الأردن|الأردني|الكويت|البحرين|عمان|العُماني|السعودية/, /كأس إنجلترا|كأس إيطاليا|كأس ألمانيا|كأس فرنسا|كأس إسبانيا|ملك إسبانيا|البرتغالي الممتاز|هولندا الممتاز|التركي الممتاز/];
+const SEO_LOW = /تحت \d+|الدرجة|الشباب|سيدات|للسيدات|النسائي|الرديف|الإقليمي/;
+function seoRank(c) { const i = SEO_RANK.findIndex(r => r.test(c)); return (i < 0 ? 50 : i) + (SEO_LOW.test(c) ? 30 : 0); }
+const SEO_TOP = { test: c => seoRank(c) < 11 };
 async function resultsPage(request, env, ctx, url) {
   if (url.pathname.endsWith('.html')) return Response.redirect(url.origin + '/results', 301);
   const seg = url.pathname.replace(/^\/results\/?/, '').replace(/\/$/, ''), t = today();
@@ -3566,7 +3571,7 @@ async function resultsPage(request, env, ctx, url) {
   const fin = L.filter(m => m.status === 'FINISHED' || m.status === 'AWARDED'), live = L.filter(m => m.status === 'IN_PLAY' || m.status === 'PAUSED');
   const groups = {};
   for (const m of L) { const c = (m.competition && m.competition.name) || 'بطولات أخرى'; (groups[c] = groups[c] || []).push(m); }
-  const order = Object.keys(groups).sort((a, b) => (SEO_TOP.test(b) ? 1 : 0) - (SEO_TOP.test(a) ? 1 : 0) || groups[b].length - groups[a].length);
+  const order = Object.keys(groups).sort((a, b) => seoRank(a) - seoRank(b) || groups[b].length - groups[a].length);
   const tm = iso => new Date(iso).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Riyadh' });
   const stx = m => m.status === 'FINISHED' ? 'انتهت' : m.status === 'AWARDED' ? 'قرار إداري' : m.status === 'IN_PLAY' ? (m.minute ? m.minute + "'" : 'مباشر') : m.status === 'PAUSED' ? 'استراحة' : m.status === 'POSTPONED' ? 'مؤجلة' : m.status === 'CANCELLED' ? 'ملغاة' : m.status === 'SUSPENDED' ? 'معلّقة' : tm(m.utcDate);
   const sc = m => m.score && m.score.home != null ? m.score.home + ' - ' + m.score.away : '×';
