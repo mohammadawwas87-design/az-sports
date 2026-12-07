@@ -104,9 +104,12 @@
       "away": "مالولي",
       "homeEn": "AS New Soger",
       "awayEn": "Malole",
-      "status": "pending",
-      "note": "16:35Z: لا نتيجة منشورة في البحث بعد — لا نتيجة",
-      "candidates": []
+      "status": "added",
+      "note": "17:35Z: 1-1 من actualite.cd (New Soger 1-1 Malole في ملعب كيباسا ماليبا بلوبومباشي، 7 ديسمبر؛ Malolo 29 وNyembo 36) — مصدر واحد؛ 16:35Z: لا نتيجة منشورة في البحث بعد — لا نتيجة",
+      "candidates": [],
+      "sources": [
+        "https://actualite.cd/2026/12/07/ligue-1-malole-de-kananga-accroche-new-soger-au-stade-kibassa-maliba"
+      ]
     }
   ]
 }

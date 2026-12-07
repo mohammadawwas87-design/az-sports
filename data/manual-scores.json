@@ -2983,5 +2983,34 @@
       "https://www.sofascore.com/football/match/kasimpasa-u19-goztepe-u19/ZrWbsYNXb"
     ],
     "added": "2026-12-07T16:35:00Z"
+  },
+  "af1644951": {
+    "date": "2026-12-07",
+    "home": "إيه إس نيو سوجير",
+    "away": "مالولي",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Malolo",
+        "minute": "29",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Nyembo",
+        "minute": "36",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://actualite.cd/2026/12/07/ligue-1-malole-de-kananga-accroche-new-soger-au-stade-kibassa-maliba"
+    ],
+    "added": "2026-12-07T17:35:00Z"
   }
 }
