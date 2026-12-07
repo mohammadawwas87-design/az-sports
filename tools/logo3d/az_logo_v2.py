@@ -308,7 +308,7 @@ def spot(name, loc, target, power, color, size_deg=22):
 
 area("Key", (-4, -7, 5), 1600, (1, 0.96, 0.92), 5)
 area("RimMaroon", (6, 3, 3), 2500, (1, 0.12, 0.2), 4)
-area("RimGold", (-6, 3, -2), 1800, (1, 0.7, 0.3), 4)
+area("RimGold", (-6, 3, 1.6), 1300, (1, 0.7, 0.3), 3)  # kept above the floor (z=-2.55) so it never clips into it
 area("Fill", (2, -8, -1), 350, (0.9, 0.9, 1), 6)
 SWEEP = area("Sweep", (-9, -3.5, 0.5), 0, (1, 1, 1), 0.12, 9)
 SWEEP.rotation_euler = (math.radians(90), 0, math.radians(-12))
