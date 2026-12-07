@@ -36,23 +36,6 @@
    ]
   },
   {
-   "id": "2026-12-13-malaga-barcelona-pre",
-   "date": "2026-12-13",
-   "publish": "2026-12-13T16:30:00+04:00",
-   "kind": "قبل المباراة",
-   "title": "توقعات الجماهير: مالقا × برشلونة",
-   "match": "الدوري الإسباني · الأحد 13 ديسمبر · 8:00 م بتوقيت الإمارات",
-   "file": "assets/channel/fp/2026-12-13-malaga-barcelona-pre.mp4",
-   "poster": "assets/channel/fp/2026-12-13-malaga-barcelona-pre.jpg",
-   "duration": "28 ثانية",
-   "items": [
-    "فوز مالقا 8%",
-    "تعادل 4%",
-    "فوز برشلونة 88%",
-    "نحو 7 آلاف صوت (Sofascore)"
-   ]
-  },
-  {
    "id": "2026-12-12-mancity-chelsea-pre",
    "date": "2026-12-12",
    "publish": "2026-12-12T18:00:00+04:00",
@@ -70,20 +53,20 @@
    ]
   },
   {
-   "id": "2026-12-12-liverpool-leeds-pre",
+   "id": "2026-12-13-malaga-barcelona-pre",
    "date": "2026-12-12",
-   "publish": "2026-12-12T15:30:00+04:00",
+   "publish": "2026-12-12T17:30:00+04:00",
    "kind": "قبل المباراة",
-   "title": "توقعات الجماهير: ليفربول × ليدز يونايتد",
-   "match": "الدوري الإنجليزي · السبت 12 ديسمبر · 7:00 م بتوقيت الإمارات",
-   "file": "assets/channel/fp/2026-12-12-liverpool-leeds-pre.mp4",
-   "poster": "assets/channel/fp/2026-12-12-liverpool-leeds-pre.jpg",
+   "title": "توقعات الجماهير: مالقا × برشلونة",
+   "match": "الدوري الإسباني · السبت 12 ديسمبر · 9:30 م بتوقيت الإمارات",
+   "file": "assets/channel/fp/2026-12-13-malaga-barcelona-pre.mp4",
+   "poster": "assets/channel/fp/2026-12-13-malaga-barcelona-pre.jpg",
    "duration": "28 ثانية",
    "items": [
-    "فوز ليفربول 80%",
-    "تعادل 8%",
-    "فوز ليدز يونايتد 12%",
-    "نحو 3 آلاف صوت (Sofascore)"
+    "فوز مالقا 8%",
+    "تعادل 4%",
+    "فوز برشلونة 88%",
+    "نحو 7 آلاف صوت (Sofascore)"
    ]
   },
   {
