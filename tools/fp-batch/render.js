@@ -2,7 +2,8 @@
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
 const spec=JSON.parse(fs.readFileSync(process.argv[2],'utf8')), out=process.argv[3];
 const only=process.argv[4]; // اختياري: main فقط عند تحديث النسب
-const jobs=[['hook','',3.0,'jpeg'],['main','',15.3,'jpeg'],['end','',2.0,'jpeg'],['ovl','open',3.0,'png'],['ovl','hand',2.6,'png'],['ovl','cta',2.2,'png']].filter(j=>!only||j[0]===only);
+const jobs=only==='post'?[['post','',16.8,'jpeg'],['end','',2.0,'jpeg']]: // حلقة «بعد المباراة» (build_post.py)
+ [['hook','',3.0,'jpeg'],['main','',15.3,'jpeg'],['end','',2.0,'jpeg'],['ovl','open',3.0,'png'],['ovl','hand',2.6,'png'],['ovl','cta',2.2,'png']].filter(j=>!only||j[0]===only);
 (async()=>{const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1080,height:1920}});
 await p.addInitScript(s=>{window.SPEC=s},spec);
 for(const [m,k,dur,fmt] of jobs){const dir=`${out}/${m}${k}`; fs.rmSync(dir,{recursive:true,force:true}); fs.mkdirSync(dir,{recursive:true});
