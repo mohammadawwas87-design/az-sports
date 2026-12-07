@@ -22,8 +22,12 @@
    "match": "af1570481",
    "kickoff": "2026-12-07T20:00:00Z",
    "publish": "2026-12-07T17:30:00Z",
-   "status": "built",
-   "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط"
+   "status": "published",
+   "note": "نُشرت كما بُنيت (Sofascore 7 ديسمبر 21:20 الإمارات: 85/10/5، 37 ألف صوت — فرق أقل من 5 نقاط). إنستغرام من الجوال.",
+   "links": {
+    "tiktok": "https://www.tiktok.com/@azsport20/video/7716615949008325895",
+    "youtube": "https://youtube.com/shorts/1vLIuF0zXpo"
+   }
   },
   {
    "id": "2026-12-09-manutd-leipzig",
