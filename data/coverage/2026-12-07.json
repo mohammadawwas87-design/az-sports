@@ -110,6 +110,32 @@
       "sources": [
         "https://actualite.cd/2026/12/07/ligue-1-malole-de-kananga-accroche-new-soger-au-stade-kibassa-maliba"
       ]
+    },
+    {
+      "id": "af1630996",
+      "utc": "2026-12-07T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "cc": "GH",
+      "home": "سيفينث ويف",
+      "away": "غولدن كيكس",
+      "status": "added",
+      "note": "18:21Z: 1-0 من BetExplorer (7th Wave 1:0 Golden Kick، الجولة 10 المجموعة 3، 7 ديسمبر) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631002",
+      "utc": "2026-12-07T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "cc": "GH",
+      "home": "نادي حقل",
+      "away": "كوفوريدوا",
+      "status": "added",
+      "note": "18:21Z: 3-4 من BetExplorer (Hakla SC 3:4 Semper (Koforidua Semper Fi)، الجولة 10 المجموعة 3، 7 ديسمبر) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
     }
   ]
 }

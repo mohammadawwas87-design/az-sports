@@ -3012,5 +3012,31 @@
       "https://actualite.cd/2026/12/07/ligue-1-malole-de-kananga-accroche-new-soger-au-stade-kibassa-maliba"
     ],
     "added": "2026-12-07T17:35:00Z"
+  },
+  "af1630996": {
+    "date": "2026-12-07",
+    "home": "سيفينث ويف",
+    "away": "غولدن كيكس",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-07T18:21:05Z"
+  },
+  "af1631002": {
+    "date": "2026-12-07",
+    "home": "نادي حقل",
+    "away": "كوفوريدوا",
+    "score": {
+      "home": 3,
+      "away": 4
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-07T18:21:05Z"
   }
 }
