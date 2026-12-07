@@ -211,7 +211,7 @@ bm = bmesh.new()
 bmesh.ops.create_circle(bm, cap_ends=False, radius=1.0, segments=96)
 ret = bmesh.ops.extrude_edge_only(bm, edges=bm.edges[:])
 for v in [g for g in ret["geom"] if isinstance(g, bmesh.types.BMVert)]:
-    v.co *= 1.06
+    v.co *= 1.12
 me = bpy.data.meshes.new("AZ_Shock"); bm.to_mesh(me); bm.free()
 SHOCK = link(bpy.data.objects.new("AZ_Shock", me))
 SHOCK.data.materials.append(M_SHOCK)
@@ -258,7 +258,7 @@ nt.links.new(gr.outputs["Fac"], ramp.inputs["Fac"]); nt.links.new(ramp.outputs["
 em.inputs["Strength"].default_value = 0.85; nt.links.new(em.outputs[0], out.inputs["Surface"])
 BG.data.materials.append(mb)
 
-if "novol" not in FLAGS:
+if "vol" in FLAGS:
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 0, 3))
     HAZE = bpy.context.active_object; HAZE.name = "AZ_Haze"; HAZE.scale = (30, 26, 12)
     mv = bpy.data.materials.new("AZ_HazeVol"); mv.use_nodes = True
@@ -312,8 +312,48 @@ area("RimGold", (-6, 3, -2), 1800, (1, 0.7, 0.3), 4)
 area("Fill", (2, -8, -1), 350, (0.9, 0.9, 1), 6)
 SWEEP = area("Sweep", (-9, -3.5, 0.5), 0, (1, 1, 1), 0.12, 9)
 SWEEP.rotation_euler = (math.radians(90), 0, math.radians(-12))
-spot("BeamL", (-6.5, 5.5, 9), (-1.5, -2, -2.5), 3500, (1, 0.85, 0.7))
-spot("BeamR", (6.5, 5.5, 9), (1.5, -2, -2.5), 3500, (1, 0.85, 0.7))
+def beam_mat():
+    m = bpy.data.materials.new("AZ_Beam"); m.use_nodes = True
+    nt = m.node_tree; nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission"); em.inputs["Color"].default_value = (1.0, 0.82, 0.62, 1)
+    em.inputs["Strength"].default_value = 2.2
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader")
+    lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = 0.5
+    inv = nt.nodes.new("ShaderNodeMath"); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1.0
+    pw = nt.nodes.new("ShaderNodeMath"); pw.operation = 'POWER'; pw.inputs[1].default_value = 3.0
+    tc = nt.nodes.new("ShaderNodeTexCoord"); sp_ = nt.nodes.new("ShaderNodeSeparateXYZ")
+    rp = nt.nodes.new("ShaderNodeValToRGB"); e = rp.color_ramp.elements
+    e[0].position = 0.0; e[0].color = (0, 0, 0, 1); e[1].position = 1.0; e[1].color = (0, 0, 0, 1)
+    m1 = e.new(0.35); m1.color = (0.30, 0.30, 0.30, 1); m2 = e.new(0.85); m2.color = (0.55, 0.55, 0.55, 1)
+    mul = nt.nodes.new("ShaderNodeMath"); mul.operation = 'MULTIPLY'
+    nt.links.new(lw.outputs["Facing"], inv.inputs[1]); nt.links.new(inv.outputs[0], pw.inputs[0])
+    nt.links.new(tc.outputs["Generated"], sp_.inputs[0]); nt.links.new(sp_.outputs["Z"], rp.inputs["Fac"])
+    nt.links.new(pw.outputs[0], mul.inputs[0]); nt.links.new(rp.outputs["Color"], mul.inputs[1])
+    nt.links.new(mul.outputs[0], mx.inputs["Fac"])
+    nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2])
+    nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    for attr, val in (("surface_render_method", 'BLENDED'), ("blend_method", 'BLEND'), ("use_backface_culling", True)):
+        try: setattr(m, attr, val)
+        except Exception: pass
+    return m
+M_BEAM = beam_mat()
+def beam(name, top, bottom, r_base):
+    top, bottom = Vector(top), Vector(bottom)
+    d = top - bottom
+    bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=r_base, radius2=0.08, depth=d.length,
+                                    location=(bottom + top) / 2)
+    o = bpy.context.active_object; o.name = name
+    o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    o.data.materials.append(M_BEAM)
+    for poly in o.data.polygons: poly.use_smooth = True
+    if hasattr(o, "visible_shadow"): o.visible_shadow = False
+    return o
+for i, (top, bot, rb) in enumerate((((-7.5, 6.0, 10), (-2.6, 1.5, -2.55), 1.7), ((-3.6, 6.5, 10.5), (-0.6, 2.5, -2.55), 1.3),
+                                     ((3.6, 6.5, 10.5), (0.6, 2.5, -2.55), 1.3), ((7.5, 6.0, 10), (2.6, 1.5, -2.55), 1.7))):
+    beam("AZ_Beam%d" % i, top, bot, rb)
+spot("TopL", (-6.5, 4, 9), (-1, 0, 0), 900, (1, 0.85, 0.7), 40)
+spot("TopR", (6.5, 4, 9), (1, 0, 0), 900, (1, 0.85, 0.7), 40)
 
 # ---------------- camera ----------------
 cd = bpy.data.cameras.new("Cam"); cd.lens = 40
