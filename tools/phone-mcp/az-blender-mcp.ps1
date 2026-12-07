@@ -75,62 +75,120 @@ function Quote-Arg([string]$s) {
   return '"' + $e + '"'
 }
 
-# Start Blender in the background (hidden, low priority). Output goes to a log file from .NET threads.
+# Blender jobs run ONE AT A TIME (queue) in the background: hidden, low priority, log written from .NET threads.
 Add-Type -TypeDefinition @"
-using System; using System.IO; using System.Text; using System.Diagnostics;
-public static class AzRunner {
-  public static Process Start(string exe, string args, string logPath) {
-    var psi = new ProcessStartInfo(exe, args);
-    psi.UseShellExecute = false; psi.CreateNoWindow = true;
-    psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
-    psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
-    var p = new Process(); p.StartInfo = psi; p.EnableRaisingEvents = true;
-    var fs = new FileStream(logPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
-    var sw = new StreamWriter(fs, new UTF8Encoding(false)); sw.AutoFlush = true;
-    var lk = new object();
-    DataReceivedEventHandler h = (s, e) => { if (e.Data != null) { lock (lk) { try { sw.WriteLine(e.Data); } catch {} } } };
-    p.OutputDataReceived += h; p.ErrorDataReceived += h;
-    p.Exited += (s, e) => { try { p.WaitForExit(); } catch {} lock (lk) { try { sw.Flush(); sw.Close(); } catch {} } };
-    p.Start();
-    try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch {}
-    p.BeginOutputReadLine(); p.BeginErrorReadLine();
-    return p;
+using System; using System.IO; using System.Text; using System.Threading; using System.Diagnostics; using System.Collections.Generic;
+public class AzJob {
+  public string Id; public string Exe; public string Args; public string Log;
+  public string State = "queued"; public int Code = -999;
+  public DateTime Created = DateTime.Now; public DateTime Started; public DateTime Ended;
+  public Process P;
+}
+public static class AzQueue {
+  static readonly object lk = new object();
+  static readonly Queue<AzJob> q = new Queue<AzJob>();
+  static Thread worker;
+  public static AzJob Current;
+  public static AzJob Add(string id, string exe, string args, string log) {
+    var j = new AzJob(); j.Id = id; j.Exe = exe; j.Args = args; j.Log = log;
+    lock (lk) {
+      q.Enqueue(j);
+      if (worker == null) { worker = new Thread(Loop); worker.IsBackground = true; worker.Start(); }
+      Monitor.PulseAll(lk);
+    }
+    return j;
+  }
+  public static int Position(AzJob j) {
+    lock (lk) { int i = 1; foreach (var x in q) { if (x == j) return i; if (x.State == "queued") i++; } }
+    return 0;
+  }
+  public static void Cancel(AzJob j) {
+    lock (lk) { if (j.State == "queued") { j.State = "cancelled"; j.Ended = DateTime.Now; return; } }
+    if (j.State == "running") { try { j.P.Kill(); } catch {} j.State = "cancelled"; }
+  }
+  static void Loop() {
+    while (true) {
+      AzJob j;
+      lock (lk) { while (q.Count == 0) Monitor.Wait(lk); j = q.Dequeue(); }
+      if (j.State == "cancelled") continue;
+      Run(j);
+    }
+  }
+  static void Run(AzJob j) {
+    StreamWriter sw = null; var wl = new object();
+    try {
+      var fs = new FileStream(j.Log, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+      sw = new StreamWriter(fs, new UTF8Encoding(false)); sw.AutoFlush = true;
+      var psi = new ProcessStartInfo(j.Exe, j.Args);
+      psi.UseShellExecute = false; psi.CreateNoWindow = true;
+      psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
+      psi.StandardOutputEncoding = Encoding.UTF8; psi.StandardErrorEncoding = Encoding.UTF8;
+      var p = new Process(); p.StartInfo = psi;
+      var w = sw;
+      DataReceivedEventHandler h = (s, e) => { if (e.Data != null) { lock (wl) { try { w.WriteLine(e.Data); } catch {} } } };
+      p.OutputDataReceived += h; p.ErrorDataReceived += h;
+      j.Started = DateTime.Now; j.State = "running"; j.P = p;
+      p.Start();
+      try { p.PriorityClass = ProcessPriorityClass.BelowNormal; } catch {}
+      p.BeginOutputReadLine(); p.BeginErrorReadLine();
+      p.WaitForExit();
+      j.Code = p.ExitCode;
+      if (j.State != "cancelled") j.State = "done";
+    } catch (Exception ex) {
+      j.State = "failed";
+      if (sw != null) { lock (wl) { try { sw.WriteLine("AZ RUNNER ERROR: " + ex.Message); } catch {} } }
+    } finally {
+      j.Ended = DateTime.Now;
+      if (sw != null) { lock (wl) { try { sw.Flush(); sw.Close(); } catch {} } }
+    }
   }
 }
 "@
 
+$script:Jobs = @{}
 function Start-Blender([string[]]$bargs, [string]$label) {
   $id = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $label
   $logf = Join-Path $JobDir ($id + '.log')
   $argline = (($bargs | ForEach-Object { Quote-Arg $_ }) -join ' ')
-  $p = [AzRunner]::Start($Blender, $argline, $logf)
-  $script:Jobs[$id] = @{ p = $p; log = $logf; started = Get-Date }
-  Write-Log ('job ' + $id + ' : ' + $argline)
+  $j = [AzQueue]::Add($id, $Blender, $argline, $logf)
+  $script:Jobs[$id] = $j
+  Write-Log ('queued ' + $id + ' : ' + $argline)
   return $id
 }
-$script:Jobs = @{}
 
 function Job-State([string]$id) {
   if (-not $script:Jobs.ContainsKey($id)) { throw ('unknown job: ' + $id) }
   $j = $script:Jobs[$id]
-  $done = $j.p.HasExited
   $tail = ''
-  try {
-    $fs = New-Object System.IO.FileStream($j.log, 'Open', 'Read', 'ReadWrite')
-    $sr = New-Object System.IO.StreamReader($fs, $Utf8); $all = $sr.ReadToEnd(); $sr.Close()
-    if ($all.Length -gt 4000) { $all = $all.Substring($all.Length - 4000) }
-    $tail = $all
-  } catch {}
-  $code = $null; if ($done) { $code = $j.p.ExitCode }
-  $mins = [math]::Round(((Get-Date) - $j.started).TotalMinutes, 1)
-  return [pscustomobject]@{ done = $done; code = $code; tail = $tail; mins = $mins }
+  if (Test-Path $j.Log) {
+    try {
+      $fs = New-Object System.IO.FileStream($j.Log, 'Open', 'Read', 'ReadWrite')
+      $sr = New-Object System.IO.StreamReader($fs, $Utf8); $all = $sr.ReadToEnd(); $sr.Close()
+      if ($all.Length -gt 4000) { $all = $all.Substring($all.Length - 4000) }
+      $tail = $all
+    } catch {}
+  }
+  $done = ($j.State -eq 'done' -or $j.State -eq 'failed' -or $j.State -eq 'cancelled')
+  $code = $null; if ($done) { $code = $j.Code }
+  $ref = $j.Created; if ($j.State -ne 'queued') { $ref = $j.Started }
+  $mins = [math]::Round(((Get-Date) - $ref).TotalMinutes, 1)
+  $pos = 0; if ($j.State -eq 'queued') { $pos = [AzQueue]::Position($j) }
+  return [pscustomobject]@{ done = $done; code = $code; tail = $tail; mins = $mins; state = $j.State; pos = $pos }
 }
 
 function Wait-Job2([string]$id, [int]$sec) {
-  $j = $script:Jobs[$id]
-  $null = $j.p.WaitForExit($sec * 1000)
-  Start-Sleep -Milliseconds 300
+  $deadline = (Get-Date).AddSeconds($sec)
+  while ((Get-Date) -lt $deadline) {
+    $s = Job-State $id
+    if ($s.done) { Start-Sleep -Milliseconds 300; return (Job-State $id) }
+    Start-Sleep -Milliseconds 700
+  }
   return (Job-State $id)
+}
+function State-Text($s) {
+  if ($s.state -eq 'queued') { return ('queued (position ' + $s.pos + ', waiting ' + $s.mins + ' min) - another Blender job is running; it starts automatically') }
+  if ($s.state -eq 'running') { return ('running ' + $s.mins + ' min') }
+  return ($s.state + ', exit code ' + $s.code)
 }
 
 # ---------------- tools ----------------
@@ -142,7 +200,7 @@ function Tool-Info($p) {
   foreach ($a in $Allowed) {
     if (Test-Path $a) { $files += Get-ChildItem $a -Recurse -Depth 4 -Include '*.blend' -File -ErrorAction SilentlyContinue | Select-Object -First 100 | ForEach-Object { $_.FullName + '  (' + [math]::Round($_.Length / 1MB, 1) + ' MB, ' + $_.LastWriteTime.ToString('yyyy-MM-dd HH:mm') + ')' } }
   }
-  $running = @($script:Jobs.Keys | Where-Object { -not $script:Jobs[$_].p.HasExited })
+  $running = @($script:Jobs.Keys | Where-Object { $script:Jobs[$_].State -eq 'running' -or $script:Jobs[$_].State -eq 'queued' } | ForEach-Object { $_ + ' (' + $script:Jobs[$_].State + ')' })
   $t = "blender: $Blender`nversion: $ver`noutput folder: $OutDir`nallowed folders:`n  " + ($Allowed -join "`n  ") + "`nthreads per job: $Threads (low priority)`nrunning jobs: " + ($running -join ', ') + "`n.blend files:`n  " + ($(if ($files.Count) { $files -join "`n  " } else { '(none)' }))
   return Text-Result $t
 }
@@ -170,7 +228,7 @@ function Tool-Run($p) {
   $wait = 100; if ($p.wait_seconds -ne $null) { $wait = [math]::Min(110, [int]$p.wait_seconds) }
   if ($wait -le 0) { return Text-Result ("started job $id (background). Check it with blender_job.") }
   $s = Wait-Job2 $id $wait
-  if (-not $s.done) { return Text-Result ("job $id still running after ${wait}s ($($s.mins) min). Check it with blender_job.`n--- log tail ---`n" + $s.tail) }
+  if (-not $s.done) { return Text-Result ("job ${id}: " + (State-Text $s) + ". Check it later with blender_job.`n--- log tail ---`n" + $s.tail) }
   $res = Text-Result ("job $id finished, exit code $($s.code) ($($s.mins) min).`nScript runs with OUT_DIR available as the folder: $OutDir`n--- log tail ---`n" + $s.tail)
   if ($s.code -ne 0) { $res.isError = $true }
   return $res
@@ -202,7 +260,7 @@ print('AZ_STILL_OK', out)
   if ($cam) { $bargs += $cam }
   $id = Start-Blender $bargs 'still'
   $s = Wait-Job2 $id 100
-  if (-not $s.done) { return Text-Result ("still render job $id still running (this PC is slow). Check with blender_job, then blender_preview on: $out") }
+  if (-not $s.done) { return Text-Result ("still render job ${id}: " + (State-Text $s) + ". Check with blender_job, then blender_preview on: $out") }
   if (-not (Test-Path $out)) { $r = Text-Result ("render failed (exit $($s.code)).`n" + $s.tail); $r.isError = $true; return $r }
   $b64 = Preview-Image $out 960
   return @{ content = @(@{ type = 'image'; data = $b64; mimeType = 'image/jpeg' }, @{ type = 'text'; text = ("rendered frame $frame at $scale% -> $out ($($s.mins) min)") }) }
@@ -219,22 +277,22 @@ function Tool-RenderAnim($p) {
   if ($p.end -ne $null) { $bargs += @('-e', [string][int]$p.end) }
   $bargs += '-a'
   $id = Start-Blender $bargs 'anim'
-  return Text-Result ("animation render started in the background: job $id`noutput: $dir`nCheck progress with blender_job (it can take a long time on this PC).")
+  return Text-Result ("animation render queued in the background: job $id (Blender jobs run one at a time)`noutput: $dir`nCheck progress with blender_job (it can take a long time on this PC).")
 }
 
 function Tool-Job($p) {
   $id = [string]$p.id
   if (-not $id) {
-    $lines = @($script:Jobs.Keys | Sort-Object | ForEach-Object { $s = Job-State $_; $_ + ' : ' + $(if ($s.done) { 'done (exit ' + $s.code + ')' } else { 'running ' + $s.mins + ' min' }) })
+    $lines = @($script:Jobs.Keys | Sort-Object | ForEach-Object { $s = Job-State $_; $_ + ' : ' + (State-Text $s) })
     if ($lines.Count -eq 0) { return Text-Result 'no jobs in this session' }
     return Text-Result ($lines -join "`n")
   }
   if ($p.cancel) {
-    $j = $script:Jobs[$id]; if ($j -and -not $j.p.HasExited) { try { $j.p.Kill() } catch {} }
+    $j = $script:Jobs[$id]; if ($j) { [AzQueue]::Cancel($j) }
     return Text-Result ('cancelled ' + $id)
   }
   $s = Job-State $id
-  return Text-Result ($id + ' : ' + $(if ($s.done) { 'done, exit code ' + $s.code } else { 'running' }) + " ($($s.mins) min)`n--- log tail ---`n" + $s.tail)
+  return Text-Result ($id + ' : ' + (State-Text $s) + "`n--- log tail ---`n" + $s.tail)
 }
 
 function Tool-Preview($p) {

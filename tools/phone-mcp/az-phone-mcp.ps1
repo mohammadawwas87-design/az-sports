@@ -140,6 +140,42 @@ function Dv($v) { Ensure-Factor; return [int][math]::Round(([double]$v) * $scrip
 
 function Text-Result([string]$t) { return @{ content = @(@{ type = 'text'; text = $t }) } }
 
+
+# ---------------- phone booking (one task at a time) ----------------
+$LockF = Join-Path $Root 'az-phone-lock.json'
+function Get-Lock {
+  if (-not (Test-Path $LockF)) { return $null }
+  try { $l = [IO.File]::ReadAllText($LockF) | ConvertFrom-Json } catch { return $null }
+  if ([datetime]::Parse($l.until) -lt (Get-Date)) { return $null }
+  return $l
+}
+function Check-Lock($p) {
+  $l = Get-Lock
+  if ($null -eq $l) { return }
+  $me = [string]$p.owner
+  if ($me -and $me -eq $l.owner) { return }
+  throw ('PHONE BUSY: booked by "' + $l.owner + '" until ' + ([datetime]::Parse($l.until)).ToString('HH:mm') + ' (PC time). Do your other work (TikTok/YouTube/site) and come back, or leave Instagram items for the hourly Instagram task. If this is your own booking, pass the same owner.')
+}
+function Tool-Claim($p) {
+  $owner = [string]$p.owner
+  if (-not $owner) { throw 'owner is required (e.g. the task name)' }
+  $mins = 15; if ($p.minutes) { $mins = [math]::Min(45, [math]::Max(1, [int]$p.minutes)) }
+  $l = Get-Lock
+  if ($l -and $l.owner -ne $owner) { throw ('PHONE BUSY: booked by "' + $l.owner + '" until ' + ([datetime]::Parse($l.until)).ToString('HH:mm') + ' (PC time). Try again after that.') }
+  $until = (Get-Date).AddMinutes($mins)
+  [IO.File]::WriteAllText($LockF, (@{ owner = $owner; until = $until.ToString('o'); since = (Get-Date).ToString('o') } | ConvertTo-Json -Compress), $Utf8)
+  Write-Log ('claim ' + $owner + ' until ' + $until.ToString('HH:mm'))
+  return Text-Result ('phone booked for "' + $owner + '" until ' + $until.ToString('HH:mm') + ' (PC time). Pass owner="' + $owner + '" to every action; call phone_release when done (re-claim to extend).')
+}
+function Tool-Release($p) {
+  $l = Get-Lock
+  if ($null -eq $l) { return Text-Result 'phone was free' }
+  if ([string]$p.owner -ne $l.owner) { throw ('booked by "' + $l.owner + '" - only that owner can release (it also expires by itself at ' + ([datetime]::Parse($l.until)).ToString('HH:mm') + ')') }
+  Remove-Item $LockF -Force -ErrorAction SilentlyContinue
+  Write-Log ('release ' + $l.owner)
+  return Text-Result 'phone released'
+}
+
 # ---------------- tools ----------------
 
 function Tool-Status($p) {
@@ -150,7 +186,8 @@ function Tool-Status($p) {
   $focus = (Sh 'dumpsys window | grep -m1 mCurrentFocus').Trim()
   $kb = 'no'
   if ((Sh 'pm list packages com.android.adbkeyboard') -match 'adbkeyboard') { $kb = 'yes' }
-  $t = "serial: $($script:Serial)`nscreen: $($size[0])x$($size[1]) (tool coordinates use a $($script:ShotW)px-wide space)`n$bat`n$wake`n$focus`nADBKeyboard (Arabic typing): $kb"
+  $lk = Get-Lock; $ls = 'free'; if ($lk) { $ls = 'booked by "' + $lk.owner + '" until ' + ([datetime]::Parse($lk.until)).ToString('HH:mm') }
+  $t = "booking: $ls`nserial: $($script:Serial)`nscreen: $($size[0])x$($size[1]) (tool coordinates use a $($script:ShotW)px-wide space)`n$bat`n$wake`n$focus`nADBKeyboard (Arabic typing): $kb"
   return Text-Result $t
 }
 
@@ -214,12 +251,14 @@ function Tool-Ui($p) {
 }
 
 function Tool-Tap($p) {
+  Check-Lock $p
   $x = Dv $p.x; $y = Dv $p.y
   $null = Sh "input tap $x $y"
   return Text-Result "tapped ($($p.x),$($p.y)) -> device ($x,$y)"
 }
 
 function Tool-LongPress($p) {
+  Check-Lock $p
   $ms = 800; if ($p.ms) { $ms = [int]$p.ms }
   $x = Dv $p.x; $y = Dv $p.y
   $null = Sh "input swipe $x $y $x $y $ms"
@@ -227,12 +266,14 @@ function Tool-LongPress($p) {
 }
 
 function Tool-Swipe($p) {
+  Check-Lock $p
   $ms = 400; if ($p.ms) { $ms = [int]$p.ms }
   $null = Sh ("input swipe {0} {1} {2} {3} {4}" -f (Dv $p.x1), (Dv $p.y1), (Dv $p.x2), (Dv $p.y2), $ms)
   return Text-Result 'swiped'
 }
 
 function Tool-Key($p) {
+  Check-Lock $p
   $map = @{ home = 3; back = 4; recents = 187; enter = 66; wake = 224; sleep = 223; delete = 67; tab = 61; menu = 82; space = 62 }
   $k = ([string]$p.key).ToLower()
   if (-not $map.ContainsKey($k)) { throw ('unknown key: ' + $k + ' (use: ' + (($map.Keys | Sort-Object) -join ', ') + ')') }
@@ -241,6 +282,7 @@ function Tool-Key($p) {
 }
 
 function Tool-Type($p) {
+  Check-Lock $p
   $text = [string]$p.text
   if ((Sh 'pm list packages com.android.adbkeyboard') -notmatch 'adbkeyboard') { throw 'ADBKeyboard is not installed on the phone. Run AZ-MCP-SETUP.bat once.' }
   $null = Sh "ime enable $AdbIme"
@@ -259,6 +301,7 @@ function Tool-Type($p) {
 }
 
 function Tool-Open($p) {
+  Check-Lock $p
   $aliases = @{ instagram = 'com.instagram.android'; browser = 'com.sec.android.app.sbrowser'; phone = 'com.samsung.android.dialer'; gallery = 'com.sec.android.gallery3d'; tiktok = 'com.zhiliaoapp.musically'; youtube = 'com.google.android.youtube' }
   $a = [string]$p.app
   $pkg = $a; if ($aliases.ContainsKey($a.ToLower())) { $pkg = $aliases[$a.ToLower()] }
@@ -273,6 +316,7 @@ function Allowed-Url([string]$u) {
 }
 
 function Tool-OpenUrl($p) {
+  Check-Lock $p
   $u = [string]$p.url
   if (-not (Allowed-Url $u)) { throw 'Only azsport.net and the project GitHub URLs are allowed.' }
   if ($u -match "['`"\s]") { throw 'bad url' }
@@ -281,6 +325,7 @@ function Tool-OpenUrl($p) {
 }
 
 function Tool-PushUrl($p) {
+  Check-Lock $p
   $u = [string]$p.url
   if (-not (Allowed-Url $u)) { throw 'Only azsport.net and the project GitHub URLs are allowed.' }
   $name = [string]$p.name
@@ -310,18 +355,21 @@ function O([hashtable]$props, [string[]]$req) {
   return $s
 }
 $num = @{ type = 'number' }
+$own = @{ type = 'string'; description = 'your booking name (from phone_claim)' }
 $Tools = @(
-  @{ name = 'phone_status'; description = 'AZ PHONE (Samsung A15) status: adb serial, screen size, battery, wakefulness, focused app, whether Arabic typing (ADBKeyboard) is ready.'; inputSchema = (O @{} $null) },
+  @{ name = 'phone_claim'; description = 'Book the phone for your task before acting (owner = task name, minutes default 15, max 45). Other tasks are refused while it is booked, so two tasks never tap over each other. Re-claim to extend; it expires by itself.'; inputSchema = (O @{ owner = @{ type = 'string' }; minutes = $num } @('owner')) },
+  @{ name = 'phone_release'; description = 'Release your phone booking as soon as you finish (owner = same name).'; inputSchema = (O @{ owner = @{ type = 'string' } } @('owner')) },
+  @{ name = 'phone_status'; description = 'AZ PHONE (Samsung A15) status, including who has it booked: adb serial, screen size, battery, wakefulness, focused app, whether Arabic typing (ADBKeyboard) is ready.'; inputSchema = (O @{} $null) },
   @{ name = 'phone_screenshot'; description = 'Screenshot of the phone screen (540px wide JPEG). All tap/swipe coordinates use this image space. Does not touch the PC mouse or windows.'; inputSchema = (O @{} $null) },
   @{ name = 'phone_ui'; description = 'List on-screen UI elements (text, description, id, clickable) with their center coordinates in the 540px screenshot space. Optional filter (substring, case-insensitive). May fail while a video is playing.'; inputSchema = (O @{ filter = @{ type = 'string' } } $null) },
-  @{ name = 'phone_tap'; description = 'Tap the phone at (x,y) in screenshot coordinates.'; inputSchema = (O @{ x = $num; y = $num } @('x', 'y')) },
-  @{ name = 'phone_long_press'; description = 'Long-press at (x,y) in screenshot coordinates (default 800 ms).'; inputSchema = (O @{ x = $num; y = $num; ms = $num } @('x', 'y')) },
-  @{ name = 'phone_swipe'; description = 'Swipe/drag from (x1,y1) to (x2,y2) in screenshot coordinates (default 400 ms). Use to scroll.'; inputSchema = (O @{ x1 = $num; y1 = $num; x2 = $num; y2 = $num; ms = $num } @('x1', 'y1', 'x2', 'y2')) },
-  @{ name = 'phone_key'; description = 'Press a key: home, back, recents, enter, wake, sleep, delete, tab, menu, space.'; inputSchema = (O @{ key = @{ type = 'string' } } @('key')) },
-  @{ name = 'phone_type'; description = 'Type text (Arabic, emoji and newlines supported) into the focused field via ADBKeyboard; clear=true empties the field first. Restores the normal keyboard afterwards.'; inputSchema = (O @{ text = @{ type = 'string' }; clear = @{ type = 'boolean' }; keep_keyboard = @{ type = 'boolean' } } @('text')) },
-  @{ name = 'phone_open_app'; description = 'Launch an app: instagram, browser (Samsung Internet), phone, gallery, tiktok, youtube, or an Android package name.'; inputSchema = (O @{ app = @{ type = 'string' } } @('app')) },
-  @{ name = 'phone_open_url'; description = 'Open an azsport.net / project GitHub URL in the phone browser.'; inputSchema = (O @{ url = @{ type = 'string' } } @('url')) },
-  @{ name = 'phone_push_url'; description = 'Download a file from azsport.net / project GitHub on the PC and copy it straight into the phone gallery (Movies/AZSPORT or Pictures/AZSPORT), ready to pick in Instagram. Optional name.'; inputSchema = (O @{ url = @{ type = 'string' }; name = @{ type = 'string' } } @('url')) }
+  @{ name = 'phone_tap'; description = 'Tap the phone at (x,y) in screenshot coordinates.'; inputSchema = (O @{ owner = $own; x = $num; y = $num } @('x', 'y')) },
+  @{ name = 'phone_long_press'; description = 'Long-press at (x,y) in screenshot coordinates (default 800 ms).'; inputSchema = (O @{ owner = $own; x = $num; y = $num; ms = $num } @('x', 'y')) },
+  @{ name = 'phone_swipe'; description = 'Swipe/drag from (x1,y1) to (x2,y2) in screenshot coordinates (default 400 ms). Use to scroll.'; inputSchema = (O @{ owner = $own; x1 = $num; y1 = $num; x2 = $num; y2 = $num; ms = $num } @('x1', 'y1', 'x2', 'y2')) },
+  @{ name = 'phone_key'; description = 'Press a key: home, back, recents, enter, wake, sleep, delete, tab, menu, space.'; inputSchema = (O @{ owner = $own; key = @{ type = 'string' } } @('key')) },
+  @{ name = 'phone_type'; description = 'Type text (Arabic, emoji and newlines supported) into the focused field via ADBKeyboard; clear=true empties the field first. Restores the normal keyboard afterwards.'; inputSchema = (O @{ owner = $own; text = @{ type = 'string' }; clear = @{ type = 'boolean' }; keep_keyboard = @{ type = 'boolean' } } @('text')) },
+  @{ name = 'phone_open_app'; description = 'Launch an app: instagram, browser (Samsung Internet), phone, gallery, tiktok, youtube, or an Android package name.'; inputSchema = (O @{ owner = $own; app = @{ type = 'string' } } @('app')) },
+  @{ name = 'phone_open_url'; description = 'Open an azsport.net / project GitHub URL in the phone browser.'; inputSchema = (O @{ owner = $own; url = @{ type = 'string' } } @('url')) },
+  @{ name = 'phone_push_url'; description = 'Download a file from azsport.net / project GitHub on the PC and copy it straight into the phone gallery (Movies/AZSPORT or Pictures/AZSPORT), ready to pick in Instagram. Optional name.'; inputSchema = (O @{ owner = $own; url = @{ type = 'string' }; name = @{ type = 'string' } } @('url')) }
 )
 
 function Send-Msg($obj) { $stdout.WriteLine(($obj | ConvertTo-Json -Depth 40 -Compress)) }
@@ -351,6 +399,8 @@ while ($true) {
         try {
           $res = $null
           switch ($name) {
+            'phone_claim'      { $res = Tool-Claim $p }
+            'phone_release'    { $res = Tool-Release $p }
             'phone_status'     { $res = Tool-Status $p }
             'phone_screenshot' { $res = Tool-Screenshot $p }
             'phone_ui'         { $res = Tool-Ui $p }
