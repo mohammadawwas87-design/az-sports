@@ -649,9 +649,11 @@
   "at": "2026-12-07T13:10:00Z",
   "type": "reel",
   "url": "/tools/tiktok/queue/tomorrow-2026-12-08.mp4",
-  "caption": "🗓️ جدول مباريات الغد | الثلاثاء 8 ديسمبر 2026\n⚽ لا تفوّت مواجهات الغد بتوقيت مكة المكرمة\n🔴 تابعنا على azsport.net\n\n🔔 تابع @azsportnet ليصلك جدول الغد كل مساء\n\n#AZSPORT #ازسبورت #مباريات_الغد #جدول_المباريات #كرة_القدم #football",
+  "caption": "🗓️ جدول مباريات الغد | الثلاثاء 8 ديسمبر 2026\n⚽ لا تفوّت مواجهات الغد بتوقيت مكة المكرمة\n🔴 تابعنا على azsport.net\n\n🔔 تابع @azsportnet ليصلك جدول الغد كل مساء\n\n#AZSPORT #ازسبورت #مباريات_الغد #كرة_القدم #football",
   "manual": true,
-  "via": "phone"
+  "via": "phone",
+  "posted": "2026-12-07T13:09:00Z",
+  "note": "نُشر من الجوال (5 وسوم: حد إنستغرام)"
  },
  {
   "id": "tomorrow-2026-12-08-story",
@@ -659,6 +661,8 @@
   "type": "story",
   "url": "/tools/tiktok/queue/tomorrow-2026-12-08.mp4",
   "manual": true,
-  "via": "phone"
+  "via": "phone",
+  "posted": "2026-12-07T13:05:00Z",
+  "note": "نُشر من الجوال + هايلايت مباريات الغد"
  }
 ]
