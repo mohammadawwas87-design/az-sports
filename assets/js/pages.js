@@ -969,7 +969,7 @@
     Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/player?id=' + encodeURIComponent(id)); }).then(function (p) {
       var t = tteam({ id: p.team });
       var arName = PNAMES[p.id], tOk = !!(t.ar && t.ar !== '—');
-      document.title = (arName || p.name) + ' — AZ SPORT';
+      document.title = (arName || p.name) + ': أخبار ' + (arName || p.name) + ' وأهدافه وإحصائياته — AZ SPORT';
       var age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
       $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + avatar(arName || p.name, 96) +
         '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px">' + esc(arName || p.name) + '</h1>' + (arName ? '<span class="muted ltr">' + esc(p.name) + '</span>' : '') + '</div>' +

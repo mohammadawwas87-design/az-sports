@@ -102,6 +102,9 @@ export default {
       try { return await encSSR(request, env, url); } catch (e) { return env.ASSETS.fetch(new Request(url.origin + '/encyclopedia', request)); }
     }
     // (ن) صفحات تُجهَّز من الخادم لمحركات البحث ومعاينة الروابط (واتساب/إكس)، ثم يكمل JavaScript كالمعتاد
+    if (env.ASSETS && request.method === 'GET' && /^\/results(\.html)?(\/(yesterday|tomorrow|\d{4}-\d{2}-\d{2}))?\/?$/.test(url.pathname)) {
+      try { return await resultsPage(request, env, ctx, url); } catch (e) { return env.ASSETS.fetch(new Request(url.origin + '/results', request)); }
+    }
     if (env.ASSETS && request.method === 'GET' && /^\/(news|match|live|player|team|competition)(\.html)?$/.test(url.pathname)) {
       try { return await ssr(request, env, ctx, url); } catch (e) { return env.ASSETS.fetch(request); }
     }
@@ -1024,6 +1027,13 @@ async function sitemap(env) {
     const ctx0 = { waitUntil: () => {} }, M = await seoComps(env, ctx0), T = await seoNames(env, ctx0), top = new Set(Object.keys(M.team || {}));
     x += (M.comp || []).filter(c => !comps.includes(c[0])).map(c => U('competition?tifo=' + c[0], '0.6', 'daily')).join('');
     x += Object.keys(T).sort((a, b) => (top.has(b) ? 1 : 0) - (top.has(a) ? 1 : 0)).slice(0, 30000).map(id => U('team?tid=' + id, top.has(id) ? '0.7' : '0.5', 'daily')).join('');
+  } catch (e) {}
+  try {   // (س) صفحات النتائج اليومية وأرشيف آخر 30 يوماً، وملفات اللاعبين
+    const t0 = today();
+    x += U('results', '0.9', 'always') + U('results/yesterday', '0.8', 'daily') + U('results/tomorrow', '0.8', 'hourly');
+    for (let i = 2; i <= 30; i++) x += U('results/' + shift(t0, -i), '0.4', 'monthly');
+    const PNm = (await playerNamesAr(env)).map || {};
+    x += Object.keys(PNm).filter(k => /^\d+$/.test(k)).slice(0, 20000).map(id => U('player?id=' + id, '0.6', 'weekly')).join('');
   } catch (e) {}
   x += await encSitemap(env);
   return new Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + x.replace(/&/g, '&amp;') + '</urlset>', { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
@@ -3538,6 +3548,52 @@ async function seoComp(env, ctx, id) {
   const ld = { '@context': 'https://schema.org', '@type': 'SportsOrganization', name, sport: 'كرة القدم', url: 'https://azsport.net/competition?tifo=' + id };
   return { meta: { title: `${name}: النتائج والترتيب والهدافون ومباريات اليوم — AZ SPORT`, desc, image: null }, body, ld };
 }
+// (س) صفحات «نتائج مباريات اليوم/أمس» و«مباريات الغد» وأرشيف كل يوم: /results و/results/yesterday و/results/tomorrow و/results/YYYY-MM-DD
+const SEO_TOP = /أبطال أوروبا|الإنجليزي الممتاز|الإسباني|الإيطالي|الألماني|الفرنسي|روشن|السعودي|المصري|الإماراتي|القطري|المغربي|الجزائري|التونسي|العراقي|الأردني|أبطال آسيا|أبطال أفريقيا|الكونفدرالية|كأس العالم|كأس العرب|الأوروبي/;
+async function resultsPage(request, env, ctx, url) {
+  if (url.pathname.endsWith('.html')) return Response.redirect(url.origin + '/results', 301);
+  const seg = url.pathname.replace(/^\/results\/?/, '').replace(/\/$/, ''), t = today();
+  const kind = seg === 'yesterday' ? 'y' : seg === 'tomorrow' ? 'm' : /^\d{4}-\d{2}-\d{2}$/.test(seg) ? 'd' : 't';
+  const day = kind === 'y' ? shift(t, -1) : kind === 'm' ? shift(t, 1) : kind === 'd' ? seg : t;
+  if (kind === 'd' && (day > shift(t, 14) || day < '2025-07-01')) return new Response('غير موجود', { status: 404 });
+  const shell = await env.ASSETS.fetch(new Request(url.origin + '/results', { headers: request.headers }));
+  if (shell.status !== 200) return shell;
+  const d = await (await matches(day, env, ctx)).json().catch(() => null), L = (d && d.matches) || [];
+  const dl = new Date(day + 'T12:00:00Z').toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const past = day < t, fut = day > t;
+  const H = kind === 't' ? 'نتائج مباريات اليوم' : kind === 'y' ? 'نتائج مباريات أمس' : kind === 'm' ? 'مباريات الغد' : (fut ? 'مباريات ' : 'نتائج مباريات ') + dl;
+  const title = (kind === 'd' ? H : H + ' ' + dl) + (fut ? ': المواعيد وجدول المباريات' : kind === 't' ? ' مباشر' : '') + ' — AZ SPORT';
+  const fin = L.filter(m => m.status === 'FINISHED' || m.status === 'AWARDED'), live = L.filter(m => m.status === 'IN_PLAY' || m.status === 'PAUSED');
+  const groups = {};
+  for (const m of L) { const c = (m.competition && m.competition.name) || 'بطولات أخرى'; (groups[c] = groups[c] || []).push(m); }
+  const order = Object.keys(groups).sort((a, b) => (SEO_TOP.test(b) ? 1 : 0) - (SEO_TOP.test(a) ? 1 : 0) || groups[b].length - groups[a].length);
+  const tm = iso => new Date(iso).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Riyadh' });
+  const stx = m => m.status === 'FINISHED' ? 'انتهت' : m.status === 'AWARDED' ? 'قرار إداري' : m.status === 'IN_PLAY' ? (m.minute ? m.minute + "'" : 'مباشر') : m.status === 'PAUSED' ? 'استراحة' : m.status === 'POSTPONED' ? 'مؤجلة' : m.status === 'CANCELLED' ? 'ملغاة' : m.status === 'SUSPENDED' ? 'معلّقة' : tm(m.utcDate);
+  const sc = m => m.score && m.score.home != null ? m.score.home + ' - ' + m.score.away : '×';
+  const big = order.filter(c => SEO_TOP.test(c)).slice(0, 4);
+  const desc = (fut || kind === 'm' ? `جدول مباريات ${kind === 'm' ? 'الغد' : dl} ومواعيدها بتوقيت مكة: ` : `نتائج مباريات ${kind === 't' ? 'اليوم' : kind === 'y' ? 'أمس' : dl} لحظة بلحظة: `) + nGames(L.length) + (fin.length && !fut ? `، منها ${nGames(fin.length)} انتهت` : '') + (live.length ? ` و${nGames(live.length)} جارية الآن` : '') + (big.length ? ' في ' + big.join(' و') + ' وغيرها' : '') + '.';
+  const nav = '<p class="res-nav" style="display:flex;gap:10px;flex-wrap:wrap"><a class="chip" href="/results/' + shift(day, -1) + '">‹ ' + hx(new Date(shift(day, -1) + 'T12:00:00Z').toLocaleDateString('ar', { day: 'numeric', month: 'long', timeZone: 'UTC' })) + '</a><a class="chip" href="/results/yesterday">نتائج أمس</a><a class="chip" href="/results">نتائج اليوم</a><a class="chip" href="/results/tomorrow">مباريات الغد</a><a class="chip" href="/live">المباشر الآن</a><a class="chip" href="/results/' + shift(day, 1) + '">' + hx(new Date(shift(day, 1) + 'T12:00:00Z').toLocaleDateString('ar', { day: 'numeric', month: 'long', timeZone: 'UTC' })) + ' ›</a></p>';
+  let body = '<h1 style="font-size:26px;margin:0">' + hx(kind === 'd' ? H : H + ' — ' + dl) + '</h1><p class="muted">' + hx(desc) + ' الأوقات بتوقيت مكة المكرمة.</p>' + nav;
+  if (!L.length) body += '<p class="muted" style="padding:18px">لا توجد مباريات مسجلة لهذا اليوم بعد.</p>';
+  for (const c of order.slice(0, 120)) {
+    body += '<section class="box" style="padding:12px 14px"><h2 style="font-size:17px;margin:0 0 8px">' + hx(c) + '</h2>' + groups[c].slice(0, 40).map(m =>
+      '<div class="mrow" style="display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--bd,rgba(127,127,127,.2))"><small class="muted" style="min-width:58px">' + hx(stx(m)) + '</small><a href="/match?id=' + encodeURIComponent(m.id) + '" style="flex:1;display:flex;gap:8px;justify-content:center;color:inherit;text-decoration:none"><span style="flex:1;text-align:left">' + hx((m.home && m.home.name) || '') + '</span><b class="ltr" style="min-width:52px;text-align:center">' + hx(sc(m)) + '</b><span style="flex:1;text-align:right">' + hx((m.away && m.away.name) || '') + '</span></a></div>').join('') + '</section>';
+  }
+  const canon = 'https://azsport.net/results' + (kind === 't' ? '' : '/' + (kind === 'd' ? day : seg));
+  const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: H + (kind === 'd' ? '' : ' ' + dl), itemListElement: L.filter(m => SEO_TOP.test((m.competition && m.competition.name) || '')).slice(0, 40).map((m, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'SportsEvent', name: ((m.home && m.home.name) || '') + ' ضد ' + ((m.away && m.away.name) || ''), startDate: m.utcDate, sport: 'كرة القدم', homeTeam: { '@type': 'SportsTeam', name: (m.home && m.home.name) || '' }, awayTeam: { '@type': 'SportsTeam', name: (m.away && m.away.name) || '' }, url: 'https://azsport.net/match?id=' + encodeURIComponent(m.id) } })) };
+  const tags = `<meta property="og:title" content="${hx(title)}"><meta property="og:description" content="${hx(desc)}"><meta property="og:url" content="${hx(canon)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  const out = new HTMLRewriter()
+    .on('title', { element(e) { e.setInnerContent(title); } })
+    .on('meta[name="description"]', { element(e) { e.setAttribute('content', desc); } })
+    .on('link[rel="canonical"]', { element(e) { e.setAttribute('href', canon); } })
+    .on('meta[property="og:title"], meta[property="og:description"], meta[property="og:url"], meta[property="og:type"]', { element(e) { e.remove(); } })
+    .on('head', { element(e) { e.append(tags, { html: true }); } })
+    .on('#res', { element(e) { e.setInnerContent(body, { html: true }); } })
+    .on('nav[aria-label="مسار التنقل"] span:last-child', { element(e) { e.setInnerContent(kind === 'd' ? H : H); } })
+    .transform(shell);
+  const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=' + (kind === 't' || day >= t ? 60 : 3600)); h.delete('ETag');
+  return new Response(out.body, { status: 200, headers: h });
+}
 async function ssr(request, env, ctx, url) {
   const res = await env.ASSETS.fetch(request);
   if (res.status !== 200 || !/text\/html/.test(res.headers.get('content-type') || '')) return res;
@@ -3579,8 +3635,10 @@ async function ssr(request, env, ctx, url) {
       const PN = (await playerNamesAr(env)).map || {}, n = PN[id] || p.name;
       const nm = await cached('nm', 'all', 86400, fetchNames, ctx).catch(() => ({})), tn = ((nm.teams || {})[p.team] || [])[1] || '';
       const ph = await cached('pph', id, 2592000, async () => { const w = await cached('wdp2', encodeURIComponent(p.name.toLowerCase() + '|' + (p.dob || '')), 2592000, () => wdPlayerByName(p.name, p.dob || ''), ctx); return { image: (w && w.image) || null }; }, ctx).catch(() => null);
-      meta = { title: n + (tn ? ' — ' + tn : '') + ' — AZ SPORT', desc: `${n}${tn ? ' لاعب ' + tn : ''}: ${p.goals ? nGoals(p.goals) : 'دون أهداف'} و${p.assists ? nAst(p.assists) : 'دون صناعة'} في ${p.minutes || 0} دقيقة هذا الموسم، مع آخر مبارياته وأخباره.`, image: ph && ph.image };
-      body = '<div class="ssr"><h1>' + hx(n) + '</h1><p class="muted">' + hx(tn) + ' · ' + (p.goals || 0) + ' أهداف · ' + (p.assists || 0) + ' صناعة</p></div>';
+      const news = await seoNews(env, a => (a.tags || []).some(x => x.kind === 'player' && String(x.id) === String(id)), 6);
+      meta = { title: `${n}: أخبار ${n} وأهدافه وإحصائياته${tn ? ' مع ' + tn : ''} — AZ SPORT`, desc: `${n}${tn ? ' لاعب ' + tn : ''}: ${p.goals ? nGoals(p.goals) : 'دون أهداف'} و${p.assists ? nAst(p.assists) : 'دون صناعة'} في ${p.minutes || 0} دقيقة هذا الموسم، مع آخر مبارياته وأخباره ومسيرته وألقابه.`, image: ph && ph.image };
+      body = '<div class="ssr"><h1>' + hx(n) + '</h1><p class="muted">' + hx((tn ? tn + ' · ' : '') + nGoals(p.goals || 0) + ' و' + nAst(p.assists || 0) + ' هذا الموسم') + '</p>' + (p.team && tn ? '<p><a href="/team?tid=' + p.team + '">' + hx('أخبار ' + tn + ' ونتائجه') + '</a></p>' : '') + seoNewsHtml(news, 'آخر أخبار ' + n) + '</div>';
+      ld = { '@context': 'https://schema.org', '@type': 'Person', name: n, alternateName: p.name !== n ? p.name : undefined, birthDate: p.dob || undefined, jobTitle: 'لاعب كرة قدم', image: (ph && ph.image) || undefined, affiliation: tn ? { '@type': 'SportsTeam', name: tn, url: 'https://azsport.net/team?tid=' + p.team } : undefined, url: 'https://azsport.net/player?id=' + id };
       target = '#pHead';
     }
   } else if (page === 'team' && /^\d+$/.test(url.searchParams.get('tid') || '')) {
