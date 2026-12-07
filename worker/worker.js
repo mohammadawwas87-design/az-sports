@@ -58,7 +58,7 @@ async function logErr(env, key, val) {
 export default {
   // يُشغَّل كل ساعة من إعداد Cron في Cloudflare
   async scheduled(event, env, ctx) {
-    ENV0 = env;
+    env = memoEnv(env); ENV0 = env;
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     // كل دقيقة: مراقبة الأهداف وإرسال الإشعارات؛ كل ساعة: غرفة الأخبار
     if (event.cron === '* * * * *') { ctx.waitUntil(goalWatch(env, ctx).catch(() => null));
@@ -94,7 +94,7 @@ export default {
     return new Response(fixed, { status: res.status, statusText: res.statusText, headers: h });
   },
   async fetch0(request, env, ctx) {
-    ENV0 = env;
+    env = memoEnv(env); ENV0 = env;
     const url = new URL(request.url);
     encInit({ sparql, wdApi, tifo, cached, json, hx, nkey, arN });
     if (request.method === 'GET' && url.pathname.startsWith('/ig/')) { const r = await igPublic(url, env, json); if (r) return r; }
@@ -639,6 +639,33 @@ async function fetchTifoTeam(id) {
 // رقم البطولة عند تيفو ← رقمها عند API-Football
 const TF2AF = { 47: 39, 87: 140, 55: 135, 54: 78, 53: 61, 42: 2, 536: 307 };
 let ENV0 = null;   // يُضبط في fetch وscheduled حتى تعرف الدوال القديمة (بلا env) حالة تيفو
+// توفير قراءات KV (الخطة المجانية: 100 ألف قراءة يومياً، نفدت ليلة 7 ديسمبر فتوقفت المباريات والأخبار):
+// كل قراءة تُحفظ في ذاكرة الخادم لثوانٍ معدودة، فيشترك الزوار المتزامنون في قراءة واحدة. الكتابة والحذف يمسحان النسخة المحفوظة.
+const KV_MEMO = new Map(); let KV_WRAP = null, KV_RAW = null;
+function kvTtl(k) { return /live|goal|lock|fail|down/.test(k) ? 8e3 : 20e3; }
+function kvMemo(ns) {
+  if (KV_RAW === ns && KV_WRAP) return KV_WRAP;
+  KV_MEMO.clear(); KV_RAW = ns;
+  KV_WRAP = new Proxy(ns, { get(t, p) {
+    if (p === 'get') return (key, opt) => {
+      const type = typeof opt === 'string' ? opt : (opt && opt.type) || 'text';
+      if (type !== 'text' && type !== 'json') return t.get(key, opt);
+      const now = Date.now(); let e = KV_MEMO.get(key);
+      if (!e || e.exp < now) {
+        const o = typeof opt === 'object' && opt ? Object.assign({}, opt, { type: 'text' }) : 'text';
+        e = { exp: now + kvTtl(String(key)), p: t.get(key, o) };
+        e.p.then(v => { if (v && v.length > 1e6) KV_MEMO.delete(key); }, () => KV_MEMO.delete(key));
+        if (KV_MEMO.size > 400) KV_MEMO.delete(KV_MEMO.keys().next().value);
+        KV_MEMO.set(key, e);
+      }
+      return e.p.then(v => type === 'json' && v != null ? JSON.parse(v) : v);
+    };
+    if (p === 'put' || p === 'delete') return (key, ...a) => { KV_MEMO.delete(key); return t[p](key, ...a).finally(() => KV_MEMO.delete(key)); };
+    const v = t[p]; return typeof v === 'function' ? v.bind(t) : v;
+  } });
+  return KV_WRAP;
+}
+function memoEnv(env) { return env && env.ARTICLES && !env.__memo ? new Proxy(env, { get: (t, p) => p === '__memo' ? true : p === 'ARTICLES' ? kvMemo(t.ARTICLES) : t[p] }) : env; }
 async function tfDownNow() { try { return !!(ENV0 && ENV0.ARTICLES && await ENV0.ARTICLES.get('tifo:down', { cacheTtl: 60 })); } catch (e) { return false; } }
 const afSeason = () => { const n = new Date(); return n.getUTCMonth() >= 6 ? n.getUTCFullYear() : n.getUTCFullYear() - 1; };
 async function afMemo(key, ttl, fn) {   // ذاكرة Cloudflare مباشرة (بلا ctx) حتى لا يتكرر طلب API-Football من الدوال المجدولة
