@@ -167,7 +167,7 @@ function Tool-Run($p) {
   $bargs += @('-t', [string]$Threads, '--python-exit-code', '1', '--python', $sf)
   if ($p.args) { $bargs += '--'; $bargs += @($p.args | ForEach-Object { [string]$_ }) }
   $id = Start-Blender $bargs 'run'
-  $wait = 240; if ($p.wait_seconds -ne $null) { $wait = [int]$p.wait_seconds }
+  $wait = 100; if ($p.wait_seconds -ne $null) { $wait = [math]::Min(110, [int]$p.wait_seconds) }
   if ($wait -le 0) { return Text-Result ("started job $id (background). Check it with blender_job.") }
   $s = Wait-Job2 $id $wait
   if (-not $s.done) { return Text-Result ("job $id still running after ${wait}s ($($s.mins) min). Check it with blender_job.`n--- log tail ---`n" + $s.tail) }
@@ -201,8 +201,8 @@ print('AZ_STILL_OK', out)
   $bargs = @('-b', $blend, '-t', [string]$Threads, '--python-exit-code', '1', '--python', $sf, '--', $out, [string]$frame, [string]$scale)
   if ($cam) { $bargs += $cam }
   $id = Start-Blender $bargs 'still'
-  $s = Wait-Job2 $id 300
-  if (-not $s.done) { return Text-Result ("still render job $id still running after 5 min. Check with blender_job; the image will be $out") }
+  $s = Wait-Job2 $id 100
+  if (-not $s.done) { return Text-Result ("still render job $id still running (this PC is slow). Check with blender_job, then blender_preview on: $out") }
   if (-not (Test-Path $out)) { $r = Text-Result ("render failed (exit $($s.code)).`n" + $s.tail); $r.isError = $true; return $r }
   $b64 = Preview-Image $out 960
   return @{ content = @(@{ type = 'image'; data = $b64; mimeType = 'image/jpeg' }, @{ type = 'text'; text = ("rendered frame $frame at $scale% -> $out ($($s.mins) min)") }) }
@@ -256,8 +256,8 @@ $str = @{ type = 'string' }; $num = @{ type = 'number' }
 $Tools = @(
   @{ name = 'blender_info'; description = 'Blender path/version, allowed folders, output folder (Videos\AZ_BLENDER) and the .blend files found. Everything runs hidden in the background at low priority with 2 CPU threads - it never opens a window or touches the mouse.'; inputSchema = (O @{} $null) },
   @{ name = 'blender_list'; description = 'List a folder (default: the output folder), newest first. Only allowed folders.'; inputSchema = (O @{ folder = $str } $null) },
-  @{ name = 'blender_run'; description = 'Run a Blender Python (bpy) script in background Blender, optionally on a .blend file (inside the allowed folders). Save edits as a NEW .blend (bpy.ops.wm.save_as_mainfile) - never overwrite Mohammad''s originals. Waits up to wait_seconds (default 240; 0 = return at once) then returns the log tail; longer work continues as a job (blender_job). args are passed after --.'; inputSchema = (O @{ script = $str; blend = $str; args = @{ type = 'array'; items = $str }; wait_seconds = $num } @('script')) },
-  @{ name = 'blender_render_still'; description = 'Render one frame of a .blend to PNG in the output folder and return a preview image. scale = resolution percent (default 50 for a quick check), optional camera object name and output name.'; inputSchema = (O @{ blend = $str; frame = $num; scale = $num; camera = $str; name = $str } @('blend')) },
+  @{ name = 'blender_run'; description = 'Run a Blender Python (bpy) script in background Blender, optionally on a .blend file (inside the allowed folders). Save edits as a NEW .blend (bpy.ops.wm.save_as_mainfile) - never overwrite Mohammad''s originals. Waits up to wait_seconds (default 100, max 110 because of the bridge timeout; 0 = return at once) then returns the log tail; longer work continues as a job (blender_job). args are passed after --.'; inputSchema = (O @{ script = $str; blend = $str; args = @{ type = 'array'; items = $str }; wait_seconds = $num } @('script')) },
+  @{ name = 'blender_render_still'; description = 'Render one frame of a .blend to PNG in the output folder and return a preview image (if it takes over ~100 s it continues as a job: blender_job then blender_preview). scale = resolution percent (default 50 for a quick check), optional camera object name and output name.'; inputSchema = (O @{ blend = $str; frame = $num; scale = $num; camera = $str; name = $str } @('blend')) },
   @{ name = 'blender_render_anim'; description = 'Render an animation in the background (job). Uses the file''s own output settings unless format is given (PNG, FFMPEG...). Optional start/end frames and output name. Returns a job id at once.'; inputSchema = (O @{ blend = $str; start = $num; end = $num; format = $str; name = $str } @('blend')) },
   @{ name = 'blender_job'; description = 'Status and log tail of a background job (id), list all jobs (no id), or cancel=true to stop one.'; inputSchema = (O @{ id = $str; cancel = @{ type = 'boolean' } } $null) },
   @{ name = 'blender_preview'; description = 'Return a preview of an image file (PNG/JPG) from the allowed folders, e.g. a rendered frame.'; inputSchema = (O @{ path = $str; width = $num } @('path')) }
