@@ -319,6 +319,15 @@ a.lcard:hover,a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgb
 .sheet[hidden]{display:none}
 .sheet-in{width:100%;background:#161214;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;padding:14px 14px 90px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .sheet-in a{display:flex;align-items:center;gap:10px;padding:14px;border-radius:12px;background:rgba(155,42,78,.18);color:#fff;font-weight:600}
+/* «المزيد» مصنّفة بعناوين (7 ديسمبر 22:35) */
+#moreSheet .sheet-in{max-height:86vh;overflow-y:auto;overscroll-behavior:contain;gap:8px}
+.sheet-h{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.2px;margin:8px 2px 0;padding-bottom:4px;border-bottom:1px solid rgba(224,176,79,.22)}
+.sheet-h:first-child{margin-top:0}
+#moreSheet .sheet-in a{padding:11px 12px;font-size:14px;line-height:1.35;gap:8px}
+.sheet-in a.orig{background:linear-gradient(135deg,rgba(155,42,78,.42),rgba(224,176,79,.16));border:1px solid rgba(224,176,79,.4)}
+.sheet-in a.orig:first-of-type{grid-column:1/-1}
+[data-theme="light"] .sheet-h{color:var(--brand)}
+[data-theme="light"] .sheet-in a.orig{background:var(--acc-soft);border-color:var(--gold)}
 /* (8) فلتر المباريات */
 .mfilter{display:flex;gap:6px;padding:0 18px 10px;overflow-x:auto;scrollbar-width:none}
 .mfilter .pill{height:34px;font-size:13px}
