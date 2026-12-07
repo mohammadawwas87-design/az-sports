@@ -243,6 +243,8 @@ export default {
       const id = url.searchParams.get('id') || url.searchParams.get('comp') || '';
       if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
       if (url.pathname === '/tmatch') return tifoMatch(id, ctx, env);
+      // تيفو متوقف: نسخة API-Football بمفتاح مستقل، ولا نحفظ النسخة المجمّدة إن فشل الطلب (حتى لا تبقى 30 دقيقة)
+      if (url.pathname === '/tstandings' && TF2AF[id] && env.API_FOOTBALL_KEY && await tfDownNow()) { const a = await cached('ts-af', id, 900, async () => { const r = await fetchTifoStandings(id); if (r.src !== 'af') throw new Error('af-fail'); return r; }, ctx); if (!a.error) return json(a, 200, 600); }
       const [tag, ttl, fn] = url.pathname === '/tteam' ? ['tt', 21600, () => fetchTifoTeam(id)] : ['ts', 1800, () => fetchTifoStandings(id)];
       const d = await cached(tag, id, ttl, fn, ctx);
       return d.error ? json(d, /404/.test(d.error) ? 404 : 502) : json(d, 200, 600);
@@ -672,7 +674,7 @@ async function afTeamMatcher(rows, afTeams) {
   };
 }
 async function afStandingsTF(comp, frozen) {
-  const L = (await afGet(ENV0, '/standings?league=' + TF2AF[comp] + '&season=' + afSeason()))[0]?.league;
+  const L = (await afGet(ENV0, '/standings?league=' + TF2AF[comp] + '&season=' + afSeason(), 3))[0]?.league;
   if (!L || !(L.standings || []).length) throw new Error('لا يوجد ترتيب');
   const fr = (frozen && frozen.groups) || [], m = await afTeamMatcher(fr.flatMap(g => g.rows || []), L.standings.flat().map(r => r.team));
   const groups = L.standings.map((g, gi) => { const fz = (fr[gi] && fr[gi].rows) || [];
@@ -683,7 +685,7 @@ async function afStandingsTF(comp, frozen) {
 async function fetchTifoStandings(comp) {
   let s = null, err = null; try { s = await fetchTifoStandings0(comp); } catch (e) { err = e; }
   if (TF2AF[comp] && ENV0 && ENV0.API_FOOTBALL_KEY && (err || await tfDownNow())) {
-    try { return await afMemo('afst-tf2/' + comp, 1800, () => afStandingsTF(comp, s)); } catch (e) { if (!s) throw e; }
+    try { return await afMemo('afst-tf3/' + comp, 1800, () => afStandingsTF(comp, s)); } catch (e) { if (!s) throw e; }
   }
   if (err) throw err; return s;
 }
