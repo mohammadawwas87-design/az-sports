@@ -3038,5 +3038,44 @@
       "https://www.betexplorer.com/football/ghana/division-one-league/results/"
     ],
     "added": "2026-12-07T18:21:05Z"
+  },
+  "af1650024": {
+    "date": "2026-12-07",
+    "home": "أولد رواد",
+    "away": "أستون فيلا",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/old-road/42qJbj5G/"
+    ],
+    "added": "2026-12-07T22:25:00Z"
+  },
+  "af1654451": {
+    "date": "2026-12-07",
+    "home": "باينسفيل",
+    "away": "غولدن دريم",
+    "score": {
+      "home": 3,
+      "away": 4
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/liberia/lfa-first-division/results/"
+    ],
+    "added": "2026-12-07T22:30:00Z"
+  },
+  "af1654446": {
+    "date": "2026-12-07",
+    "home": "واتانغا",
+    "away": "شايتا",
+    "score": {
+      "home": 4,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/liberia/lfa-first-division/results/"
+    ],
+    "added": "2026-12-07T22:30:00Z"
   }
 }

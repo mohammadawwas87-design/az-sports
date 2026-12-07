@@ -27,8 +27,8 @@
       "away": "أستون فيلا",
       "homeEn": "Old Road",
       "awayEn": "Aston Villa",
-      "status": "pending",
-      "note": "02:25Z: BetExplorer (الجولة 7 من ABFA Premier League) يدرجها بلا نتيجة بعد — لا نتيجة؛ 03:25Z: BetExplorer ما زال يدرجها «اليوم 00:00» بلا نتيجة — لا نتيجة؛ 04:25Z: BetExplorer ما زال يدرجها «اليوم 00:00» بلا نتيجة — لا نتيجة؛ 05:25Z: BetExplorer ما زال يدرجها «اليوم 00:00» بلا نتيجة — لا نتيجة",
+      "status": "added",
+      "note": "02:25Z: BetExplorer (الجولة 7 من ABFA Premier League) يدرجها بلا نتيجة بعد — لا نتيجة؛ 03:25Z: BetExplorer ما زال يدرجها «اليوم 00:00» بلا نتيجة — لا نتيجة؛ 04:25Z: BetExplorer ما زال يدرجها «اليوم 00:00» بلا نتيجة — لا نتيجة؛ 05:25Z: BetExplorer ما زال يدرجها «اليوم 00:00» بلا نتيجة — لا نتيجة؛ 22:25Z: 0-1 من BetExplorer (Old Road 0:1 Aston Villa، الجولة 7 من ABFA Premier League، 7 ديسمبر بتوقيت أوروبا) — مصدر واحد",
       "candidates": [
         "https://www.betexplorer.com/football/team/old-road/42qJbj5G/"
       ]
@@ -42,8 +42,8 @@
       "away": "غولدن دريم",
       "homeEn": "Paynesville",
       "awayEn": "Golden Dream",
-      "status": "pending",
-      "note": "13:20Z: RSSSF (آخر تحديث 14 نوفمبر) متوقف عند الجولة 8، ولا نتيجة منشورة في البحث — لا نتيجة",
+      "status": "added",
+      "note": "13:20Z: RSSSF (آخر تحديث 14 نوفمبر) متوقف عند الجولة 8، ولا نتيجة منشورة في البحث — لا نتيجة؛ 22:30Z: 3-4 من BetExplorer (Paynesville 3:4 Golden Dream، الجولة 14 من LFA First Division، 7 ديسمبر) — مصدر واحد",
       "candidates": [
         "https://rsssf.org/tablesl/liber2027.html"
       ]
@@ -75,7 +75,7 @@
       "homeEn": "LISCR",
       "awayEn": "BYC",
       "status": "pending",
-      "note": "16:35Z: لا نتيجة منشورة في البحث بعد — لا نتيجة",
+      "note": "16:35Z: لا نتيجة منشورة في البحث بعد — لا نتيجة؛ 22:30Z: BetExplorer يدرج في الجولة 14 «LISCR FC 3:0 Borough» ولا يذكر BYC في الدوري — شك في هوية المباراة، لا إضافة",
       "candidates": [
         "https://rsssf.org/tablesl/liber2027.html"
       ]
@@ -89,8 +89,8 @@
       "away": "شايتا",
       "homeEn": "Watanga",
       "awayEn": "Shaita",
-      "status": "pending",
-      "note": "16:35Z: لا نتيجة منشورة في البحث بعد — لا نتيجة",
+      "status": "added",
+      "note": "16:35Z: لا نتيجة منشورة في البحث بعد — لا نتيجة؛ 22:30Z: 4-0 من BetExplorer (Watanga 4:0 Shaita، الجولة 14 من LFA First Division، 7 ديسمبر) — مصدر واحد",
       "candidates": [
         "https://rsssf.org/tablesl/liber2027.html"
       ]
