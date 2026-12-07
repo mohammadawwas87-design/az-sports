@@ -12,6 +12,42 @@
   // شعار مفقود ← درع AZ بدلاً من صورة مكسورة
   function img(src, s) { return src ? '<img src="' + esc(src) + '" alt="" width="' + s + '" height="' + s + '" loading="lazy" style="object-fit:contain;flex:none" onerror="this.onerror=null;this.src=\'assets/img/shield.svg\'">' : ''; }
   function teamLink(t, extra) { return '<a href="team.html?name=' + encodeURIComponent(t.name) + '"' + (extra || '') + '>' + esc(U.ar(t)) + '</a>'; }
+  // أسماء الحكام بالعربية (البند 6 من مراجعة الموقع، 7 ديسمبر): صيغة عربية واحدة بالنطق المحلي؛
+  // من لا صيغة موثوقة له يبقى باللاتينية دون تعريب اجتهادي. اسم جديد = سطر واحد هنا.
+  var REF_AR = {
+    // إنجلترا
+    'michael oliver': 'مايكل أوليفر', 'peter bankes': 'بيتر بانكس', 'robert jones': 'روبرت جونز', 'jarred gillett': 'جاريد جيليت',
+    'samuel barrott': 'صامويل باروت', 'john brooks': 'جون بروكس', 'chris kavanagh': 'كريس كافانا', 'darren england': 'دارين إنغلاند',
+    'stuart attwell': 'ستيوارت أتويل', 'andy madley': 'آندي مادلي', 'thomas bramall': 'توماس برامال', 'paul tierney': 'بول تيرني',
+    'craig pawson': 'كريغ باوسون', 'tony harrington': 'توني هارينغتون', 'anthony taylor': 'أنتوني تايلور', 'simon hooper': 'سايمون هوبر',
+    'tim robinson': 'تيم روبنسون',
+    // إسبانيا
+    'javier alberola rojas': 'خافيير ألبيرولا روخاس', 'juan martínez munuera': 'خوان مارتينيث مونويرا', 'francisco josé hernández maeso': 'فرانسيسكو خوسيه هيرنانديث مايسو',
+    'josé luis munuera montero': 'خوسيه لويس مونويرا مونتيرو', 'mateo busquets ferrer': 'ماتيو بوسكيتس فيرير', 'miguel ángel ortiz arias': 'ميغيل أنخيل أورتيث أرياس',
+    'víctor garcía verdura': 'فيكتور غارسيا فيردورا', 'manuel jesús orellana cid': 'مانويل خيسوس أوريانا ثيد', 'jon ander gonzález esteban': 'جون أندير غونثاليث إستيبان',
+    'miguel sesma espinosa': 'ميغيل سيسما إسبينوسا', 'alejandro quintero gonzález': 'أليخاندرو كينتيرو غونثاليث', 'ricardo de burgos bengoetxea': 'ريكاردو دي بورغوس بينغويتشيا',
+    'jesús gil manzano': 'خيسوس خيل مانثانو', 'alejandro hernández hernández': 'أليخاندرو هيرنانديث هيرنانديث', 'josé maría sánchez martínez': 'خوسيه ماريا سانشيث مارتينيث',
+    // إيطاليا
+    'luca pairetto': 'لوكا بايريتو', 'fabio maresca': 'فابيو ماريسكا', 'matteo marcenaro': 'ماتيو مارتشينارو', 'marco di bello': 'ماركو دي بيلو',
+    'daniele chiffi': 'دانييلي كيفي', 'daniele doveri': 'دانييلي دوفيري', 'simone sozza': 'سيموني سوتسا', 'davide massa': 'دافيدي ماسا',
+    'marco guida': 'ماركو غويدا', 'juan luca sacchi': 'خوان لوكا ساكي', 'andrea colombo': 'أندريا كولومبو', 'giovanni ayroldi': 'جيوفاني أيرولدي',
+    'federico la penna': 'فيديريكو لا بينا', 'luca zufferli': 'لوكا تسوفيرلي', 'maurizio mariani': 'ماوريتسيو مارياني',
+    // ألمانيا
+    'florian badstübner': 'فلوريان بادشتوبنر', 'felix zwayer': 'فيليكس تسفاير', 'daniel schlager': 'دانيال شلاغر', 'robin braun': 'روبن براون',
+    'sören storks': 'زورين شتوركس', 'bastian dankert': 'باستيان دانكرت', 'sascha stegemann': 'زاشا شتيغمان', 'daniel siebert': 'دانيال زيبرت',
+    'sven jablonski': 'سفين يابلونسكي', 'martin petersen': 'مارتن بيترسن', 'robert schröder': 'روبرت شرودر', 'tobias stieler': 'توبياس شتيلر',
+    'felix brych': 'فيليكس بريش', 'deniz aytekin': 'دينيز أيتكين',
+    // فرنسا
+    'jérôme brisard': 'جيروم بريزار', 'françois letexier': 'فرانسوا لوتكسييه', 'willy delajod': 'ويلي ديلاجو', 'mathieu vernice': 'ماتيو فيرنيس',
+    'ruddy buquet': 'رودي بوكيه', 'eric wattellier': 'إريك واتيلييه', 'jérémie pignard': 'جيريمي بينيار', 'clément turpin': 'كليمان توربان', 'benoît bastien': 'بونوا باستيان',
+    // السعودية
+    'faisal al-balawi': 'فيصل البلوي', 'khalid al turais': 'خالد الطريس', 'majed al-shamrani': 'ماجد الشمراني', 'shukri al-hunfush': 'شكري الحنفوش',
+    'mohammed al hoaish': 'محمد الهويش', 'abdullah al-harbi': 'عبدالله الحربي', 'mohammed abdullah nasser al shhrani': 'محمد الشهراني',
+    // حكام أوروبا
+    'szymon marciniak': 'شيمون مارتشينياك', 'glenn nyberg': 'غلين نيبيري', 'serdar gözübüyük': 'سردار غوزوبويوك', 'nick walsh': 'نيك والش',
+    'irfan peljto': 'عرفان بيلغتو', 'istván kovács': 'إشتفان كوفاتش', 'slavko vinčić': 'سلافكو فينتشيتش', 'danny makkelie': 'داني ماكيلي'
+  };
+  function refName(n) { var a = n && REF_AR[String(n).trim().toLowerCase()]; return a ? esc(a) : '<span class="ltr">' + esc(n || '') + '</span>'; }
   function box(title, body) { return '<section class="box"><h2 style="font-size:18px;margin-bottom:12px">' + title + '</h2>' + body + '</section>'; }
   function note(t) {
     if (/^جارٍ/.test(t)) return '<div class="skel-box" aria-label="' + t + '"><i class="skel" style="width:40%"></i><i class="skel"></i><i class="skel" style="width:85%"></i><i class="skel" style="width:70%"></i></div>';
@@ -352,7 +388,7 @@
       var h2h = m.h2h && m.h2h.matches.length ? (m.h2h.summary ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><span class="chip">فوز ' + tname(H) + ': ' + (m.h2h.summary.home_wins || 0) + '</span><span class="chip">تعادل: ' + (m.h2h.summary.draws || 0) + '</span><span class="chip">فوز ' + tname(A) + ': ' + (m.h2h.summary.away_wins || 0) + '</span></div>' : '') +
         m.h2h.matches.map(function (x) { return '<div class="lrow"><small class="muted ltr" style="width:90px">' + esc((x.kickoff_utc || '').slice(0, 10)) + '</small><span style="flex:1">' + tname(x.home) + ' <b class="ltr score">' + x.score.away + ' - ' + x.score.home + '</b> ' + tname(x.away) + '</span></div>'; }).join('') : note('لا مواجهات سابقة مسجلة.');
 
-      var ref = m.referee ? '<div class="card" style="display:flex;flex-direction:column;gap:4px"><b>الحكم: <span class="ltr">' + esc(m.referee.name) + '</span></b>' +
+      var ref = m.referee ? '<div class="card" style="display:flex;flex-direction:column;gap:4px"><b>الحكم: ' + refName(m.referee.name) + '</b>' +
         (m.refereeStats ? '<small class="muted">هذا الموسم: ' + m.refereeStats.matches + ' مباراة · ' + m.refereeStats.yellow_per_match + ' بطاقة صفراء للمباراة (معدل الدوري ' + m.refereeStats.yellow_league_avg_per_match + ') · ' + m.refereeStats.red + ' حمراء · ' + m.refereeStats.penalties + ' ركلة جزاء</small>' : '') + '</div>' : '';
       var mom = momentumView(m);
       var over = (window.AZ_TRACKER ? trackerView(m) : '') + (mom ? box('زخم المباراة', mom) : '') + box('الأحداث', events) + box('الإحصائيات', stats) + (ref ? box('طاقم التحكيم', ref) : '');
@@ -1448,7 +1484,7 @@
         out.innerHTML = '<p class="muted" style="margin:0 0 10px;font-size:13px">موسم ' + esc(d.season || '') + ' · ' + (d.matches_counted || 0) + ' مباراة محسوبة</p><div class="tbl-wrap"><table><thead><tr><th style="text-align:right">الحكم</th><th>المباريات</th><th>صفراء/مباراة</th><th>بطاقات حمراء</th><th>ركلات جزاء</th><th>تدخلات VAR</th></tr></thead><tbody>' +
           R.map(function (r) {
             var ypm = r.yellow_per_match != null ? r.yellow_per_match : (r.matches ? r.yellow / r.matches : 0);
-            return '<tr><td class="t"><span style="display:flex;align-items:center;gap:8px"><b class="ltr">' + esc(r.name) + '</b>' + (r.country ? '<small class="chip ltr">' + esc(r.country) + '</small>' : '') + (r.foreign ? '<small class="tag">أجنبي</small>' : '') + '</span></td>' +
+            return '<tr><td class="t"><span style="display:flex;align-items:center;gap:8px"><b>' + refName(r.name) + '</b>' + (r.country ? '<small class="chip ltr">' + esc(r.country) + '</small>' : '') + (r.foreign ? '<small class="tag">أجنبي</small>' : '') + '</span></td>' +
               '<td>' + r.matches + '</td><td><span class="ybar"><i style="width:' + Math.round(100 * ypm / (maxY || 1)) + '%"></i></span> ' + ypm.toFixed(2) + '</td><td>' + (r.red || 0) + '</td><td>' + (r.penalties || 0) + '</td><td>' + (r['var'] || 0) + '</td></tr>';
           }).join('') + '</tbody></table></div>';
       }).catch(function () { out.innerHTML = note('تعذّر جلب بيانات الحكام الآن.'); });
