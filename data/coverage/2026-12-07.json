@@ -136,6 +136,32 @@
       "candidates": [
         "https://www.betexplorer.com/football/ghana/division-one-league/results/"
       ]
+    },
+    {
+      "id": "af1653272",
+      "utc": "2026-12-07T16:00:00Z",
+      "comp": "دوري السودان الممتاز",
+      "cc": "SD",
+      "home": "التقدم بورتسودان",
+      "away": "المريخ القريبة",
+      "status": "pending",
+      "note": "19:25Z: لا نتيجة منشورة في البحث بعد — لا نتيجة",
+      "candidates": []
+    },
+    {
+      "id": "af1654449",
+      "utc": "2026-12-07T16:00:00Z",
+      "comp": "دوري ليبيريا الدرجة الأولى",
+      "cc": "LR",
+      "home": "غاردنرزفيل",
+      "away": "ديستريكت 17",
+      "homeEn": "Gardnersville",
+      "awayEn": "District 17",
+      "status": "pending",
+      "note": "19:25Z: لا نتيجة منشورة في البحث بعد (RSSSF متوقف عند الجولة 8) — لا نتيجة",
+      "candidates": [
+        "https://rsssf.org/tablesl/liber2027.html"
+      ]
     }
   ]
 }
