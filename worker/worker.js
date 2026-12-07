@@ -228,7 +228,7 @@ export default {
     if (url.pathname === '/pextra' && env.API_FOOTBALL_KEY) { // ألقاب وانتقالات وغيابات اللاعب (API-Football، تحفظ 7 أيام)
       const name = (url.searchParams.get('name') || '').slice(0, 80), dob = (url.searchParams.get('dob') || '').slice(0, 10);
       if (!name) return json({ error: 'الاسم مطلوب' }, 400);
-      const d = await cached('pex2', encodeURIComponent(name + '|' + dob), 604800, () => playerExtra(env, name, dob), ctx);
+      const d = await cached('pex3', encodeURIComponent(name + '|' + dob), 604800, () => playerExtra(env, name, dob), ctx);
       if (d && Array.isArray(d.trophies)) d.trophies = d.trophies.filter((t, i, A) => t.season ? A.findIndex(x => x.en === t.en && x.season === t.season) === i : !A.some(x => x.en === t.en && x.season)).map(t => trophyAr(t.en, t.season) ? Object.assign({}, t, { league: trophyAr(t.en, t.season) }) : t);
       return json(d, 200, 86400);
     }
@@ -1414,6 +1414,18 @@ const ART_FIXES_MORE = [
   ['n9a90c991653896', { rep: [['بعد مواجهة الدرعية في الدوري السعودي.', 'بعد مواجهة الدرعية.'], ['يحتل المركز 1 برصيد 33 نقطة بعد 12 مباراة (فاز 11 وتعادل 0 وخسر 1)', 'يحتل المركز الأول برصيد 33 نقطة بعد 12 مباراة (11 فوزاً وخسارة واحدة)']] }],
 ];
 const ART_FIXES = {
+  // فحص ساعي 7 ديسمبر 18:30 مكة: عنوان جملة طويلة وملخص «تفاصيل الخبر»، و«يتصدر الدوري» تناقض المركز الثاني في النص نفسه، و«يأثر» خطأ إملائي
+  'n4ca25ea1bf4165': { title: 'فينيسيوس جونيور: تقارير عن فتح ريال مدريد باب رحيله في الميركاتو الشتوي', rep: [['تفاصيل الخبر', 'تقارير إعلامية تشير إلى أن ريال مدريد فتح الباب أمام رحيل فينيسيوس جونيور في الميركاتو الشتوي، في شائعة غير مؤكدة حتى الآن.'], ['يأتي قرار محتمل يأثر على فريق يتصدر الدوري الإسباني حالياً بفارق بسيط، حيث يقع ريال مدريد', 'يأتي هذا القرار المحتمل بينما يقع ريال مدريد']] },
+  // عنوان عام لا يذكر الحدث
+  'n68c956d6637d59': { title: 'الأهلي: جدل بين استمرار قمصان والتعاقد مع مدرب أجنبي' },
+  // «كلاسيكو الخليج» غير وارد في المصدرين، وعنوان أوضح للبحث
+  'nf3649007f9a8d1': { title: 'الهلال يستضيف العين الإماراتي في دوري أبطال آسيا للنخبة', rep: [['يحتضن ملعب الهلال مواجهة كلاسيكو الخليج ضمن', 'يستضيف الهلال العين الإماراتي ضمن']] },
+  // رصيد الهلال قديم: فاز على الدرعية 3-0 الخميس 3 ديسمبر (الجولة 14) ورفع رصيده إلى 36 نقطة (سبق) — كما في الخبر nf3649007f9a8d1
+  'n8152a416aa4862': { rep: [['يحتل الهلال المركز الأول في دوري روشن السعودي برصيد 33 نقطة بعد 12 مباراة، حيث فاز في 11 مباراة وخسر واحدة. وكانت آخر نتائج الهلال فوزه على الاتفاق 3-1 يوم السبت 28 نوفمبر، وعلى الفتح 2-0 يوم السبت 31 أكتوبر، وعلى القادسية 3-2 يوم الجمعة 23 أكتوبر.', 'يتصدر الهلال دوري روشن السعودي برصيد 36 نقطة بعد 13 مباراة، فاز في 12 منها وخسر واحدة. وكانت آخر نتائجه فوزه على ضيفه الدرعية 3-0 يوم الخميس 3 ديسمبر، وقبلها على مضيفه الاتفاق 3-1 يوم السبت 28 نوفمبر.']] },
+  // عنوان عام: الحدث الحقيقي (عرض قطري) ونسبته للمصدر
+  'ne965317f8a7599': { title: 'يوسف النصيري: عرض قطري قد يبعده عن الاتحاد بحسب كووورة' },
+  // دوري الأبطال بنظام «مرحلة الدوري» منذ 2024-2025 ولا دور مجموعات فيه
+  'k-460afa077b8f7cd7': { rep: [['دور المجموعات', 'مرحلة الدوري']] },
   // فحص ساعي 7 ديسمبر 16:30 مكة: كووورة/لو باريزيان يصفانه «مهاجم المنتخب الفرنسي» فقط — «قائد هجوم» إضافة غير واردة في المصدر
   'k-b3b7121b1caaa535': { rep: [['مهاجم ريال مدريد وقائد هجوم منتخب فرنسا', 'مهاجم ريال مدريد ومنتخب فرنسا']] },
   // فحص ساعي 7 ديسمبر 15:30 مكة: نُشر بعد المباراة بعنوان «القائمة» قديم؛ بيلينجهام وإندريك عادا إلى القائمة (إندريك بدأ احتياطياً بحسب كووورة/سبورت)،
@@ -3263,7 +3275,8 @@ async function playerExtra(env, name, dob) {
   const pick = prof.find(x => dob && x.player && x.player.birth && x.player.birth.date === dob) || (prof.length === 1 ? prof[0] : null);
   if (!pick) return { found: false };
   const id = pick.player.id;
-  const [tro, trf, sid] = await Promise.all([afGet(env, '/trophies?player=' + id).catch(() => []), afGet(env, '/transfers?player=' + id).catch(() => []), afGet(env, '/sidelined?player=' + id).catch(() => [])]);
+  // طلبات متتالية لا متزامنة (رفض API-Football اللحظي)، وفشل الألقاب أو الانتقالات يرمي خطأً فلا يُحفظ ردّ ناقص 7 أيام (ظهر ميسي بلا ألقاب ولا انتقالات)
+  const tro = await afGet(env, '/trophies?player=' + id, 3), trf = await afGet(env, '/transfers?player=' + id, 3), sid = await afGet(env, '/sidelined?player=' + id, 3).catch(() => []);
   if (env.ARTICLES) { const fake = ((trf[0] || {}).transfers || []).map(t => ({ utcDate: '1970-01-01T00:00:00Z', home: { name: t.teams && t.teams.out && t.teams.out.name }, away: { name: t.teams && t.teams.in && t.teams.in.name } })).filter(m => m.home.name && m.away.name); if (fake.length) await trFill(env, fake, today()).catch(() => null); }
   const tr = env.ARTICLES ? (await env.ARTICLES.get('tr:teams', 'json')) || {} : {}, team = n => tr[n] || n;
   return { found: true, af: id,

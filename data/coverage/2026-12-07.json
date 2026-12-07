@@ -47,6 +47,20 @@
       "candidates": [
         "https://rsssf.org/tablesl/liber2027.html"
       ]
+    },
+    {
+      "id": "af1629506",
+      "utc": "2026-12-07T12:00:00Z",
+      "comp": "دوري تركيا تحت 19 عاماً",
+      "home": "قاسم باشا تحت 19",
+      "away": "غوزتيبي تحت 19",
+      "homeEn": "Kasımpaşa U19",
+      "awayEn": "Göztepe U19",
+      "status": "pending",
+      "note": "15:35Z: Sporzip وMackolik لا يعرضان نتيجتها بعد، ولا نتيجة منشورة في البحث — لا نتيجة",
+      "candidates": [
+        "https://sporzip.com/kasimpasa-sk-u19"
+      ]
     }
   ]
 }
