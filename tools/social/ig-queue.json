@@ -595,5 +595,28 @@
   "at": "2026-12-12T12:30:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-12-liverpool-leeds-pre-v.mp4"
+ },
+ {
+  "id": "digest-2026-12-07-am",
+  "at": "2026-12-07T05:00:00Z",
+  "type": "carousel",
+  "urls": [
+   "/assets/social/digest/2026-12-07-am/01.jpg",
+   "/assets/social/digest/2026-12-07-am/02.jpg",
+   "/assets/social/digest/2026-12-07-am/03.jpg",
+   "/assets/social/digest/2026-12-07-am/04.jpg",
+   "/assets/social/digest/2026-12-07-am/05.jpg"
+  ],
+  "caption": "🗞️ موجز الصباح | الإثنين 7 ديسمبر 2026\n\n1️⃣ قرعة تصفيات يورو 2028: 12 مجموعة ومصير 8 منتخبات كبرى معلّق حتى مارس\n2️⃣ غابرييل موسكاردو: قطع في الرباط الصليبي ينهي موسمه مع إسبانيول\n3️⃣ علي علوان لاعب السيلية يكشف أسباب تعثر انتقاله إلى الأهلي\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+  "manual": true,
+  "via": "phone"
+ },
+ {
+  "id": "digest-2026-12-07-am-story",
+  "at": "2026-12-07T05:00:00Z",
+  "type": "story",
+  "url": "/assets/social/digest/2026-12-07-am/01.jpg",
+  "manual": true,
+  "via": "phone"
  }
 ]
