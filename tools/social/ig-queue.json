@@ -664,5 +664,29 @@
   "via": "phone",
   "posted": "2026-12-07T13:05:00Z",
   "note": "نُشر من الجوال + هايلايت مباريات الغد"
+ },
+ {
+  "id": "digest-2026-12-07-pm",
+  "at": "2026-12-07T17:00:00Z",
+  "type": "carousel",
+  "urls": [
+   "/assets/social/digest/2026-12-07-pm/01.jpg",
+   "/assets/social/digest/2026-12-07-pm/02.jpg",
+   "/assets/social/digest/2026-12-07-pm/03.jpg",
+   "/assets/social/digest/2026-12-07-pm/04.jpg",
+   "/assets/social/digest/2026-12-07-pm/05.jpg",
+   "/assets/social/digest/2026-12-07-pm/06.jpg"
+  ],
+  "caption": "🌙 موجز المساء | الإثنين 7 ديسمبر 2026\n\n1️⃣ ليفربول يعلن الموافقة على بيع حصة أقلية لتحالف يضم جيف بيزوس\n2️⃣ سفين يابلونسكي حكماً لمباراة أرسنال وريال مدريد في دوري الأبطال\n3️⃣ جوائز جلوب سوكر 2026: أشرف حكيمي ينافس هاري كين على أفضل لاعب\n4️⃣ حسام حسن: المريخ السوداني يفاوضه لتولي التدريب بحسب أحمد شوبير\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+  "manual": true,
+  "via": "phone"
+ },
+ {
+  "id": "digest-2026-12-07-pm-story",
+  "at": "2026-12-07T17:00:00Z",
+  "type": "story",
+  "url": "/assets/social/digest/2026-12-07-pm/01.jpg",
+  "manual": true,
+  "via": "phone"
  }
 ]
