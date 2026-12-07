@@ -49,76 +49,76 @@ S = [
  (6, 'C', 'K03', None, [(NAME('كريم', 'left'), 0, ALL)], []),
  (7, 'C', 'O02', None, [(NAME('عمر', 'right'), 0, ALL)], []),
  (8, 'R', 'L26', None, [(q1, 0.6, ALL)], [('Reveal_Shine', 0.6, 0), ('Ticking_Clock', 1.0, -2)]),
- (9, 'B', ('K2', 3.2), 1.2, [(q1, 0, ALL)], [('Buzzer', 0.15, 0)]),
+ (9, 'Z', 'K', 2.0, [(q1, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (10, 'C', 'K06', None, [], []),
  (11, 'R', 'L15', None, [(INFO('شوط 1: كرة الأرجنتين 1–2  •  شوط 2: كرة الأوروغواي 4–2', 'q1'), 2.0, ALL), (SC(10, 0, 0, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (12, 'C', 'K02', None, [], []),
  (13, 'R', 'L10', None, [(q2, 0.4, ALL)], [('Reveal_Shine', 0.4, 0)]),
- (14, 'B', ('L2', 2.8), 1.2, [(q2, 0, ALL)], [('Buzzer', 0.15, 0)]),
+ (14, 'Z', 'L', 2.0, [(q2, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (15, 'C', 'Y01', None, [], []),
  (16, 'R', 'L24', None, [(SC(10, 10, 0, 'ليان'), 0.3, ALL), (INFO('صاحب فكرة ضربة الجزاء: الحارس الإيرلندي ويليام ماكروم (1891)', 'q2'), 2.5, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (17, 'C', 'O04', None, [], [('Comedy_2s', 0.6, -4)]),
  (18, 'R', 'L09', None, [(q3, 0.3, ALL)], [('Whoosh', 0, 0), ('Countdown_Beeps_5s', 0.6, -3)]),
- (19, 'B', ('K2', 3.2), 1.0, [(q3, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (19, 'Z', 'K', 2.0, [(q3, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (20, 'C', 'K01', None, [], []),
  (21, 'R', 'L12', None, [(SC(20, 10, 0, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (22, 'B', ('O1', 1.0), 2.0, [(SC(20, 10, 0), 0, ALL)], []),
  (23, 'P', 'wide', 2.0, [(LVL('المتوسط', '20 نقطة', 'm'), 0.1, ALL)], [('Whoosh', 0, 0)]),
  (24, 'R', 'L23', None, [(q4, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
- (25, 'B', ('O2', 2.2), 1.2, [(q4, 0, ALL)], [('Buzzer', 0.15, 0)]),
+ (25, 'Z', 'O', 2.0, [(q4, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (26, 'C', 'O01', None, [], []),
  (27, 'R', 'L16', None, [(SC(20, 10, 20, 'عمر'), 0.3, ALL), (INFO('لا نهائي في 1950 — مجموعة نهائية، والبرازيل يكفيها التعادل', 'q4'), 2.5, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('UI_Click', 0.3, 0)]),
  (28, 'C', 'O09', None, [], []),
  (29, 'R', 'L25', None, [(q5, 0.5, ALL)], [('Reveal_Shine', 0.5, 0)]),
  (30, 'S', ('L1', 'K1'), 3.0, [(CL(1, 'سجّل برأسه مرتين في نهائي كأس عالم'), 0.2, ALL)], [('Reveal_Shine', 0.2, -2)]),
  (31, 'B', ('O1', 3.0), 3.0, [(CL(1, 'سجّل برأسه مرتين في نهائي كأس عالم'), 0, ALL), (CL(2, 'وبعد 8 سنين سجّل ركلة جزاء في نهائي ثانٍ'), 0.2, ALL)], [('Reveal_Shine', 0.2, -2)]),
- (32, 'B', ('L2', 2.8), 1.2, [], [('Buzzer', 0.15, 0)]),
+ (32, 'Z', 'L', 2.0, [], [('Buzzer', 0.45, 0)]),
  (33, 'C', 'Y04', None, [], []),
  (34, 'R', 'L14', None, [(SC(20, 30, 20, 'ليان'), 0.3, ALL), (CL(3, 'وطُرد في نفس المباراة'), 2.0, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (35, 'C', 'K04', None, [], []),
  (36, 'C', 'Y02', None, [], []),
  (37, 'R', 'L06', None, [(q6, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
- (38, 'B', ('K2', 3.2), 1.0, [(q6, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (38, 'Z', 'K', 2.0, [(q6, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (39, 'C', 'K05', None, [], []),
  (40, 'R', 'L22', None, [(WR('ارتداد — 10 نقاط'), 0, ALL)], [('Failure_Stinger_2s', 0, 0), ('Countdown_Beeps_5s', 0.8, -4)]),
- (41, 'B', ('O2', 2.2), 1.0, [], [('Buzzer', 0.1, 0)]),
+ (41, 'Z', 'O', 2.0, [], [('Buzzer', 0.45, 0)]),
  (42, 'C', 'O06', None, [], []),
  (43, 'R', 'L13', None, [(SC(20, 30, 30, 'عمر'), 0.3, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('UI_Click', 0.3, 0)]),
  (44, 'B', ('K5', 1.0), 2.0, [], []),
  (45, 'P', 'wide', 2.0, [(LVL('الصعب', '30 نقطة', 'h'), 0.1, ALL)], [('Riser', 0, 0), ('Whoosh', 1.4, -2)]),
  (46, 'R', 'L01', None, [(q7, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
  (47, 'B', ('L1', 1.0), 2.0, [(q7, 0, ALL)], []),
- (48, 'B', ('L2', 2.8), 1.2, [(q7, 0, ALL)], [('Buzzer', 0.15, 0)]),
+ (48, 'Z', 'L', 2.0, [(q7, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (49, 'C', 'Y03', None, [], []),
  (50, 'R', 'L07', None, [(SC(20, 60, 30, 'ليان'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (51, 'C', 'O10', None, [], []),
  (52, 'R', 'L05', None, [(q8, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
- (53, 'B', ('K2', 3.2), 1.0, [(q8, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (53, 'Z', 'K', 2.0, [(q8, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (54, 'C', 'K08', None, [], []),
  (55, 'R', 'L17', None, [(SC(50, 60, 30, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (56, 'B', ('K4', 0.5), 2.0, [], []),
  (57, 'R', 'L08', None, [(q9, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
- (58, 'B', ('O2', 2.2), 1.0, [(q9, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (58, 'Z', 'O', 2.0, [(q9, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (59, 'C', 'O05', None, [], []),
  (60, 'R', 'L21', None, [(WR('ارتداد — 15 نقطة'), 0, ALL)], [('Failure_Stinger_2s', 0, 0)]),
- (61, 'B', ('K2', 3.2), 1.0, [], [('Buzzer', 0.1, 0)]),
+ (61, 'Z', 'K', 2.0, [], [('Buzzer', 0.45, 0)]),
  (62, 'C', 'K12', None, [], []),
  (63, 'R', 'L27', None, [(SC(65, 60, 30, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (64, 'C', 'O07', None, [], []),
  (65, 'H', 'R5', 3.0, [(SC(65, 60, 30), 0, ALL)], []),
  (66, 'R', 'L20', None, [(FL('السؤال الحاسم = ضعف النقاط', 'd'), 0.2, 2.2), (SC(65, 60, 30), 2.2, ALL)], [('Low_Boom', 0, -1)]),
  (67, 'R', 'L02', None, [(q10, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Countdown_Beeps_5s', 1.5, -3)]),
- (68, 'B', ('K2', 3.2), 1.0, [(q10, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (68, 'Z', 'K', 2.0, [(q10, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (69, 'C', 'K07', None, [], []),
  (70, 'R', 'L19', None, [(WR('−20'), 0, ALL), (SC(45, 60, 30, 'كريم'), 0.8, ALL)], [('Failure_Stinger_2s', 0, 0)]),
  (71, 'B', ('L1', 1.0), 2.0, [(q10, 0, ALL)], []),
- (72, 'B', ('O2', 2.2), 1.0, [(q10, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (72, 'Z', 'O', 2.0, [(q10, 0, ALL)], [('Buzzer', 0.45, 0)]),
  (73, 'C', 'O03', None, [], []),
  (74, 'H', 'R5', 3.0, [], []),
  (75, 'R', 'L11', None, [(SC(45, 60, 90, 'عمر'), 0.3, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('Impact_trimmed', 0.1, -4)]),
  (76, 'C', 'K11', None, [], []),
  (77, 'R', 'L03', None, [(SC(45, 60, 90, 'عمر'), 0, ALL)], []),
- (78, 'B', ('O7', 0.5), 3.0, [], []),
+ (78, 'B', ('O7', 5.2), 3.4, [], []),
  (79, 'C', 'O08', None, [], []),
  (80, 'C', 'Y05', None, [], []),
  (81, 'C', 'K09', None, [], []),
@@ -132,6 +132,13 @@ BEDS = [(4, 4, '90S_01_Main_Signature_Theme', 0), (5, 22, '90S_02_Host_Bed', -6)
 COVER = json.load(open(f'{WORK}/cover.json')) if os.path.exists(f'{WORK}/cover.json') else {}
 
 _rot = -1
+COVUSED = {}
+PRESS = {'K': 3.6, 'L': 3.4, 'O': 2.7}          # لحظة لمس الزر في لقطات X2 (ثانية)
+DL = '/mnt/user-data/uploads/Downloads'
+# الصفقات (من صوت Grok الأصلي + المعاينة): أزمنة داخل اللقطة الخام
+CLAPS = {'R3': [4.26], 'R6': [9.09, 9.38, 9.66], 'O7': [5.38, 5.98, 6.27, 6.59, 7.04, 7.36, 7.62, 7.90, 8.22, 8.54, 8.86, 9.22, 9.57, 9.95]}
+CLIPDUR = {'R3': 6.042, 'R6': 10.042}
+RMAP = {l.split('\t')[0]: l.split('\t')[1] for l in open('/mnt/user-data/outputs/ls_in/map.tsv').read().strip().split('\n')}
 V = "fps=25,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p"
 def seg(n, kind, src, d, gfxs):
     out = f'{SEG}/{n:03d}.mp4'
@@ -147,6 +154,14 @@ def seg(n, kind, src, d, gfxs):
         a, b = src
         ins = ['-ss', '1', '-t', str(d), '-i', f'{WORK}/booth/{a}_booth.mp4', '-ss', '1', '-t', str(d), '-i', f'{WORK}/booth/{b}_booth.mp4']
         vf = f"[0:v]fps=25,crop=960:1080:497:0[a];[1:v]fps=25,crop=960:1080:497:0[b];[a][b]hstack,drawbox=x=957:y=0:w=6:h=1080:color=0x8A5CFF:t=fill,setsar=1,format=yuv420p[v0]"
+    elif kind == 'Z':
+        P = src; t_hit = 0.45
+        offs = {k: (PRESS[k] - t_hit if k == P else PRESS[k] - 0.95) for k in 'KLO'}
+        allv = f'{SEG}/{n:03d}_all.mp4'
+        run(['python3', os.path.join(os.path.dirname(__file__), 'comp_all.py'), f'{WORK}/photo/plate_Cam_Host.png', allv, '1.15',
+             f'{DL}/g_K2.mp4', str(offs['K']), f'{DL}/g_L2.mp4', str(offs['L']), f'{DL}/g_O2.mp4', str(offs['O'])])
+        ins = ['-i', allv, '-ss', str(PRESS[P] + 0.6), '-t', str(d - 1.15), '-i', f'{WORK}/booth/{P}2_booth.mp4']
+        vf = f"[0:v]{V}[za];[1:v]{V}[zb];[za][zb]concat=n=2:v=1[v0]"
     elif kind == 'H':
         ins = ['-t', str(d), '-i', f'{WORK}/rsil/{src}.mp4']; vf = f"[0:v]{V}[v0]"
     elif kind == 'P':
@@ -166,12 +181,17 @@ def seg(n, kind, src, d, gfxs):
         ins = ['-loop', '1', '-t', str(d), '-i', f'{WORK}/screen_idle.png', '-loop', '1', '-t', str(d), '-i', t1]
         vf = f"[0:v]scale=1920:1080,fps=25,eq=brightness=-0.25[bg];[1:v]format=rgba[tt];[bg][tt]overlay,fade=t=in:d=0.6,fade=t=out:st={d-1}:d=1,setsar=1,format=yuv420p[v0]"
     # التغطية (قانون محمد): استبدال الصورة في مقاطع زمنية مع بقاء الصوت
-    k = 1 + (1 if kind == 'S' or kind in ('T', 'E') else 0)
+    k = 1 + (1 if kind in ('S', 'T', 'E', 'Z') else 0)
     last = 'v0'
     cov = list(COVER.get(str(n), []))
-    if kind == 'R' and d > 7.0 and not cov:  # جمل راشد الطويلة: لقطة استماع لمتسابق في المنتصف (تنويع + تغطية)
+    isq = any(os.path.basename(p).startswith('q') for p, a, b in gfxs)
+    if kind == 'R' and isq:  # قرار محمد: أمام السؤال يظهر كل المتسابقين
+        cov = [(t0, t1, 'ALL_think@' + o.split('@')[1] if '@' in o else 'ALL_think@1') for t0, t1, o in cov] or \
+              [(round(d * 0.5, 2), round(min(d - 0.25, d * 0.5 + 3.2), 2), 'ALL_think@1')]
+    elif kind == 'R' and d > 7.0 and not cov:  # جمل راشد الطويلة: لقطة استماع لمتسابق في المنتصف (تنويع + تغطية)
         global _rot; _rot = (_rot + 1) % 3
         cov = [(round(d * 0.42, 2), round(d * 0.42 + 2.2, 2), ['K1_booth@1.5', 'L1_booth@1.5', 'O1_booth@1.5'][_rot])]
+    COVUSED[n] = cov
     for j, (t0, t1, csrc) in enumerate(cov):
         clip, off = csrc.split('@') if '@' in csrc else (csrc, '0')
         ins += ['-ss', off, '-i', f'{WORK}/booth/{clip}.mp4']
@@ -222,8 +242,18 @@ for a, b, name, db in BEDS:
     ins += ['-stream_loop', '-1', '-i', f'{MIX}/{name}.mp3']
     parts.append(f"[{k}:a]aresample=48000,atrim=0:{L:.3f},afade=t=in:d=0.4,afade=t=out:st={max(0, L-0.8):.3f}:d=0.8,volume={db}dB,adelay={int(t0*1000)}|{int(t0*1000)}[m{k}]"); k += 1
 mus = [p.split('[')[-1][:-1] for p in parts]
+def claps_for(n, kind, src, d):
+    out = []
+    if kind == 'R' and RMAP.get(src) in CLAPS:
+        c = RMAP[src]; CD = CLIPDUR[c]; ts = CLAPS[c] + [2 * CD - t for t in CLAPS[c]]
+        out = [t for t in ts if 0 < t < d - 0.05]
+    elif kind == 'B' and src[0] in CLAPS:
+        out = [t - src[1] for t in CLAPS[src[0]] if 0 < t - src[1] < d - 0.05]
+    cv = COVUSED.get(n, [])
+    return [t for t in out if not any(a <= t <= b for a, b, _ in cv)]
 for n, kind, src, d, gf, fx in S:
     if n not in starts: continue
+    fx = list(fx) + [(f'Clap_{1 + i % 3}', round(t - 0.02, 3), -3) for i, t in enumerate(claps_for(n, kind, src, starts[n][1]))]
     for name, at, db in fx:
         tt = starts[n][0] + at
         ins += ['-i', f'{MIX}/{name}.mp3']
