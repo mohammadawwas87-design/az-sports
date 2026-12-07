@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v28') { schemaReady = true; return true; }
+  if (ver === 'v29') { schemaReady = true; return true; }
+  if (ver === 'v28') { // دوري أبطال أفريقيا: 8 نسخ بلا بطل ونسختا 2021/22 و2022/23 غير مربوطتين في Wikidata (CURATED)
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='caf-champions-league'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v29'); schemaReady = true; return true; }
   if (ver === 'v27') { // الدوري الكويتي 2012/13: البطل نادي الكويت لا «مدينة الكويت» — الاستيراد السابق (1 ديسمبر) سبق تصحيح WP_TITLE_FIX فيُعاد استيراد البطولة
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='kuwaiti-premier-league'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v28'); schemaReady = true; return true; }
@@ -410,6 +413,11 @@ const CURATED = {
     cancelled: [2011, 2012],
     champions: { 1958: 'Al Ahly SC', 1960: 'Al Ahly SC', 1962: 'Tersana SC', 1979: 'Al Ahly SC', 1980: 'Al Ahly SC', 1981: 'Al Ahly SC', 1982: 'Al Mokawloon Al Arab SC', 1984: 'Al Ahly SC', 1985: 'Al Ahly SC', 1986: 'Al Ahly SC', 1988: 'Al Ahly SC', 2005: 'Al Ahly SC', 2025: 'Zamalek SC' }
   },
+  'caf-champions-league': {   // فحص 7 ديسمبر: Wikidata تخلو من بطل 1971 و2003 و2004 و2019/20 و2020/21 و2023/24 و2024/25 و2025/26، ولا تربط نسختي 2021/22 و2022/23 بالبطولة (فصار الأهلي 8 ألقاب والصحيح 12) — المرجع: جدول الأبطال في صفحة CAF Champions League بويكيبيديا
+    page: 'CAF Champions League',
+    extra: { 2021: { wd: 'Q105571854', label: '2021–22 CAF Champions League', y2: 2022 }, 2022: { wd: 'Q112661516', label: '2022–23 CAF Champions League', y2: 2023 } },
+    champions: { 1971: 'Canon Yaoundé', 2003: 'Enyimba F.C.', 2004: 'Enyimba F.C.', 2019: 'Al Ahly SC', 2020: 'Al Ahly SC', 2021: 'Wydad AC', 2022: 'Al Ahly SC', 2023: 'Al Ahly SC', 2024: 'Pyramids FC', 2025: 'Mamelodi Sundowns F.C.' }
+  },
   'premier-league': {   // Wikidata: عنصر «2020 Premier League» بسنة مفردة يكرر موسم 2019/20، وأهداف هاسلبانك في 2000/01 مسجلة 18 (رقمه في 1998/99) والصحيح 23
     page: 'Premier League Golden Boot', champions: {},
     drop: ['Q106542969'],
@@ -520,7 +528,7 @@ export async function importCompetition(env, c, jobId) {
   // استكمال من النهائي (سنة النهائي = سنة نهاية الموسم) ومنع ازدواج النسخة نفسها
   for (const s of seasons) { const f = finals[s.y2 || s.y1]; if (!f) continue; const hasCh = s.winners.some(x => x.rk == null || x.rk === 1); if (!hasCh) s.winners.push({ w: f.w, rk: 1, viaFinal: f.wd }); if (f.ru && !s.winners.some(x => x.rk === 2)) s.winners.push({ w: f.ru, rk: 2, viaFinal: f.wd }); s.final = f.wd; }
   const KX = CURATED[c.key] && CURATED[c.key].extra;
-  if (KX) for (const [y, x] of Object.entries(KX)) if (!seasons.some(s => s.y1 === +y)) seasons.push({ wd: x.wd, label: x.label, start: '', end: '', winners: [], parts: [], y1: +y, y2: +y });
+  if (KX) for (const [y, x] of Object.entries(KX)) if (!seasons.some(s => s.y1 === +y)) seasons.push({ wd: x.wd, label: x.label, start: '', end: '', winners: [], parts: [], y1: +y, y2: +(x.y2 || y) });
   const KS = CURATED[c.key] && CURATED[c.key].synth ? CURATED[c.key] : null;
   if (KS) for (const y of KS.editions) if (!seasons.some(s => s.y1 === y)) { const y2 = (KS.spans || {})[y] || y; seasons.push({ wd: 'cur-' + c.key + '-' + y, synth: true, label: (y2 !== y ? y + '–' + String(y2).slice(2) : y) + ' ' + KS.en, start: '', end: '', winners: [], parts: [], y1: y, y2 }); }
   const byYear = {}; for (const s of seasons) { const k = s.y1 + '-' + s.y2; if (!byYear[k] || s.winners.length > byYear[k].winners.length) byYear[k] = s; }

@@ -17,6 +17,21 @@
       "candidates": [
         "https://www.betexplorer.com/football/team/freemansville/lfCtJQMt/"
       ]
+    },
+    {
+      "id": "af1650024",
+      "utc": "2026-12-06T23:00:00Z",
+      "comp": "دوري أنتيغوا وبربودا",
+      "cc": "AG",
+      "home": "أولد رواد",
+      "away": "أستون فيلا",
+      "homeEn": "Old Road",
+      "awayEn": "Aston Villa",
+      "status": "pending",
+      "note": "02:25Z: BetExplorer (الجولة 7 من ABFA Premier League) يدرجها بلا نتيجة بعد — لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/team/old-road/42qJbj5G/"
+      ]
     }
   ]
 }
