@@ -347,6 +347,45 @@ function Tool-PushUrl($p) {
   return Text-Result ("pushed $name ($len bytes) to $dir/$name - it should be the newest item in the gallery. " + ($r.Out -replace '\s+', ' ').Trim())
 }
 
+
+# Remove one file from the phone and from the gallery index.
+function Remove-PhoneFile([string]$path) {
+  if ($path -match "['`"]") { return }
+  $null = Sh ("rm -f '" + $path + "'")
+  $abs = $path -replace '^/sdcard/', '/storage/emulated/0/'
+  $null = Sh ("content delete --uri content://media/external/file --where ""_data='" + $abs + "'""")
+  $null = Sh ("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d 'file://" + $path + "'")
+}
+
+function List-Dir([string]$dir) {
+  $o = Sh ("ls -1 '" + $dir + "' 2>/dev/null")
+  return @(($o -split "`r?`n") | Where-Object { $_ -and $_ -notmatch 'No such file' } | ForEach-Object { $_.Trim() })
+}
+
+# After a round: delete the files we copied to the phone (Movies/AZSPORT, Pictures/AZSPORT) so the gallery stays clean.
+function Tool-Cleanup($p) {
+  Check-Lock $p
+  $removed = @()
+  foreach ($d in @('/sdcard/Movies/AZSPORT', '/sdcard/Pictures/AZSPORT')) {
+    foreach ($f in (List-Dir $d)) { if ($f -match '^[A-Za-z0-9._-]+$') { Remove-PhoneFile ($d + '/' + $f); $removed += $f } }
+  }
+  if ($p.downloads) {
+    foreach ($f in @($p.downloads)) {
+      $n = [string]$f
+      if ($n -notmatch '^[^/\\]+\.(mp4|mov|jpg|jpeg|png|webp)$') { continue }
+      Remove-PhoneFile ('/sdcard/Download/' + $n); $removed += ('Download/' + $n)
+    }
+  }
+  Write-Log ('cleanup ' + ($removed -join ', '))
+  if ($removed.Count -eq 0) { return Text-Result 'nothing to clean' }
+  return Text-Result ('deleted from the phone and gallery: ' + ($removed -join ', '))
+}
+
+function Tool-ListDownloads($p) {
+  $o = Sh "ls -lt /sdcard/Download/ 2>/dev/null | head -100"
+  return Text-Result ("/sdcard/Download (newest first):`n" + $o)
+}
+
 # ---------------- MCP plumbing ----------------
 
 function O([hashtable]$props, [string[]]$req) {
@@ -359,6 +398,8 @@ $own = @{ type = 'string'; description = 'your booking name (from phone_claim)' 
 $Tools = @(
   @{ name = 'phone_claim'; description = 'Book the phone for your task before acting (owner = task name, minutes default 15, max 45). Other tasks are refused while it is booked, so two tasks never tap over each other. Re-claim to extend; it expires by itself.'; inputSchema = (O @{ owner = @{ type = 'string' }; minutes = $num } @('owner')) },
   @{ name = 'phone_release'; description = 'Release your phone booking as soon as you finish (owner = same name).'; inputSchema = (O @{ owner = @{ type = 'string' } } @('owner')) },
+  @{ name = 'phone_cleanup'; description = 'END OF EVERY ROUND (Mohammad''s rule): delete the files you copied to the phone with phone_push_url (Movies/AZSPORT and Pictures/AZSPORT) from the phone and the gallery. Optional downloads = list of file names in /sdcard/Download to delete too (media files only; see phone_list_downloads). Deletion is permanent.'; inputSchema = (O @{ owner = $own; downloads = @{ type = 'array'; items = @{ type = 'string' } } } $null) },
+  @{ name = 'phone_list_downloads'; description = 'List /sdcard/Download on the phone (newest first) - files downloaded with the phone browser.'; inputSchema = (O @{} $null) },
   @{ name = 'phone_status'; description = 'AZ PHONE (Samsung A15) status, including who has it booked: adb serial, screen size, battery, wakefulness, focused app, whether Arabic typing (ADBKeyboard) is ready.'; inputSchema = (O @{} $null) },
   @{ name = 'phone_screenshot'; description = 'Screenshot of the phone screen (540px wide JPEG). All tap/swipe coordinates use this image space. Does not touch the PC mouse or windows.'; inputSchema = (O @{} $null) },
   @{ name = 'phone_ui'; description = 'List on-screen UI elements (text, description, id, clickable) with their center coordinates in the 540px screenshot space. Optional filter (substring, case-insensitive). May fail while a video is playing.'; inputSchema = (O @{ filter = @{ type = 'string' } } $null) },
@@ -401,6 +442,8 @@ while ($true) {
           switch ($name) {
             'phone_claim'      { $res = Tool-Claim $p }
             'phone_release'    { $res = Tool-Release $p }
+            'phone_cleanup'    { $res = Tool-Cleanup $p }
+            'phone_list_downloads' { $res = Tool-ListDownloads $p }
             'phone_status'     { $res = Tool-Status $p }
             'phone_screenshot' { $res = Tool-Screenshot $p }
             'phone_ui'         { $res = Tool-Ui $p }
