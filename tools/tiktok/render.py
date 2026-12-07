@@ -23,8 +23,8 @@ async def shoot(seg, out, stills=None):
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-i', f'{tmp}/%05d.jpg', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-pix_fmt', 'yuv420p', out + '.v.mp4'], check=True)
         shutil.rmtree(tmp); return T
 
-def audio(T, voice, out):
-    ev = [(0.0, 'riser_2.mp3', 0.35), (0.45, 'fx_trailer_boom_2.mp3', 0.55), (T['hdr'], 'ui_glass_swoosh_1.mp3', 1.6), (T['hdr'] + 0.35, 'ui_text_hit_2.mp3', 0.35)]
+def audio(T, voice, out, hero=False):
+    ev = [(0.0, 'riser_2.mp3', 0.35), (0.22 if hero else 0.45, 'fx_trailer_boom_2.mp3', 0.55), (T['hdr'], 'ui_glass_swoosh_1.mp3', 1.6), (T['hdr'] + 0.35, 'ui_text_hit_2.mp3', 0.35)]
     for P, pages in zip(T['p'], T['pages']):
         for i in range(len(pages)): ev.append((P['t0'] + i * 0.14, f'whoosh_{1 + i % 4}.mp3', 0.16))
         for i in range(len(pages)): ev.append((P['hold'] + i * 0.07, 'whoosh_2.mp3', 0.07))
@@ -45,7 +45,7 @@ async def main():
     seg = json.load(open(sys.argv[1])); out = sys.argv[2]
     if len(sys.argv) > 3: await shoot(seg, out, [float(x) for x in sys.argv[3].split(',')]); return
     T = await shoot(seg, out)
-    audio(T, seg['voice'], out)
+    audio(T, seg['voice'], out, bool(seg.get('hero')))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out + '.v.mp4', '-i', out + '.a.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], check=True)
     os.remove(out + '.v.mp4'); os.remove(out + '.a.wav')
 asyncio.run(main())

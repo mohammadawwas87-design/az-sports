@@ -53,10 +53,15 @@ def main():
         L = [m for m in rows if m.get('state') == 'FIXTURE' and m.get('k') and m['k'].date() == day]
         L.sort(key=pr); L = L[:12]
         # خطاف المباراة الكبرى (قرار جولة 7 ديسمبر 17:40): أعلى مباراة أولوية تُطبع لأول سطر في الوصف
-        if L: print('HERO', f"{L[0]['home']} × {L[0]['away']}", '|', L[0]['comp'], '|', L[0]['k'].strftime('%H:%M'))
+        hero = L[0] if L else None
+        if hero: print('HERO', f"{hero['home']} × {hero['away']}", '|', hero['comp'], '|', hero['k'].strftime('%H:%M'))
         L.sort(key=lambda m: m['k'])
-        ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': m['k'].strftime('%H:%M'), 'note': ''} for m in L]
+        ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': m['k'].strftime('%H:%M'), 'note': '', 'hot': m is hero} for m in L]
         seg = {'title': 'مباريات الغد' if kind == 'tomorrow' else 'مباريات اليوم', 'sub': label(day) + ' · بتوقيت مكة المكرمة', 'voice': str(HERE / ('voice/tomorrow.wav' if kind == 'tomorrow' else 'voice/today.wav'))}
+        # الخطاف المرئي (جولة 7 ديسمبر 18:40، اتفاق ChatGPT وGemini: 1.8 ث بلا كلمة «قمة»): أول 1.8 ث بطاقة المباراة الكبرى بدل مقدمة الشعار
+        if hero and crest(hero['hc'], cdir) and crest(hero['ac'], cdir):
+            seg['hero'] = {'home': {'n': hero['home'], 'img': crest(hero['hc'], cdir)}, 'away': {'n': hero['away'], 'img': crest(hero['ac'], cdir)},
+                           'day': 'غداً' if kind == 'tomorrow' else 'اليوم', 'time': hero['k'].strftime('%H:%M'), 'comp': hero['comp']}
     if not ms: print('NO_MATCHES'); sys.exit(2)
     # قاعدة محمد: لا عمل منقوص — كل فريق لازم يكون له شعار حقيقي
     miss = [t['n'] for m in ms for t in (m['home'], m['away']) if not t['img']]

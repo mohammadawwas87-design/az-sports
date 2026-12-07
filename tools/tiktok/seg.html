@@ -30,6 +30,15 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;fo
 #out .c{color:#e8c878;font-weight:700;font-size:36px;direction:rtl}
 #intro{inset:0;display:flex;align-items:center;justify-content:center}
 #intro img{width:820px}
+#hero{inset:0}
+#hero .hc{position:absolute;top:700px;width:330px;height:330px;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(0,0,0,.85))}
+#hero .hn{position:absolute;top:1060px;width:440px;text-align:center;color:#fff;font-weight:900;direction:rtl;line-height:1.15;text-shadow:0 4px 18px rgba(0,0,0,.85)}
+#hero .vs{position:absolute;left:0;right:0;top:790px;text-align:center;color:#e8c878;font-weight:900;font-size:110px;text-shadow:0 0 40px rgba(232,200,120,.5)}
+#hero .when{position:absolute;left:140px;right:140px;top:1250px;height:120px;display:flex;align-items:center;justify-content:center;border:3px solid #e8c878;border-radius:60px;background:rgba(0,0,0,.55);color:#fff;font-weight:900;font-size:58px;direction:rtl}
+#hero .when b{color:#e8c878;margin:0 14px;direction:ltr}
+#hero .cp{position:absolute;left:0;right:0;top:1400px;text-align:center;color:#e8c878;font-weight:700;font-size:36px;direction:rtl}
+#hero .mini{position:absolute;left:50%;top:230px;height:120px;transform:translateX(-50%)}
+.row.hot{outline:4px solid #e8c878;outline-offset:-6px;border-radius:24px;box-shadow:0 0 40px rgba(232,200,120,.45)}
 #flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,220,170,.9),rgba(180,20,50,.0) 60%);opacity:0;mix-blend-mode:screen}
 </style></head><body>
 <div id="bg"></div><div id="sweep"></div>
@@ -42,16 +51,21 @@ const ROW0=540, PITCH=192, PER=6;
 function build(seg){
   S=seg; const pages=[]; for(let i=0;i<S.matches.length;i+=PER) pages.push(S.matches.slice(i,i+PER));
   // timeline
-  T.intro=0; T.hdr=1.5; T.p=[]; let t=2.5;
+  T.intro=0; T.hdr=S.hero?1.8:1.5; T.p=[]; let t=2.5;
   pages.forEach((p,i)=>{T.p.push({t0:t,hold:t+0.14*p.length+0.6+ (S.hold||4.2)}); t=T.p[i].hold+0.7;});
   T.out=t; T.dur=t+3.4;
-  let h=`<div class="abs" id="intro"><img src="logo-head@2x.png"></div>
+  const H=S.hero, hfs=n=>n.length>14?44:n.length>10?54:64;
+  let h=H?`<div class="abs" id="hero"><img class="mini" src="logo-head@2x.png">
+    <img class="hc" id="hh" style="right:70px" src="${H.home.img}"><img class="hc" id="ha" style="left:70px" src="${H.away.img}"><div class="vs">×</div>
+    <div class="hn" style="right:15px;font-size:${hfs(H.home.n)}px">${H.home.n}</div><div class="hn" style="left:15px;font-size:${hfs(H.away.n)}px">${H.away.n}</div>
+    <div class="when">${H.day}<b>${H.time}</b></div><div class="cp">${H.comp}</div></div>`:`<div class="abs" id="intro"><img src="logo-head@2x.png"></div>`;
+  h+=`
   <div class="abs" id="hdr"><div class="shine"><i></i></div><img class="lg" src="logo-head@2x.png"><div class="ttl">${S.title}</div><div class="sub">${S.sub}</div></div><div class="abs" id="pg"></div>`;
   pages.forEach((p,pi)=>p.forEach((m,i)=>{
     const y=ROW0+i*PITCH; const cr=t=>t.img?`<img class="cr" style="${t.side}" src="${t.img}">`:/^\d+$/.test(t.id)?`<img class="cr" style="${t.side}" src="crests/${t.id}.png">`:`<div class="ini" style="${t.side}">${t.n.replace(/^ال/,'').slice(0,2)}</div>`;
     const fs=n=>n.length>18?21:n.length>15?24:n.length>12?27:n.length>9?31:34;
     h+=`<div class="cmp" id="c${pi}_${i}" style="top:${y-40}px">${m.comp}</div>
-    <div class="row" id="r${pi}_${i}" style="top:${y}px">${cr({...m.home,side:'right:28px'})}${cr({...m.away,side:'left:28px'})}
+    <div class="row${m.hot?' hot':''}" id="r${pi}_${i}" style="top:${y}px">${cr({...m.home,side:'right:28px'})}${cr({...m.away,side:'left:28px'})}
       <div class="nm h" style="font-size:${fs(m.home.n)}px">${m.home.n}</div><div class="nm a" style="font-size:${fs(m.away.n)}px">${m.away.n}</div>
       <div class="mid"><b>${m.center}</b>${m.note?`<small>${m.note}</small>`:''}</div></div>`;
   }));
@@ -64,9 +78,19 @@ function seek(t){
   $('bg').style.transform=`scale(${1+0.05*t/T.dur}) translateY(${-10*t/T.dur}px)`;
   $('sweep').style.backgroundPosition=`${100-(t*12)%300}% 0`;
   // intro logo: slam in, then dissolve
+  if(S.hero){ // خطاف المباراة الكبرى: معلومة من الإطار الأول
+    const hr=$('hero'), x=E((t-1.6)/0.3), sl=BK(t/0.32);
+    hr.style.opacity=1-x; hr.style.transform=`scale(${1+0.12*x})`; hr.style.filter=`blur(${x*12}px)`;
+    $('hh').style.transform=`translateX(${(1-sl)*420}px) scale(${1.25-0.25*E(t/0.4)})`; $('ha').style.transform=`translateX(${-(1-sl)*420}px) scale(${1.25-0.25*E(t/0.4)})`;
+    hr.querySelectorAll('.hn').forEach(e=>{const q=E((t-0.12)/0.3); e.style.opacity=q; e.style.transform=`translateY(${(1-q)*30}px)`;});
+    const v=BK((t-0.22)/0.35); hr.querySelector('.vs').style.transform=`scale(${Math.max(0,v)})`;
+    const w=E((t-0.3)/0.35); hr.querySelector('.when').style.cssText+=`;opacity:${w};transform:scale(${0.85+0.15*w})`;
+    hr.querySelector('.cp').style.opacity=E((t-0.45)/0.35);
+  } else {
   const it=$('intro'), a=E(t/0.55), b=E((t-1.15)/0.45);
-  it.style.opacity=Math.min(a,1-b); it.style.transform=`scale(${(1.6-0.6*BK(t/0.7))*(1-0.25*b)})`; it.style.filter=`blur(${(1-a)*14+b*10}px)`;
-  $('flash').style.opacity= t>0.45&&t<1.0? (1-(t-0.45)/0.55)*0.8 : (t>T.out-0.05&&t<T.out+0.5?(1-(t-T.out+0.05)/0.55)*0.5:0);
+  it.style.opacity=Math.min(a,1-b); it.style.transform=`scale(${(1.6-0.6*BK(t/0.7))*(1-0.25*b)})`; it.style.filter=`blur(${(1-a)*14+b*10}px)`; }
+  const F0=S.hero?0.22:0.45;
+  $('flash').style.opacity= t>F0&&t<F0+0.55? (1-(t-F0)/0.55)*0.8 : (t>T.out-0.05&&t<T.out+0.5?(1-(t-T.out+0.05)/0.55)*0.5:0);
   // header: wipe from center + title rise
   const hd=$('hdr'), hp=EIO((t-T.hdr)/0.6), hx=E((t-(T.out-0.6))/0.5);
   hd.style.clipPath=`inset(0 ${50-50*hp}% 0 ${50-50*hp}%)`; hd.style.opacity=1-hx; hd.style.transform=`translateY(${-hx*60}px)`;
