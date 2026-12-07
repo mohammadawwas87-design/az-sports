@@ -11,7 +11,10 @@ MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يو
 U = lambda s: dt.datetime.fromisoformat(s.replace('Z', '+00:00'))
 ko = U(spec['kickoff']) + dt.timedelta(hours=4); pub = U(spec['publish'])
 h12 = ko.hour % 12 or 12; ampm = 'ص' if ko.hour < 12 else 'م'
-when = f"{DAYS[ko.weekday()]} {ko.day} {MON[ko.month-1]} · {h12}:{ko.minute:02d} {ampm} بتوقيت الإمارات"
+# بعد منتصف الليل (قرار جولة الفريق 8 ديسمبر 00:35): «ليلة الثلاثاء على الأربعاء 8–9 ديسمبر» بدل «الأربعاء 9 ديسمبر» حتى لا يظنها المشاهد بعد يوم كامل
+pv = ko - dt.timedelta(days=1)
+when = (f"ليلة {DAYS[pv.weekday()]} على {DAYS[ko.weekday()]} {pv.day}–{ko.day} {MON[ko.month-1]} · {h12}:{ko.minute:02d} {ampm} بتوقيت الإمارات" if ko.hour < 4 else
+        f"{DAYS[ko.weekday()]} {ko.day} {MON[ko.month-1]} · {h12}:{ko.minute:02d} {ampm} بتوقيت الإمارات")
 H, A, p = spec['home'], spec['away'], spec['pct']
 comp = spec['comp'] + (' · ديربي ' + spec['ctxB'] if spec.get('hookA') == 'الديربي' else '')
 out = os.path.join(HERE, 'out')

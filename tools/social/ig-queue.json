@@ -486,40 +486,6 @@
     "url": "/assets/channel/fp/2026-12-15-hull-tottenham-pre-v.mp4"
   },
   {
-    "id": "fp-2026-12-09-barcelona-mancity-pre-reel",
-    "manual": true,
-    "via": "phone",
-    "at": "2026-12-08T17:30:00Z",
-    "type": "reel",
-    "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-pre-v.mp4",
-    "caption": "🔮 توقعات الجماهير | برشلونة × مانشستر سيتي\n🏆 دوري أبطال أوروبا\n🗓 الأربعاء 9 ديسمبر · 12:00 ص بتوقيت الإمارات\n\nنحو 60 ألف صوت قالوا كلمتهم… برشلونة 71% · تعادل 8% · مانشستر سيتي 21%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #برشلونة #برشا #مانشستر_سيتي #دوري_أبطال_أوروبا #AZSPORT"
-  },
-  {
-    "id": "fp-2026-12-09-barcelona-mancity-pre-story",
-    "manual": true,
-    "via": "phone",
-    "at": "2026-12-08T17:30:00Z",
-    "type": "story",
-    "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-pre-v.mp4"
-  },
-  {
-    "id": "fp-2026-12-09-manutd-leipzig-pre-reel",
-    "manual": true,
-    "via": "phone",
-    "at": "2026-12-08T17:00:00Z",
-    "type": "reel",
-    "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-pre-v.mp4",
-    "caption": "🔮 توقعات الجماهير | مانشستر يونايتد × لايبزيغ\n🏆 دوري أبطال أوروبا\n🗓 الأربعاء 9 ديسمبر · 12:00 ص بتوقيت الإمارات\n\nنحو 17 ألف صوت قالوا كلمتهم… مانشستر يونايتد 56% · تعادل 10% · لايبزيغ 34%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #مانشستر_يونايتد #اليونايتد #لايبزيغ #دوري_أبطال_أوروبا #AZSPORT"
-  },
-  {
-    "id": "fp-2026-12-09-manutd-leipzig-pre-story",
-    "manual": true,
-    "via": "phone",
-    "at": "2026-12-08T17:00:00Z",
-    "type": "story",
-    "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-pre-v.mp4"
-  },
-  {
     "id": "fp-2026-12-12-mancity-chelsea-pre-reel",
     "manual": true,
     "via": "phone",
@@ -722,5 +688,39 @@
     "posted": "2026-12-07T20:15:00Z",
     "note": "نُشر من الجوال",
     "highlight": "في مثل هذا اليوم"
+  },
+  {
+    "id": "fp-2026-12-09-manutd-leipzig-pre-reel",
+    "at": "2026-12-08T17:00:00Z",
+    "type": "reel",
+    "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-pre-v.mp4",
+    "caption": "🔮 توقعات الجماهير | مانشستر يونايتد × لايبزيغ\n🏆 دوري أبطال أوروبا\n🗓 ليلة الثلاثاء على الأربعاء 8–9 ديسمبر · 12:00 ص بتوقيت الإمارات\n\nنحو 17 ألف صوت قالوا كلمتهم… مانشستر يونايتد 56% · تعادل 10% · لايبزيغ 34%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #مانشستر_يونايتد #اليونايتد #لايبزيغ #دوري_أبطال_أوروبا #AZSPORT",
+    "manual": true,
+    "via": "phone"
+  },
+  {
+    "id": "fp-2026-12-09-manutd-leipzig-pre-story",
+    "at": "2026-12-08T17:00:00Z",
+    "type": "story",
+    "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-pre-v.mp4",
+    "manual": true,
+    "via": "phone"
+  },
+  {
+    "id": "fp-2026-12-09-barcelona-mancity-pre-reel",
+    "at": "2026-12-08T17:30:00Z",
+    "type": "reel",
+    "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-pre-v.mp4",
+    "caption": "🔮 توقعات الجماهير | برشلونة × مانشستر سيتي\n🏆 دوري أبطال أوروبا\n🗓 ليلة الثلاثاء على الأربعاء 8–9 ديسمبر · 12:00 ص بتوقيت الإمارات\n\nنحو 60 ألف صوت قالوا كلمتهم… برشلونة 71% · تعادل 8% · مانشستر سيتي 21%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #برشلونة #برشا #مانشستر_سيتي #دوري_أبطال_أوروبا #AZSPORT",
+    "manual": true,
+    "via": "phone"
+  },
+  {
+    "id": "fp-2026-12-09-barcelona-mancity-pre-story",
+    "at": "2026-12-08T17:30:00Z",
+    "type": "story",
+    "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-pre-v.mp4",
+    "manual": true,
+    "via": "phone"
   }
 ]

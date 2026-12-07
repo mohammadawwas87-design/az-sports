@@ -105,7 +105,7 @@ function render(t){
   const c=1-cl((t-3.5)/.3);
   if(c>0){ h+=`<div style="opacity:${c}"><div class="a t" style="top:250px;font-size:60px">${SP.ctxA} <span class="metal">${SP.ctxB}</span></div>`+crestCard('a',0,t)+crestCard('h',0,t);
    const r=e3((t-.45)/.35); h+=`<div class="a vs" style="transform:scale(${1.5-.5*r});opacity:${r}"><span class="metal">×</span></div>
-   <div class="a pill glass" style="opacity:${e3((t-.9)/.4)}">${SP.day} · <span class="metal" style="margin:0 12px">${SP.time}</span> بتوقيت الإمارات</div></div>`;}
+   <div class="a pill glass" style="opacity:${e3((t-.9)/.4)};${SP.day.length>12?'left:50px;width:980px;font-size:36px':''}">${SP.day} · <span class="metal" style="margin:0 12px">${SP.time}</span> بتوقيت الإمارات</div></div>`;}
   const q=fade(t,3.8,5.55,.25);
   if(q>0){ const s=1.06-.06*e3((t-3.8)/.5);
    h+=`<div class="a glass" style="left:90px;width:900px;top:640px;height:620px;opacity:${q};transform:scale(${s})"><div class="a sweep" style="left:${(t-3.8)*700-200}px"></div></div>
