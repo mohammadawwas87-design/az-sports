@@ -52,3 +52,6 @@
 - الطريقة: في صفحة اللقطة على Grok، `fetch(video.currentSrc, {credentials:'include'})` ← Blob ← رابط `a.download='اسم.mp4'` ← click. الملف يصل إلى `C:\Users\moham\Downloads`.
 - ثم: device_stage_files ← إعادة التسمية ← device_commit_files إلى `التنزيلات\برنامج 90 ثانية\02 لقطات Grok\<الشخصية>` ← رفع نسخة إلى Drive.
 - Drive: مجلد «AZ SPORT — برنامج 90 ثانية (استوديو الانطلاقة)» `1T94UYzB2r-hZ8aHPEqWkl6JadjZNGlis`، ولقطات راشد في `02 لقطات Grok/راشد` `1qAK5Td9fhDWQ6PAW-zpCy-GEPSRqsqqu`.
+
+## لقطات جديدة طلبها السكربت النهائي (7 ديسمبر) ⏳
+R9 راشد يقدّم الحاسم بجدية، وK9 كريم يتكلم ملتفتاً نحو غرفة عمر، وO9 عمر يتكلم ملتفتاً نحو غرفة كريم، وL9 ليان تحسب على أصابعها بصمت (قريبة). البرومبتات الجاهزة في `final/new-shots.md`. أولوية: R5 (مستخدمة 6 مرات).
