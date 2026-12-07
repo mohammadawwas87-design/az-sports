@@ -529,9 +529,7 @@
         names.push('أرقام وسلاسل'); views.push(box('أرقام قياسية وسلاسل قبل مباريات الجولة', '<div id="compFacts">' + note('جارٍ التحميل…') + '</div>'));
       }
       if (d.bracket && d.bracket.length) { names.push('الأدوار الإقصائية'); views.push(box('الأدوار الإقصائية', bracketView(d.bracket))); }
-      var afN = '<small class="muted">بيانات مؤقتة عبر API-Football أثناء توقف تيفو، وتعود تلقائياً عند عودته</small>';
-      if (d.src === 'af' && views[0]) views[0] += afN;
-      if (pl && pl.lists.goals.length) { names.push('الهدافون'); views.push(box('الهدافون', list(pl.lists.goals, 'هدف')) + (pl.src === 'af' ? afN : '')); names.push('صنّاع الأهداف'); views.push(box('صنّاع الأهداف', list(pl.lists.assists, 'تمريرة')) + (pl.src === 'af' ? afN : '')); }
+      if (pl && pl.lists.goals.length) { names.push('الهدافون'); views.push(box('الهدافون', list(pl.lists.goals, 'هدف'))); names.push('صنّاع الأهداف'); views.push(box('صنّاع الأهداف', list(pl.lists.assists, 'تمريرة'))); }
       if (sim && sim.teams) { names.push('فرص اللقب'); views.push(box('من سيفوز باللقب؟', simView(sim, allRows))); }
       if (tor && tor.rounds) { names.push('تشكيلة الجولة'); views.push(box('تشكيلة الجولة', torView(tor))); }
       if (!views.length) { main.innerHTML = box('البطولة', note('لا تتوفر بيانات لهذه البطولة الآن.')); return; }
