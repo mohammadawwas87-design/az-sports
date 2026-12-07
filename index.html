@@ -24,6 +24,31 @@
 </head>
 <body>
 <main class="wrap">
+  <style>
+  .epbar{position:relative;display:flex;align-items:center;gap:14px;min-height:76px;max-height:84px;padding:8px 14px 8px 44px;border-radius:16px;background:linear-gradient(100deg,#0D0B0C 0%,#1a0d12 55%,#4A0C1F 100%);border:1px solid rgba(224,176,79,.35);border-inline-start:4px solid var(--brand);color:#fff;text-decoration:none;overflow:hidden}
+  .epbar img{flex:none;width:104px;height:58px;object-fit:cover;border-radius:10px;border:1px solid rgba(255,255,255,.14)}
+  .epbar .ep-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+  .epbar small{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:rgba(255,255,255,.75)}
+  .epbar small em{font-style:normal;background:var(--gold);color:#111;padding:1px 8px;border-radius:999px;font-size:11px}
+  .epbar b{font-family:Cairo,inherit;font-size:17px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .epbar .ep-ds{font-size:13px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .epbar .ep-go{flex:none;height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--gold);color:#1a0d12;font-weight:800;font-size:14px}
+  .epbar .ep-gs{display:none}
+  .epbar-x{position:absolute;top:50%;left:8px;transform:translateY(-50%);width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:16px;line-height:1;cursor:pointer;z-index:2}
+  @media (max-width:640px){.epbar{min-height:64px;gap:10px;padding:8px 10px 8px 42px}.epbar img{width:72px;height:44px}.epbar b{font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.epbar .ep-ds{display:none}.epbar small{white-space:nowrap;font-size:11px}.epbar .ep-go{height:34px;padding:0 12px;font-size:13px}.epbar .ep-gl{display:none}.epbar .ep-gs{display:inline}}
+  @media (max-width:340px){.epbar .ep-go{display:none}}
+  </style>
+  <div id="epBarWrap" style="position:relative" hidden>
+    <a class="epbar" href="memory-2?src=home-bar" aria-label="ذاكرة الكرة، الحلقة 2: ليلة لوسيل — شاهد الحلقة">
+      <img src="assets/channel/memory/ep02t.jpg" alt="" width="104" height="58">
+      <span class="ep-tx"><small><em>جديد</em>ذاكرة الكرة | الحلقة 2</small><b>ليلة لوسيل: كيف توقفت سلسلة الأرجنتين؟</b><span class="ep-ds">حكاية المواجهة التي صنعت واحدة من أبرز مفاجآت مونديال 2022.</span></span>
+      <span class="ep-go"><span class="ep-gl">شاهد الحلقة ←</span><span class="ep-gs" aria-hidden="true">شاهد ←</span></span>
+    </a>
+    <button class="epbar-x" type="button" aria-label="إخفاء التنويه">×</button>
+  </div>
+  <script>
+  (function(){var K='azEpBar:memory-2',END=Date.parse('2026-12-09T21:15:00Z'),w=document.getElementById('epBarWrap');if(!w||Date.now()>=END)return;try{if(localStorage.getItem(K))return}catch(e){}w.hidden=false;w.querySelector('.epbar-x').addEventListener('click',function(){w.remove();try{localStorage.setItem(K,'1')}catch(e){}})})();
+  </script>
   <section id="spotlight" aria-label="مباراة الحدث" hidden></section>
 
   <section class="box" aria-labelledby="liveH">
