@@ -442,7 +442,7 @@ for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
     try: r.engine = eng; break
     except Exception: pass
 ee = scn.eevee
-for k, v in (("taa_render_samples", 24), ("use_raytracing", True), ("use_motion_blur", True), ("motion_blur_shutter", 0.6),
+for k, v in (("taa_render_samples", 12), ("use_raytracing", True), ("use_motion_blur", True), ("motion_blur_shutter", 0.6),
              ("use_shadows", True), ("fast_gi_resolution", '1')):
     try: setattr(ee, k, v)
     except Exception: pass

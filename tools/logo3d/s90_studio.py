@@ -81,7 +81,7 @@ nt.links.new(mul.outputs["Result"], p.inputs["Base Color"])
 bmp = nt.nodes.new("ShaderNodeBump"); bmp.inputs["Strength"].default_value = 0.25
 nt.links.new(ns.outputs["Fac"], bmp.inputs["Height"]); nt.links.new(bmp.outputs["Normal"], p.inputs["Normal"])
 
-M_TARTAN = mat("St_Tartan", (0.030, 0.012, 0.13, 1), 0.0, 0.6)
+M_TARTAN = mat("St_Tartan", (0.018, 0.007, 0.08, 1), 0.0, 0.7)
 
 def box(name, size, loc, m, rot=(0, 0, 0)):
     bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot)
@@ -145,7 +145,7 @@ ring("St_PodiumLED", 2.3, 0.04, (0, 0, POD_H * 0.5), M_VLED, seg=160)
 ring("St_PodiumRim", 2.32, 0.05, (0, 0, POD_H), M_CHROME, seg=160)
 cyl("St_PodiumTop", 2.25, 0.02, (0, 0, POD_H + 0.005), mat("St_PodTopMat", (0.02, 0.02, 0.07, 1), 0.6, 0.12, coat=1.0), 128)
 ring("St_PodiumInnerLED", 1.45, 0.025, (0, 0, POD_H + 0.02), M_MLED, seg=128)
-lg = text("St_PodiumLogo", "90", 1.5, (0, 0.1, POD_H + 0.03), M_CHROME, F_LAT, 0.04, rot=(0, 0, 0))
+lg = text("St_PodiumLogo", "90", 1.6, (0, 0.1, POD_H + 0.06), emis("St_PodLogoGlow", (0.85, 0.82, 1.0, 1), 6.0), F_LAT, 0.03, rot=(0, 0, 0))
 
 # ---------------- glass booths ----------------
 BOOTHS = {"Kareem": ((-6.4, 4.4), C_BLUE, "\uFEE2\uFEF3\uFEAE\uFEDB"),      # كريم
@@ -271,10 +271,10 @@ def spot(name, loc, target, power, color, deg=24, blend=0.5):
     ld.spot_size = math.radians(deg); ld.spot_blend = blend; ld.shadow_soft_size = 0.3
     o = link(bpy.data.objects.new(name, ld)); o.location = loc
     d = Vector(target) - o.location; o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); return o
-spot("St_PodSpot", (0, -2.5, 11), (0, 0, 0), 9000, (1, 0.97, 1.0, 1), 22)
+spot("St_PodSpot", (0, -2.5, 11), (0, 0, 0), 20000, (1, 0.97, 1.0, 1), 22)
 for nm, inf in BOOTH_INFO.items():
     bx, by = inf["center"]
-    spot("St_Spot_" + nm, (bx * 0.8, by - 3.0, 10.5), (bx, by, 0.3), 5000, (0.9, 0.9, 1.0, 1), 16)
+    spot("St_Spot_" + nm, (bx * 0.8, by - 3.0, 10.5), (bx, by, 0.3), 12000, (0.9, 0.9, 1.0, 1), 16)
 def beam_mat(name, color):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; nt.nodes.clear()
