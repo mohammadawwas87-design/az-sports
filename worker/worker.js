@@ -245,7 +245,7 @@ export default {
       if (url.pathname === '/tmatch') return tifoMatch(id, ctx, env);
       let afE = null;
       // تيفو متوقف: نسخة API-Football بمفتاح مستقل، ولا نحفظ النسخة المجمّدة إن فشل الطلب (حتى لا تبقى 30 دقيقة)
-      if (url.pathname === '/tstandings' && TF2AF[id] && env.API_FOOTBALL_KEY && await tfDownNow()) { const a = await cached('ts-af', id, 900, async () => { const r = await fetchTifoStandings(id); if (r.src !== 'af') throw new Error('af-fail: ' + (r.afError || '')); return r; }, ctx); if (!a.error) return json(a, 200, 600); afE = a.error; }
+      if (url.pathname === '/tstandings' && TF2AF[id] && env.API_FOOTBALL_KEY && await tfDownNow()) { const a = await cached('ts-af2', id, 900, async () => { const r = await fetchTifoStandings(id); if (r.src !== 'af') throw new Error('af-fail: ' + (r.afError || '')); return r; }, ctx); if (!a.error) return json(a, 200, 600); afE = a.error; }
       const [tag, ttl, fn] = url.pathname === '/tteam' ? ['tt', 21600, () => fetchTifoTeam(id)] : ['ts', 1800, () => fetchTifoStandings(id)];
       const d = await cached(tag, id, ttl, fn, ctx); if (afE && !d.error) d.afError = afE;
       return d.error ? json(d, /404/.test(d.error) ? 404 : 502) : json(d, 200, afE ? 60 : 600);
@@ -680,13 +680,14 @@ async function afStandingsTF(comp, frozen) {
   const fr = (frozen && frozen.groups) || [], m = await afTeamMatcher(fr.flatMap(g => g.rows || []), L.standings.flat().map(r => r.team));
   const groups = L.standings.map((g, gi) => { const fz = (fr[gi] && fr[gi].rows) || [];
     return { name: L.standings.length > 1 ? (fz.length && fr[gi].name) || null : null, rows: g.map(r => ({ rank: r.rank, team: m(r.team), p: r.all.played, w: r.all.win, d: r.all.draw, l: r.all.lose, gf: r.all.goals.for, ga: r.all.goals.against, gd: r.goalsDiff, pts: r.points,
-      form: String(r.form || '').split('').filter(c => /[WDL]/.test(c)), zone: (fz.find(x => x.rank === r.rank) || {}).zone || null, live: false })) }; });
+      form: String(r.form || '').split('').filter(c => /[WDL]/.test(c)).reverse(),   // API-Football: الأحدث أولاً؛ تيفو والواجهة: الأقدم أولاً
+      zone: (fz.find(x => x.rank === r.rank) || {}).zone || null, live: false })) }; });
   return { comp: (frozen && frozen.comp) || comp, season: L.season + '/' + (L.season + 1), bracket: (frozen && frozen.bracket) || [], groups, src: 'af', credit: 'API-Football' };
 }
 async function fetchTifoStandings(comp) {
   let s = null, err = null; try { s = await fetchTifoStandings0(comp); } catch (e) { err = e; }
   if (TF2AF[comp] && ENV0 && ENV0.API_FOOTBALL_KEY && (err || await tfDownNow())) {
-    try { return await afMemo('afst-tf3/' + comp, 1800, () => afStandingsTF(comp, s)); } catch (e) { if (!s) throw e; return Object.assign({}, s, { afError: String(e && e.message || e).slice(0, 200) }); }
+    try { return await afMemo('afst-tf4/' + comp, 1800, () => afStandingsTF(comp, s)); } catch (e) { if (!s) throw e; return Object.assign({}, s, { afError: String(e && e.message || e).slice(0, 200) }); }
   }
   if (err) throw err; return s;
 }
