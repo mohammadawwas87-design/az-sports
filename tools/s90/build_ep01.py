@@ -1,0 +1,243 @@
+"""«90 ثانية» — مونتاج الحلقة 01 «أول صافرة» كاملة من السكربت (final/ep01.md).
+python3 build_ep01.py WORK OUT.mp4 [from_scene] [to_scene]
+المصادر:
+  راشد المتزامن: WORK/lsout/Lxx.mp4 | المتسابقون المتزامنون: WORK/lsout_c/Xnn.mp4
+  لقطات الغرف: WORK/booth/<clip>_booth.mp4 و _close.mp4 | لقطات راشد الصامتة: WORK/rsil/<clip>.mp4
+  اللوحات: WORK/photo/*.png | الجرافيكس تُولَّد بـ gfx.py | الصوت: shows/90s/audio/mix
+قانون التغطية: COVER = {scene: [(t0, t1, source)]} يغطي الصورة بلقطة استوديو/ردّة فعل مع إبقاء الصوت.
+"""
+import subprocess as sp, sys, os, json, math
+sys.path.insert(0, os.path.dirname(__file__)); import gfx
+WORK, OUT = sys.argv[1], sys.argv[2]
+FROM = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+TO = int(sys.argv[4]) if len(sys.argv) > 4 else 999
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+MIX = f'{REPO}/shows/90s/audio/mix'
+G = f'{WORK}/gfx'; SEG = f'{WORK}/seg'; os.makedirs(G, exist_ok=True); os.makedirs(SEG, exist_ok=True)
+
+def dur(f): return float(sp.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout)
+def run(c): sp.run(c, check=True, stdin=sp.DEVNULL)
+
+# ---- الجرافيكس ----
+def png(name, fn, *a, **k):
+    p = f'{G}/{name}.png'
+    if not os.path.exists(p): fn(*a, p, **k)
+    return p
+def Q(n, lvl, pts, t): return png(f'q{n}', gfx.question, n, lvl, pts, t)
+def SC(k, l, o, hi=None): return png(f's_{k}_{l}_{o}_{hi}', gfx.scores, k, l, o, hi=hi)
+def INFO(t, key, title='معلومة'): return png(f'i_{key}', gfx.info, t, title=title)
+def NAME(n, side): return png(f'n_{n}_{side}', gfx.nametag, n, side=side)
+def LVL(a, b, key): return png(f'l_{key}', gfx.level_card, a, b)
+def FL(t, key): return png(f'f_{key}', gfx.flash, t)
+def CL(n, t): return png(f'c{n}_{abs(hash(t))%9999}', gfx.clue, n, t)
+def WR(t=None): return png(f'w_{t}', gfx.wrong_frame, '', text=t)
+
+# ---- المشاهد: (رقم، نوع، مصدر، مدة/None، جرافيكس[(png,بداية,نهاية)], مؤثرات[(اسم,وقت,dB)]) ----
+# الأنواع: R=راشد متزامن، C=متسابق متزامن، B=غرفة صامتة (clip, offset)، S=لقطة مقسومة، P=لوحة/جرافيك، H=راشد صامت، T=شارة، X=أسود→90، E=ختام
+q1 = Q(1, 'سهل', 10, 'مين فاز بأول كأس عالم سنة 1930؟'); q2 = Q(2, 'سهل', 10, 'كم متراً تبعد نقطة الجزاء عن خط المرمى؟')
+q3 = Q(3, 'سرعة', 10, 'المنتخب الوحيد الذي لعب كل نسخ كأس العالم؟'); q4 = Q(4, 'متوسط', 20, 'البرازيل × الأوروغواي — ماراكانا 1950: كم النتيجة؟')
+q5 = Q(5, 'متوسط', 20, 'مين اللاعب؟'); q6 = Q(6, 'متوسط', 20, 'ضربة مرمى تدخل مرمى منفّذها مباشرة: القرار؟')
+q7 = Q(7, 'صعب', 30, 'كم هدفاً سجّل سالينكو في مباراة واحدة؟ (1994)'); q8 = Q(8, 'صعب', 30, 'قبل مبابي 2022: مَن سجّل هاتريك في نهائي كأس العالم؟')
+q9 = Q(9, 'صعب', 30, 'كم هدفاً سجّل ميسي في سنة 2012؟'); q10 = Q(10, 'الحاسم', 60, 'أول حارس مرمى يفوز بالكرة الذهبية لأفضل لاعب في كأس العالم؟')
+ALL = 99
+S = [
+ (1, 'R', 'L04', None, [(FL('السؤال الحاسم = ضعف النقاط', 'h'), 0, ALL)], [('Hook_Opener', 0, 0)]),
+ (2, 'C', 'K10', None, [], [('Low_Boom', 0.05, -2)]),
+ (3, 'X', None, 1.0, [], [('Whoosh', 0, 0)]),
+ (4, 'T', None, 8.0, [], []),
+ (5, 'R', 'L28', None, [(SC(0, 0, 0), 4.0, ALL)], [('Whoosh', 4.0, -3), ('Whoosh', 6.0, -4), ('Whoosh', 8.0, -4)]),
+ (6, 'C', 'K03', None, [(NAME('كريم', 'left'), 0, ALL)], []),
+ (7, 'C', 'O02', None, [(NAME('عمر', 'right'), 0, ALL)], []),
+ (8, 'R', 'L26', None, [(q1, 0.6, ALL)], [('Reveal_Shine', 0.6, 0), ('Ticking_Clock', 1.0, -2)]),
+ (9, 'B', ('K2', 3.2), 1.2, [(q1, 0, ALL)], [('Buzzer', 0.15, 0)]),
+ (10, 'C', 'K06', None, [], []),
+ (11, 'R', 'L15', None, [(INFO('شوط 1: كرة الأرجنتين 1–2  •  شوط 2: كرة الأوروغواي 4–2', 'q1'), 2.0, ALL), (SC(10, 0, 0, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
+ (12, 'C', 'K02', None, [], []),
+ (13, 'R', 'L10', None, [(q2, 0.4, ALL)], [('Reveal_Shine', 0.4, 0)]),
+ (14, 'B', ('L2', 2.8), 1.2, [(q2, 0, ALL)], [('Buzzer', 0.15, 0)]),
+ (15, 'C', 'Y01', None, [], []),
+ (16, 'R', 'L24', None, [(SC(10, 10, 0, 'ليان'), 0.3, ALL), (INFO('صاحب فكرة ضربة الجزاء: الحارس الإيرلندي ويليام ماكروم (1891)', 'q2'), 2.5, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
+ (17, 'C', 'O04', None, [], [('Comedy_2s', 0.6, -4)]),
+ (18, 'R', 'L09', None, [(q3, 0.3, ALL)], [('Whoosh', 0, 0), ('Countdown_Beeps_5s', 0.6, -3)]),
+ (19, 'B', ('K2', 3.2), 1.0, [(q3, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (20, 'C', 'K01', None, [], []),
+ (21, 'R', 'L12', None, [(SC(20, 10, 0, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
+ (22, 'B', ('O1', 1.0), 2.0, [(SC(20, 10, 0), 0, ALL)], []),
+ (23, 'P', 'wide', 2.0, [(LVL('المتوسط', '20 نقطة', 'm'), 0.1, ALL)], [('Whoosh', 0, 0)]),
+ (24, 'R', 'L23', None, [(q4, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
+ (25, 'B', ('O2', 2.2), 1.2, [(q4, 0, ALL)], [('Buzzer', 0.15, 0)]),
+ (26, 'C', 'O01', None, [], []),
+ (27, 'R', 'L16', None, [(SC(20, 10, 20, 'عمر'), 0.3, ALL), (INFO('لا نهائي في 1950 — مجموعة نهائية، والبرازيل يكفيها التعادل', 'q4'), 2.5, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('UI_Click', 0.3, 0)]),
+ (28, 'C', 'O09', None, [], []),
+ (29, 'R', 'L25', None, [(q5, 0.5, ALL)], [('Reveal_Shine', 0.5, 0)]),
+ (30, 'S', ('L1', 'K1'), 3.0, [(CL(1, 'سجّل برأسه مرتين في نهائي كأس عالم'), 0.2, ALL)], [('Reveal_Shine', 0.2, -2)]),
+ (31, 'B', ('O1', 3.0), 3.0, [(CL(1, 'سجّل برأسه مرتين في نهائي كأس عالم'), 0, ALL), (CL(2, 'وبعد 8 سنين سجّل ركلة جزاء في نهائي ثانٍ'), 0.2, ALL)], [('Reveal_Shine', 0.2, -2)]),
+ (32, 'B', ('L2', 2.8), 1.2, [], [('Buzzer', 0.15, 0)]),
+ (33, 'C', 'Y04', None, [], []),
+ (34, 'R', 'L14', None, [(SC(20, 30, 20, 'ليان'), 0.3, ALL), (CL(3, 'وطُرد في نفس المباراة'), 2.0, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
+ (35, 'C', 'K04', None, [], []),
+ (36, 'C', 'Y02', None, [], []),
+ (37, 'R', 'L06', None, [(q6, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
+ (38, 'B', ('K2', 3.2), 1.0, [(q6, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (39, 'C', 'K05', None, [], []),
+ (40, 'R', 'L22', None, [(WR('ارتداد — 10 نقاط'), 0, ALL)], [('Failure_Stinger_2s', 0, 0), ('Countdown_Beeps_5s', 0.8, -4)]),
+ (41, 'B', ('O2', 2.2), 1.0, [], [('Buzzer', 0.1, 0)]),
+ (42, 'C', 'O06', None, [], []),
+ (43, 'R', 'L13', None, [(SC(20, 30, 30, 'عمر'), 0.3, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('UI_Click', 0.3, 0)]),
+ (44, 'B', ('K5', 1.0), 2.0, [], []),
+ (45, 'P', 'wide', 2.0, [(LVL('الصعب', '30 نقطة', 'h'), 0.1, ALL)], [('Riser', 0, 0), ('Whoosh', 1.4, -2)]),
+ (46, 'R', 'L01', None, [(q7, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
+ (47, 'B', ('L1', 1.0), 2.0, [(q7, 0, ALL)], []),
+ (48, 'B', ('L2', 2.8), 1.2, [(q7, 0, ALL)], [('Buzzer', 0.15, 0)]),
+ (49, 'C', 'Y03', None, [], []),
+ (50, 'R', 'L07', None, [(SC(20, 60, 30, 'ليان'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
+ (51, 'C', 'O10', None, [], []),
+ (52, 'R', 'L05', None, [(q8, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
+ (53, 'B', ('K2', 3.2), 1.0, [(q8, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (54, 'C', 'K08', None, [], []),
+ (55, 'R', 'L17', None, [(SC(50, 60, 30, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
+ (56, 'B', ('K4', 0.5), 2.0, [], []),
+ (57, 'R', 'L08', None, [(q9, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
+ (58, 'B', ('O2', 2.2), 1.0, [(q9, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (59, 'C', 'O05', None, [], []),
+ (60, 'R', 'L21', None, [(WR('ارتداد — 15 نقطة'), 0, ALL)], [('Failure_Stinger_2s', 0, 0)]),
+ (61, 'B', ('K2', 3.2), 1.0, [], [('Buzzer', 0.1, 0)]),
+ (62, 'C', 'K12', None, [], []),
+ (63, 'R', 'L27', None, [(SC(65, 60, 30, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
+ (64, 'C', 'O07', None, [], []),
+ (65, 'H', 'R5', 3.0, [(SC(65, 60, 30), 0, ALL)], []),
+ (66, 'R', 'L20', None, [(FL('السؤال الحاسم = ضعف النقاط', 'd'), 0.2, 2.2), (SC(65, 60, 30), 2.2, ALL)], [('Low_Boom', 0, -1)]),
+ (67, 'R', 'L02', None, [(q10, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Countdown_Beeps_5s', 1.5, -3)]),
+ (68, 'B', ('K2', 3.2), 1.0, [(q10, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (69, 'C', 'K07', None, [], []),
+ (70, 'R', 'L19', None, [(WR('−20'), 0, ALL), (SC(45, 60, 30, 'كريم'), 0.8, ALL)], [('Failure_Stinger_2s', 0, 0)]),
+ (71, 'B', ('L1', 1.0), 2.0, [(q10, 0, ALL)], []),
+ (72, 'B', ('O2', 2.2), 1.0, [(q10, 0, ALL)], [('Buzzer', 0.1, 0)]),
+ (73, 'C', 'O03', None, [], []),
+ (74, 'H', 'R5', 3.0, [], []),
+ (75, 'R', 'L11', None, [(SC(45, 60, 90, 'عمر'), 0.3, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('Impact_trimmed', 0.1, -4)]),
+ (76, 'C', 'K11', None, [], []),
+ (77, 'R', 'L03', None, [(SC(45, 60, 90, 'عمر'), 0, ALL)], []),
+ (78, 'B', ('O7', 0.5), 3.0, [], []),
+ (79, 'C', 'O08', None, [], []),
+ (80, 'C', 'Y05', None, [], []),
+ (81, 'C', 'K09', None, [], []),
+ (82, 'R', 'L18', None, [], []),
+ (83, 'E', None, 5.0, [], []),
+]
+# الخلفيات الموسيقية: (من مشهد، إلى مشهد، ملف، dB) — خلفية واحدة في اللحظة، ودَكّ تحت الكلام
+BEDS = [(4, 4, '90S_01_Main_Signature_Theme', 0), (5, 22, '90S_02_Host_Bed', -6), (23, 44, '90S_10_Game_Mode_Bed', -7),
+        (45, 64, '90S_08_Quiz_Battle_Bed', -7), (65, 74, '90S_03_Suspense', -5), (75, 76, '90S_11_Final_Showdown', -4),
+        (77, 78, '90S_05_Victory', -2), (79, 82, '90S_02_Host_Bed', -8), (83, 83, '90S_01_Main_Signature_Theme', 0)]
+COVER = json.load(open(f'{WORK}/cover.json')) if os.path.exists(f'{WORK}/cover.json') else {}
+
+_rot = -1
+V = "fps=25,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p"
+def seg(n, kind, src, d, gfxs):
+    out = f'{SEG}/{n:03d}.mp4'
+    voice = None; ins = []; vf = None
+    if kind == 'R':
+        ins = ['-i', f'{WORK}/lsout/{src}.mp4']; voice = f'{WORK}/lsout/{src}.mp4'
+        d = dur(voice); vf = f"[0:v]{V},zoompan=z='1+0.03*on/({int(d*25)})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=25[v0]"
+    elif kind == 'C':
+        ins = ['-i', f'{WORK}/lsout_c/{src}.mp4']; voice = ins[1]; d = dur(voice); vf = f"[0:v]{V}[v0]"
+    elif kind == 'B':
+        clip, off = src; ins = ['-ss', str(off), '-t', str(d), '-i', f'{WORK}/booth/{clip}_booth.mp4']; vf = f"[0:v]{V}[v0]"
+    elif kind == 'S':
+        a, b = src
+        ins = ['-ss', '1', '-t', str(d), '-i', f'{WORK}/booth/{a}_booth.mp4', '-ss', '1', '-t', str(d), '-i', f'{WORK}/booth/{b}_booth.mp4']
+        vf = f"[0:v]fps=25,crop=960:1080:497:0[a];[1:v]fps=25,crop=960:1080:497:0[b];[a][b]hstack,drawbox=x=957:y=0:w=6:h=1080:color=0x8A5CFF:t=fill,setsar=1,format=yuv420p[v0]"
+    elif kind == 'H':
+        ins = ['-t', str(d), '-i', f'{WORK}/rsil/{src}.mp4']; vf = f"[0:v]{V}[v0]"
+    elif kind == 'P':
+        ins = ['-loop', '1', '-t', str(d), '-i', f'{WORK}/photo/plate_Cam_Host_empty.png' if os.path.exists(f'{WORK}/photo/plate_Cam_Host_empty.png') else f'{WORK}/photo/plate_Cam_Host.png']
+        vf = f"[0:v]scale=3840:2160,zoompan=z='1.0+0.04*on/{int(d*25)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=25,setsar=1,format=yuv420p[v0]"
+    elif kind == 'X':
+        ins = ['-loop', '1', '-t', str(d), '-i', f'{WORK}/screen_idle.png']
+        vf = f"[0:v]scale=1920:1080,fps=25,fade=t=in:st=0.25:d=0.6,setsar=1,format=yuv420p[v0]"
+    elif kind == 'T':
+        ins = ['-loop', '1', '-t', str(d), '-i', f'{WORK}/screen_idle.png']
+        t1 = png('title', lambda p: _title(p))
+        ins += ['-loop', '1', '-t', str(d), '-i', t1]
+        vf = (f"[0:v]scale=3840:2160,zoompan=z='1.12-0.12*on/{int(d*25)}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1920x1080:fps=25[bg];"
+              f"[1:v]format=rgba,fade=t=in:st=2.2:d=0.8:alpha=1[tt];[bg][tt]overlay,fade=t=in:d=0.3,fade=t=out:st={d-0.5}:d=0.5,setsar=1,format=yuv420p[v0]")
+    elif kind == 'E':
+        t1 = png('endcard', lambda p: _end(p))
+        ins = ['-loop', '1', '-t', str(d), '-i', f'{WORK}/screen_idle.png', '-loop', '1', '-t', str(d), '-i', t1]
+        vf = f"[0:v]scale=1920:1080,fps=25,eq=brightness=-0.25[bg];[1:v]format=rgba[tt];[bg][tt]overlay,fade=t=in:d=0.6,fade=t=out:st={d-1}:d=1,setsar=1,format=yuv420p[v0]"
+    # التغطية (قانون محمد): استبدال الصورة في مقاطع زمنية مع بقاء الصوت
+    k = 1 + (1 if kind == 'S' or kind in ('T', 'E') else 0)
+    last = 'v0'
+    cov = list(COVER.get(str(n), []))
+    if kind == 'R' and d > 7.0 and not cov:  # جمل راشد الطويلة: لقطة استماع لمتسابق في المنتصف (تنويع + تغطية)
+        global _rot; _rot = (_rot + 1) % 3
+        cov = [(round(d * 0.42, 2), round(d * 0.42 + 2.2, 2), ['K1_booth@1.5', 'L1_booth@1.5', 'O1_booth@1.5'][_rot])]
+    for j, (t0, t1, csrc) in enumerate(cov):
+        clip, off = csrc.split('@') if '@' in csrc else (csrc, '0')
+        ins += ['-ss', off, '-i', f'{WORK}/booth/{clip}.mp4']
+        vf += f";[{k}:v]{V},setpts=PTS-STARTPTS+{t0}/TB[cv{j}];[{last}][cv{j}]overlay=enable='between(t,{t0},{t1})':eof_action=pass[c{j}]"
+        last = f'c{j}'; k += 1
+    for j, (p, a, b) in enumerate(gfxs):
+        b = min(b, d)
+        ins += ['-loop', '1', '-t', str(d), '-i', p]
+        vf += f";[{k}:v]format=rgba,fade=t=in:st={a}:d=0.25:alpha=1[g{j}];[{last}][g{j}]overlay=enable='between(t,{a},{b})'[o{j}]"
+        last = f'o{j}'; k += 1
+    if voice:
+        ins += ['-i', voice]; af = f"[{k}:a]aresample=48000,apad,atrim=0:{d}[a]"
+    else:
+        ins += ['-f', 'lavfi', '-t', str(d), '-i', 'anullsrc=r=48000:cl=stereo']; af = f"[{k}:a]atrim=0:{d}[a]"
+    fc = vf + f";[{last}]trim=0:{d},setpts=PTS-STARTPTS[v];" + af
+    run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', str(d),
+         '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-r', '25', '-pix_fmt', 'yuv420p', '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2', out])
+    return out, dur(out)
+
+def _title(p):
+    from PIL import Image
+    img = gfx._canvas(); gfx._panel(img, (610, 950, 1310, 1050), border=gfx.VIOLET, alpha=225, r=30); gfx._text(img, (960, 1000), 'الحلقة 1 — «أول صافرة»', 48); gfx._text(img, (960, 50), 'AZ SPORT ORIGINAL', 34, fill=(200, 190, 255))
+    img.save(p)
+def _end(p):
+    img = gfx._canvas(); gfx._text(img, (960, 470), '90 ثانية', 140, fill=gfx.WHITE, stroke=2); gfx._text(img, (960, 610), 'الحلقة الجاية على', 50, fill=(200, 190, 255))
+    gfx._text(img, (960, 690), 'azsport.net', 72, fill=gfx.MAG); gfx._text(img, (960, 1000), 'AZ SPORT', 36, fill=(180, 180, 200)); img.save(p)
+gfx_png_old = png
+def png(name, fn, *a, **k):  # noqa — نسخة تقبل دوالّ بلا وسائط إضافية
+    p = f'{G}/{name}.png'
+    if not os.path.exists(p): fn(*a, p, **k)
+    return p
+
+segs = []; t = 0.0; starts = {}
+for n, kind, src, d, gf, fx in S:
+    if n < FROM or n > TO: continue
+    f, dd = seg(n, kind, src, d, gf); segs.append(f); starts[n] = (t, dd); t += dd
+    print(f'scene {n:02d} {kind} {dd:5.2f}s  @ {starts[n][0]:6.2f}', flush=True)
+total = t
+lst = f'{SEG}/list.txt'; open(lst, 'w').write(''.join(f"file '{s}'\n" for s in segs))
+run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', f'{SEG}/joined.mov'])
+
+# ---- المزج النهائي: حوار + خلفية واحدة مدكوكة + مؤثرات ----
+ins = ['-i', f'{SEG}/joined.mov']; parts = []; k = 1
+for a, b, name, db in BEDS:
+    sc = [n for n in starts if a <= n <= b]
+    if not sc: continue
+    t0 = starts[min(sc)][0]; t1 = starts[max(sc)][0] + starts[max(sc)][1]; L = t1 - t0
+    ins += ['-stream_loop', '-1', '-i', f'{MIX}/{name}.mp3']
+    parts.append(f"[{k}:a]aresample=48000,atrim=0:{L:.3f},afade=t=in:d=0.4,afade=t=out:st={max(0, L-0.8):.3f}:d=0.8,volume={db}dB,adelay={int(t0*1000)}|{int(t0*1000)}[m{k}]"); k += 1
+mus = [p.split('[')[-1][:-1] for p in parts]
+for n, kind, src, d, gf, fx in S:
+    if n not in starts: continue
+    for name, at, db in fx:
+        tt = starts[n][0] + at
+        ins += ['-i', f'{MIX}/{name}.mp3']
+        lim = 4.0 if name == 'Ticking_Clock' else 8.0
+        parts.append(f"[{k}:a]aresample=48000,atrim=0:{min(lim, starts[n][1]-at+0.6):.3f},afade=t=out:st={max(0, min(lim, starts[n][1]-at+0.6)-0.3):.3f}:d=0.3,volume={db}dB,adelay={int(tt*1000)}|{int(tt*1000)}[x{k}]"); k += 1
+sfx = [p.split('[')[-1][:-1] for p in parts if p.endswith(f'[x{p.split("[x")[-1]}') or '[x' in p.split(';')[-1]]
+sfx = [p.split('[')[-1][:-1] for p in parts if p.split('[')[-1].startswith('x')]
+fc = ';'.join(parts)
+fc += f";[0:a]aresample=48000,asplit[dlg][key]"
+fc += f";{''.join('['+m+']' for m in mus)}amix=inputs={len(mus)}:normalize=0:duration=longest,apad,atrim=0:{total:.3f}[bed]"
+fc += f";[bed][key]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[bedd]"
+fc += f";{''.join('['+x+']' for x in sfx)}amix=inputs={len(sfx)}:normalize=0:duration=longest,apad,atrim=0:{total:.3f}[fx]" if sfx else f";anullsrc=r=48000:cl=stereo,atrim=0:{total:.3f}[fx]"
+fc += f";[dlg][bedd][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=9,alimiter=limit=0.84[aout]"
+run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', fc, '-map', '0:v', '-map', '[aout]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
+     '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', '-t', f'{total:.3f}', OUT])
+json.dump({str(k): v for k, v in starts.items()}, open(f'{SEG}/starts.json', 'w'))
+print('ok', OUT, round(total, 2))
