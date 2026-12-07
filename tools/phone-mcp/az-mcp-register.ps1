@@ -12,6 +12,11 @@ Get-ChildItem $env:LOCALAPPDATA -Directory -Filter 'claude_*' -ErrorAction Silen
   $c = Join-Path $_.FullName 'Claude-Data\claude_desktop_config.json'
   if (Test-Path $c) { $targets = @($c) + $targets }
 }
+foreach ($base in @((Join-Path $env:LOCALAPPDATA 'Claude-Data'), (Join-Path $env:APPDATA 'Claude-Data'))) {
+  if (Test-Path $base) {
+    Get-ChildItem $base -Recurse -Depth 3 -Filter 'claude_desktop_config.json' -ErrorAction SilentlyContinue | ForEach-Object { $targets = @($_.FullName) + $targets }
+  }
+}
 $done = 0
 foreach ($f in $targets) {
   $dir = Split-Path $f
