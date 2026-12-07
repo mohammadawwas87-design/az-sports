@@ -11,8 +11,10 @@ def run(a): sp.run(a, check=True, stdin=sp.DEVNULL)
 dur = float(sp.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',clip],capture_output=True,text=True).stdout)
 raw = sp.run(['ffmpeg','-v','error','-c:v','libvpx-vp9','-i',clip,'-vf','fps=2,scale=640:352','-f','rawvideo','-pix_fmt','rgba','-'],capture_output=True).stdout
 A = np.frombuffer(raw, np.uint8).reshape(-1, 352, 640, 4)[..., 3] > 128
-ys, xs = np.where(A.any(0))
-top, feet = ys.min() * 2, ys.max() * 2
+rows = [np.where(f.sum(1) >= 4)[0] for f in A]          # ignore stray specks of alpha
+rows = [r for r in rows if len(r)]
+top = int(np.median([r.min() for r in rows])) * 2
+feet = int(np.median([r.max() for r in rows])) * 2
 cx = int(np.median([np.where(f.any(0))[0].mean() for f in A if f.any()]) * 2)
 H = feet - top
 GRADE = "eq=brightness=-0.035:saturation=0.9:gamma=0.95,colorbalance=bs=0.06:bm=0.035:rh=0.02,colorlevels=rimax=0.94:gimax=0.94:bimax=0.96"
