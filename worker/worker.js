@@ -211,7 +211,9 @@ export default {
     if (url.pathname === '/players') {
       const comp = url.searchParams.get('comp') || '47';
       if (!/^\d+$/.test(comp)) return json({ error: 'رقم البطولة غير صحيح' }, 400);
-      const d = await cached(TF2AF[comp] && await tfDownNow() ? 'pl-af' : 'pl', comp, TF2AF[comp] && await tfDownNow() ? 3600 : 21600, () => fetchPlayers(comp), ctx);
+      let afErr = null;
+      if (TF2AF[comp] && env.API_FOOTBALL_KEY && await tfDownNow()) { const a = await cached('pl-af2', comp, 3600, () => afPlayersTF(comp), ctx); if (!a.error) return json(a, 200, 1800); afErr = a.error; }
+      const d = await cached('pl', comp, 21600, () => fetchPlayers(comp), ctx); if (afErr && !d.error) d.afError = afErr;
       return d.error ? json(d, 502) : json(d, 200, 1800);
     }
 
@@ -473,7 +475,6 @@ async function fetchNews(team) {
 }
 
 async function fetchPlayers(comp) {
-  if (TF2AF[comp] && ENV0 && ENV0.API_FOOTBALL_KEY && await tfDownNow()) { try { return await afPlayersTF(comp); } catch (e) {} }
   return fetchPlayers0(comp);
 }
 async function fetchPlayers0(comp) {
@@ -642,20 +643,38 @@ async function afMemo(key, ttl, fn) {   // ذاكرة Cloudflare مباشرة (�
   const d = await fn(); await caches.default.put(k, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + ttl } })); return d;
 }
 // فرق API-Football ← فرق تيفو في نفس البطولة (بالرقم المتعلَّم ثم الترجمة ثم تشابه الاسم) حتى تبقى الروابط والشعارات والأسماء العربية كما هي
-async function afTeamMatcher(rows) {
+async function afTeamMatcher(rows, afTeams) {
   const tr = await teamTr(ENV0), rev = {}; for (const k in ID_MEM) rev[ID_MEM[k]] = +k;
   const teams = rows.map(r => r.team).filter(t => t && t.id != null), byId = {}; teams.forEach(t => byId[t.id] = t);
-  return a => {
+  const score = (x, a) => Math.max(simSk(skEn(x.name), skEn(a.name)), okAr(tr[a.name]) && x.name_ar ? simSk(skAr(x.name_ar), skAr(tr[a.name])) : 0);
+  const strict = a => {
     let t = rev[a.id] != null ? byId[rev[a.id]] : null;
     if (!t && okAr(tr[a.name])) t = teams.find(x => x.name_ar === tr[a.name]) || null;
     if (!t && teams.length) { const sc = teams.map(x => simSk(skEn(x.name), skEn(a.name))), top = Math.max(...sc); if (top >= 0.8 && sc.filter(v => v >= 0.6).length === 1) t = teams[sc.indexOf(top)]; }
+    return t;
+  };
+  // جولة ثانية: الفرق المتبقية من الطرفين (مثل «FSV Mainz 05» ← «Mainz») تُطابق بأعلى تشابه بين المتبقين فقط
+  const pre = {};
+  if (afTeams && afTeams.length) {
+    const seen = {}, A = afTeams.filter(a => a && a.id != null && !seen[a.id] && (seen[a.id] = 1)), used = new Set();
+    for (const a of A) { const t = strict(a); if (t) { pre[a.id] = t; used.add(t.id); } }
+    let left = A.filter(a => !pre[a.id]), pool = teams.filter(t => !used.has(t.id));
+    while (left.length && pool.length) {
+      let best = null; for (const a of left) for (const t of pool) { const v = score(t, a); if (!best || v > best[0]) best = [v, a, t]; }
+      if (!best || best[0] < 0.45) break;
+      pre[best[1].id] = best[2]; left = left.filter(a => a !== best[1]); pool = pool.filter(t => t !== best[2]);
+    }
+    if (left.length === 1 && pool.length === 1 && A.length === teams.length) pre[left[0].id] = pool[0];   // آخر فريقين في بطولة مغلقة
+  }
+  return a => {
+    const t = pre[a.id] || strict(a);
     return t ? { id: t.id, name: t.name, name_ar: t.name_ar, logo: t.logo } : { id: null, name: a.name, name_ar: okAr(tr[a.name]) ? tr[a.name] : a.name, logo: a.logo };
   };
 }
 async function afStandingsTF(comp, frozen) {
   const L = (await afGet(ENV0, '/standings?league=' + TF2AF[comp] + '&season=' + afSeason()))[0]?.league;
   if (!L || !(L.standings || []).length) throw new Error('لا يوجد ترتيب');
-  const fr = (frozen && frozen.groups) || [], m = await afTeamMatcher(fr.flatMap(g => g.rows || []));
+  const fr = (frozen && frozen.groups) || [], m = await afTeamMatcher(fr.flatMap(g => g.rows || []), L.standings.flat().map(r => r.team));
   const groups = L.standings.map((g, gi) => { const fz = (fr[gi] && fr[gi].rows) || [];
     return { name: L.standings.length > 1 ? (fz.length && fr[gi].name) || null : null, rows: g.map(r => ({ rank: r.rank, team: m(r.team), p: r.all.played, w: r.all.win, d: r.all.draw, l: r.all.lose, gf: r.all.goals.for, ga: r.all.goals.against, gd: r.goalsDiff, pts: r.points,
       form: String(r.form || '').split('').filter(c => /[WDL]/.test(c)), zone: (fz.find(x => x.rank === r.rank) || {}).zone || null, live: false })) }; });
@@ -664,14 +683,15 @@ async function afStandingsTF(comp, frozen) {
 async function fetchTifoStandings(comp) {
   let s = null, err = null; try { s = await fetchTifoStandings0(comp); } catch (e) { err = e; }
   if (TF2AF[comp] && ENV0 && ENV0.API_FOOTBALL_KEY && (err || await tfDownNow())) {
-    try { return await afMemo('afst-tf/' + comp, 1800, () => afStandingsTF(comp, s)); } catch (e) { if (!s) throw e; }
+    try { return await afMemo('afst-tf2/' + comp, 1800, () => afStandingsTF(comp, s)); } catch (e) { if (!s) throw e; }
   }
   if (err) throw err; return s;
 }
 async function afPlayersTF(comp) {
   let fz = null; try { fz = await fetchPlayers0(comp); } catch (e) {}
-  const st = await fetchTifoStandings0(comp).catch(() => null), m = await afTeamMatcher(((st && st.groups) || []).flatMap(g => g.rows || []));
-  const q = '?league=' + TF2AF[comp] + '&season=' + afSeason(), [g, a] = await Promise.all([afGet(ENV0, '/players/topscorers' + q), afGet(ENV0, '/players/topassists' + q)]);
+  const st = await fetchTifoStandings0(comp).catch(() => null), q = '?league=' + TF2AF[comp] + '&season=' + afSeason();
+  const g = await afGet(ENV0, '/players/topscorers' + q, 3), a = await afGet(ENV0, '/players/topassists' + q, 3).catch(() => []);   // طلبان متتاليان لا متزامنان (حد الطلبات في الثانية)
+  const m = await afTeamMatcher(((st && st.groups) || []).flatMap(g => g.rows || []), g.concat(a).map(x => ((x.statistics || [])[0] || {}).team).filter(Boolean));
   const old = fz ? [].concat(fz.lists.goals || [], fz.lists.assists || [], fz.lists.goals_assists || []) : [], last = n => skEn(String(n || '').split(/\s+/).pop());
   const row = (x, k) => { const s0 = (x.statistics || [])[0] || {}, team = m(s0.team || {}), o = old.find(y => y.team && y.team.id === team.id && team.id != null && last(y.name) === last(x.player.name));
     return { id: o ? o.id : null, name: o ? o.name : x.player.name, team, value: k === 'g' ? s0.goals?.total : s0.goals?.assists, matches: s0.games?.appearences, minutes: s0.games?.minutes }; };
@@ -679,8 +699,8 @@ async function afPlayersTF(comp) {
   return { comp: +comp, season: afSeason() + '/' + (afSeason() + 1), credit: 'API-Football', src: 'af', lists: { goals: g.slice(0, 20).map(x => row(x, 'g')), assists: a.slice(0, 20).map(x => row(x, 'a')), goals_assists: [] }, rated: [] };
 }
 async function afFixturesTF(comp) {
-  const st = await fetchTifoStandings0(comp).catch(() => null), m = await afTeamMatcher(((st && st.groups) || []).flatMap(g => g.rows || []));
-  const t = today(), F = await afGet(ENV0, '/fixtures?league=' + TF2AF[comp] + '&season=' + afSeason() + '&from=' + shift(t, -21) + '&to=' + shift(t, 21) + '&timezone=UTC');
+  const st = await fetchTifoStandings0(comp).catch(() => null), t = today(), F = await afGet(ENV0, '/fixtures?league=' + TF2AF[comp] + '&season=' + afSeason() + '&from=' + shift(t, -21) + '&to=' + shift(t, 21) + '&timezone=UTC');
+  const m = await afTeamMatcher(((st && st.groups) || []).flatMap(g => g.rows || []), F.flatMap(f => [f.teams.home, f.teams.away]));
   const FIN = ['FT', 'AET', 'PEN', 'AWD', 'WO'], LIVE = ['1H', 'HT', '2H', 'ET', 'BT', 'P', 'LIVE', 'INT'];
   return { comp: +comp, src: 'af', credit: 'API-Football', matches: F.map(f => { const c = f.fixture.status.short, r = String(f.league.round || '').match(/(\d+)\s*$/);
     return { id: 'af' + f.fixture.id, kickoff_utc: f.fixture.date, home: m(f.teams.home), away: m(f.teams.away), status: FIN.includes(c) ? 'finished' : LIVE.includes(c) ? 'live' : (['PST', 'CANC', 'ABD', 'SUSP'].includes(c) ? 'postponed' : 'scheduled'),
