@@ -34,6 +34,12 @@ foreach ($f in $targets) {
   if (-not ($cfg.PSObject.Properties.Name -contains 'mcpServers')) { $cfg | Add-Member -NotePropertyName 'mcpServers' -NotePropertyValue (New-Object psobject) }
   if ($cfg.mcpServers.PSObject.Properties.Name -contains 'az-phone') { $cfg.mcpServers.'az-phone' = $entry }
   else { $cfg.mcpServers | Add-Member -NotePropertyName 'az-phone' -NotePropertyValue $entry }
+  $bps1 = Join-Path $PSScriptRoot 'az-blender-mcp.ps1'
+  if (Test-Path $bps1) {
+    $bentry = New-Object psobject -Property @{ command = 'powershell.exe'; args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $bps1) }
+    if ($cfg.mcpServers.PSObject.Properties.Name -contains 'az-blender') { $cfg.mcpServers.'az-blender' = $bentry }
+    else { $cfg.mcpServers | Add-Member -NotePropertyName 'az-blender' -NotePropertyValue $bentry }
+  }
   [IO.File]::WriteAllText($f, ($cfg | ConvertTo-Json -Depth 50), (New-Object Text.UTF8Encoding($false)))
   Write-Output ('OK ' + $f)
   $done++
