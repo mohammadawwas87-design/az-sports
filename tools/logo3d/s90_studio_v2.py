@@ -409,6 +409,7 @@ def camera(name, loc, target, lens, fstop=None):
     CAMS[name] = o; return o
 camera("Cam_Wide", (0, -13.0, 4.4), (0, 3.6, 1.5), 26)
 camera("Cam_Host", (0.9, -8.8, 2.5), (0, 0.6, 1.35), 32, 4.0)
+camera("Cam_HostClose", (0.5, -6.2, 1.75), (0, 0.2, 1.3), 40, 2.8)   # medium shot of Rashid on the podium
 for nm, inf in BOOTH_INFO.items():
     bx, by = inf["center"]
     camera("Cam_" + nm, (bx * 0.85, by - 6.2, 2.05), (bx, by, 1.6), 40, 2.8)
