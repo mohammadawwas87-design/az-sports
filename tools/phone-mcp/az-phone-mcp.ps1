@@ -60,19 +60,56 @@ function Get-Devices {
   return ,$list
 }
 
+function Try-Connect([string]$addr) {
+  $null = Run-Adb @('connect', $addr) 15000
+  return ((Get-Devices) -contains $addr)
+}
+
+function Save-Addr([string]$addr) {
+  try { [IO.File]::WriteAllText((Join-Path $Root 'az-phone-address.txt'), ($addr + "`r`n"), (New-Object System.Text.ASCIIEncoding)) } catch {}
+  Write-Log ('address saved ' + $addr)
+}
+
+# After a reboot or a Wi-Fi port change: switch the phone back to the fixed port 5555.
+function Make-Fixed([string]$s) {
+  if ($s -match ':5555$') { Save-Addr $s; return $s }
+  $ipOut = (Run-Adb @('-s', $s, 'shell', 'ip -f inet addr show wlan0') 15000).Out
+  if ($ipOut -match 'inet (\d+\.\d+\.\d+\.\d+)') {
+    $fixed = $Matches[1] + ':5555'
+    $null = Run-Adb @('-s', $s, 'tcpip', '5555') 15000
+    Start-Sleep -Seconds 4
+    if (Try-Connect $fixed) { Save-Addr $fixed; return $fixed }
+  }
+  if ($s -match '^\d+\.\d+\.\d+\.\d+:\d+$') { Save-Addr $s }
+  return $s
+}
+
 function Get-Serial {
   $want = $null
   $f = Join-Path $Root 'az-phone-address.txt'
   if (Test-Path $f) { $want = ([string](Get-Content $f -TotalCount 1)).Trim() }
   $devs = Get-Devices
   if ($want -and ($devs -contains $want)) { return $want }
-  if ($want) {
-    $null = Run-Adb @('connect', $want) 15000
-    $devs = Get-Devices
-    if ($devs -contains $want) { return $want }
+  if ($want -and (Try-Connect $want)) { return $want }
+  # USB cable or any already-connected device
+  $devs = Get-Devices
+  $ip = @($devs | Where-Object { $_ -match '^\d+\.\d+\.\d+\.\d+:\d+$' })
+  $usb = @($devs | Where-Object { $_ -notmatch ':' -and $_ -notmatch '_adb-tls' })
+  if ($usb.Count -ge 1) { return $usb[0] }
+  if ($ip.Count -ge 1) { return (Make-Fixed $ip[0]) }
+  # Wireless debugging after a reboot: find the new port on the network (already paired, no code needed)
+  $m = (Run-Adb @('mdns', 'services') 15000).Out
+  foreach ($l in ($m -split "`r?`n")) {
+    if ($l -match '_adb-tls-connect\S*\s+(\d+\.\d+\.\d+\.\d+:\d+)') {
+      $a = $Matches[1]
+      Write-Log ('mdns found ' + $a)
+      if (Try-Connect $a) { return (Make-Fixed $a) }
+    }
   }
+  # same IP, maybe only the port changed and mdns is blocked: nothing more to try without the phone
+  $devs = Get-Devices
   if ($devs.Count -ge 1) { return $devs[0] }
-  throw 'No phone connected via adb. Run AZ-PHONE.bat (or AZ-WIFI-PAIR.bat if the Wi-Fi port changed).'
+  throw 'No phone reachable. Check that Wireless debugging is ON on the phone and both are on the same Wi-Fi; if the phone was never paired with this PC run AZ-FIX.bat.'
 }
 
 function A([string[]]$a, [int]$t = 60000) {
