@@ -34,3 +34,9 @@
 ## صيغة الوصف الثابتة (تُلصق في كل لقطة)
 البداية: `Static locked-off camera, medium-wide full-body shot, no zoom, no camera movement.` (للمتسابقين: `waist-up medium shot`)
 النهاية: `Mouth moves naturally as if speaking. He stays in place and his whole body stays fully inside the frame. Background stays perfectly flat solid chroma-key green the whole time, even lighting, no shadows, no props, no text. Photorealistic, smooth natural motion.`
+
+## طريقة التنزيل الدائمة (حُلّت 7 ديسمبر 2026)
+- السبب القديم: Edge يمنع بصمت أي تنزيل ثانٍ من نفس الموقع. أضاف محمد `[*.]grok.com` وغيره إلى edge://settings/content/automaticDownloads ← «يسمح».
+- الطريقة: في صفحة اللقطة على Grok، `fetch(video.currentSrc, {credentials:'include'})` ← Blob ← رابط `a.download='اسم.mp4'` ← click. الملف يصل إلى `C:\Users\moham\Downloads`.
+- ثم: device_stage_files ← إعادة التسمية ← device_commit_files إلى `التنزيلات\برنامج 90 ثانية\02 لقطات Grok\<الشخصية>` ← رفع نسخة إلى Drive.
+- Drive: مجلد «AZ SPORT — برنامج 90 ثانية (استوديو الانطلاقة)» `1T94UYzB2r-hZ8aHPEqWkl6JadjZNGlis`، ولقطات راشد في `02 لقطات Grok/راشد` `1qAK5Td9fhDWQ6PAW-zpCy-GEPSRqsqqu`.
