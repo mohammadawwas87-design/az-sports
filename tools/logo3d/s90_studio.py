@@ -145,7 +145,7 @@ ring("St_PodiumLED", 2.3, 0.04, (0, 0, POD_H * 0.5), M_VLED, seg=160)
 ring("St_PodiumRim", 2.32, 0.05, (0, 0, POD_H), M_CHROME, seg=160)
 cyl("St_PodiumTop", 2.25, 0.02, (0, 0, POD_H + 0.005), mat("St_PodTopMat", (0.02, 0.02, 0.07, 1), 0.6, 0.12, coat=1.0), 128)
 ring("St_PodiumInnerLED", 1.45, 0.025, (0, 0, POD_H + 0.02), M_MLED, seg=128)
-lg = text("St_PodiumLogo", "90", 1.6, (0, 0.1, POD_H + 0.06), emis("St_PodLogoGlow", (0.85, 0.82, 1.0, 1), 6.0), F_LAT, 0.03, rot=(0, 0, 0))
+lg = text("St_PodiumLogo", "90", 1.6, (0, -0.1, POD_H + 0.06), emis("St_PodLogoGlow", (0.85, 0.82, 1.0, 1), 6.0), F_LAT, 0.03, rot=(0, 0, math.pi))
 
 # ---------------- glass booths ----------------
 BOOTHS = {"Kareem": ((-6.4, 4.4), C_BLUE, "\uFEE2\uFEF3\uFEAE\uFEDB"),      # كريم
@@ -317,7 +317,7 @@ def camera(name, loc, target, lens):
     d = Vector(target) - Vector(loc); o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     CAMS[name] = o; return o
 camera("Cam_Wide", (0, -13.0, 4.4), (0, 3.6, 1.5), 26)
-camera("Cam_Host", (0.6, -7.0, 1.9), (0, 0, 1.55), 45)
+camera("Cam_Host", (0.9, -8.8, 2.3), (0, 1.0, 1.45), 32)
 for nm, inf in BOOTH_INFO.items():
     bx, by = inf["center"]
     camera("Cam_" + nm, (bx * 0.85, by - 5.2, 1.55), (bx, by, 1.35), 50)
