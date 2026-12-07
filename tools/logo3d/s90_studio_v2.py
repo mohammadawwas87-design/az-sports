@@ -200,7 +200,7 @@ for nm, ((bx, by), col, label) in BOOTHS.items():
     cyl("St_%s_Roof" % nm, BR + 0.12, 0.22, (bx, by, 0.3 + BH + 0.14), M_DARKMET, 96)
     ring("St_%s_RoofLED" % nm, BR + 0.12, 0.03, (bx, by, 0.3 + BH + 0.14), led)
     for k in range(6):   # posts
-        a = math.radians(30 + k * 60)
+        a = math.radians(k * 60)   # v2: no post dead-centre in front of the console
         cyl("St_%s_Post%d" % (nm, k), 0.035, BH, (bx + BR * math.cos(a), by + BR * math.sin(a), 0.3 + BH / 2), M_CHROME, 16)
     # chair (behind the console)
     M_SEAT = mat("St_Seat_" + nm, (0.012, 0.012, 0.025, 1), 0.1, 0.42, coat=0.4)
@@ -213,15 +213,18 @@ for nm, ((bx, by), col, label) in BOOTHS.items():
     box("St_%s_Con_Body" % nm, (0.98, 0.42, 0.92), (bx, C_Y, 0.3 + 0.46), M_NAVY)
     box("St_%s_Con_Top" % nm, (1.04, 0.48, 0.045), (bx, C_Y, 0.3 + 0.94), M_CHROME)
     box("St_%s_Con_Strip" % nm, (1.0, 0.02, 0.035), (bx, C_Y - 0.215, 0.3 + 0.86), led)
+    for sx_ in (-1, 1):   # glowing vertical edges in the contestant colour
+        box("St_%s_Con_Edge%d" % (nm, sx_), (0.03, 0.03, 0.9), (bx + sx_ * 0.49, C_Y - 0.21, 0.3 + 0.46), led)
+    box("St_%s_Con_Base" % nm, (1.02, 0.46, 0.03), (bx, C_Y, 0.3 + 0.02), led)
     bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=0.15, location=(bx, C_Y, 0.3 + 0.965))
-    bt = sel_new("St_%s_Con_Button" % nm, emis("St_BtnGlow_" + nm, col, 7.0)); bt.scale = (1, 1, 0.45)
+    bt = sel_new("St_%s_Con_Button" % nm, emis("St_BtnGlow_" + nm, col, 3.5)); bt.scale = (1.25, 1.25, 0.6)
     for pl in bt.data.polygons: pl.use_smooth = True
-    ring("St_%s_Con_BtnRing" % nm, 0.17, 0.022, (bx, C_Y, 0.3 + 0.965), M_CHROME, seg=64)
+    ring("St_%s_Con_BtnRing" % nm, 0.21, 0.026, (bx, C_Y, 0.3 + 0.965), M_CHROME, seg=64)
     # big name plate on the console front
     box("St_%s_Con_Plate" % nm, (0.86, 0.03, 0.3), (bx, C_Y - 0.225, 0.3 + 0.55), M_DARKMET)
     for zz in (0.3 + 0.55 + 0.16, 0.3 + 0.55 - 0.16):
         box("St_%s_Con_PlateLine%.0f" % (nm, zz * 100), (0.86, 0.035, 0.018), (bx, C_Y - 0.235, zz), led)
-    text("St_%s_Con_Name" % nm, label, 0.24, (bx, C_Y - 0.25, 0.3 + 0.55), emis("St_NameGlow_" + nm, (1, 1, 1, 1), 4.0), F_AR, 0.004)
+    text("St_%s_Con_Name" % nm, label, 0.24, (bx, C_Y - 0.25, 0.3 + 0.55), emis("St_NameGlow_" + nm, (1, 1, 1, 1), 6.0), F_AR, 0.004)
     # coloured light inside
     ld = bpy.data.lights.new("St_%s_Inner" % nm, 'POINT'); ld.energy = 220; ld.color = col[:3]; ld.shadow_soft_size = 0.5
     lo = link(bpy.data.objects.new("St_%s_Inner" % nm, ld)); lo.location = (bx, by, 2.6)
@@ -342,6 +345,7 @@ w.node_tree.nodes["Background"].inputs[1].default_value = 0.25
 # ---------------- key lights ----------------
 def area(name, loc, target, power, color, size):
     ld = bpy.data.lights.new(name, 'AREA'); ld.energy = power; ld.color = color[:3]; ld.size = size
+    ld.specular_factor = 0.0   # big soft panels must not show as white rectangles in the glossy stage
     o = link(bpy.data.objects.new(name, ld)); o.location = loc
     d = Vector(target) - o.location; o.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); return o
 area("St_Key", (-3, -9, 8), (0, 2, 0.5), 1100, (1, 0.97, 0.95, 1), 6)
@@ -407,7 +411,7 @@ camera("Cam_Wide", (0, -13.0, 4.4), (0, 3.6, 1.5), 26)
 camera("Cam_Host", (0.9, -8.8, 2.5), (0, 0.6, 1.35), 32, 4.0)
 for nm, inf in BOOTH_INFO.items():
     bx, by = inf["center"]
-    camera("Cam_" + nm, (bx * 0.85, by - 6.2, 1.75), (bx, by, 1.75), 40, 2.8)
+    camera("Cam_" + nm, (bx * 0.85, by - 6.2, 2.05), (bx, by, 1.6), 40, 2.8)
 camera("Cam_Screen", (SX, SY - 9.5, SZ0 + SH_ / 2), (SX, SY, SZ0 + SH_ / 2), 42)
 
 # ---------------- render settings ----------------
