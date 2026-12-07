@@ -38,8 +38,8 @@ tt_cap = body + "👇 وإنت؟ مين بيفوز؟ اكتب توقعك بال�
 q_p = os.path.join(ROOT, 'tools', 'social', 'ig-queue.json'); q = json.load(open(q_p))
 key = 'fp-' + sid; q = [i for i in q if not i.get('id', '').startswith(key + '-pre')]
 at = pub.strftime('%Y-%m-%dT%H:%M:%SZ'); url = f"/assets/channel/fp/{sid}-pre-v.mp4"
-q += [{"id": key + '-pre-reel', "at": at, "type": "reel", "url": url, "caption": ig_cap},
-      {"id": key + '-pre-story', "at": at, "type": "story", "url": url}]
+q += [{"id": key + '-pre-reel', "at": at, "type": "reel", "url": url, "caption": ig_cap, "manual": True, "via": "phone"},
+      {"id": key + '-pre-story', "at": at, "type": "story", "url": url, "manual": True, "via": "phone"}]
 json.dump(q, open(q_p, 'w'), ensure_ascii=False, indent=1)
 # تيك توك + يوتيوب Shorts
 tq = os.path.join(ROOT, 'tools', 'tiktok', 'queue')

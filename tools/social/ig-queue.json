@@ -394,6 +394,8 @@
  },
  {
   "id": "mem-ep02-teaser-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-07T16:45:00Z",
   "type": "reel",
   "url": "/tools/tiktok/queue/mem-ep02-teaser.mp4",
@@ -401,12 +403,16 @@
  },
  {
   "id": "mem-ep02-teaser-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-07T16:45:00Z",
   "type": "story",
   "url": "/tools/tiktok/queue/mem-ep02-teaser.mp4"
  },
  {
   "id": "fp-2026-12-08-sevilla-malaga-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-07T17:30:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-08-sevilla-malaga-pre-v.mp4",
@@ -414,12 +420,16 @@
  },
  {
   "id": "fp-2026-12-08-sevilla-malaga-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-07T17:30:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-08-sevilla-malaga-pre-v.mp4"
  },
  {
   "id": "fp-2026-12-10-arsenal-realmadrid-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-09T17:00:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-10-arsenal-realmadrid-pre-v.mp4",
@@ -427,12 +437,16 @@
  },
  {
   "id": "fp-2026-12-10-arsenal-realmadrid-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-09T17:00:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-10-arsenal-realmadrid-pre-v.mp4"
  },
  {
   "id": "fp-2026-12-10-liverpool-porto-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-09T17:30:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-10-liverpool-porto-pre-v.mp4",
@@ -440,12 +454,16 @@
  },
  {
   "id": "fp-2026-12-10-liverpool-porto-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-09T17:30:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-10-liverpool-porto-pre-v.mp4"
  },
  {
   "id": "fp-2026-12-15-hull-tottenham-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-14T17:30:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-15-hull-tottenham-pre-v.mp4",
@@ -453,12 +471,16 @@
  },
  {
   "id": "fp-2026-12-15-hull-tottenham-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-14T17:30:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-15-hull-tottenham-pre-v.mp4"
  },
  {
   "id": "fp-2026-12-09-barcelona-mancity-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-08T17:30:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-pre-v.mp4",
@@ -466,12 +488,16 @@
  },
  {
   "id": "fp-2026-12-09-barcelona-mancity-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-08T17:30:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-pre-v.mp4"
  },
  {
   "id": "fp-2026-12-09-manutd-leipzig-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-08T17:00:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-pre-v.mp4",
@@ -479,12 +505,16 @@
  },
  {
   "id": "fp-2026-12-09-manutd-leipzig-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-08T17:00:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-pre-v.mp4"
  },
  {
   "id": "fp-2026-12-12-mancity-chelsea-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-12T15:00:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-12-mancity-chelsea-pre-v.mp4",
@@ -492,12 +522,16 @@
  },
  {
   "id": "fp-2026-12-12-mancity-chelsea-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-12T15:00:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-12-mancity-chelsea-pre-v.mp4"
  },
  {
   "id": "fp-2026-12-13-palace-manutd-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-13T16:30:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-13-palace-manutd-pre-v.mp4",
@@ -505,6 +539,8 @@
  },
  {
   "id": "fp-2026-12-13-palace-manutd-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-13T16:30:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-13-palace-manutd-pre-v.mp4"
@@ -528,6 +564,8 @@
  },
  {
   "id": "fp-2026-12-13-malaga-barcelona-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-12T14:30:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-13-malaga-barcelona-pre-v.mp4",
@@ -535,12 +573,16 @@
  },
  {
   "id": "fp-2026-12-13-malaga-barcelona-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-12T14:30:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-13-malaga-barcelona-pre-v.mp4"
  },
  {
   "id": "fp-2026-12-12-liverpool-leeds-pre-reel",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-12T12:30:00Z",
   "type": "reel",
   "url": "/assets/channel/fp/2026-12-12-liverpool-leeds-pre-v.mp4",
@@ -548,6 +590,8 @@
  },
  {
   "id": "fp-2026-12-12-liverpool-leeds-pre-story",
+  "manual": true,
+  "via": "phone",
   "at": "2026-12-12T12:30:00Z",
   "type": "story",
   "url": "/assets/channel/fp/2026-12-12-liverpool-leeds-pre-v.mp4"
