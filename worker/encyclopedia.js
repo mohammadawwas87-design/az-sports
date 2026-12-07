@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v30') { schemaReady = true; return true; }
+  if (ver === 'v31') { schemaReady = true; return true; }
+  if (ver === 'v30') { // كأس العالم: الصفحة ما زالت تعرض «المملكة المتحدة» بطلاً لـ1966 وهدّافين مختلطين بجوائز (إصلاح v18 لم يُطبَّق لأن الاستيراد لم يكتمل)، ووصيفا 2018 (كرواتيا) و2026 (الأرجنتين) ناقصان
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='fifa-world-cup'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v31'); schemaReady = true; return true; }
   if (ver === 'v29') { // كوبا أمريكا: وصيف نسخة 2024 (كولومبيا) ناقص في Wikidata (CURATED)
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='copa-america'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v30'); schemaReady = true; return true; }
@@ -389,7 +392,8 @@ const CURATED = {
     runners_up: { 1980: "Al-Baqa'a SC", 1981: "Al-Ramtha SC", 1982: "Al-Ramtha SC", 1983: "Al-Ramtha SC", 1984: "Al-Ahli SC (Amman)", 1985: "Al-Faisaly SC", 1986: "Al-Jazeera SC (Amman)", 1987: "Al-Hussein SC (Irbid)", 1988: "Al-Faisaly SC", 1989: "Al-Ramtha SC", 1990: "Al-Hussein SC (Irbid)", 1991: "Al-Wehdat SC", 1992: "Al-Wehdat SC", 1993: "Al-Ramtha SC", 1994: "Al-Ramtha SC", 1995: "Al-Ramtha SC", 1996: "Al-Ramtha SC", 1997: "Al-Ramtha SC", 1998: "Al-Wehdat SC", 1999: "Al-Wehdat SC", 2000: "Al-Faisaly SC", 2001: "Al-Hussein SC (Irbid)", 2002: "Al-Hussein SC (Irbid)", 2003: "Al-Hussein SC (Irbid)", 2004: "Shabab Al-Hussein SC", 2005: "Al-Faisaly SC", 2006: "Al-Faisaly SC", 2007: "Shabab Al-Ordon Club", 2008: "Shabab Al-Ordon Club", 2009: "Al-Arabi SC (Irbid)", 2010: "Mansheyat Bani Hasan SC", 2011: "Mansheyat Bani Hasan SC", 2012: "Al-Ramtha SC", 2013: "Al-Baqa'a SC", 2014: "That Ras Club", 2015: "Shabab Al-Ordon Club", 2016: "Al-Jazeera SC (Amman)", 2017: "Shabab Al-Ordon Club", 2018: "Al-Ramtha SC", 2021: "Al-Salt SC", 2022: "Al-Aqaba SC", 2023: "Al-Hussein SC (Irbid)", 2024: "Al-Hussein SC (Irbid)", 2025: "Al-Ramtha SC" }
   },
   'fifa-world-cup': {   // النسخ الفعلية فقط (لم تُقم نسختا 1942 و1946 بسبب الحرب العالمية الثانية)
-    page: 'FIFA World Cup', editions: [1930, 1934, 1938, 1950, 1954, 1958, 1962, 1966, 1970, 1974, 1978, 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026], champions: {}
+    page: 'FIFA World Cup', editions: [1930, 1934, 1938, 1950, 1954, 1958, 1962, 1966, 1970, 1974, 1978, 1982, 1986, 1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022, 2026], champions: {},
+    runners_up: { 2018: 'Croatia national football team', 2026: 'Argentina national football team' }   // نهائي 2018: فرنسا 4-2 كرواتيا (موسكو)؛ نهائي 2026: إسبانيا 1-0 الأرجنتين (نيوجيرسي، 19 يوليو — FIFA وESPN)
   },
   'africa-cup-of-nations': {   // النسخ الفعلية فقط (لم تُقم نسخة 2009)؛ نهائي نسخة 2025 أقيم في الرباط 18 يناير 2026: السنغال 1-0 المغرب بعد التمديد
     page: 'List of Africa Cup of Nations finals',
@@ -669,7 +673,7 @@ async function encCron1(env, force, onlyKey) {
   try {
     const t = now();
     const job = onlyKey ? await env.DB.prepare('SELECT * FROM import_jobs WHERE scope=?').bind(onlyKey).first()
-      : await env.DB.prepare(`SELECT * FROM import_jobs WHERE (status IN ('pending','failed') AND attempts < 6 AND (next_run IS NULL OR next_run <= ?)) OR (status='done' AND next_run <= ?) ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'failed' THEN 1 ELSE 2 END, priority, next_run LIMIT 1`).bind(t, t).first();
+      : await env.DB.prepare(`SELECT * FROM import_jobs WHERE (status IN ('pending','failed') AND attempts < 6 AND (next_run IS NULL OR next_run <= ?)) OR (status='done' AND next_run <= ?) OR (status='running' AND attempts < 6 AND started_at <= ?) ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'failed' THEN 1 ELSE 2 END, priority, next_run LIMIT 1`).bind(t, t, new Date(Date.now() - 1800e3).toISOString()).first();   // دفعة انقطعت (انتهى وقت التشغيل) تبقى «running» للأبد — تُستأنف بعد 30 دقيقة
     if (!job) return { idle: true };
     const c = ENC_COMPS.find(x => x.key === job.scope); if (!c) return { error: 'بطولة غير معروفة' };
     await env.DB.prepare("UPDATE import_jobs SET status='running', started_at=?, attempts=attempts+1 WHERE id=?").bind(t, job.id).run();
