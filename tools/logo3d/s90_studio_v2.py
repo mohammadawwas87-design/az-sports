@@ -412,7 +412,7 @@ camera("Cam_Host", (0.9, -8.8, 2.5), (0, 0.6, 1.35), 32, 4.0)
 for nm, inf in BOOTH_INFO.items():
     bx, by = inf["center"]
     camera("Cam_" + nm, (bx * 0.85, by - 6.2, 2.05), (bx, by, 1.6), 40, 2.8)
-camera("Cam_Screen", (SX, SY - 9.5, SZ0 + SH_ / 2), (SX, SY, SZ0 + SH_ / 2), 42)
+camera("Cam_Screen", (SX, SY - 9.5, SZ0 + SH_ / 2 + 0.4), (SX, SY, SZ0 + SH_ / 2 + 0.5), 28)   # v2: frame + logo above in shot
 
 # ---------------- render settings ----------------
 r = scn.render
