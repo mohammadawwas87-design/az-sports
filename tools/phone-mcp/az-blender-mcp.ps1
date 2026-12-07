@@ -221,6 +221,7 @@ function Tool-Run($p) {
   if (-not $script) { throw 'script is required' }
   $sid = (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
   $sf = Join-Path $JobDir ('script-' + $sid + '.py')
+  $script = "import os`nOUT_DIR = r'" + $OutDir + "'`n" + $script
   [IO.File]::WriteAllText($sf, $script, $Utf8)
   $bargs = @('-b')
   if ($p.blend) { $bargs += (Check-Path ([string]$p.blend)) }
