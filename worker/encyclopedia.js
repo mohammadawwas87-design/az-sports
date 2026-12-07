@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v29') { schemaReady = true; return true; }
+  if (ver === 'v30') { schemaReady = true; return true; }
+  if (ver === 'v29') { // كوبا أمريكا: وصيف نسخة 2024 (كولومبيا) ناقص في Wikidata (CURATED)
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='copa-america'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v30'); schemaReady = true; return true; }
   if (ver === 'v28') { // دوري أبطال أفريقيا: 8 نسخ بلا بطل ونسختا 2021/22 و2022/23 غير مربوطتين في Wikidata (CURATED)
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='caf-champions-league'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v29'); schemaReady = true; return true; }
@@ -399,7 +402,7 @@ const CURATED = {
     override: [1993],
     extra: { 1983: { wd: 'Q765782', label: '1983 Copa América' } },
     champions: { 1983: 'Uruguay national football team', 1993: 'Argentina national football team' },
-    runners_up: { 1983: 'Brazil national football team', 1993: 'Mexico national football team' }
+    runners_up: { 1983: 'Brazil national football team', 1993: 'Mexico national football team', 2024: 'Colombia national football team' }   // 2024: الأرجنتين 1-0 كولومبيا بعد التمديد (ميامي)
   },
   'copa-libertadores': {   // Wikidata تنسب 1991 لسانتياغو واندررز و1997 لسبورتينغ كريستال و1998 لأتلتيكو بوكارامانغا، وتخلو 1993 من بطل — المرجع: قائمة نهائيات ليبرتادوريس
     page: 'List of Copa Libertadores finals',
