@@ -90,7 +90,7 @@
     dribbles_succeeded: 'مراوغات ناجحة', expected_goals_on_target: 'xG على المرمى', expected_assists: 'الصناعة المتوقعة xA', shots_inside_box: 'تسديدات داخل المنطقة', shots_outside_box: 'تسديدات خارج المنطقة', hit_woodwork: 'ارتطام بالقائم' };
   var ROLE = { GK: 'حارس', DF: 'مدافع', MF: 'وسط', FW: 'مهاجم' };
   function tname(t) { return esc(t.name_ar || t.name || ''); }
-  function tlink(t, size) { return '<a href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '" style="display:inline-flex;align-items:center;gap:8px">' + (size ? img(t.logo, size) : '') + tname(t) + '</a>'; }
+  function tlink(t, size) { if (t.id == null) return '<span style="display:inline-flex;align-items:center;gap:8px">' + (size ? img(t.logo, size) : '') + tname(t) + '</span>'; return '<a href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '" style="display:inline-flex;align-items:center;gap:8px">' + (size ? img(t.logo, size) : '') + tname(t) + '</a>'; }
   function shotMap(m) {
     if (!m.shots.length) return note('لا تتوفر خريطة التسديد لهذه المباراة.');
     var dots = m.shots.map(function (x) {
@@ -498,7 +498,7 @@
       function list(rows, unit) {
         return rows && rows.length ? rows.map(function (x, i) {
           var t = tteam(x.team);
-          return '<a class="lrow" href="player.html?id=' + x.id + '"><b class="muted" style="width:28px">' + (i + 1) + '</b>' + (i < 10 ? '<span class="pp" data-pp="' + x.id + '"></span>' : '') + img(t.logo, 22) + '<span style="flex:1">' + pname(x.id, x.name) + ' <small class="muted">— ' + esc(t.ar) + '</small></span><b>' + esc(x.value) + '</b><small class="muted">' + unit + '</small></a>';
+          return (x.id ? '<a class="lrow" href="player.html?id=' + x.id + '">' : '<div class="lrow">') + '<b class="muted" style="width:28px">' + (i + 1) + '</b>' + (i < 10 && x.id ? '<span class="pp" data-pp="' + x.id + '"></span>' : '') + img(t.logo, 22) + '<span style="flex:1">' + pname(x.id, x.name) + ' <small class="muted">— ' + esc(t.ar) + '</small></span><b>' + esc(x.value) + '</b><small class="muted">' + unit + '</small>' + (x.id ? '</a>' : '</div>');
         }).join('') : note('لا تتوفر القائمة.');
       }
       var names = [], views = [];
@@ -523,13 +523,15 @@
         names.push('المباريات'); views.push(fxs(d.fixtures, 'المباريات القادمة') + fxs(d.results, 'آخر النتائج') || box('المباريات', note('لا توجد مباريات مسجلة بعد.')));
         if (views[0]) views[0] += note('الترتيب محسوب من نتائج المباريات المسجلة لدى AZ SPORT' + (d.complete ? '.' : '، ويكتمل تدريجياً مع إضافة مباريات بداية الموسم.'));
       } else { names.push('المباريات'); views.push('<div id="compFx">' + note('جارٍ التحميل…') + '</div>'); }
-      if (tables && !d.built) {
+      if (tables && !d.built && d.src !== 'af') {
         names.push('إحصائيات متقدمة'); views.push(box('الأهداف المتوقعة (xG) والأداء الحقيقي', '<div id="compXg">' + note('جارٍ التحميل…') + '</div>'));
         names.push('مسار الترتيب'); views.push(box('مسار الفرق في الترتيب جولة بجولة', '<div id="compBump">' + note('جارٍ التحميل…') + '</div>'));
         names.push('أرقام وسلاسل'); views.push(box('أرقام قياسية وسلاسل قبل مباريات الجولة', '<div id="compFacts">' + note('جارٍ التحميل…') + '</div>'));
       }
       if (d.bracket && d.bracket.length) { names.push('الأدوار الإقصائية'); views.push(box('الأدوار الإقصائية', bracketView(d.bracket))); }
-      if (pl && pl.lists.goals.length) { names.push('الهدافون'); views.push(box('الهدافون', list(pl.lists.goals, 'هدف'))); names.push('صنّاع الأهداف'); views.push(box('صنّاع الأهداف', list(pl.lists.assists, 'تمريرة'))); }
+      var afN = '<small class="muted">بيانات مؤقتة عبر API-Football أثناء توقف تيفو، وتعود تلقائياً عند عودته</small>';
+      if (d.src === 'af' && views[0]) views[0] += afN;
+      if (pl && pl.lists.goals.length) { names.push('الهدافون'); views.push(box('الهدافون', list(pl.lists.goals, 'هدف')) + (pl.src === 'af' ? afN : '')); names.push('صنّاع الأهداف'); views.push(box('صنّاع الأهداف', list(pl.lists.assists, 'تمريرة')) + (pl.src === 'af' ? afN : '')); }
       if (sim && sim.teams) { names.push('فرص اللقب'); views.push(box('من سيفوز باللقب؟', simView(sim, allRows))); }
       if (tor && tor.rounds) { names.push('تشكيلة الجولة'); views.push(box('تشكيلة الجولة', torView(tor))); }
       if (!views.length) { main.innerHTML = box('البطولة', note('لا تتوفر بيانات لهذه البطولة الآن.')); return; }
@@ -585,7 +587,7 @@
     var me = f.home.id == tid, sc = f.score, has = sc && sc.home != null;
     var res = has && tid !== -1 ? (sc.home === sc.away ? 'D' : ((sc.home > sc.away) === me ? 'W' : 'L')) : null;
     var side = function (t, cls) { return '<span class="fx-t ' + cls + (t.id == tid ? ' me' : '') + '">' + (cls === 'h' ? '<span class="fx-n">' + tname(t) + '</span>' + img(t.logo, 20) : img(t.logo, 20) + '<span class="fx-n">' + tname(t) + '</span>') + '</span>'; };
-    return '<a class="fxr" href="match.html?id=tf' + f.id + '"><small class="muted fx-d">' + new Date(f.kickoff).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small>' +
+    return '<a class="fxr" href="match.html?id=' + (/^af/.test(f.id) ? '' : 'tf') + f.id + '"><small class="muted fx-d">' + new Date(f.kickoff).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small>' +
       side(f.home, 'h') + (has ? '<b class="score ltr fx-s">' + sc.away + ' - ' + sc.home + '</b>' : (Date.now() > Date.parse(f.kickoff) && Date.now() - Date.parse(f.kickoff) < 108e5 ? '<b class="st-live fx-s">مباشر</b>' : '<b class="st-ns fx-s">' + U.hm(f.kickoff) + '</b>')) + side(f.away, 'a') +
       (res ? '<span class="frm ' + res + '">' + { W: 'ف', D: 'ت', L: 'خ' }[res] + '</span>' : '<span></span>') + '</a>';
   }
