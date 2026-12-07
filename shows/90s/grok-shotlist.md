@@ -31,6 +31,18 @@
 7. احتفال الفوز — 10 ث
 8. يصفّق للفائز بروح رياضية — 6 ث
 
+### أوصاف الصور الثابتة للمتسابقين (جاهزة للصق في Grok بعد تجدد الحصة)
+تُرفع صورة الشخصية المرجعية (`ref/kareem.png` …) ثم يُلصق:
+`Same person as the reference, identical face, hair and clothing. Seated behind a sleek dark charcoal contestant podium desk with a thin glowing <COLOR> LED light strip along its front edge and one large round glossy <COLOR> buzzer button on the desk in front of him/her. Waist-up medium shot, centered, eye level, facing camera, relaxed confident posture, hands resting on the desk near the buzzer. Background perfectly flat solid chroma-key green, even soft studio lighting, no shadows on the background, no text, no logos. Photorealistic, 16:9.`
+- كريم: `<COLOR>` = `electric blue`
+- ليان: `<COLOR>` = `bright cyan`
+- عمر: `<COLOR>` = `warm gold`
+
+### ملاحظات جودة «فاخرة» لكل اللقطات
+- عيون ثابتة على الكاميرا في لقطات الكلام، وعلى الشاشة (يسار الكادر) في لقطات التفكير.
+- لا يتجاوز الرأس الثلث العلوي، ويترك هامش فوق الرأس ليتسع الدمج مع إطار الاسم.
+- اليدان لا تغطيان الزر إلا في لقطة الضغط، حتى يبقى لون الشخصية ظاهراً.
+
 ## صيغة الوصف الثابتة (تُلصق في كل لقطة)
 البداية: `Static locked-off camera, medium-wide full-body shot, no zoom, no camera movement.` (للمتسابقين: `waist-up medium shot`)
 النهاية: `Mouth moves naturally as if speaking. He stays in place and his whole body stays fully inside the frame. Background stays perfectly flat solid chroma-key green the whole time, even lighting, no shadows, no props, no text. Photorealistic, smooth natural motion.`
