@@ -2957,5 +2957,18 @@
       "https://www.betexplorer.com/football/ghana/division-one-league/results/"
     ],
     "added": "2026-12-06T19:25:00Z"
+  },
+  "af1650023": {
+    "date": "2026-12-07",
+    "home": "غاردن ستارز",
+    "away": "فريمانسفيل",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/freemansville/lfCtJQMt/"
+    ],
+    "added": "2026-12-07T01:35:00Z"
   }
 }

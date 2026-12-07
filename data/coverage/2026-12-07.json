@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-07",
+  "generated": "2026-12-07T01:35:00Z",
+  "tifo": false,
+  "matches": [
+    {
+      "id": "af1650023",
+      "utc": "2026-12-06T21:00:00Z",
+      "comp": "دوري أنتيغوا وبربودا",
+      "cc": "AG",
+      "home": "غاردن ستارز",
+      "away": "فريمانسفيل",
+      "homeEn": "Garden Stars",
+      "awayEn": "Freemansville",
+      "status": "added",
+      "note": "01:35Z: 0-1 من BetExplorer (Garden Stars 0:1 Freemansville، الجولة 7 من ABFA Premier League، 6 ديسمبر) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/team/freemansville/lfCtJQMt/"
+      ]
+    }
+  ]
+}
