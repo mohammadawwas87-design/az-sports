@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8>
+<!-- لقطة نهاية «ذاكرة الكرة» — تيك توك فقط (قرار جولة 21:35، 7 ديسمبر 2026)
+     2.5 ث تحل محل آخر 2.5 ث من شعار البرنامج، بعد بطاقة التأهل، بمزج 0.3 ث (بلا أسود).
+     ?t=0..2.5 يعرض الإطار عند تلك اللحظة (للمعاينة/الرندر). -->
+<style>
+@font-face{font-family:C;src:url(Cairo.ttf)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#070405;font-family:C;color:#efe2c6}
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#2a0d16 0%,#1c0b10 45%,#070405 100%)}
+#frame{position:absolute;inset:70px 120px;border:2px solid #b8955a;border-radius:6px;opacity:.55}
+#wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;direction:rtl}
+#wrap img{height:120px}
+.t{font-size:92px;font-weight:900;color:#e7b54f;margin-top:34px;line-height:1.2}
+.u{font-size:46px;font-weight:700;color:#efe2c6;margin-top:18px}
+.u b{color:#e7b54f}
+#sweep{position:absolute;top:0;bottom:0;width:260px;background:linear-gradient(90deg,transparent,rgba(231,181,79,.28),transparent);transform:skewX(-18deg)}
+</style>
+<div id=bg></div><div id=frame></div>
+<div id=wrap><img src=logo-wide.png><div class=t>ذاكرة الكرة على يوتيوب</div><div class=u>كل الحكايات في قائمة واحدة — <b>AZ SPORT</b></div></div>
+<div id=sweep></div>
+<script>
+const t=parseFloat(new URLSearchParams(location.search).get('t')??'1.5');
+const a=Math.min(1,t/0.3);                       // ظهور 0.3 ث
+document.getElementById('wrap').style.opacity=a;
+document.getElementById('frame').style.opacity=.55*a;
+const s=Math.max(0,Math.min(1,(t-0.4)/0.9));       // خط ضوء ذهبي مرة واحدة 0.4→1.3 ث
+document.getElementById('sweep').style.left=(-300+s*2500)+'px';
+document.getElementById('sweep').style.opacity=(s>0&&s<1)?1:0;
+</script>
