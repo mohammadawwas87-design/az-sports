@@ -146,8 +146,10 @@ public static class AzQueue {
 "@
 
 $script:Jobs = @{}
+$script:Seq = 0
 function Start-Blender([string[]]$bargs, [string]$label) {
-  $id = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $label
+  $script:Seq++
+  $id = (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $script:Seq + '-' + $label
   $logf = Join-Path $JobDir ($id + '.log')
   $argline = (($bargs | ForEach-Object { Quote-Arg $_ }) -join ' ')
   $j = [AzQueue]::Add($id, $Blender, $argline, $logf)
@@ -217,7 +219,7 @@ function Tool-List($p) {
 function Tool-Run($p) {
   $script = [string]$p.script
   if (-not $script) { throw 'script is required' }
-  $sid = (Get-Date -Format 'yyyyMMdd-HHmmss')
+  $sid = (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
   $sf = Join-Path $JobDir ('script-' + $sid + '.py')
   [IO.File]::WriteAllText($sf, $script, $Utf8)
   $bargs = @('-b')
@@ -254,7 +256,7 @@ sc.render.filepath = out
 bpy.ops.render.render(write_still=True)
 print('AZ_STILL_OK', out)
 "@
-  $sf = Join-Path $JobDir ('still-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.py')
+  $sf = Join-Path $JobDir ('still-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff') + '.py')
   [IO.File]::WriteAllText($sf, $py, $Utf8)
   $bargs = @('-b', $blend, '-t', [string]$Threads, '--python-exit-code', '1', '--python', $sf, '--', $out, [string]$frame, [string]$scale)
   if ($cam) { $bargs += $cam }
