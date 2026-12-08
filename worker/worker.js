@@ -982,16 +982,16 @@ async function dailyQuiz(day, env) {
     if (g && g.length >= 4) {
       const PN = (await playerNamesAr(env)).map || {}, nm = r => PN[r.id] || r.name;
       const opts = shuffle(g.slice(0, 4).map(nm), n);
-      return { day, q: `من هدّاف ${lname} حتى الآن هذا الموسم؟`, options: opts, answer: opts.indexOf(nm(g[0])), explain: `${nm(g[0])} يتصدر قائمة الهدافين برصيد ${nGoals(g[0].value)}.`, link: 'competition.html?tifo=' + comp };
+      return { day, q: `من هدّاف ${lname} حتى الآن هذا الموسم؟`, options: opts, answer: opts.indexOf(nm(g[0])), explain: `${nm(g[0])} يتصدر قائمة الهدافين برصيد ${nGoals(g[0].value)}.`, link: 'competition?tifo=' + comp };
     }
   }
   if (kind === 2) {
     const top = rows[0], vals = [top.pts, top.pts - 2, top.pts + 3, top.pts - 4].filter((v, i, a) => v > 0 && a.indexOf(v) === i);
     const opts = shuffle(vals.map(String), n);
-    return { day, q: `كم نقطة يملك ${tn(top)} متصدر ${lname} الآن؟`, options: opts, answer: opts.indexOf(String(top.pts)), explain: `${tn(top)} يتصدر برصيد ${nPts(top.pts)} بعد ${top.p} مباراة.`, link: 'competition.html?tifo=' + comp };
+    return { day, q: `كم نقطة يملك ${tn(top)} متصدر ${lname} الآن؟`, options: opts, answer: opts.indexOf(String(top.pts)), explain: `${tn(top)} يتصدر برصيد ${nPts(top.pts)} بعد ${top.p} مباراة.`, link: 'competition?tifo=' + comp };
   }
   const opts = shuffle(rows.slice(0, 4).map(tn), n);
-  return { day, q: `من يتصدر ترتيب ${lname} الآن؟`, options: opts, answer: opts.indexOf(tn(rows[0])), explain: `${tn(rows[0])} في الصدارة برصيد ${nPts(rows[0].pts)}.`, link: 'competition.html?tifo=' + comp };
+  return { day, q: `من يتصدر ترتيب ${lname} الآن؟`, options: opts, answer: opts.indexOf(tn(rows[0])), explain: `${tn(rows[0])} في الصدارة برصيد ${nPts(rows[0].pts)}.`, link: 'competition?tifo=' + comp };
 }
 async function clubScene(name) {
   const q = n => `SELECT ?img ?vLabel WHERE { SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${esq(n)}"; mwapi:language "en". ?c wikibase:apiOutputItem mwapi:item. } ?c wdt:P31/wdt:P279* wd:Q476028; wdt:P115 ?v. ?v wdt:P18 ?img. SERVICE wikibase:label { bd:serviceParam wikibase:language "ar,en". } } LIMIT 1`;
@@ -3956,7 +3956,7 @@ function assignDesk(a) {
 async function desksPublic(url, env) {
   const KV = env.ARTICLES, D = await desksCfg(KV);
   const news = JSON.parse((await KV.get('index')) || '[]'), reps = JSON.parse((await KV.get('rp:index')) || '[]').filter(r => r.status === 'published');
-  const items = news.filter(a => a.desk).map(a => ({ type: 'news', desk: a.desk, title: a.title, url: 'news.html?az=' + encodeURIComponent(a.id), at: a.at, category: a.category }))
+  const items = news.filter(a => a.desk).map(a => ({ type: 'news', desk: a.desk, title: a.title, url: 'news?az=' + encodeURIComponent(a.id), at: a.at, category: a.category }))
     .concat(reps.filter(r => r.desk).map(r => ({ type: 'report', desk: r.desk, title: r.title, url: '/reports/' + encodeURIComponent(r.slug), at: r.at, category: r.kind === 'player' ? 'تقرير لاعب' : 'تقرير مباراة' })))
     .sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const d = url.searchParams.get('d');

@@ -69,7 +69,7 @@
     </aside>
   </div>
 </main>
-<script src="assets/js/config.js?v=202612010925"></script><script src="assets/js/app.js?v=202612072240"></script><script src="assets/js/search.js?v=202612010925"></script>
+<script src="assets/js/config.js?v=202612010925"></script><script src="assets/js/app.js?v=202612080600"></script><script src="assets/js/search.js?v=202612080600"></script>
 <script>
 AZ.mount('today');
 (function () {
@@ -93,7 +93,7 @@ AZ.mount('today');
   function matches() {
     fetch(API + '/bigmatches').then(function (r) { return r.json(); }).then(function (d) {
       document.getElementById('bm').innerHTML = (d.matches || []).map(function (m) {
-        return '<a class="mrow" href="match.html?id=' + esc(m.id) + '" style="color:inherit;text-decoration:none">' +
+        return '<a class="mrow" href="match?id=' + esc(m.id) + '" style="color:inherit;text-decoration:none">' +
           '<span class="t h"><img src="' + esc(m.home.logo) + '" alt="" loading="lazy">' + esc(m.home.name) + '</span>' +
           '<span class="k">' + esc(hm(m.kickoff)) + '<br><small class="muted" style="font-weight:600">' + esc(day(m.kickoff)) + '</small></span>' +
           '<span class="t a"><img src="' + esc(m.away.logo) + '" alt="" loading="lazy">' + esc(m.away.name) + '</span></a>';

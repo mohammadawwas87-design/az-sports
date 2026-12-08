@@ -1,7 +1,7 @@
 /* AZ SPORTS — ربط الصفحات بالبيانات الحقيقية
- *   صفحة المباراة  ← API-Football   (match.html?id=af123)
- *   صفحة البطولة   ← football-data  (competition.html?code=PL)
- *   ملف الفريق     ← TheSportsDB    (team.html?name=Arsenal)
+ *   صفحة المباراة  ← API-Football   (match?id=af123)
+ *   صفحة البطولة   ← football-data  (competition?code=PL)
+ *   ملف الفريق     ← TheSportsDB    (team?name=Arsenal)
  * إذا لم تتوفر البيانات، تبقى الصفحة على التصميم التجريبي. */
 (function () {
   'use strict';
@@ -11,7 +11,7 @@
   function get(path) { return fetch(U.API + path).then(function (r) { return r.json(); }).then(function (d) { if (d.error) throw new Error(d.error); return d; }); }
   // شعار مفقود ← درع AZ بدلاً من صورة مكسورة
   function img(src, s) { return src ? '<img src="' + esc(src) + '" alt="" width="' + s + '" height="' + s + '" loading="lazy" style="object-fit:contain;flex:none" onerror="this.onerror=null;this.src=\'assets/img/shield.svg\'">' : ''; }
-  function teamLink(t, extra) { return '<a href="team.html?name=' + encodeURIComponent(t.name) + '"' + (extra || '') + '>' + esc(U.ar(t)) + '</a>'; }
+  function teamLink(t, extra) { return '<a href="team?name=' + encodeURIComponent(t.name) + '"' + (extra || '') + '>' + esc(U.ar(t)) + '</a>'; }
   // أسماء الحكام بالعربية (البند 6 من مراجعة الموقع، 7 ديسمبر): صيغة عربية واحدة بالنطق المحلي؛
   // من لا صيغة موثوقة له يبقى باللاتينية دون تعريب اجتهادي. اسم جديد = سطر واحد هنا.
   var REF_AR = {
@@ -126,7 +126,7 @@
     dribbles_succeeded: 'مراوغات ناجحة', expected_goals_on_target: 'xG على المرمى', expected_assists: 'الصناعة المتوقعة xA', shots_inside_box: 'تسديدات داخل المنطقة', shots_outside_box: 'تسديدات خارج المنطقة', hit_woodwork: 'ارتطام بالقائم' };
   var ROLE = { GK: 'حارس', DF: 'مدافع', MF: 'وسط', FW: 'مهاجم' };
   function tname(t) { return esc(t.name_ar || t.name || ''); }
-  function tlink(t, size) { if (t.id == null) return '<span style="display:inline-flex;align-items:center;gap:8px">' + (size ? img(t.logo, size) : '') + tname(t) + '</span>'; return '<a href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '" style="display:inline-flex;align-items:center;gap:8px">' + (size ? img(t.logo, size) : '') + tname(t) + '</a>'; }
+  function tlink(t, size) { if (t.id == null) return '<span style="display:inline-flex;align-items:center;gap:8px">' + (size ? img(t.logo, size) : '') + tname(t) + '</span>'; return '<a href="team?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '" style="display:inline-flex;align-items:center;gap:8px">' + (size ? img(t.logo, size) : '') + tname(t) + '</a>'; }
   function shotMap(m) {
     if (!m.shots.length) return note('لا تتوفر خريطة التسديد لهذه المباراة.');
     var dots = m.shots.map(function (x) {
@@ -303,11 +303,11 @@
       var st = live ? '<span class="live"><i></i>' + (m.status === 'PAUSED' ? 'استراحة' : 'مباشر' + (m.minute ? ' ' + esc(m.minute) + "'" : '')) + '</span>' : fin ? '<span class="chip">انتهت</span>' : m.status === 'SCHEDULED' && Date.now() > Date.parse(m.utcDate) + 108e5 ? '<span class="chip">انتهت · النتيجة غير متوفرة</span>' : '<span class="chip">' + new Date(m.utcDate).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' }) + '</span>';
       // أسماء عربية من القاموس + روابط للفريقين والبطولة (حتى عندما لا يوفر المزود تفاصيل المباراة)
       var nmH = U.ar(m.home), nmA = U.ar(m.away);
-      var tl = function (t, inner) { var en = (U.tifoTeam(t.tid) || {}).name || t.name || ''; return t.tid ? '<a href="team.html?tid=' + t.tid + '&name=' + encodeURIComponent(en) + '" style="color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px">' + inner + '</a>' : inner; };
+      var tl = function (t, inner) { var en = (U.tifoTeam(t.tid) || {}).name || t.name || ''; return t.tid ? '<a href="team?tid=' + t.tid + '&name=' + encodeURIComponent(en) + '" style="color:inherit;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:8px">' + inner + '</a>' : inner; };
       var title = nmH + ' × ' + nmA; document.title = title + ' — AZ SPORT';
       var crumb = document.querySelector('nav[aria-label="مسار التنقل"] span:last-child'); if (crumb) crumb.textContent = title;
       var lg = function (t) { return t.tid ? img('https://images.fotmob.com/image_resources/logo/teamlogo/' + t.tid + '.png', 64) : ''; };
-      if (hero) hero.innerHTML = '<div class="muted" style="text-align:center;font-size:14px">' + (m.competition.tifo ? '<a href="competition.html?tifo=' + m.competition.tifo + (m.competition.country ? '&cc=' + encodeURIComponent(m.competition.country) : '') + '" style="color:inherit">' + esc(m.competition.name || '') + '</a>' : esc(m.competition.name || '')) + '</div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:12px"><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + tl(m.home, lg(m.home) + '<h2 style="font-size:17px;margin:0">' + esc(nmH) + '</h2>') + '</div>' +
+      if (hero) hero.innerHTML = '<div class="muted" style="text-align:center;font-size:14px">' + (m.competition.tifo ? '<a href="competition?tifo=' + m.competition.tifo + (m.competition.country ? '&cc=' + encodeURIComponent(m.competition.country) : '') + '" style="color:inherit">' + esc(m.competition.name || '') + '</a>' : esc(m.competition.name || '')) + '</div><div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;margin-top:12px"><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + tl(m.home, lg(m.home) + '<h2 style="font-size:17px;margin:0">' + esc(nmH) + '</h2>') + '</div>' +
         '<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><b class="ltr score" style="font-size:34px">' + esc(sc) + '</b>' + st + '</div><div class="team" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">' + tl(m.away, lg(m.away) + '<h2 style="font-size:17px;margin:0">' + esc(nmA) + '</h2>') + '</div></div>';
       if (tabs) { tabs.innerHTML = ''; tabs.hidden = true; tabs.style.display = 'none'; }
       if (area) area.innerHTML = '<section class="box"><p class="muted" style="margin:0">التفاصيل الكاملة (الأحداث والإحصائيات والتشكيلة) غير متاحة لهذه المباراة من مصدر البيانات. النتيجة تتحدّث تلقائياً.</p></section>' + manualBox(m.manual);
@@ -334,8 +334,8 @@
       var H = m.home, A = m.away, live = m.status === 'live' || ht || !!started;
       var title = (H.name_ar || H.name) + ' × ' + (A.name_ar || A.name);
       document.title = title + ' — AZ SPORT';
-      canon('https://azsport.net/match.html?id=tf' + id);
-      jsonLd({ '@context': 'https://schema.org', '@type': 'SportsEvent', name: title, sport: 'Soccer', startDate: m.kickoff, inLanguage: 'ar', url: 'https://azsport.net/match.html?id=tf' + id,
+      canon('https://azsport.net/match?id=tf' + id);
+      jsonLd({ '@context': 'https://schema.org', '@type': 'SportsEvent', name: title, sport: 'Soccer', startDate: m.kickoff, inLanguage: 'ar', url: 'https://azsport.net/match?id=tf' + id,
         eventStatus: m.status === 'postponed' ? 'https://schema.org/EventPostponed' : 'https://schema.org/EventScheduled', homeTeam: { '@type': 'SportsTeam', name: H.name_ar || H.name, logo: H.logo }, awayTeam: { '@type': 'SportsTeam', name: A.name_ar || A.name, logo: A.logo },
         location: m.venue && m.venue.name ? { '@type': 'Place', name: m.venue.name, address: m.venue.city || '' } : undefined, superEvent: m.compName ? { '@type': 'SportsEvent', name: m.compName } : undefined });
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = title;
@@ -358,7 +358,7 @@
         var lbl = e.how && e.how.ar && /goal/.test(e.type) ? k[0] + ' · ' + esc(e.how.ar) : k[0];
         return '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap"><b class="ltr muted" style="width:48px;text-align:center">' + e.minute + (e.added ? '+' + e.added : '') + "'</b>" +
           '<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--' + k[1] + ');color:var(--' + k[1] + ')">' + evIc + lbl + '</span>' +
-          '<span>' + (e.player ? '<a href="player.html?id=' + e.player.id + '">' + pname(e.player.id, e.player.name) + '</a>' : '') +
+          '<span>' + (e.player ? '<a href="player?id=' + e.player.id + '">' + pname(e.player.id, e.player.name) + '</a>' : '') +
           (e.assist ? ' <small class="muted">بصناعة ' + pname(e.assist.id, e.assist.name) + '</small>' : '') + (e.player_out ? ' <small class="muted">بدلاً من ' + pname(e.player_out.id, e.player_out.name) + '</small>' : '') +
           ' <span class="muted">— ' + who + '</span>' + (e.score ? ' <b class="ltr score">' + e.score.home + '-' + e.score.away + '</b>' : '') + '</span></div>';
       }).join('') : note(fin ? 'لا أحداث مسجلة.' : 'تظهر الأحداث عند انطلاق المباراة.');
@@ -376,7 +376,7 @@
         if (!L) return '';
         var subs = L.subs || L.bench || L.substitutes || [];
         function prow(p) {
-          return '<div class="lrow" style="padding:6px 0"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1"><a href="player.html?id=' + p.id + '">' + pname(p.id, p.name) + '</a>' +
+          return '<div class="lrow" style="padding:6px 0"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1"><a href="player?id=' + p.id + '">' + pname(p.id, p.name) + '</a>' +
             (p.captain ? ' <small class="tag">قائد</small>' : '') + ' <small class="muted">' + (ROLE[p.role] || '') + '</small></span>' + (p.rating ? '<b style="width:36px;text-align:center">' + p.rating + '</b>' : '') + '</div>';
         }
         return '<div class="card"><b>' + tname(t) + '</b> <span class="muted ltr">' + esc(L.formation || '') + '</span>' +
@@ -469,7 +469,7 @@
         }
         var sc = t.matches.filter(function (m) { return m.score && m.score.home != null; });
         var agg = t.agg && (t.agg.homeScore || t.agg.awayScore) ? '<small class="muted ltr">مجموع ' + t.agg.homeScore + ' - ' + t.agg.awayScore + '</small>' : '';
-        return '<div class="tie">' + side(t.home) + side(t.away) + (sc.length ? '<div class="legs">' + sc.map(function (m) { return '<a class="ltr" href="match.html?id=tf' + m.id + '">' + m.score.home + '-' + m.score.away + '</a>'; }).join(' · ') + ' ' + agg + '</div>' : '') + '</div>';
+        return '<div class="tie">' + side(t.home) + side(t.away) + (sc.length ? '<div class="legs">' + sc.map(function (m) { return '<a class="ltr" href="match?id=tf' + m.id + '">' + m.score.home + '-' + m.score.away + '</a>'; }).join(' · ') + ' ' + agg + '</div>' : '') + '</div>';
       }).join('') + '</div>';
     }).join('') + '</div>';
   }
@@ -496,7 +496,7 @@
       return ps.length ? '<div class="pitch-line">' + ps.map(function (p) {
         var t = tteam({ id: p.team });
         var lg = t.logo || (p.team ? 'https://images.fotmob.com/image_resources/logo/teamlogo/' + p.team + '.png' : '');
-        return '<a class="pitch-p" href="player.html?id=' + p.id + '"><span class="pp-tok">' + (lg ? '<img src="' + esc(lg) + '" alt="" width="30" height="30" loading="lazy" onerror="this.remove()">' : '') + '<i class="pp-rt' + (+p.rating >= 9 ? ' top' : '') + '">' + esc(p.rating) + '</i></span><b>' + pname(p.id, p.name) + '</b><small>' + esc(t.ar || '') + '</small></a>';
+        return '<a class="pitch-p" href="player?id=' + p.id + '"><span class="pp-tok">' + (lg ? '<img src="' + esc(lg) + '" alt="" width="30" height="30" loading="lazy" onerror="this.remove()">' : '') + '<i class="pp-rt' + (+p.rating >= 9 ? ' top' : '') + '">' + esc(p.rating) + '</i></span><b>' + pname(p.id, p.name) + '</b><small>' + esc(t.ar || '') + '</small></a>';
       }).join('') + '</div>' : '';
     }).join('');
     return '<p class="muted" style="margin:0 0 10px">أفضل 11 لاعباً في الجولة ' + esc(last) + ' حسب التقييم · الخطة ' + esc(r.formation || '') + '</p><div class="pitch pro"><span class="pm pm-half"></span><span class="pm pm-circle"></span><span class="pm pm-spot"></span><span class="pm pm-box top"></span><span class="pm pm-box bot"></span><span class="pm pm-six top"></span><span class="pm pm-six bot"></span><span class="pm pm-arc top"></span><span class="pm pm-arc bot"></span>' + lines + '</div>';
@@ -534,7 +534,7 @@
       function list(rows, unit) {
         return rows && rows.length ? rows.map(function (x, i) {
           var t = tteam(x.team);
-          return (x.id ? '<a class="lrow" href="player.html?id=' + x.id + '">' : '<div class="lrow">') + '<b class="muted" style="width:28px">' + (i + 1) + '</b>' + (i < 10 && x.id ? '<span class="pp" data-pp="' + x.id + '"></span>' : '') + img(t.logo, 22) + '<span style="flex:1">' + pname(x.id, x.name) + ' <small class="muted">— ' + esc(t.ar) + '</small></span><b>' + esc(x.value) + '</b><small class="muted">' + unit + '</small>' + (x.id ? '</a>' : '</div>');
+          return (x.id ? '<a class="lrow" href="player?id=' + x.id + '">' : '<div class="lrow">') + '<b class="muted" style="width:28px">' + (i + 1) + '</b>' + (i < 10 && x.id ? '<span class="pp" data-pp="' + x.id + '"></span>' : '') + img(t.logo, 22) + '<span style="flex:1">' + pname(x.id, x.name) + ' <small class="muted">— ' + esc(t.ar) + '</small></span><b>' + esc(x.value) + '</b><small class="muted">' + unit + '</small>' + (x.id ? '</a>' : '</div>');
         }).join('') : note('لا تتوفر القائمة.');
       }
       var names = [], views = [];
@@ -621,7 +621,7 @@
     var me = f.home.id == tid, sc = f.score, has = sc && sc.home != null;
     var res = has && tid !== -1 ? (sc.home === sc.away ? 'D' : ((sc.home > sc.away) === me ? 'W' : 'L')) : null;
     var side = function (t, cls) { return '<span class="fx-t ' + cls + (t.id == tid ? ' me' : '') + '">' + (cls === 'h' ? '<span class="fx-n">' + tname(t) + '</span>' + img(t.logo, 20) : img(t.logo, 20) + '<span class="fx-n">' + tname(t) + '</span>') + '</span>'; };
-    return '<a class="fxr" href="match.html?id=' + (/^af/.test(f.id) ? '' : 'tf') + f.id + '"><small class="muted fx-d">' + new Date(f.kickoff).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small>' +
+    return '<a class="fxr" href="match?id=' + (/^af/.test(f.id) ? '' : 'tf') + f.id + '"><small class="muted fx-d">' + new Date(f.kickoff).toLocaleDateString('ar', { day: 'numeric', month: 'short' }) + '</small>' +
       side(f.home, 'h') + (has ? '<b class="score ltr fx-s">' + sc.away + ' - ' + sc.home + '</b>' : (Date.now() > Date.parse(f.kickoff) && Date.now() - Date.parse(f.kickoff) < 108e5 ? '<b class="st-live fx-s">مباشر</b>' : '<b class="st-ns fx-s">' + U.hm(f.kickoff) + '</b>')) + side(f.away, 'a') +
       (res ? '<span class="frm ' + res + '">' + { W: 'ف', D: 'ت', L: 'خ' }[res] + '</span>' : '<span></span>') + '</a>';
   }
@@ -656,11 +656,11 @@
 
       var next = t.next[0];
       var overview = (next ? box('المباراة القادمة', fxRow(next, tid)) : '') + box('آخر النتائج', t.past.length ? t.past.map(function (f) { return fxRow(f, tid); }).join('') : note('لا نتائج بعد.')) +
-        (t.primary_comp ? '<a class="btn ghost" href="competition.html?tifo=' + t.primary_comp + '">جدول ترتيب الدوري ‹</a>' : '');
+        (t.primary_comp ? '<a class="btn ghost" href="competition?tifo=' + t.primary_comp + '">جدول ترتيب الدوري ‹</a>' : '');
       var squad = (t.squad || []).map(function (g) {
         if (!g.players || !g.players.length) return '';
         return '<h3 style="font-size:15px;margin:14px 0 8px">' + (GROUP_AR[g.group] || esc(g.group)) + '</h3>' + g.players.map(function (p) {
-          return '<a class="lrow" href="player.html?id=' + p.id + '"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1">' + pname(p.id, p.name) + (p.injury ? ' <small class="tag" style="color:var(--bad)">مصاب</small>' : '') + '</span>' +
+          return '<a class="lrow" href="player?id=' + p.id + '"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1">' + pname(p.id, p.name) + (p.injury ? ' <small class="tag" style="color:var(--bad)">مصاب</small>' : '') + '</span>' +
             '<small class="muted" style="width:60px">' + (p.age ? p.age + ' سنة' : '') + '</small><small class="muted ltr" style="width:40px">' + esc(p.country || '') + '</small>' +
             (p.minutes ? '<small class="muted">' + p.minutes + "'</small>" : '') + (p.goals ? '<span class="tag">' + AZ.icon('goal', 13) + ' ' + p.goals + '</span>' : '') + (p.assists ? '<span class="tag">' + AZ.icon('assist', 13) + ' ' + p.assists + '</span>' : '') +
             (p.rating ? '<span class="tag">★ ' + p.rating + '</span>' : '') + (p.value ? '<small class="muted" style="width:90px;text-align:left">' + money(p.value) + '</small>' : '') + '</a>';
@@ -669,7 +669,7 @@
       var fixtures = box('المباريات القادمة', t.next.length ? t.next.map(function (f) { return fxRow(f, tid); }).join('') : note('لا مباريات مجدولة.')) + box('النتائج', t.past.map(function (f) { return fxRow(f, tid); }).join('') || note('—'));
       function trRow(x, dir) {
         var other = dir === 'in' ? x.from : x.to;
-        return '<div class="lrow"><span style="flex:1"><a href="player.html?id=' + x.player.id + '">' + pname(x.player.id, x.player.name) + '</a> <small class="muted">' + (dir === 'in' ? 'من' : 'إلى') + ' ' + (other ? tname(other) : '—') + '</small></span><small class="muted">' + esc((x.date || '').slice(0, 10)) + '</small></div>';
+        return '<div class="lrow"><span style="flex:1"><a href="player?id=' + x.player.id + '">' + pname(x.player.id, x.player.name) + '</a> <small class="muted">' + (dir === 'in' ? 'من' : 'إلى') + ' ' + (other ? tname(other) : '—') + '</small></span><small class="muted">' + esc((x.date || '').slice(0, 10)) + '</small></div>';
       }
       var transfers = t.transfers ? box('القادمون', t.transfers.in.map(function (x) { return trRow(x, 'in'); }).join('') || note('—')) + box('المغادرون', t.transfers.out.map(function (x) { return trRow(x, 'out'); }).join('') || note('—')) : note('لا بيانات انتقالات.');
       if (t.partial) squad = note('قائمة اللاعبين الذين شاركوا في الدوري هذا الموسم.') + squad;
@@ -680,7 +680,7 @@
       AZ.tabs(fresh, ['نظرة عامة', 'التشكيلة', 'المباريات', 'الانتقالات', 'الأخبار'], function (i) { ov.innerHTML = views[i] + credit(); if (i === 4) news('teamNews', 20, tid); });
       ov.innerHTML = views[0] + credit();
     }).catch(function () {
-      if (nameEn) { history.replaceState(null, '', 'team.html?name=' + encodeURIComponent(nameEn)); teamPage(); }
+      if (nameEn) { history.replaceState(null, '', 'team?name=' + encodeURIComponent(nameEn)); teamPage(); }
     });
     return true;
   }
@@ -712,7 +712,7 @@
   function remember(list) { try { sessionStorage.setItem('az-news', JSON.stringify(list.slice(0, 60))); } catch (e) {} }
   function recall() { try { return JSON.parse(sessionStorage.getItem('az-news') || '[]'); } catch (e) { return []; } }
   var CREDIT_ON = true;
-  function nhref(n) { return n.az ? 'news.html?az=' + encodeURIComponent(n.az) : 'news.html?id=' + encodeURIComponent(n.id); }
+  function nhref(n) { return n.az ? 'news?az=' + encodeURIComponent(n.az) : 'news?id=' + encodeURIComponent(n.id); }
   function azBadge(n) { return n.az ? '<span style="display:inline-flex;gap:6px;flex-wrap:wrap"><span class="tag excl">AZ SPORT</span>' + (n.category ? '<span class="tag">' + esc(n.category) + '</span>' : '') + '</span>' : ''; }
   // صورة الخبر الخاصة بـ AZ SPORT: بطاقة عنابية فيها شعارا الفريقين والنتيجة
   function newsCardArt(c, big) {
@@ -733,7 +733,7 @@
   }
   function azStories(tag) {
     return get('/articles' + (tag ? '?tag=' + encodeURIComponent(tag) : '')).then(function (d) {
-      return (d.articles || []).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, tags: a.tags || [], at: a.at, source: { name: 'AZ SPORT', url: 'news.html?az=' + a.id }, category: a.category }; });
+      return (d.articles || []).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, tags: a.tags || [], at: a.at, source: { name: 'AZ SPORT', url: 'news?az=' + a.id }, category: a.category }; });
     }).catch(function () { return []; });
   }
   // (تصميم 5) كروت أخبار موحّدة: وسائط بنسبة ثابتة، ثم التصنيف والتوقيت، ثم العنوان (3 أسطر كحد أقصى)، ثم المصدر
@@ -804,7 +804,7 @@
     return (tags || []).map(function (t) {
       var k = t.kind + t.id; if (seen[k]) return ''; seen[k] = 1;
       var name = t.name || (t.kind === 'comp' ? cn(t.id) : ''); if (!name) return '';
-      var href = t.kind === 'player' ? 'player.html?id=' + t.id : t.kind === 'comp' ? 'competition.html?tifo=' + t.id + '#news' : 'team.html?tid=' + t.id;
+      var href = t.kind === 'player' ? 'player?id=' + t.id : t.kind === 'comp' ? 'competition?tifo=' + t.id + '#news' : 'team?tid=' + t.id;
       var ic = t.kind === 'player' ? AZ.icon('player', 14) : t.kind === 'comp' ? AZ.icon('cup', 14) : t.kind === 'national' ? AZ.icon('star', 14) : img('https://images.fotmob.com/image_resources/logo/teamlogo/' + t.id + '.png', 16);
       return '<a class="chip" href="' + href + '" style="gap:6px">' + ic + esc(name) + '</a>';
     }).join('');
@@ -837,16 +837,16 @@
   function azArticle(id, main) {
     get('/article?id=' + encodeURIComponent(id)).then(function (a) {
       document.title = a.title + ' — AZ SPORT';
-      canon('https://azsport.net/news.html?az=' + encodeURIComponent(a.id));
+      canon('https://azsport.net/news?az=' + encodeURIComponent(a.id));
       jsonLd({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.title, description: a.summary || '', datePublished: a.at, dateModified: a.updated || a.at, inLanguage: 'ar',
         image: a.image ? [a.image] : ['https://azsport.net/assets/img/og.jpg'], author: { '@type': 'Organization', name: 'AZ SPORT', url: 'https://azsport.net' },
-        publisher: { '@type': 'Organization', name: 'AZ SPORT', logo: { '@type': 'ImageObject', url: 'https://azsport.net/assets/img/icon-512.png' } }, mainEntityOfPage: 'https://azsport.net/news.html?az=' + encodeURIComponent(a.id) });
+        publisher: { '@type': 'Organization', name: 'AZ SPORT', logo: { '@type': 'ImageObject', url: 'https://azsport.net/assets/img/icon-512.png' } }, mainEntityOfPage: 'https://azsport.net/news?az=' + encodeURIComponent(a.id) });
       var m = document.querySelector('meta[name="description"]'); if (m) m.content = a.summary || a.title;
       var body = a.body.split(/\n{2,}/).map(function (p) { p = p.trim(); if (/^##\s*/.test(p)) { var parts = p.split('\n'); return '<h3 class="art-h">' + esc(parts[0].replace(/^##\s*/, '')) + '</h3>' + (parts.length > 1 ? '<p>' + esc(parts.slice(1).join('\n')).replace(/\n/g, '<br>') + '</p>' : ''); } return /^حرّره صحفيو/.test(p) ? '<p class="sign">' + esc(p) + '</p>' : '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>'; }).join('');
       main.innerHTML = '<nav class="muted" style="font-size:14px;display:flex;gap:8px"><a href="index.html">الرئيسية</a><span>/</span><a href="news.html">الأخبار</a></nav>' +
         '<span style="display:flex;gap:8px;align-items:center">' + (a.via ? '' : '<span class="tag excl">حصري AZ SPORT</span>') + '<span class="tag">' + esc(a.category) + '</span><small class="muted">' + new Date(a.at).toLocaleString('ar', { dateStyle: 'long', timeStyle: 'short' }) + '</small></span>' +
         '<h1>' + esc(a.title) + '</h1>' + (a.summary ? '<p class="lede">' + esc(a.summary) + '</p>' : '') +
-        (!a.image && a.card ? newsCardArt(a.card, true) + (a.card.match ? '<a class="btn ghost" href="match.html?id=tf' + a.card.match + '" style="align-self:flex-start">مركز المباراة: الأرقام والتشكيلة والأحداث ‹</a>' : '') : '') +
+        (!a.image && a.card ? newsCardArt(a.card, true) + (a.card.match ? '<a class="btn ghost" href="match?id=tf' + a.card.match + '" style="align-self:flex-start">مركز المباراة: الأرقام والتشكيلة والأحداث ‹</a>' : '') : '') +
         (a.image ? '<figure style="margin:0"><img class="cover" src="' + esc(a.image) + '" alt="">' + (a.imageCredit ? '<figcaption class="muted" style="font-size:12px;margin-top:6px">الصورة: ' + esc(a.imageCredit) + '</figcaption>' : '') + '</figure>' : '') +
         '<div class="article-body">' + body + '</div>' + ((a.tags || []).length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><small class="muted" style="width:100%">مرتبط بـ:</small>' + tagChips(a.tags) + '</div>' : '') + AZ.shareBar(a.title, location.href) +
         (a.sources && a.sources.length ? '<div class="muted" style="font-size:13px">المصادر: ' + a.sources.map(function (x) { return /^https?:/.test(x) ? '<a href="' + esc(x) + '" target="_blank" rel="noopener">' + esc(x.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]) + '</a>' : esc(x); }).join('، ') + '</div>' : '') +
@@ -872,7 +872,7 @@
       document.title = n.title + ' — AZ SPORT';
       var tags = (n.tags || []).map(function (t) {
         var en = t.kind === 'team' && U.tifoTeam(t.id) ? '&name=' + encodeURIComponent(U.tifoTeam(t.id).name) : '';
-        var href = t.kind === 'team' ? 'team.html?tid=' + t.id + en : t.kind === 'player' ? 'player.html?id=' + t.id : '#';
+        var href = t.kind === 'team' ? 'team?tid=' + t.id + en : t.kind === 'player' ? 'player?id=' + t.id : '#';
         return '<a class="chip" href="' + href + '">' + (t.kind === 'player' ? AZ.icon('player', 14) : AZ.icon('club', 14)) + ' ' + esc(t.name) + '</a>';
       }).join('');
       var ids = (n.tags || []).map(function (t) { return t.id; });
@@ -929,7 +929,7 @@
       function list(rows, unit) {
         return rows.length ? rows.map(function (r, i) {
           var t = tteam(r.team);
-          return '<a class="lrow" href="player.html?id=' + r.id + '"><b class="muted" style="width:28px">' + (i + 1) + '</b>' + (i < 10 ? '<span class="pp" data-pp="' + r.id + '"></span>' : '') + img(t.logo, 24) +
+          return '<a class="lrow" href="player?id=' + r.id + '"><b class="muted" style="width:28px">' + (i + 1) + '</b>' + (i < 10 ? '<span class="pp" data-pp="' + r.id + '"></span>' : '') + img(t.logo, 24) +
             '<span style="flex:1">' + pname(r.id, r.name) + ' <small class="muted">— ' + esc(t.ar) + '</small></span><b>' + esc(r.value) + '</b><small class="muted">' + unit + '</small></a>';
         }).join('') : note('لا تتوفر هذه القائمة لهذه البطولة.');
       }
@@ -1009,7 +1009,7 @@
       var age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
       $('pHead').innerHTML = '<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">' + avatar(arName || p.name, 96) +
         '<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><h1 style="font-size:34px">' + esc(arName || p.name) + '</h1>' + (arName ? '<span class="muted ltr">' + esc(p.name) + '</span>' : '') + '</div>' +
-        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (tOk ? '<a class="chip" style="gap:6px" href="team.html?tid=' + p.team + '&name=' + encodeURIComponent(t.name || '') + '">' + img(t.logo, 18) + esc(t.ar) + '</a>' : '') +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (tOk ? '<a class="chip" style="gap:6px" href="team?tid=' + p.team + '&name=' + encodeURIComponent(t.name || '') + '">' + img(t.logo, 18) + esc(t.ar) + '</a>' : '') +
         (p.position ? '<span class="chip">' + p.position.split(',').map(function (x) { return POS[x.trim()] || esc(x.trim()); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' / ') + '</span>' : '') + (p.number ? '<span class="chip">رقم ' + p.number + '</span>' : '') +
         (age ? '<span class="chip">العمر ' + age + '</span>' : '') + '</div><div id="pInfo" style="display:flex;gap:8px;flex-wrap:wrap"></div></div></div>';
       get('/pinfo?name=' + encodeURIComponent(p.name) + (p.dob ? '&dob=' + p.dob : '')).then(function (i) {
@@ -1052,7 +1052,7 @@
   function arabRow(x) {
     var t = tteam({ id: x.team });
     var st = function (v, l) { return '<span class="ar-st"><b>' + (v == null || v === '' ? '—' : esc(String(v))) + '</b><small>' + l + '</small></span>'; };
-    return '<a class="card arcard" href="player.html?id=' + x.id + '"><span class="ar-logo">' + img(t.logo, 40) + '</span>' +
+    return '<a class="card arcard" href="player?id=' + x.id + '"><span class="ar-logo">' + img(t.logo, 40) + '</span>' +
       '<span class="ar-who"><b>' + pname(x.id, x.name) + '</b><small class="muted">' + esc(t.ar || '') + (x.comps && x.comps.length ? ' · ' + esc(x.comps.join('، ')) : '') + '</small></span>' +
       '<span class="ar-stats">' + st(x.goals, 'أهداف') + st(x.assists, 'صناعة') + st(x.rating, 'تقييم') + '</span></a>';
   }
@@ -1084,13 +1084,13 @@
         if (better) { uniq[uniq.indexOf(cur)] = r; byP[key] = r; }
       });
       var rum = uniq.map(function (r) {
-        return '<div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:16px"><a href="player.html?id=' + r.pid + '">' + esc(r.name) + '</a></b>' +
+        return '<div class="card" style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="font-size:16px"><a href="player?id=' + r.pid + '">' + esc(r.name) + '</a></b>' +
           '<span class="tag" style="color:var(--' + (r.done ? 'ok' : STC[r.stage] || 'muted') + ')">' + (r.done ? 'تمّت' : r.stage) + '</span>' + (r.fee ? '<small class="muted">' + money(r.fee) + '</small>' : '') + '</div>' +
           '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="display:inline-flex;gap:6px;align-items:center">' + club(r.from) + '</span><b class="muted">←</b><span style="display:inline-flex;gap:6px;align-items:center">' + club(r.to) + '</span></div>' +
           (r.alt && r.alt.length ? '<small class="muted">وجهات أخرى مطروحة: ' + r.alt.filter(function (c, i, a) { return a.findIndex(function (x) { return x.id === c.id; }) === i; }).map(club).join('، ') + '</small>' : '') + (r.story ? '<small class="muted">' + esc(r.story[1]) + (r.story[3] ? ' — ' + esc(r.story[3]) : '') + '</small>' : '') + '<small class="muted">آخر تحديث ' + esc(r.last || '') + '</small></div>';
       }).join('') || note('لا إشاعات الآن.');
       var mv = d.moves.map(function (m) {
-        return '<div class="lrow"><span style="flex:1"><a href="player.html?id=' + m.pid + '">' + pname(m.pid, m.name) + '</a> <small class="muted">' + club(m.from) + ' ← ' + club(m.to) + '</small></span><small class="muted">' + esc(m.date) + '</small><b style="width:110px;text-align:left">' + (m.fee ? money(m.fee) : 'مجاناً/غير معلن') + '</b></div>';
+        return '<div class="lrow"><span style="flex:1"><a href="player?id=' + m.pid + '">' + pname(m.pid, m.name) + '</a> <small class="muted">' + club(m.from) + ' ← ' + club(m.to) + '</small></span><small class="muted">' + esc(m.date) + '</small><b style="width:110px;text-align:left">' + (m.fee ? money(m.fee) : 'مجاناً/غير معلن') + '</b></div>';
       }).join('') || note('لا صفقات.');
       var views = ['<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px">' + rum + '</div>', box('أغلى الصفقات منذ ' + esc(d.since || ''), mv)];
       AZ.tabs($('trTabs'), ['الإشاعات والمفاوضات', 'الصفقات المؤكدة'], function (i) { main.innerHTML = views[i] + credit(); });
@@ -1118,7 +1118,7 @@
       function card(c) {
         used[c.id] = 1;
         var prog = c.matches ? Math.round((c.finished || 0) / c.matches * 100) : 0;
-        return '<a class="card comp-card" href="competition.html?tifo=' + c.id + '">' + img('https://images.fotmob.com/image_resources/logo/leaguelogo/' + c.id + '.png', 40) +
+        return '<a class="card comp-card" href="competition?tifo=' + c.id + '">' + img('https://images.fotmob.com/image_resources/logo/leaguelogo/' + c.id + '.png', 40) +
           '<span style="flex:1;display:flex;flex-direction:column;gap:4px"><b>' + esc(c.name) + '</b><small class="muted">' + esc(c.country || '') + (c.season ? ' · ' + esc(c.season) : '') + '</small>' +
           (c.matches ? '<span class="prog"><i style="width:' + prog + '%"></i></span>' : '') + '</span></a>';
       }
@@ -1131,7 +1131,7 @@
       // (ص) دوريات من المصدر الإضافي
       var X = [['por.1', 'الدوري البرتغالي', 'البرتغال'], ['ned.1', 'الدوري الهولندي', 'هولندا'], ['tur.1', 'الدوري التركي', 'تركيا'], ['bel.1', 'الدوري البلجيكي', 'بلجيكا'], ['sco.1', 'الدوري الاسكتلندي', 'اسكتلندا'], ['gre.1', 'الدوري اليوناني', 'اليونان'], ['aut.1', 'الدوري النمساوي', 'النمسا'], ['sui.1', 'الدوري السويسري', 'سويسرا'], ['den.1', 'الدوري الدنماركي', 'الدنمارك'], ['mex.1', 'الدوري المكسيكي', 'المكسيك']];
       html = html.replace('<section class="box"><h2 style="font-size:18px;margin-bottom:12px">البطولات الأوروبية', '<section class="box"><h2 style="font-size:18px;margin-bottom:12px">دوريات أوروبية وعالمية أخرى</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">' +
-        X.map(function (x) { return '<a class="card comp-card" href="competition.html?x=' + x[0] + '">' + AZ.icon('cup', 36) + '<span style="flex:1;display:flex;flex-direction:column;gap:4px"><b>' + x[1] + '</b><small class="muted">' + x[2] + '</small></span></a>'; }).join('') + '</div></section><section class="box"><h2 style="font-size:18px;margin-bottom:12px">البطولات الأوروبية');
+        X.map(function (x) { return '<a class="card comp-card" href="competition?x=' + x[0] + '">' + AZ.icon('cup', 36) + '<span style="flex:1;display:flex;flex-direction:column;gap:4px"><b>' + x[1] + '</b><small class="muted">' + x[2] + '</small></span></a>'; }).join('') + '</div></section><section class="box"><h2 style="font-size:18px;margin-bottom:12px">البطولات الأوروبية');
       main.innerHTML = html + credit();
     }).catch(function () { main.innerHTML = note('تعذّر جلب البطولات الآن.'); });
   }
@@ -1318,7 +1318,7 @@
     var COMPS = [[77, 'كأس العالم'], [10242, 'كأس العرب'], [329, 'كأس الخليج العربي'], [290, 'كأس آسيا'], [289, 'كأس أمم أفريقيا'], [10197, 'تصفيات كأس العالم - آسيا'], [10608, 'تصفيات كأس أمم أفريقيا'], [11156, 'تصفيات كأس العرب'], [44, 'كوبا أمريكا'], [10199, 'تصفيات كأس العالم - أمريكا الجنوبية']];
     var ARAB = ['السعودية', 'مصر', 'المغرب', 'الجزائر', 'تونس', 'قطر', 'الإمارات', 'الأردن', 'العراق', 'سوريا', 'فلسطين', 'لبنان', 'الكويت', 'البحرين', 'عمان', 'عُمان', 'اليمن', 'ليبيا', 'السودان', 'موريتانيا', 'جزر القمر', 'جيبوتي', 'الصومال'];
     $('compsGrid').innerHTML = COMPS.map(function (c) {
-      return '<a class="comp-card" href="competition.html?tifo=' + c[0] + '">' + img('https://images.fotmob.com/image_resources/logo/leaguelogo/' + c[0] + '.png', 36) + '<b>' + esc(c[1]) + '</b></a>';
+      return '<a class="comp-card" href="competition?tifo=' + c[0] + '">' + img('https://images.fotmob.com/image_resources/logo/leaguelogo/' + c[0] + '.png', 36) + '<b>' + esc(c[1]) + '</b></a>';
     }).join('');
     function collect(o, out) {
       if (!o || typeof o !== 'object') return;
@@ -1328,7 +1328,7 @@
     }
     function grid(list) {
       return list.map(function (t) {
-        return '<a class="nat" href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name) + '">' + img(t.logo, 44) + '<span>' + esc(t.ar) + '</span></a>';
+        return '<a class="nat" href="team?tid=' + t.id + '&name=' + encodeURIComponent(t.name) + '">' + img(t.logo, 44) + '<span>' + esc(t.ar) + '</span></a>';
       }).join('');
     }
     $('arabNats').innerHTML = note('جارٍ التحميل…'); $('worldNats').innerHTML = note('جارٍ التحميل…');
@@ -1374,7 +1374,7 @@
       var ids = Object.keys(F).filter(function (k) { return F[k] && F[k].length; }).sort(function (a, b) { return ((fx[a] || {}).kickoff_utc || '').localeCompare((fx[b] || {}).kickoff_utc || ''); });
       if (!ids.length) { el.innerHTML = note('لا تتوفر أرقام لهذه البطولة الآن.'); return; }
       el.innerHTML = (r[0].since ? '<p class="muted" style="margin:0 0 10px;font-size:13px">السجلات محسوبة منذ موسم ' + esc(r[0].since) + '</p>' : '') + ids.slice(0, 12).map(function (k) {
-        var m = fx[k], head = m ? '<a href="match.html?id=tf' + k + '" style="display:flex;align-items:center;gap:8px;font-weight:700">' + img(m.home.logo, 22) + esc(m.home.name_ar || m.home.name) + ' <small class="muted">ضد</small> ' + esc(m.away.name_ar || m.away.name) + img(m.away.logo, 22) + '<small class="muted" style="margin-inline-start:auto">' + new Date(m.kickoff_utc).toLocaleDateString('ar', { weekday: 'short', day: 'numeric', month: 'short' }) + '</small></a>' : '';
+        var m = fx[k], head = m ? '<a href="match?id=tf' + k + '" style="display:flex;align-items:center;gap:8px;font-weight:700">' + img(m.home.logo, 22) + esc(m.home.name_ar || m.home.name) + ' <small class="muted">ضد</small> ' + esc(m.away.name_ar || m.away.name) + img(m.away.logo, 22) + '<small class="muted" style="margin-inline-start:auto">' + new Date(m.kickoff_utc).toLocaleDateString('ar', { weekday: 'short', day: 'numeric', month: 'short' }) + '</small></a>' : '';
         return '<div class="card" style="margin-bottom:10px">' + head + '<ul class="facts">' + F[k].filter(function (f) { return f.text_ar; }).slice(0, 5).map(function (f) {
           return '<li' + (f.record_at_stake ? ' class="stake"' : '') + '>' + (f.record_at_stake ? '<b class="tag" style="background:var(--gold);color:#2A0812">رقم قياسي مهدد</b> ' : '') + esc(f.text_ar) + '</li>';
         }).join('') + '</ul></div>';
@@ -1505,7 +1505,7 @@
           '<div class="kpi"><small>متوسط الحضور</small><b>' + (d.avg || 0).toLocaleString('en') + '</b></div><div class="kpi"><small>إجمالي الجماهير</small><b>' + (d.total || 0).toLocaleString('en') + '</b></div><div class="kpi"><small>المباريات</small><b>' + (d.matches || 0) + '</b></div></div>' +
           T.map(function (x, i) {
             var t = tteam({ id: x.team });
-            return '<a class="lrow" href="team.html?tid=' + x.team + '&name=' + encodeURIComponent(t.name || '') + '"><b class="muted" style="width:26px">' + (i + 1) + '</b>' + img(t.logo, 26) +
+            return '<a class="lrow" href="team?tid=' + x.team + '&name=' + encodeURIComponent(t.name || '') + '"><b class="muted" style="width:26px">' + (i + 1) + '</b>' + img(t.logo, 26) +
               '<span style="flex:1;display:flex;flex-direction:column;gap:4px"><b>' + esc(t.ar || '') + '</b><span class="cbar"><i style="width:' + Math.round(100 * x.avg / top) + '%"></i></span></span>' +
               '<span style="text-align:left"><b class="ltr">' + x.avg.toLocaleString('en') + '</b><br><small class="muted">الأعلى ' + (x.max || 0).toLocaleString('en') + '</small></span></a>';
           }).join('') + '<small class="muted">أرقام الحضور في ملعب كل نادٍ هذا الموسم عبر ' + CREDIT + '</small>';
@@ -1519,7 +1519,7 @@
     var y = new Date().getFullYear();
     return list.slice(0, n).map(function (p) {
       var age = y - +p.born.slice(0, 4);
-      return '<a class="born" href="player.html?wd=' + p.qid + '">' + (p.image ? '<img src="' + esc(p.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' : '<span class="avatar" style="width:72px;height:72px;font-size:26px">' + esc(p.name.charAt(0)) + '</span>') +
+      return '<a class="born" href="player?wd=' + p.qid + '">' + (p.image ? '<img src="' + esc(p.image) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' : '<span class="avatar" style="width:72px;height:72px;font-size:26px">' + esc(p.name.charAt(0)) + '</span>') +
         '<b' + (p.ar ? '' : ' class="ltr"') + '>' + esc(p.name) + '</b><small class="muted">' + (p.nat ? esc(p.nat) + ' · ' : '') + 'مواليد ' + p.born.slice(0, 4) + ' (' + age + ' عاماً)</small></a>';
     }).join('');
   }
@@ -1565,7 +1565,7 @@
         if (!p) { el.innerHTML = '<span class="muted">اختر لاعباً</span>'; return; }
         var t = tteam({ id: p.team }), n = (PNAMES && PNAMES[p.id]) || p.name;
         var age = p.dob ? Math.floor((Date.now() - new Date(p.dob)) / 31557600000) : null;
-        el.innerHTML = '<span class="pp big" data-pp="' + p.id + '"></span><a href="player.html?id=' + p.id + '"><b>' + esc(n) + '</b></a><small class="muted">' + img(t.logo, 16) + ' ' + esc(t.ar || '') + (age ? ' · ' + age + ' عاماً' : '') + '</small>';
+        el.innerHTML = '<span class="pp big" data-pp="' + p.id + '"></span><a href="player?id=' + p.id + '"><b>' + esc(n) + '</b></a><small class="muted">' + img(t.logo, 16) + ' ' + esc(t.ar || '') + (age ? ' · ' + age + ' عاماً' : '') + '</small>';
       });
       lazyPhotos($('cHeads'));
       if (!A || !B) { $('cRows').innerHTML = ''; return; }
@@ -1621,7 +1621,7 @@
       var meet = TC.fx.filter(function (m) { return (m.home.id === A && m.away.id === B) || (m.home.id === B && m.away.id === A); });
       var meetH = meet.length ? meet.map(function (m) {
         var done = m.status === 'finished';
-        return '<a class="lrow" href="match.html?id=tf' + m.id + '"><small class="muted" style="width:90px">' + esc(m.round_ar || '') + '</small><span style="flex:1">' + esc(m.home.name_ar || m.home.name) + ' <b class="ltr score">' + (done ? m.score.away + ' - ' + m.score.home : U.hm(m.kickoff_utc)) + '</b> ' + esc(m.away.name_ar || m.away.name) + '</span><small class="muted">' + (done ? 'انتهت' : new Date(m.kickoff_utc).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</small></a>';
+        return '<a class="lrow" href="match?id=tf' + m.id + '"><small class="muted" style="width:90px">' + esc(m.round_ar || '') + '</small><span style="flex:1">' + esc(m.home.name_ar || m.home.name) + ' <b class="ltr score">' + (done ? m.score.away + ' - ' + m.score.home : U.hm(m.kickoff_utc)) + '</b> ' + esc(m.away.name_ar || m.away.name) + '</span><small class="muted">' + (done ? 'انتهت' : new Date(m.kickoff_utc).toLocaleDateString('ar', { day: 'numeric', month: 'long' })) + '</small></a>';
       }).join('') : note('لم يلتقِ الفريقان في هذه البطولة هذا الموسم بعد.');
       $('tOut').innerHTML = '<div class="cmp-heads">' + head(ra) + head(rb) + '</div><div class="cmp-heads" style="justify-items:center;margin:6px 0 10px"><span class="form">' + form(ra) + '</span><span class="form">' + form(rb) + '</span></div>' + rowsH +
         '<h3 style="font-size:16px;margin:16px 0 8px">المواجهات المباشرة هذا الموسم</h3>' + meetH + '<small class="muted">الأرقام عبر ' + CREDIT + '</small>' + AZ.shareBar('مقارنة: ' + (ra.team.name_ar || ra.team.name) + ' ضد ' + (rb.team.name_ar || rb.team.name), location.href);
@@ -1679,7 +1679,7 @@
       if (!L.length) { el.closest('section').remove(); return; }
       var cn = function (c) { return (TIFO_COMPS.find(function (x) { return x[0] === c; }) || [0, ''])[1]; };
       el.innerHTML = L.map(function (m) {
-        return '<a class="bigm" href="match.html?id=tf' + m.id + '" data-scene="' + m.home.id + '"><small class="az-comp">' + esc(cn(m.comp)) + (m.derby ? ' · ديربي' : '') + '</small>' +
+        return '<a class="bigm" href="match?id=tf' + m.id + '" data-scene="' + m.home.id + '"><small class="az-comp">' + esc(cn(m.comp)) + (m.derby ? ' · ديربي' : '') + '</small>' +
           '<span class="bigm-row"><span>' + img(m.home.logo, 44) + '<b>' + esc(m.home.name) + '</b></span><b class="cd ltr" data-t="' + m.kickoff + '"></b><span>' + img(m.away.logo, 44) + '<b>' + esc(m.away.name) + '</b></span></span>' +
           '<small class="muted">' + new Date(m.kickoff).toLocaleString('ar', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '</small></a>';
       }).join('');
@@ -1698,7 +1698,7 @@
   function arabLeagueNews(id, limit) {
     var box_ = $(id); if (!box_) return;
     get('/articles?region=all').then(function (d) {
-      var L = (d.articles || []).slice(0, limit || 6).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, tags: a.tags || [], at: a.at, category: a.category, source: { name: 'AZ SPORT', url: 'news.html?az=' + a.id } }; });
+      var L = (d.articles || []).slice(0, limit || 6).map(function (a) { return { id: 'az-' + a.id, az: a.id, kind: 'az', title: a.title, image: a.image, card: a.card, tags: a.tags || [], at: a.at, category: a.category, source: { name: 'AZ SPORT', url: 'news?az=' + a.id } }; });
       if (!L.length) return;
       box_.innerHTML = L.map(newsCard).join(''); var sec = box_.closest('section'); if (sec) sec.hidden = false;
     }).catch(function () {});

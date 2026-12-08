@@ -43,8 +43,8 @@ function azSearch() {
     return out.sort(function (a, b) { return a[0] - b[0]; }).slice(0, n).map(function (x) { return x[1]; });
   }
   function item(r) {
-    var href = r.k === 'team' ? 'team.html?tid=' + r.id + '&name=' + encodeURIComponent(r.en)
-      : r.k === 'comp' ? 'competition.html?tifo=' + r.id : 'player.html?id=' + r.id;
+    var href = r.k === 'team' ? 'team?tid=' + r.id + '&name=' + encodeURIComponent(r.en)
+      : r.k === 'comp' ? 'competition?tifo=' + r.id : 'player?id=' + r.id;
     var icon = r.k === 'team' ? '<img src="https://images.fotmob.com/image_resources/logo/teamlogo/' + r.id + '.png" alt="" width="22" height="22" loading="lazy">'
       : r.k === 'comp' ? '<img src="https://images.fotmob.com/image_resources/logo/leaguelogo/' + r.id + '.png" alt="" width="22" height="22" loading="lazy">' : '<span class="avatar" style="width:24px;height:24px;font-size:11px;border-width:1px">' + esc((r.ar || r.en).charAt(0)) + '</span>';
     return '<a role="option" href="' + href + '">' + icon + '<span><b>' + esc(r.ar || r.en) + '</b>' + (r.ar && r.en ? ' <small class="ltr">' + esc(r.en) + '</small>' : '') +
@@ -78,7 +78,7 @@ function azSearch() {
       box.insertAdjacentHTML('beforeend', '<h4>لاعبون من حول العالم</h4>' + list.map(function (x) {
         var n = x.name_ar || x.name_en;
         var ic = x.image ? '<img src="' + esc(x.image.replace('width=330', 'width=60')) + '" alt="" width="24" height="24" loading="lazy" referrerpolicy="no-referrer" style="border-radius:50%;object-fit:cover;object-position:top">' : '<span class="avatar" style="width:24px;height:24px;font-size:11px;border-width:1px">' + esc(n.charAt(0)) + '</span>';
-        return '<a role="option" href="player.html?wd=' + x.qid + '">' + ic + '<span><b>' + esc(n) + '</b>' + (x.club_ar ? '<small> · ' + esc(x.club_ar) + '</small>' : '') + (x.nationality_ar ? '<small> · ' + esc(x.nationality_ar) + '</small>' : '') + '</span></a>';
+        return '<a role="option" href="player?wd=' + x.qid + '">' + ic + '<span><b>' + esc(n) + '</b>' + (x.club_ar ? '<small> · ' + esc(x.club_ar) + '</small>' : '') + (x.nationality_ar ? '<small> · ' + esc(x.nationality_ar) + '</small>' : '') + '</span></a>';
       }).join(''));
       box.hidden = false;
     }).catch(function () { var w = box.querySelector('.wload'); if (w) w.remove(); });

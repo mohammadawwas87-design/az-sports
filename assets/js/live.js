@@ -82,7 +82,7 @@
   function row(m) {
     var st = status(m), started = m.score.home != null && !/CANCELLED|POSTPONED/.test(m.status); // الملغاة قد تصل بنتيجة 0-0 وهمية
     var mid = started ? (m.score.away + ' - ' + m.score.home) : hm(m.utcDate); // ltr: الضيف يساراً والمضيف يميناً بمحاذاة الفريقين
-    var href = /^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '#';
+    var href = /^(af|tf)/.test(String(m.id)) ? 'match?id=' + m.id : '#';
     return '<a class="mrow" href="' + href + '"><span class="st-' + st[0] + '">' + st[1] + '</span>' +
       '<span class="h" style="display:flex;align-items:center;gap:8px;justify-content:flex-end">' + esc(ar(m.home)) + crest(m.home) + '</span>' +
       '<b class="s score">' + mid + '</b>' +
@@ -103,7 +103,7 @@
     document.body.classList.toggle('matchnight', !!(isToday && liveOnes.some(big)));
     if (!pick) { el.hidden = true; return; }
     var live = pick.status === 'IN_PLAY' || pick.status === 'PAUSED', st = status(pick);
-    var href = /^(af|tf)/.test(String(pick.id)) ? 'match.html?id=' + pick.id : '#';
+    var href = /^(af|tf)/.test(String(pick.id)) ? 'match?id=' + pick.id : '#';
     function team(t) { crest(t); return '<span class="sp-t">' + (t.crest ? '<img src="' + esc(t.crest) + '" alt="" width="88" height="88">' : '') + '<b>' + esc(ar(t)) + '</b></span>'; }
     el.innerHTML = '<a class="spot' + (live ? ' is-live' : '') + '" href="' + href + '">' +
       '<span class="sp-head">' + (live ? '<span class="live"><i></i>' + esc(st[1]) + '</span>' : '<span class="tag" style="background:var(--gold);color:#2A0812;border:0">المباراة الأبرز اليوم</span>') + '<span>' + esc(compName(pick.competition)) + '</span></span>' +
@@ -127,7 +127,7 @@
       var la = a.status === 'IN_PLAY' || a.status === 'PAUSED', lb = b.status === 'IN_PLAY' || b.status === 'PAUSED'; return (lb - la) || (a.utcDate < b.utcDate ? -1 : 1); });
     el.innerHTML = fm.slice(0, 3).map(function (m) {
       var st = status(m), live = st[0] === 'live', mid = m.score.home != null && !/CANCELLED|POSTPONED/.test(m.status) ? m.score.away + ' - ' + m.score.home : hm(m.utcDate);
-      return '<a class="card" href="' + (/^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '#') + '" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' +
+      return '<a class="card" href="' + (/^(af|tf)/.test(String(m.id)) ? 'match?id=' + m.id : '#') + '" style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' +
         '<span style="font-size:12px;font-weight:700;color:' + (live ? 'var(--bad)' : 'var(--tx2)') + '">' + (live ? '● فريقك يلعب الآن — ' : '') + esc(st[1]) + ' · ' + esc(compName(m.competition)) + '</span>' +
         '<span style="display:flex;justify-content:space-between;font-weight:700;gap:8px"><span>' + esc(ar(m.home)) + ' × ' + esc(ar(m.away)) + '</span><span class="score ltr">' + mid + '</span></span></a>';
     }).join('') || (Object.keys(F).length ? '<small class="muted">لا مباريات لفرقك في هذا اليوم.</small>' : '');
@@ -161,7 +161,7 @@
     if (liveBox && state.date === ymd(new Date())) {
       var lsec = liveBox.closest('section'); if (lsec) lsec.classList.toggle('m-empty', !liveOnes.length && !(otherLive > 0));   // الجوال: يُخفى القسم حين لا مباشر
       liveBox.innerHTML = liveOnes.length ? liveOnes.map(function (m) {
-        var href = /^(af|tf)/.test(String(m.id)) ? 'match.html?id=' + m.id : '';
+        var href = /^(af|tf)/.test(String(m.id)) ? 'match?id=' + m.id : '';
         return (href ? '<a class="lcard" href="' + href + '" aria-label="' + esc(ar(m.home) + ' ضد ' + ar(m.away)) + '">' : '<div class="lcard">') + '<div class="top"><span>' + esc(compName(m.competition)) + '</span><span style="color:var(--bad);font-weight:700">● ' + status(m)[1] + '</span></div>' +
           // المضيف يميناً، النتيجة بالمنتصف، الضيف يساراً
           '<div class="lc-row"><span class="lc-t">' + crest(m.home) + '<b>' + esc(ar(m.home)) + '</b></span><b class="score ltr lc-s">' + (m.score.away ?? 0) + ' - ' + (m.score.home ?? 0) + '</b><span class="lc-t">' + crest(m.away) + '<b>' + esc(ar(m.away)) + '</b></span></div>' + (href ? '</a>' : '</div>');
@@ -185,11 +185,11 @@
       // كل جداول الترتيب من تيفو (أسماء عربية)
       var AF2TF = { 39: 47, 140: 87, 135: 55, 78: 54, 61: 53, 2: 42, 3: 73, 848: 10216, 307: 536, 233: 519, 301: 538, 305: 535, 200: 530, 202: 544, 186: 516, 17: 525, 12: 526, 1: 77, 4: 50, 6: 289, 7: 290, 88: 57, 40: 48 };
       var tfId = c.tifo != null ? c.tifo : c.id != null ? AF2TF[c.id] : null;
-      var link = tfId && known(c) ? 'competition.html?tifo=' + tfId : fdCode(c) ? 'competition.html?code=' + fdCode(c) : '';
+      var link = tfId && known(c) ? 'competition?tifo=' + tfId : fdCode(c) ? 'competition?code=' + fdCode(c) : '';
       var em = c.emblem || (tfId ? 'https://images.fotmob.com/image_resources/logo/leaguelogo/' + tfId + '.png' : '');
       var nLive = ms.filter(function (m) { return status(m)[0] === 'live'; }).length;
       var open = fold[k] != null ? fold[k] === 1 : (state.page === 'live' || nLive > 0 || (typeof i === 'number' && i < 4 && !!known(c)));
-      var page = tfId ? 'competition.html?tifo=' + tfId + (c.country ? '&cc=' + encodeURIComponent(c.country) : '') : link;
+      var page = tfId ? 'competition?tifo=' + tfId + (c.country ? '&cc=' + encodeURIComponent(c.country) : '') : link;
       var head = (em ? '<img class="comp-logo" src="' + esc(em) + '" alt="" width="22" height="22" loading="lazy" onerror="this.remove()">' : '') + '<span class="cg-t">' + title + '</span>';
       return '<details class="cgrp" data-k="' + esc(k) + '"' + (open ? ' open' : '') + '><summary class="comp-h">' + (page ? '<a class="cg-go" href="' + page + '" title="صفحة البطولة">' + head + '</a>' : head) + (nLive ? '<span class="cg-live">● ' + nLive + ' مباشر</span>' : '') + '<span class="cg-n">' + nMatches(ms.length) + '</span>' +
         (link ? '<a class="cg-st" href="' + link + '">الترتيب</a>' : '') + '<span class="cg-chev" role="button" aria-label="طي أو فتح المجموعة"></span></summary>' +

@@ -837,7 +837,7 @@ async function pageComp(env, slug) {
   const first = ss.results.length ? ss.results[ss.results.length - 1] : null;
   const facts = [['النوع', TYPE_AR[d.type]], ['النطاق', d.scope], ['الجهة المنظمة', d.org], ['تاريخ التأسيس', d.inception], ['أول نسخة في الأرشيف', first && first.label], ['عدد النسخ المسجلة', ss.results.length], ['حالة الأرشيف', done + ' من ' + ss.results.length + ' نسخة موثقة الأبطال']].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات', '/encyclopedia/competitions'], [nm(c)]]) +
-    '<header class="enc-head">' + compLogo(c, 72) + '<h1 class="enc-h1">' + hx(nm(c)) + '</h1>' + (c.name_en ? '<p class="muted ltr">' + hx(c.name_en) + '</p>' : '') + (d.tifo ? '<a class="btn ghost" href="/competition.html?tifo=' + d.tifo + '">الموسم الحالي: الترتيب والنتائج</a>' : '') + '</header>' +
+    '<header class="enc-head">' + compLogo(c, 72) + '<h1 class="enc-h1">' + hx(nm(c)) + '</h1>' + (c.name_en ? '<p class="muted ltr">' + hx(c.name_en) + '</p>' : '') + (d.tifo ? '<a class="btn ghost" href="/competition?tifo=' + d.tifo + '">الموسم الحالي: الترتيب والنتائج</a>' : '') + '</header>' +
     compIntro(c, d, ss.results.length, first, top.results) +
     originalsFor('competition/' + slug) +
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الجهة المنظمة' ? orgHtml(f[1], d.key) : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
@@ -885,7 +885,7 @@ async function pageTeam(env, kind, slug) {
   const fed = kind === 'national_team' ? await fedOf(e.wd) : null;
   const facts = [['الاسم بالإنجليزية', e.name_en], ['سنة التأسيس', d.founded], ['الدولة', d.country], ['الملعب', d.stadium], ['الاتحاد', fed && fed.q ? fed.name : null], ['إجمالي الألقاب في الموسوعة', total]].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [kind === 'club' ? 'الأندية' : 'المنتخبات', kind === 'club' ? '/encyclopedia/clubs' : '/encyclopedia/national-teams'], [nm(e)]]) +
-    '<header class="enc-head">' + ((logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) ? '<img src="' + (logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) + '" alt="" width="64" height="64" style="object-fit:contain">' : '') + '<h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (d.tifo ? '<a class="btn ghost" href="/team.html?tid=' + d.tifo + '&name=' + encodeURIComponent(e.name_en || '') + '">صفحة ' + (kind === 'club' ? 'النادي' : 'المنتخب') + ' الحالية</a>' : '') + '</header>' +
+    '<header class="enc-head">' + ((logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) ? '<img src="' + (logo(d.tifo) || (kind === 'national_team' && flagOf(e)) || wlogo(d.wlogo)) + '" alt="" width="64" height="64" style="object-fit:contain">' : '') + '<h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (d.tifo ? '<a class="btn ghost" href="/team?tid=' + d.tifo + '&name=' + encodeURIComponent(e.name_en || '') + '">صفحة ' + (kind === 'club' ? 'النادي' : 'المنتخب') + ' الحالية</a>' : '') + '</header>' +
     intro(e, kind, d, T, total, fed) +
     originalsFor(kind + '/' + slug) +
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الملعب' && /^Q\d+$/.test(d.stadiumWd || '') ? '<a href="/encyclopedia/stadium/' + d.stadiumWd + '">' + hx(f[1]) + '</a>' : f[0] === 'الاتحاد' ? '<a href="/encyclopedia/federation/' + fed.q + '">' + hx(f[1]) + '</a>' : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
@@ -1012,7 +1012,7 @@ export async function encSitemap(env) {
     const U = (p, pr) => `<url><loc>${SITE}/encyclopedia${p}</loc><changefreq>weekly</changefreq><priority>${pr}</priority></url>`;
     const [c, s, t] = await Promise.all([
       env.DB.prepare(`SELECT slug FROM entities e WHERE kind='competition' AND EXISTS (SELECT 1 FROM seasons s WHERE s.competition_id=e.id AND s.status IN ('complete','partial'))`).all(),
-      env.DB.prepare(`SELECT slug FROM seasons WHERE status IN ('complete','partial') LIMIT 3000`).all(),
+      env.DB.prepare(`SELECT s.slug FROM seasons s WHERE s.status IN ('complete','partial') AND EXISTS (SELECT 1 FROM achievements a WHERE a.season_id=s.id AND a.kind='champion' AND a.trust<>'conflict') LIMIT 3000`).all(),   // (س) نفس شرط index في صفحة الموسم: لا موسم بلا بطل في خريطة الموقع (كان 1,210 صفحة noindex في Search Console)
       env.DB.prepare(`SELECT DISTINCT e.slug, e.kind FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.trust IN ('confirmed','reliable') LIMIT 3000`).all()]);
     return U('', '0.8') + U('/competitions', '0.6') + U('/clubs', '0.6') + U('/national-teams', '0.6') + U('/records', '0.6') + c.results.map(x => U('/competition/' + encodeURIComponent(x.slug), '0.7')).join('') +
       s.results.map(x => U('/season/' + encodeURIComponent(x.slug), '0.5')).join('') + t.results.map(x => U('/' + (x.kind === 'national_team' ? 'national-team' : x.kind) + '/' + encodeURIComponent(x.slug), '0.6')).join('');

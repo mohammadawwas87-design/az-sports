@@ -54,14 +54,14 @@
       msg('✓ تم النشر', true);
       $('artForm').reset(); $('preview').innerHTML = ''; imageData = null; editingId = null;
       loadList();
-      $('lastLink').innerHTML = '<a class="btn ghost" href="news.html?az=' + encodeURIComponent(r.id) + '" target="_blank">افتح الخبر المنشور ↗</a>';
+      $('lastLink').innerHTML = '<a class="btn ghost" href="news?az=' + encodeURIComponent(r.id) + '" target="_blank">افتح الخبر المنشور ↗</a>';
     }).catch(function (err) { msg('تعذّر النشر: ' + err.message); });
   });
 
   function loadList() {
     fetch(API + '/articles').then(function (r) { return r.json(); }).then(function (d) {
       $('list').innerHTML = (d.articles || []).map(function (a) {
-        return '<div class="lrow"><span style="flex:1"><a href="news.html?az=' + encodeURIComponent(a.id) + '" target="_blank">' + esc(a.title) + '</a> <small class="muted">' + esc(a.category) + ' · ' + new Date(a.at).toLocaleString('ar') + '</small></span>' +
+        return '<div class="lrow"><span style="flex:1"><a href="news?az=' + encodeURIComponent(a.id) + '" target="_blank">' + esc(a.title) + '</a> <small class="muted">' + esc(a.category) + ' · ' + new Date(a.at).toLocaleString('ar') + '</small></span>' +
           (window.AZDeskAdmin ? AZDeskAdmin.select('article', a.id, a.desk) : '') + '<button class="btn ghost" type="button" data-edit="' + esc(a.id) + '" style="height:34px">تعديل</button><button class="btn ghost" type="button" data-del="' + esc(a.id) + '" style="height:34px;color:var(--bad)">حذف</button></div>';
       }).join('') || '<p class="muted">لا أخبار منشورة بعد.</p>';
     });

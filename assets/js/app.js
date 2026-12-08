@@ -99,9 +99,9 @@
       '<a href="predictions.html" class="hot' + (active === 'pred' ? ' on' : '') + '">التوقعات</a>' +
       '<a href="fans.html" class="hot' + (active === 'fans' ? ' on' : '') + '">توقعات الجماهير</a>';
     // شريط البطولات السريع (كرة القدم فقط)
-    var quick = [['competition.html?tifo=47', 'الإنجليزي'], ['competition.html?tifo=87', 'الإسباني'], ['competition.html?tifo=55', 'الإيطالي'], ['competition.html?tifo=54', 'الألماني'],
-      ['competition.html?tifo=53', 'الفرنسي'], ['competition.html?tifo=42', 'أبطال أوروبا'], ['competition.html?tifo=536', 'دوري روشن'], ['competition.html?tifo=519', 'المصري'],
-      ['competition.html?tifo=538', 'الإماراتي'], ['competition.html?tifo=535', 'القطري'], ['competition.html?tifo=530', 'المغربي'], ['competition.html?tifo=73', 'الدوري الأوروبي'], ['competitions.html', 'كل البطولات']];
+    var quick = [['competition?tifo=47', 'الإنجليزي'], ['competition?tifo=87', 'الإسباني'], ['competition?tifo=55', 'الإيطالي'], ['competition?tifo=54', 'الألماني'],
+      ['competition?tifo=53', 'الفرنسي'], ['competition?tifo=42', 'أبطال أوروبا'], ['competition?tifo=536', 'دوري روشن'], ['competition?tifo=519', 'المصري'],
+      ['competition?tifo=538', 'الإماراتي'], ['competition?tifo=535', 'القطري'], ['competition?tifo=530', 'المغربي'], ['competition?tifo=73', 'الدوري الأوروبي'], ['competitions.html', 'كل البطولات']];
     return '<header class="hdr"><div class="wrap hdr-top">' +
       '<a class="logo" href="index.html" aria-label="AZ SPORT — كرة القدم بكل تفاصيلها، لحظة بلحظة"><img src="assets/img/logo-head.webp" srcset="assets/img/logo-head.webp 1x, assets/img/logo-head@2x.webp 2x" alt="AZ SPORT" width="150" height="48" class="logo-new"><small class="slogan">كرة القدم بكل تفاصيلها، لحظة بلحظة.</small></a>' +
       '<nav class="nav" aria-label="التنقل الرئيسي">' + nav + '</nav>' +
@@ -150,8 +150,8 @@
     var b = [['index.html', 'الرئيسية', 'home', 'home'], ['index.html#today', 'المباريات', 'matches', 'ball'], ['news.html', 'الأخبار', 'news', 'news'], ['videos.html', 'الفيديو', 'videos', 'tv'], ['#more', 'المزيد', 'more', 'more']];
     return '<footer class="ftr"><div class="wrap">' +
       '<div class="col col-brand"><img src="assets/img/logo-wide.webp" alt="AZ SPORT — كرة القدم بكل تفاصيلها، لحظة بلحظة" width="260" height="100" style="height:auto;max-width:100%"><span style="line-height:1.8">كرة القدم بكل تفاصيلها، لحظة بلحظة. النتائج المباشرة، المباريات، البطولات، الفرق، اللاعبون والأخبار في مكان واحد.</span><div class="soc"><a href="https://www.instagram.com/azsportnet/" target="_blank" rel="noopener me" aria-label="AZ SPORT على إنستغرام"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span>إنستغرام</span></a><a href="https://www.facebook.com/profile.php?id=61597099977904" target="_blank" rel="noopener me" aria-label="AZ SPORT على فيسبوك"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-5 2.2-5 5v2H7v4h2v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1z"/></svg><span>فيسبوك</span></a></div></div>' +
-      '<div class="col col-pages"><b>الصفحات</b><div class="pg"><a href="index.html#today">المباريات</a><a href="competition.html?tifo=47">البطولات</a><a href="players.html">اللاعبون</a><a href="arabs.html">العرب في الملاعب</a><a href="nations.html">المنتخبات</a><a href="compare.html">المقارنة</a><a href="referees.html">الحكام</a><a href="stadiums.html">الملاعب والجماهير</a><a href="history.html">في مثل هذا اليوم</a><a href="guess.html">اعرف اللاعب</a><a href="live.html">المباشر الآن</a><a href="transfers.html">الانتقالات</a><a href="news.html">الأخبار</a><a href="reports">تقارير AZ SPORT</a><a href="encyclopedia">موسوعة AZ SPORT</a><a href="predictions.html">التوقعات</a></div></div>' +
-      '<div class="col"><b>البطولات</b><a href="competition.html?tifo=47">الدوري الإنجليزي</a><a href="competition.html?tifo=87">الدوري الإسباني</a><a href="competition.html?tifo=55">الدوري الإيطالي</a><a href="competition.html?tifo=42">دوري أبطال أوروبا</a><a href="competition.html?tifo=536">دوري روشن السعودي</a><a href="competitions.html">كل البطولات</a></div>' +
+      '<div class="col col-pages"><b>الصفحات</b><div class="pg"><a href="index.html#today">المباريات</a><a href="competition?tifo=47">البطولات</a><a href="players.html">اللاعبون</a><a href="arabs.html">العرب في الملاعب</a><a href="nations.html">المنتخبات</a><a href="compare.html">المقارنة</a><a href="referees.html">الحكام</a><a href="stadiums.html">الملاعب والجماهير</a><a href="history.html">في مثل هذا اليوم</a><a href="guess.html">اعرف اللاعب</a><a href="live.html">المباشر الآن</a><a href="transfers.html">الانتقالات</a><a href="news.html">الأخبار</a><a href="reports">تقارير AZ SPORT</a><a href="encyclopedia">موسوعة AZ SPORT</a><a href="predictions.html">التوقعات</a></div></div>' +
+      '<div class="col"><b>البطولات</b><a href="competition?tifo=47">الدوري الإنجليزي</a><a href="competition?tifo=87">الدوري الإسباني</a><a href="competition?tifo=55">الدوري الإيطالي</a><a href="competition?tifo=42">دوري أبطال أوروبا</a><a href="competition?tifo=536">دوري روشن السعودي</a><a href="competitions.html">كل البطولات</a></div>' +
       '<div class="col"><b>عن AZ SPORT</b><a href="about.html">من نحن</a><a href="newsroom.html">غرفة التحرير</a><a href="editorial-policy.html">سياسة النشر والتحرير</a><a href="corrections.html">تصحيح الأخطاء</a><a href="sources.html">مصادر البيانات</a><a href="privacy.html">سياسة الخصوصية</a><a href="terms.html">شروط الاستخدام</a><a href="contact.html">تواصل معنا</a><a href="mailto:contact@azsport.net" class="ltr">contact@azsport.net</a></div></div>' +
       '<div class="copy" style="padding-bottom:0">تواصل معنا عبر واتساب: <a class="ltr" href="https://wa.me/971558650726?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20AZ%20SPORT" target="_blank" rel="noopener">+971 55 865 0726</a></div>' +
       '<div class="copy">© 2026 AZ SPORT — منصة كرة القدم العربية من AZ Systems · البيانات: API-Football، football-data.org، <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">تيفو</a></div></footer>' +
@@ -269,7 +269,7 @@
     var fs = $('favs'); if (fs) fs.classList.toggle('m-empty', !l.length && !C);
     el.innerHTML = (C ? '<div class="club-line">' + '<img src="' + logo(C.id) + '" alt="" width="22" height="22"> ❤ أشجّع <b>' + (C.ar || C.name) + '</b></div>' : '') + (l.length ? l.map(function (t) {
       var isC = C && +C.id === +t.id;
-      return '<span class="chip" style="gap:6px"><a href="team.html?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '" style="display:inline-flex;gap:6px;align-items:center"><img src="' + (t.logo || logo(t.id)) + '" alt="" width="20" height="20">' + (t.ar || t.name) + '</a><button type="button" class="heart' + (isC ? ' on' : '') + '" data-club="' + t.id + '" title="الفريق الذي أشجّعه">' + (isC ? '❤' : '♡') + '</button></span>';
+      return '<span class="chip" style="gap:6px"><a href="team?tid=' + t.id + '&name=' + encodeURIComponent(t.name || '') + '" style="display:inline-flex;gap:6px;align-items:center"><img src="' + (t.logo || logo(t.id)) + '" alt="" width="20" height="20">' + (t.ar || t.name) + '</a><button type="button" class="heart' + (isC ? ' on' : '') + '" data-club="' + t.id + '" title="الفريق الذي أشجّعه">' + (isC ? '❤' : '♡') + '</button></span>';
     }).join('') : '<small class="muted" style="width:100%">اختر فرقك لتظهر مبارياتها أولاً:</small>' + SUG.map(function (t) {
       return '<button type="button" class="chip fav-pick" data-id="' + t[0] + '" data-name="' + t[1] + '" data-ar="' + t[2] + '" style="gap:6px"><img src="' + logo(t[0]) + '" alt="" width="20" height="20">' + t[2] + ' +</button>';
     }).join(''));
@@ -441,7 +441,7 @@
           seen[key] = now;
           if (prev && prev !== now && (m.status === 'IN_PLAY' || m.status === 'PAUSED')) {
             var hn = m.home.name_ar || m.home.name, an = m.away.name_ar || m.away.name, msg = 'هدف! ' + hn + ' ' + m.score.home + ' - ' + m.score.away + ' ' + an;
-            var href = 'match.html?id=' + m.id;
+            var href = 'match?id=' + m.id;
             toast(msg, href);
             try { if (window.Notification && Notification.permission === 'granted') { var n = new Notification('AZ SPORT', { body: msg, icon: '/assets/img/icon-192.png', tag: 'goal-' + key }); n.onclick = function () { window.focus(); location.href = href; }; } } catch (e) {}
           }
@@ -484,7 +484,7 @@
     var POP = [[8633, 'Real Madrid', 'ريال مدريد'], [8634, 'Barcelona', 'برشلونة'], [2529, 'Al Hilal', 'الهلال'], [8650, 'Liverpool', 'ليفربول'], [101918, 'Al Nassr FC', 'النصر'], [9823, 'Bayern München', 'بايرن ميونخ'],
       [101745, 'Al Ahly SC', 'الأهلي المصري'], [8456, 'Manchester City', 'مانشستر سيتي'], [80591, 'Zamalek SC', 'الزمالك'], [8577, 'Al Ittihad', 'الاتحاد'], [9825, 'Arsenal', 'أرسنال'], [9847, 'Paris Saint-Germain', 'باريس سان جيرمان']];
     $('teams').innerHTML = POP.map(function (t) {
-      return '<a class="card" href="team.html?tid=' + t[0] + '&name=' + encodeURIComponent(t[1]) + '" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><img src="https://images.fotmob.com/image_resources/logo/teamlogo/' + t[0] + '.png" alt="" width="52" height="52" loading="lazy" style="object-fit:contain"><span style="font-size:13px;font-weight:600">' + t[2] + '</span></a>';
+      return '<a class="card" href="team?tid=' + t[0] + '&name=' + encodeURIComponent(t[1]) + '" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><img src="https://images.fotmob.com/image_resources/logo/teamlogo/' + t[0] + '.png" alt="" width="52" height="52" loading="lazy" style="object-fit:contain"><span style="font-size:13px;font-weight:600">' + t[2] + '</span></a>';
     }).join('');
   }
 
@@ -516,7 +516,7 @@
     document.querySelector('main').innerHTML = '<section class="box" style="padding:24px"><h1 style="font-size:32px">الأندية</h1><p class="muted" style="margin:6px 0 0">ابحث عن أي نادٍ من مربع البحث في الأعلى، أو اختر من الأندية الأكثر متابعة.</p></section>' +
       CL.map(function (g) {
         return '<section class="box"><h2 style="font-size:18px;margin-bottom:12px">' + g[0] + '</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">' + g[1].map(function (t) {
-          return '<a class="card" href="team.html?tid=' + t[0] + '&name=' + encodeURIComponent(t[1]) + '" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><img src="https://images.fotmob.com/image_resources/logo/teamlogo/' + t[0] + '.png" alt="" width="52" height="52" loading="lazy" style="object-fit:contain"><span style="font-size:13px;font-weight:600">' + t[2] + '</span></a>';
+          return '<a class="card" href="team?tid=' + t[0] + '&name=' + encodeURIComponent(t[1]) + '" style="display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center"><img src="https://images.fotmob.com/image_resources/logo/teamlogo/' + t[0] + '.png" alt="" width="52" height="52" loading="lazy" style="object-fit:contain"><span style="font-size:13px;font-weight:600">' + t[2] + '</span></a>';
         }).join('') + '</div></section>';
       }).join('');
   }
