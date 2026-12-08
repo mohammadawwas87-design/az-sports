@@ -122,7 +122,7 @@ S = [
  (79, 'C', 'O08', None, [], []),
  (80, 'C', 'Y05', None, [], []),
  (81, 'C', 'K09', None, [], []),
- (82, 'R', 'L18', None, [('__STAND__', 0.2, 5.2)], []),  # الترتيب النهائي قبل الوداع
+ (82, 'R', 'L18', None, [('__STAND1__', 0.2, 1.3), ('__STAND2__', 1.3, 2.4), ('__STAND__', 2.4, 6.4)], [('UI_Click', 0.2, -6), ('UI_Click', 1.3, -6), ('Omar_Gold_Shimmer', 2.4, -2)]),  # الترتيب النهائي قبل الوداع
  (83, 'E', None, 5.0, [], []),
 ]
 TIMER = {n: at for n, kind, src, d, gf, fx in S for name, at, db in fx if name == 'Ticking_Clock'}
@@ -147,7 +147,8 @@ RMAP = {l.split('\t')[0]: l.split('\t')[1] for l in open(f'{WORK}/map.tsv').read
 V = "fps=25,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p"
 REUSE = bool(os.environ.get('REUSE'))
 def seg(n, kind, src, d, gfxs):
-    gfxs = [(png('standings', _stand) if p == '__STAND__' else p, a, b) for p, a, b in gfxs]
+    _sm = {'__STAND1__': ('stand1', 1), '__STAND2__': ('stand2', 2), '__STAND__': ('standings', 3)}
+    gfxs = [((png(_sm[p][0], lambda q, kk=_sm[p][1]: _stand(q, kk)) if p in _sm else p), a, b) for p, a, b in gfxs]
     out = f'{SEG}/{n:03d}.mp4'
     voice = None; ins = []; vf = None
     if kind == 'R':
@@ -244,16 +245,17 @@ def _title(p):
     from PIL import Image
     img = gfx._canvas(); gfx._panel(img, (610, 950, 1310, 1050), border=gfx.VIOLET, alpha=225, r=30); gfx._text(img, (960, 1000), 'الحلقة 1 — «أول صافرة»', 48); gfx._text(img, (960, 50), 'AZ SPORT ORIGINAL', 34, fill=(200, 190, 255))
     img.save(p)
-def _stand(p):
+def _stand(p, k=3):
     img = gfx._canvas(); gfx._panel(img, (560, 250, 1360, 830), border=gfx.VIOLET, alpha=230, r=36)
     gfx._text(img, (960, 330), 'الترتيب النهائي', 64, fill=(200, 190, 255))
     rows = [('عمر', 90, (245, 182, 66), '🏆'), ('ليان', 60, (34, 211, 255), ''), ('كريم', 45, (47, 107, 255), '')]
     for i, (nm, pts, col, _) in enumerate(rows):
+        if i < 3 - k: continue   # كشف متدرج: الثالث ثم الثاني ثم الأول
         y = 450 + i * 120
         gfx._panel(img, (640, y - 48, 1280, y + 48), border=col, alpha=235, r=24, glow=(i == 0))
         gfx._text(img, (1180, y), f'{i + 1}', 54, fill=col); gfx._text(img, (960, y), nm, 58)
         gfx._text(img, (740, y), str(pts), 58, fill=col)
-    gfx._text(img, (960, 790), 'الفائز: عمر', 44, fill=gfx.MAG)
+    if k == 3: gfx._text(img, (960, 790), 'الفائز: عمر', 44, fill=gfx.MAG)
     img.save(p)
 def _end(p):
     img = gfx._canvas(); gfx._text(img, (960, 470), '90 ثانية', 140, fill=gfx.WHITE, stroke=2); gfx._text(img, (960, 610), 'الحلقة الجاية على', 50, fill=(200, 190, 255))
@@ -273,13 +275,33 @@ total = t
 lst = f'{SEG}/list.txt'; open(lst, 'w').write(''.join(f"file '{s}'\n" for s in segs))
 run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', f'{SEG}/joined.mov'])
 
+# ---- خلفيات قابلة للتكرار بلا فجوات (مراجعة: صمت عند 3:54 و4:04 و5:56 — ذيل التلاشي في آخر كل مقطوعة كان يتكرر) ----
+def bed_loop(name):
+    out = f'{WORK}/beds/{name}_loop.wav'; os.makedirs(f'{WORK}/beds', exist_ok=True)
+    if os.path.exists(out): return out
+    src = f'{MIX}/{name}.mp3'; D = dur(src)
+    raw = sp.run(['ffmpeg', '-v', 'error', '-i', src, '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], capture_output=True).stdout
+    import array; a = array.array('h', raw); w = 2000
+    lv = [20 * math.log10(max(1e-9, (sum(x * x for x in a[i:i + w]) / w) ** 0.5 / 32768)) for i in range(0, len(a) - w + 1, w)]
+    ref = sorted(lv)[len(lv) // 2]; L = D
+    for i in range(len(lv) - 1, -1, -1):
+        if lv[i] >= ref - 6: L = min(D, (i + 1) * w / 8000); break
+    L = max(2.0, L - 0.3); n = max(2, int(120 / L) + 1); X = min(0.5, L / 4)
+    ins_, fc_ = [], []
+    for i in range(n): ins_ += ['-t', f'{L:.3f}', '-i', src]
+    cur = '0:a'
+    for i in range(1, n):
+        fc_.append(f'[{cur}][{i}:a]acrossfade=d={X:.2f}:c1=tri:c2=tri[x{i}]'); cur = f'x{i}'
+    run(['ffmpeg', '-v', 'error', '-y', *ins_, '-filter_complex', ';'.join(fc_), '-map', f'[{cur}]', '-ar', '48000', '-ac', '2', out])
+    return out
+
 # ---- المزج النهائي: حوار + خلفية واحدة مدكوكة + مؤثرات ----
 ins = ['-i', f'{SEG}/joined.mov']; parts = []; k = 1
 for a, b, name, db in BEDS:
     sc = [n for n in starts if a <= n <= b]
     if not sc: continue
     t0 = starts[min(sc)][0]; t1 = starts[max(sc)][0] + starts[max(sc)][1]; L = t1 - t0
-    ins += ['-stream_loop', '-1', '-i', f'{MIX}/{name}.mp3']
+    ins += ['-stream_loop', '-1', '-i', bed_loop(name)]
     parts.append(f"[{k}:a]aresample=48000,atrim=0:{L:.3f},afade=t=in:d=0.4,afade=t=out:st={max(0, L-0.8):.3f}:d=0.8,volume={db}dB,adelay={int(t0*1000)}|{int(t0*1000)}[m{k}]"); k += 1
 mus = [p.split('[')[-1][:-1] for p in parts]
 def claps_for(n, kind, src, d):
