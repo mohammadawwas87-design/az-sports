@@ -275,6 +275,27 @@ for n, kind, src, d, gf, fx in S:
         ins += ['-i', f'{MIX}/{name}.mp3']
         lim = 4.0 if name == 'Ticking_Clock' else 8.0
         parts.append(f"[{k}:a]aresample=48000,atrim=0:{min(lim, starts[n][1]-at+0.6):.3f},afade=t=out:st={max(0, min(lim, starts[n][1]-at+0.6)-0.3):.3f}:d=0.3,volume={db}dB,adelay={int(tt*1000)}|{int(tt*1000)}[x{k}]"); k += 1
+# ملاحظة محمد (8 ديسمبر 06:50): من يضحك أو يحتفل أو يتحسر في الخلفية يُسمع صوته — صوت Grok الأصلي للقطة نفسها
+# (ضحكة كل شخصية بصوتها وتوقيتها)، مخففاً تحت صوت راشد. للقطات الغرف واللقطات الجماعية في التغطية ومشاهد B.
+AMB_DB = -1
+def amb_src(clip):
+    clip = clip.replace('_booth', '')
+    if clip.startswith('G'): return f'{WORK}/booth/{clip}.mp4'
+    p = f'{DL}/g_{clip}.mp4'
+    return p if os.path.exists(p) else None
+for n, kind, src, d, gf, fx in S:
+    if n not in starts: continue
+    t0n, dn = starts[n]; pieces = []
+    if kind == 'B': pieces.append((0.0, dn, src[0], float(src[1])))
+    for a, b, csrc in COVUSED.get(n, []):
+        c, off = (csrc.split('@') + ['0'])[:2]; pieces.append((a, b, c, float(off)))
+    for a, b, c, off in pieces:
+        f_ = amb_src(c)
+        if not f_ or b - a < 0.3: continue
+        L = b - a; tt = t0n + a
+        ins += ['-ss', f'{off:.3f}', '-t', f'{L:.3f}', '-i', f_]
+        parts.append(f"[{k}:a]aresample=48000,highpass=f=140,lowpass=f=8000,afade=t=in:d=0.12,afade=t=out:st={max(0, L-0.25):.3f}:d=0.25,"
+                     f"volume={AMB_DB}dB,adelay={int(tt*1000)}|{int(tt*1000)}[x{k}]"); k += 1
 sfx = [p.split('[')[-1][:-1] for p in parts if p.endswith(f'[x{p.split("[x")[-1]}') or '[x' in p.split(';')[-1]]
 sfx = [p.split('[')[-1][:-1] for p in parts if p.split('[')[-1].startswith('x')]
 fc = ';'.join(parts)

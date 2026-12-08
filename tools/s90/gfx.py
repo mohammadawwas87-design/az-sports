@@ -27,7 +27,9 @@ def _panel(img, box, border=VIOLET, alpha=215, r=28, glow=True):
 
 def _text(img, xy, s, size, fill=WHITE, anchor='mm', bold=True, stroke=0):
     d = ImageDraw.Draw(img)
-    d.text(xy, s, font=F(size, bold), fill=fill, anchor=anchor, direction='rtl', language='ar',
+    import re as _re
+    rtl = bool(_re.search('[\u0600-\u06FF]', s))   # نص بلا حروف عربية (مثل «−20») يُرسم LTR وإلا تنقلب الإشارة
+    d.text(xy, s, font=F(size, bold), fill=fill, anchor=anchor, direction='rtl' if rtl else 'ltr', language='ar' if rtl else None,
            stroke_width=stroke, stroke_fill=(0, 0, 0, 180))
 
 def _wrap(s, size, maxw):
