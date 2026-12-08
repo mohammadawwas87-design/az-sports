@@ -335,7 +335,7 @@
       var title = (H.name_ar || H.name) + ' × ' + (A.name_ar || A.name);
       document.title = title + ' — AZ SPORT';
       canon('https://azsport.net/match?id=tf' + id);
-      jsonLd({ '@context': 'https://schema.org', '@type': 'SportsEvent', name: title, sport: 'Soccer', startDate: m.kickoff, inLanguage: 'ar', url: 'https://azsport.net/match?id=tf' + id,
+      if (m.venue && m.venue.name) jsonLd({ '@context': 'https://schema.org', '@type': 'SportsEvent', name: title, endDate: m.kickoff ? new Date(Date.parse(m.kickoff) + 72e5).toISOString() : undefined, eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode', performer: [{ '@type': 'SportsTeam', name: H.name_ar || H.name }, { '@type': 'SportsTeam', name: A.name_ar || A.name }], description: title + (m.compName ? ' — ' + m.compName : '') + '، موعد المباراة والتشكيلة والإحصائيات على AZ SPORT', image: H.logo || 'https://azsport.net/assets/img/og.jpg', organizer: m.compName ? { '@type': 'SportsOrganization', name: m.compName } : undefined, sport: 'Soccer', startDate: m.kickoff, inLanguage: 'ar', url: 'https://azsport.net/match?id=tf' + id,
         eventStatus: m.status === 'postponed' ? 'https://schema.org/EventPostponed' : 'https://schema.org/EventScheduled', homeTeam: { '@type': 'SportsTeam', name: H.name_ar || H.name, logo: H.logo }, awayTeam: { '@type': 'SportsTeam', name: A.name_ar || A.name, logo: A.logo },
         location: m.venue && m.venue.name ? { '@type': 'Place', name: m.venue.name, address: m.venue.city || '' } : undefined, superEvent: m.compName ? { '@type': 'SportsEvent', name: m.compName } : undefined });
       document.querySelector('nav[aria-label="مسار التنقل"] span:last-child').textContent = title;
