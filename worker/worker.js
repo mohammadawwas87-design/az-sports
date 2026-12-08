@@ -1129,6 +1129,16 @@ async function indexNow(urls) {
   await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
     body: JSON.stringify({ host: 'azsport.net', key: INDEXNOW_KEY, keyLocation: 'https://azsport.net/' + INDEXNOW_KEY + '.txt', urlList: urls.slice(0, 100) }) }).catch(() => null);
 }
+// (س) عنوان جوجل لتقارير المباريات بصيغة البحث الفعلية «<المضيف> ضد <الضيف>» (Search Console 8 ديسمبر: «آرسنال ضد مان سيتي» 1,160 ظهوراً و0 نقرات والعنوان كان «أرسنال ومانشستر سيتي: …»)
+function rpSeoTitle(r) {
+  const d = r.data || {}, H = d.home && d.home.name, A = d.away && d.away.name, sc = r.final && r.final.score, comp = d.compName ? ' — ' + d.compName : '';
+  if (r.kind === 'match' && H && A) {
+    if (r.phase === 'final' && sc && sc.home != null) return `${H} ضد ${A} ${sc.home}-${sc.away}: تقرير المباراة${comp} | AZ SPORT`;
+    return `${H} ضد ${A}: موعد المباراة والمعاينة${comp} | AZ SPORT`;
+  }
+  return (r.seoTitle || r.title) + ' — تقارير AZ SPORT';
+}
+
 async function sitemap(env) {
   const U = (loc, pr, ch) => `<url><loc>https://azsport.net/${loc}</loc><changefreq>${ch}</changefreq><priority>${pr}</priority></url>`;
   const pages = [['', '1.0', 'hourly'], ['live.html', '0.9', 'always'], ['news.html', '0.9', 'hourly'], ['competitions.html', '0.8', 'daily'], ['players.html', '0.7', 'daily'], ['arabs.html', '0.7', 'daily'],
@@ -4530,7 +4540,7 @@ async function reportSSR(request, env, url) {
   if (!slug || page.status !== 200) return page;
   const r = env.ARTICLES ? JSON.parse((await env.ARTICLES.get('rp:' + slug)) || 'null') : null;
   if (!r || r.status !== 'published') return new Response(await page.text(), { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' } });
-  const canon = 'https://azsport.net/reports/' + r.slug, img = r.image || 'https://azsport.net/assets/img/og.jpg', title = (r.seoTitle || r.title) + ' — تقارير AZ SPORT', desc = r.metaDesc || r.summary || r.title;
+  const canon = 'https://azsport.net/reports/' + r.slug, img = r.image || 'https://azsport.net/assets/img/og.jpg', title = rpSeoTitle(r), desc = r.metaDesc || r.summary || r.title;
   const ld = { '@context': 'https://schema.org', '@type': 'NewsArticle', headline: r.title, description: desc, image: [img], datePublished: r.at, dateModified: r.updated, mainEntityOfPage: canon, inLanguage: 'ar',
     author: { '@type': 'Organization', name: 'AZ SPORT', url: 'https://azsport.net' }, publisher: { '@type': 'Organization', name: 'AZ SPORT', logo: { '@type': 'ImageObject', url: 'https://azsport.net/assets/img/logo-wide.png' } } };
   if (r.kind === 'match') ld.about = { '@type': 'SportsEvent', name: r.data.home.name + ' × ' + r.data.away.name, startDate: r.data.kickoff, location: r.data.venue ? { '@type': 'Place', name: r.data.venue } : undefined, homeTeam: { '@type': 'SportsTeam', name: r.data.home.name }, awayTeam: { '@type': 'SportsTeam', name: r.data.away.name } };
