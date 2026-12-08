@@ -144,6 +144,7 @@ CLIPDUR = {'R3': 6.042, 'R6': 10.042}
 CLAPS.update({'GCK': [2.98, 3.30, 3.65, 3.97, 4.26, 4.54], 'GCO': [6.98, 7.97], 'GCL': [4.06, 7.49, 7.84, 8.06, 8.29, 8.67, 9.02, 9.31, 9.60, 9.95]})
 RMAP = {l.split('\t')[0]: l.split('\t')[1] for l in open(f'{WORK}/map.tsv').read().strip().split('\n')}
 V = "fps=25,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p"
+REUSE = bool(os.environ.get('REUSE'))
 def seg(n, kind, src, d, gfxs):
     out = f'{SEG}/{n:03d}.mp4'
     voice = None; ins = []; vf = None
@@ -164,7 +165,7 @@ def seg(n, kind, src, d, gfxs):
         P = src[0]; t_hit = 2.4
         offs = {k: (PRESS[k] - t_hit if k == P else PRESS[k] - t_hit - 0.45) for k in 'KLO'}
         allv = f'{SEG}/{n:03d}_all.mp4'
-        run(['python3', os.path.join(os.path.dirname(__file__), 'comp_all.py'), f'{WORK}/photo/plate_Cam_Host.png', allv, str(d),
+        if not (REUSE and os.path.exists(allv)): run(['python3', os.path.join(os.path.dirname(__file__), 'comp_all.py'), f'{WORK}/photo/plate_Cam_Host.png', allv, str(d),
              f'{DL}/g_K2.mp4', str(offs['K']), f'{DL}/g_L2.mp4', str(offs['L']), f'{DL}/g_O2.mp4', str(offs['O'])])
         cx, cy = ZC[P]; T = min(d - 0.3, t_hit - 0.2); F = int(d * 25); TF = int(T * 25)
         e = f"(3*pow(min(1\\,on/{TF})\\,2)-2*pow(min(1\\,on/{TF})\\,3))"          # تباطؤ ناعم حتى لحظة الضغط
@@ -189,7 +190,7 @@ def seg(n, kind, src, d, gfxs):
     elif kind == 'E':
         t1 = png('endcard', lambda p: _end(p))
         ins = ['-ss', '7.0', '-i', f'{WORK}/logo_kick.mp4', '-loop', '1', '-t', str(d), '-i', t1]
-        vf = f"[0:v]{V},tpad=stop_mode=clone:stop_duration={d},trim=0:{d},eq=brightness=-0.28[bg];[1:v]format=rgba[tt];[bg][tt]overlay,fade=t=in:d=0.6,fade=t=out:st={d-1}:d=1,setsar=1,format=yuv420p[v0]"
+        vf = f"[0:v]{V},tpad=stop_mode=clone:stop_duration={d},trim=0:{d},gblur=sigma=14,eq=brightness=-0.42[bg];[1:v]format=rgba[tt];[bg][tt]overlay,fade=t=in:d=0.6,fade=t=out:st={d-1}:d=1,setsar=1,format=yuv420p[v0]"
     # التغطية (قانون محمد): استبدال الصورة في مقاطع زمنية مع بقاء الصوت
     k = 1 + (1 if kind in ('S', 'T', 'E') else 0)
     last = 'v0'
@@ -217,6 +218,7 @@ def seg(n, kind, src, d, gfxs):
     else:
         ins += ['-f', 'lavfi', '-t', str(d), '-i', 'anullsrc=r=48000:cl=stereo']; af = f"[{k}:a]atrim=0:{d}[a]"
     fc = vf + f";[{last}]trim=0:{d},setpts=PTS-STARTPTS[v];" + af
+    if REUSE and os.path.exists(out) and kind not in ('T', 'E', 'X'): return out, dur(out)  # REUSE=1: إعادة استخدام المقاطع الجاهزة
     run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', str(d),
          '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-r', '25', '-pix_fmt', 'yuv420p', '-c:a', 'pcm_s16le', '-ar', '48000', '-ac', '2', out])
     return out, dur(out)
