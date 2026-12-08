@@ -49,72 +49,72 @@ S = [
  (6, 'C', 'K03', None, [(NAME('كريم', 'left'), 0, ALL)], []),
  (7, 'C', 'O02', None, [(NAME('عمر', 'right'), 0, ALL)], []),
  (8, 'R', 'L26', None, [(q1, 0.6, ALL)], [('Reveal_Shine', 0.6, 0), ('Ticking_Clock', 1.0, -2)]),
- (9, 'Z', 'K', 4.6, [], [('Buzzer', 2.4, 0)]),
- (10, 'C', 'K06', None, [], []),
+ (9, 'Z', 'K', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (10, 'A', 'K06', None, [], []),
  (11, 'R', 'L15', None, [(INFO('شوط 1: كرة الأرجنتين 1–2  •  شوط 2: كرة الأوروغواي 4–2', 'q1'), 2.0, ALL), (SC(10, 0, 0, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (12, 'C', 'K02', None, [], []),
  (13, 'R', 'L10', None, [(q2, 0.4, ALL)], [('Reveal_Shine', 0.4, 0)]),
- (14, 'Z', 'L', 4.6, [], [('Buzzer', 2.4, 0)]),
- (15, 'C', 'Y01', None, [], []),
+ (14, 'Z', 'L', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (15, 'A', 'Y01', None, [], []),
  (16, 'R', 'L24', None, [(SC(10, 10, 0, 'ليان'), 0.3, ALL), (INFO('صاحب فكرة ضربة الجزاء: الحارس الإيرلندي ويليام ماكروم (1891)', 'q2'), 2.5, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (17, 'C', 'O04', None, [], [('Comedy_2s', 0.6, -4)]),
  (18, 'R', 'L09', None, [(q3, 0.3, ALL)], [('Whoosh', 0, 0), ('Countdown_Beeps_5s', 0.6, -3)]),
- (19, 'Z', 'K', 4.6, [], [('Buzzer', 2.4, 0)]),
- (20, 'C', 'K01', None, [], []),
+ (19, 'Z', 'K', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (20, 'A', 'K01', None, [], []),
  (21, 'R', 'L12', None, [(SC(20, 10, 0, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (22, 'B', ('O1', 1.0), 2.0, [(SC(20, 10, 0), 0, ALL)], []),
  (23, 'P', 'wide', 2.0, [(LVL('المتوسط', '20 نقطة', 'm'), 0.1, ALL)], [('Whoosh', 0, 0)]),
  (24, 'R', 'L23', None, [(q4, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
- (25, 'Z', 'O', 4.6, [], [('Buzzer', 2.4, 0)]),
- (26, 'C', 'O01', None, [], []),
+ (25, 'Z', 'O', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (26, 'A', 'O01', None, [], []),
  (27, 'R', 'L16', None, [(SC(20, 10, 20, 'عمر'), 0.3, ALL), (INFO('لا نهائي في 1950 — مجموعة نهائية، والبرازيل يكفيها التعادل', 'q4'), 2.5, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('UI_Click', 0.3, 0)]),
  (28, 'C', 'O09', None, [], []),
  (29, 'R', 'L25', None, [(q5, 0.5, ALL)], [('Reveal_Shine', 0.5, 0)]),
  (30, 'S', ('L1', 'K1'), 3.0, [(CL(1, 'سجّل برأسه مرتين في نهائي كأس عالم'), 0.2, ALL)], [('Reveal_Shine', 0.2, -2)]),
  (31, 'B', ('O1', 3.0), 3.0, [(CL(1, 'سجّل برأسه مرتين في نهائي كأس عالم'), 0, ALL), (CL(2, 'وبعد 8 سنين سجّل ركلة جزاء في نهائي ثانٍ'), 0.2, ALL)], [('Reveal_Shine', 0.2, -2)]),
- (32, 'Z', 'L', 4.6, [], [('Buzzer', 2.4, 0)]),
- (33, 'C', 'Y04', None, [], []),
+ (32, 'Z', 'L', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (33, 'A', 'Y04', None, [], []),
  (34, 'R', 'L14', None, [(SC(20, 30, 20, 'ليان'), 0.3, ALL), (CL(3, 'وطُرد في نفس المباراة'), 2.0, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (35, 'C', 'K04', None, [], []),
  (36, 'C', 'Y02', None, [], []),
  (37, 'R', 'L06', None, [(q6, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
- (38, 'Z', 'K', 4.6, [], [('Buzzer', 2.4, 0)]),
- (39, 'C', 'K05', None, [], []),
+ (38, 'Z', 'K', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (39, 'A', 'K05', None, [], []),
  (40, 'R', 'L22', None, [(WR('ارتداد — 10 نقاط'), 0, ALL)], [('Failure_Stinger_2s', 0, 0), ('Countdown_Beeps_5s', 0.8, -4)]),
- (41, 'Z', 'O', 4.6, [], [('Buzzer', 2.4, 0)]),
- (42, 'C', 'O06', None, [], []),
+ (41, 'Z', 'O', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (42, 'A', 'O06', None, [], []),
  (43, 'R', 'L13', None, [(SC(20, 30, 30, 'عمر'), 0.3, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('UI_Click', 0.3, 0)]),
  (44, 'B', ('K5', 1.0), 2.0, [], []),
  (45, 'P', 'wide', 2.0, [(LVL('الصعب', '30 نقطة', 'h'), 0.1, ALL)], [('Riser', 0, 0), ('Whoosh', 1.4, -2)]),
  (46, 'R', 'L01', None, [(q7, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
  (47, 'B', ('L1', 1.0), 2.0, [(q7, 0, ALL)], []),
- (48, 'Z', 'L', 4.6, [], [('Buzzer', 2.4, 0)]),
- (49, 'C', 'Y03', None, [], []),
+ (48, 'Z', 'L', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (49, 'A', 'Y03', None, [], []),
  (50, 'R', 'L07', None, [(SC(20, 60, 30, 'ليان'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (51, 'C', 'O10', None, [], []),
  (52, 'R', 'L05', None, [(q8, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
- (53, 'Z', 'K', 4.6, [], [('Buzzer', 2.4, 0)]),
- (54, 'C', 'K08', None, [], []),
+ (53, 'Z', 'K', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (54, 'A', 'K08', None, [], []),
  (55, 'R', 'L17', None, [(SC(50, 60, 30, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (56, 'B', ('K4', 0.5), 2.0, [], []),
  (57, 'R', 'L08', None, [(q9, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Ticking_Clock', 1.0, -2)]),
- (58, 'Z', 'O', 4.6, [], [('Buzzer', 2.4, 0)]),
- (59, 'C', 'O05', None, [], []),
+ (58, 'Z', 'O', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (59, 'A', 'O05', None, [], []),
  (60, 'R', 'L21', None, [(WR('ارتداد — 15 نقطة'), 0, ALL)], [('Failure_Stinger_2s', 0, 0)]),
- (61, 'Z', 'K', 4.6, [], [('Buzzer', 2.4, 0)]),
- (62, 'C', 'K12', None, [], []),
+ (61, 'Z', 'K', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (62, 'A', 'K12', None, [], []),
  (63, 'R', 'L27', None, [(SC(65, 60, 30, 'كريم'), 0.3, ALL)], [('Success_Chime', 0, 0), ('UI_Click', 0.3, 0)]),
  (64, 'C', 'O07', None, [], []),
  (65, 'B', ('GT', 1.0), 4.0, [(SC(65, 60, 30), 0, ALL)], []),
  (66, 'R', 'L20', None, [(FL('السؤال الحاسم = ضعف النقاط', 'd'), 0.2, 2.2), (SC(65, 60, 30), 2.2, ALL)], [('Low_Boom', 0, -1)]),
  (67, 'R', 'L02', None, [(q10, 0.5, ALL)], [('Reveal_Shine', 0.5, 0), ('Countdown_Beeps_5s', 1.5, -3)]),
- (68, 'Z', 'K', 4.6, [], [('Buzzer', 2.4, 0)]),
- (69, 'C', 'K07', None, [], []),
+ (68, 'Z', 'K', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (69, 'A', 'K07', None, [], []),
  (70, 'R', 'L19', None, [(WR('−20'), 0, ALL), (SC(45, 60, 30, 'كريم'), 0.8, ALL)], [('Failure_Stinger_2s', 0, 0)]),
  (71, 'B', ('L1', 1.0), 2.0, [(q10, 0, ALL)], []),
- (72, 'Z', 'O', 4.6, [], [('Buzzer', 2.4, 0)]),
- (73, 'C', 'O03', None, [], []),
- (74, 'H', 'R5', 3.0, [], []),
+ (72, 'Z', 'O', 2.5, [], [('Buzzer', 2.4, 0)]),
+ (73, 'A', 'O03', None, [], []),
+ (74, 'B', ('GT', 5.0), 3.0, [], []),
  (75, 'R', 'L11', None, [(SC(45, 60, 90, 'عمر'), 0.3, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('Impact_trimmed', 0.1, -4)]),
  (76, 'C', 'K11', None, [], []),
  (77, 'R', 'L03', None, [(SC(45, 60, 90, 'عمر'), 0, ALL)], []),
@@ -142,7 +142,7 @@ DL = '/mnt/user-data/uploads/Downloads'
 CLAPS = {'R3': [4.26], 'R6': [9.09, 9.38, 9.66], 'O7': [5.38, 5.98, 6.27, 6.59, 7.04, 7.36, 7.62, 7.90, 8.22, 8.54, 8.86, 9.22, 9.57, 9.95]}
 CLIPDUR = {'R3': 6.042, 'R6': 10.042}
 CLAPS.update({'GCK': [2.98, 3.30, 3.65, 3.97, 4.26, 4.54], 'GCO': [6.98, 7.97], 'GCL': [4.06, 7.49, 7.84, 8.06, 8.29, 8.67, 9.02, 9.31, 9.60, 9.95]})
-RMAP = {l.split('\t')[0]: l.split('\t')[1] for l in open('/mnt/user-data/outputs/ls_in/map.tsv').read().strip().split('\n')}
+RMAP = {l.split('\t')[0]: l.split('\t')[1] for l in open(f'{WORK}/map.tsv').read().strip().split('\n')}
 V = "fps=25,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p"
 def seg(n, kind, src, d, gfxs):
     out = f'{SEG}/{n:03d}.mp4'
@@ -152,6 +152,8 @@ def seg(n, kind, src, d, gfxs):
         d = dur(voice); vf = f"[0:v]{V}[v0]"  # ملاحظة محمد: كاميرا ثابتة تماماً (لا حركة رقمية على لقطات الكلام)
     elif kind == 'C':
         ins = ['-i', f'{WORK}/lsout_c/{src}.mp4']; voice = ins[1]; d = dur(voice); vf = f"[0:v]{V}[v0]"
+    elif kind == 'A':  # ملاحظة محمد 7: من لحظة الضغط حتى الإجابة في لقطة واحدة متواصلة (KPA/LPA/OPA بعد مزامنة الشفاه، tools/s90/finish_pa.py)
+        ins = ['-i', f'{WORK}/lsout_a/{src}.mp4']; voice = ins[1]; d = dur(voice); vf = f"[0:v]{V}[v0]"
     elif kind == 'B':
         clip, off = src; bf = f'{WORK}/booth/{clip}.mp4' if clip.startswith('G') else f'{WORK}/booth/{clip}_booth.mp4'; ins = ['-ss', str(off), '-t', str(d), '-i', bf]; vf = f"[0:v]{V}[v0]"
     elif kind == 'S':
@@ -164,7 +166,7 @@ def seg(n, kind, src, d, gfxs):
         allv = f'{SEG}/{n:03d}_all.mp4'
         run(['python3', os.path.join(os.path.dirname(__file__), 'comp_all.py'), f'{WORK}/photo/plate_Cam_Host.png', allv, str(d),
              f'{DL}/g_K2.mp4', str(offs['K']), f'{DL}/g_L2.mp4', str(offs['L']), f'{DL}/g_O2.mp4', str(offs['O'])])
-        cx, cy = ZC[P]; T = d - 0.3; F = int(d * 25); TF = int(T * 25)
+        cx, cy = ZC[P]; T = min(d - 0.3, t_hit - 0.2); F = int(d * 25); TF = int(T * 25)
         e = f"(3*pow(min(1\\,on/{TF})\\,2)-2*pow(min(1\\,on/{TF})\\,3))"          # تباطؤ ناعم حتى لحظة الضغط
         zm = ZMAX[P]
         z = f"(1+{zm - 1}*{e})"
@@ -177,18 +179,17 @@ def seg(n, kind, src, d, gfxs):
         ins = ['-loop', '1', '-t', str(d), '-i', f'{WORK}/photo/plate_Cam_Host_empty.png' if os.path.exists(f'{WORK}/photo/plate_Cam_Host_empty.png') else f'{WORK}/photo/plate_Cam_Host.png']
         vf = f"[0:v]scale=1920:1080,fps=25,setsar=1,format=yuv420p[v0]"
     elif kind == 'X':
-        ins = ['-ss', '0', '-t', str(d), '-i', f'{WORK}/logo_anim.mp4']
-        vf = f"[0:v]{V},fade=t=in:st=0.1:d=0.5[v0]"
-    elif kind == 'T':
-        ins = ['-ss', str(1.0), '-t', str(d), '-i', f'{WORK}/logo_anim.mp4']
+        ins = ['-loop', '1', '-t', str(d), '-i', f'{WORK}/black.png']; vf = f"[0:v]scale=1920:1080,fps=25,setsar=1,format=yuv420p[v0]"
+    elif kind == 'T':  # ملاحظة محمد 8: الكرة تُركل وتركّب الشعار على نبضات الشارة (tools/logo3d/s90_logo.py kick)
+        ins = ['-t', str(d), '-i', f'{WORK}/logo_kick.mp4']
         t1 = png('title', lambda p: _title(p))
         ins += ['-loop', '1', '-t', str(d), '-i', t1]
-        vf = (f"[0:v]{V}[bg];"
-              f"[1:v]format=rgba,fade=t=in:st=2.2:d=0.8:alpha=1[tt];[bg][tt]overlay,fade=t=in:d=0.3,fade=t=out:st={d-0.5}:d=0.5,setsar=1,format=yuv420p[v0]")
+        vf = (f"[0:v]{V},tpad=stop_mode=clone:stop_duration=1[bg];"
+              f"[1:v]format=rgba,fade=t=in:st=5.2:d=0.6:alpha=1[tt];[bg][tt]overlay,fade=t=out:st={d-0.4}:d=0.4,setsar=1,format=yuv420p[v0]")
     elif kind == 'E':
         t1 = png('endcard', lambda p: _end(p))
-        ins = ['-ss', '4.5', '-t', str(d), '-i', f'{WORK}/logo_anim.mp4', '-loop', '1', '-t', str(d), '-i', t1]
-        vf = f"[0:v]{V},eq=brightness=-0.28[bg];[1:v]format=rgba[tt];[bg][tt]overlay,fade=t=in:d=0.6,fade=t=out:st={d-1}:d=1,setsar=1,format=yuv420p[v0]"
+        ins = ['-ss', '7.0', '-i', f'{WORK}/logo_kick.mp4', '-loop', '1', '-t', str(d), '-i', t1]
+        vf = f"[0:v]{V},tpad=stop_mode=clone:stop_duration={d},trim=0:{d},eq=brightness=-0.28[bg];[1:v]format=rgba[tt];[bg][tt]overlay,fade=t=in:d=0.6,fade=t=out:st={d-1}:d=1,setsar=1,format=yuv420p[v0]"
     # التغطية (قانون محمد): استبدال الصورة في مقاطع زمنية مع بقاء الصوت
     k = 1 + (1 if kind in ('S', 'T', 'E') else 0)
     last = 'v0'
