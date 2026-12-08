@@ -114,7 +114,7 @@ S = [
  (71, 'B', ('L1', 1.0), 2.0, [(q10, 0, ALL)], []),
  (72, 'Z', 'O', 2.5, [], [('Buzzer', 2.4, 0)]),
  (73, 'A', 'O03', None, [], []),
- (74, 'B', ('GT', 5.0), 3.0, [], []),
+ (74, 'B', ('GTRI', 0.0), 3.0, [], []),  # مراجعة 8 ديسمبر: توتر قريب لكل متسابق قبل الحاسم (KT/L1/OT)
  (75, 'R', 'L11', None, [(SC(45, 60, 90, 'عمر'), 0.3, ALL)], [('Omar_Gold_Shimmer', 0, 0), ('Impact_trimmed', 0.1, -4)]),
  (76, 'C', 'K11', None, [], []),
  (77, 'R', 'L03', None, [(SC(45, 60, 90, 'عمر'), 0, ALL)], []),
@@ -122,9 +122,10 @@ S = [
  (79, 'C', 'O08', None, [], []),
  (80, 'C', 'Y05', None, [], []),
  (81, 'C', 'K09', None, [], []),
- (82, 'R', 'L18', None, [], []),
+ (82, 'R', 'L18', None, [('__STAND__', 0.2, 5.2)], []),  # الترتيب النهائي قبل الوداع
  (83, 'E', None, 5.0, [], []),
 ]
+TIMER = {n: at for n, kind, src, d, gf, fx in S for name, at, db in fx if name == 'Ticking_Clock'}
 # الخلفيات الموسيقية: (من مشهد، إلى مشهد، ملف، dB) — خلفية واحدة في اللحظة، ودَكّ تحت الكلام
 BEDS = [(4, 4, '90S_01_Main_Signature_Theme', 0), (5, 22, '90S_02_Host_Bed', -6), (23, 44, '90S_10_Game_Mode_Bed', -7),
         (45, 64, '90S_08_Quiz_Battle_Bed', -7), (65, 74, '90S_03_Suspense', -5), (75, 76, '90S_11_Final_Showdown', -4),
@@ -146,6 +147,7 @@ RMAP = {l.split('\t')[0]: l.split('\t')[1] for l in open(f'{WORK}/map.tsv').read
 V = "fps=25,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p"
 REUSE = bool(os.environ.get('REUSE'))
 def seg(n, kind, src, d, gfxs):
+    gfxs = [(png('standings', _stand) if p == '__STAND__' else p, a, b) for p, a, b in gfxs]
     out = f'{SEG}/{n:03d}.mp4'
     voice = None; ins = []; vf = None
     if kind == 'R':
@@ -213,6 +215,19 @@ def seg(n, kind, src, d, gfxs):
         ins += ['-loop', '1', '-t', str(d), '-i', p]
         vf += f";[{k}:v]format=rgba,fade=t=in:st={a}:d=0.25:alpha=1[g{j}];[{last}][g{j}]overlay=enable='between(t,{a},{b})'[o{j}]"
         last = f'o{j}'; k += 1
+    # عدّاد مرئي (مراجعة Gemini/ChatGPT: «العداد شغّال» بلا عدّاد): يبدأ مع صوت الساعة ويعدّ من 10، ويحمرّ في آخر 3 ثوانٍ
+    tt = TIMER.get(n)
+    if tt is not None:
+        FONT = os.path.join(REPO, 'tools', 'tiktok', 'fonts', 'Cairo.ttf').replace(':', '\\:')
+        num = f"%{{eif\\:max(0\\,10-floor(t-{tt}))\\:d}}"
+        en = f"gte(t\\,{tt})"
+        hot = f"gte(t\\,{tt}+7)"
+        vf += (f";[{last}]drawbox=x=48:y=40:w=150:h=150:color=0x0B1030@0.88:t=fill:enable='{en}',"
+               f"drawbox=x=48:y=40:w=150:h=150:color=0x6E3BFF@0.95:t=6:enable='{en}*not({hot})',"
+               f"drawbox=x=48:y=40:w=150:h=150:color=0xFF2D7A@1:t=6:enable='{hot}',"
+               f"drawtext=fontfile='{FONT}':text='{num}':fontsize=92:fontcolor=0xE8ECF5:x=48+(150-tw)/2:y=40+(150-th)/2-6:enable='{en}*not({hot})',"
+               f"drawtext=fontfile='{FONT}':text='{num}':fontsize=100:fontcolor=0xFF2D7A:x=48+(150-tw)/2:y=40+(150-th)/2-6:enable='{hot}'[tm]")
+        last = 'tm'
     if voice:
         ins += ['-i', voice]; af = f"[{k}:a]aresample=48000,apad,atrim=0:{d}[a]"
     else:
@@ -226,6 +241,17 @@ def seg(n, kind, src, d, gfxs):
 def _title(p):
     from PIL import Image
     img = gfx._canvas(); gfx._panel(img, (610, 950, 1310, 1050), border=gfx.VIOLET, alpha=225, r=30); gfx._text(img, (960, 1000), 'الحلقة 1 — «أول صافرة»', 48); gfx._text(img, (960, 50), 'AZ SPORT ORIGINAL', 34, fill=(200, 190, 255))
+    img.save(p)
+def _stand(p):
+    img = gfx._canvas(); gfx._panel(img, (560, 250, 1360, 830), border=gfx.VIOLET, alpha=230, r=36)
+    gfx._text(img, (960, 330), 'الترتيب النهائي', 64, fill=(200, 190, 255))
+    rows = [('عمر', 90, (245, 182, 66), '🏆'), ('ليان', 60, (34, 211, 255), ''), ('كريم', 45, (47, 107, 255), '')]
+    for i, (nm, pts, col, _) in enumerate(rows):
+        y = 450 + i * 120
+        gfx._panel(img, (640, y - 48, 1280, y + 48), border=col, alpha=235, r=24, glow=(i == 0))
+        gfx._text(img, (1180, y), f'{i + 1}', 54, fill=col); gfx._text(img, (960, y), nm, 58)
+        gfx._text(img, (740, y), str(pts), 58, fill=col)
+    gfx._text(img, (960, 790), 'الفائز: عمر', 44, fill=gfx.MAG)
     img.save(p)
 def _end(p):
     img = gfx._canvas(); gfx._text(img, (960, 470), '90 ثانية', 140, fill=gfx.WHITE, stroke=2); gfx._text(img, (960, 610), 'الحلقة الجاية على', 50, fill=(200, 190, 255))
