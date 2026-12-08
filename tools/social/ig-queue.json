@@ -662,7 +662,9 @@
   "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-pre-v.mp4",
   "caption": "🔮 توقعات الجماهير | مانشستر يونايتد × لايبزيغ\n🏆 دوري أبطال أوروبا\n🗓 ليلة الثلاثاء على الأربعاء 8–9 ديسمبر · 12:00 ص بتوقيت الإمارات\n\nنحو 17 ألف صوت قالوا كلمتهم… مانشستر يونايتد 56% · تعادل 10% · لايبزيغ 34%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #مانشستر_يونايتد #لايبزيغ #دوري_أبطال_أوروبا #AZSPORT",
   "manual": true,
-  "via": "phone", "posted": "2026-12-08T19:47:00Z", "note": "نُشر من الجوال"
+  "via": "phone",
+  "posted": "2026-12-08T19:47:00Z",
+  "note": "نُشر من الجوال"
  },
  {
   "id": "fp-2026-12-09-manutd-leipzig-pre-story",
@@ -670,7 +672,9 @@
   "type": "story",
   "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-pre-v.mp4",
   "manual": true,
-  "via": "phone", "posted": "2026-12-08T19:53:00Z", "note": "نُشر من الجوال"
+  "via": "phone",
+  "posted": "2026-12-08T19:53:00Z",
+  "note": "نُشر من الجوال"
  },
  {
   "id": "fp-2026-12-09-barcelona-mancity-pre-reel",
@@ -679,7 +683,9 @@
   "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-pre-v.mp4",
   "caption": "🔮 توقعات الجماهير | برشلونة × مانشستر سيتي\n🏆 دوري أبطال أوروبا\n🗓 ليلة الثلاثاء على الأربعاء 8–9 ديسمبر · 12:00 ص بتوقيت الإمارات\n\nنحو 60 ألف صوت قالوا كلمتهم… برشلونة 71% · تعادل 8% · مانشستر سيتي 21%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #برشلونة #مانشستر_سيتي #دوري_أبطال_أوروبا #AZSPORT",
   "manual": true,
-  "via": "phone", "posted": "2026-12-08T19:57:00Z", "note": "نُشر من الجوال"
+  "via": "phone",
+  "posted": "2026-12-08T19:57:00Z",
+  "note": "نُشر من الجوال"
  },
  {
   "id": "fp-2026-12-09-barcelona-mancity-pre-story",
@@ -687,7 +693,9 @@
   "type": "story",
   "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-pre-v.mp4",
   "manual": true,
-  "via": "phone", "posted": "2026-12-08T19:58:00Z", "note": "نُشر من الجوال"
+  "via": "phone",
+  "posted": "2026-12-08T19:58:00Z",
+  "note": "نُشر من الجوال"
  },
  {
   "id": "fp-2026-12-10-arsenal-realmadrid-pre-reel",
@@ -751,7 +759,9 @@
   "url": "/tools/tiktok/queue/results-2026-12-07.mp4",
   "caption": "✅ نتائج مباريات أمس | الإثنين 7 ديسمبر 2026\n⚽ أبرز النتائج من كل البطولات\n🔴 كل التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك ملخص النتائج كل يوم\n\n#AZSPORT #ازسبورت #نتائج_المباريات #كرة_القدم #football",
   "manual": true,
-  "via": "phone"
+  "via": "phone",
+  "posted": "2026-12-08T20:10:00Z",
+  "note": "نُشر من الجوال"
  },
  {
   "id": "results-2026-12-08-story",
@@ -759,6 +769,8 @@
   "type": "story",
   "url": "/tools/tiktok/queue/results-2026-12-07.mp4",
   "manual": true,
-  "via": "phone"
+  "via": "phone",
+  "posted": "2026-12-08T20:11:00Z",
+  "note": "نُشر من الجوال"
  }
 ]
