@@ -20,7 +20,11 @@ T = {
                   sweep=(96, 126), press=(112, 118, 126), end=150),
     "sting": dict(ring=(1, 14), ball=(6, 20), digits=(18, 24, 27), plate=(26, 32, 35), orbit=(22, 38),
                   sweep=(42, 60), press=(50, 54, 60), end=75),
+    # «kick» (ملاحظة محمد 8 ديسمبر): الكرة تنطلق وتركّب الشعار على إيقاع الشارة (132 BPM، النبضات من mix/90S_01_Main_Signature_Theme.mp3)
+    "kick":  dict(ring=(14, 68), ball=(14, 96), digits=(82, 96, 100), plate=(123, 127, 132), orbit=(150, 177),
+                  sweep=(205, 232), press=(177, 181, 188), end=240),
 }[VARIANT]
+BEAT = {"lights": 14, "b2": 28, "ringdone": 68, "nine": 82, "zero": 96, "plate": 123, "orbit": 150, "press": 177, "sweep": 205, "final": 232}
 
 def hexc(h, a=1.0):
     h = h.lstrip("#"); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
@@ -374,67 +378,148 @@ def KD(data, path, f, val):
 def KN(sock, f, val):
     sock.default_value = val; sock.keyframe_insert("default_value", frame=f)
 
-r0, r1 = T["ring"]
-K(RING, "scale", 1, (0.001,) * 3); K(RING, "scale", r0, (0.001,) * 3)
-K(RING, "scale", r1 - 4, (1.08,) * 3); K(RING, "scale", r1, (1, 1, 1))
-K(RING, "rotation_euler", r0, (0, math.radians(-200), 0)); K(RING, "rotation_euler", r1, (0, 0, 0))
-# countdown arc: draws full during intro, then drains slowly (time running)
-KD(ARC.data, "bevel_factor_end", 1, 0.0); KD(ARC.data, "bevel_factor_end", r1, 0.0)
-KD(ARC.data, "bevel_factor_end", T["digits"][1], 1.0)
-KD(ARC.data, "bevel_factor_start", T["digits"][1], 0.0); KD(ARC.data, "bevel_factor_start", T["end"], 0.22)
 
-b0, b1 = T["ball"]
-BALL_START = BALL_END + Vector((8.5, -5.5, 5.0)); BALL_MID = BALL_END + Vector((3.2, -3.2, 3.4))
-K(BALL, "location", 1, BALL_START); K(BALL, "location", b0, BALL_START)
-K(BALL, "location", (b0 + b1) // 2, BALL_MID); K(BALL, "location", b1, BALL_END)
-K(BALL, "location", b1 + 3, BALL_END + Vector((0.06, 0.12, -0.08))); K(BALL, "location", b1 + 8, BALL_END)
-K(BALL, "rotation_euler", b0, (0, 0, 0)); K(BALL, "rotation_euler", b1, (math.radians(-900), math.radians(300), 0))
-K(BALL, "rotation_euler", T["end"], (math.radians(-960), math.radians(340), 0))
-K(BALL, "scale", 1, (0.001,) * 3); K(BALL, "scale", b0, (0.001,) * 3); K(BALL, "scale", b0 + 2, (BALL_R / 4.96,) * 3)
+if VARIANT == "kick":
+    B = BEAT; END = T["end"]; RC = Vector(RING_C); RR = R_OUT + 0.75
+    def ring_pt(deg, y=-1.0):
+        a = math.radians(deg); return RC + Vector((RR * math.cos(a), y, RR * math.sin(a)))
+    SBALL = (BALL_R / 4.96,) * 3
+    # الأضواء: ظلام ثم تنفتح دفعة واحدة على أول نبضة
+    for ob in scn.objects:
+        if ob.type == 'LIGHT' and ob.name != "Sweep":
+            e0 = ob.data.energy
+            ob.data.energy = e0 * 0.04; ob.data.keyframe_insert("energy", frame=1); ob.data.keyframe_insert("energy", frame=B["lights"] - 1)
+            ob.data.energy = e0 * 1.35; ob.data.keyframe_insert("energy", frame=B["lights"] + 1)
+            ob.data.energy = e0; ob.data.keyframe_insert("energy", frame=B["lights"] + 8)
+    for ob in scn.objects:
+        if ob.name.startswith("S90_Beam") or ob.name.startswith("S90_Podium"):
+            K(ob, "scale", 1, (ob.scale[0], ob.scale[1], 0.001)); K(ob, "scale", B["lights"] - 1, (ob.scale[0], ob.scale[1], 0.001))
+            K(ob, "scale", B["lights"] + 3, (ob.scale[0], ob.scale[1], 1.0))
+    # الكرة: تُركل من أسفل اليسار، تدور حول الإطار مع رسم القوس، ثم تضرب «9» وترتد إلى قلب «0»
+    K(BALL, "scale", 1, SBALL)
+    K(BALL, "location", 1, RC + Vector((-11, -9, -6))); K(BALL, "location", B["lights"], RC + Vector((-11, -9, -6)))
+    K(BALL, "location", B["b2"], ring_pt(90))
+    steps = 12
+    for i in range(1, steps + 1):
+        f = B["b2"] + round((B["ringdone"] - B["b2"]) * i / steps)
+        K(BALL, "location", f, ring_pt(90 - 360 * i / steps))
+    NINE_W = DIG_POS + Vector((-ADV / 2, -0.9, 0.2))
+    K(BALL, "location", B["nine"], NINE_W + Vector((0.55, -0.2, 0.9)))
+    K(BALL, "location", (B["nine"] + B["zero"]) // 2, BALL_END + Vector((-0.4, -1.4, 2.2)))
+    K(BALL, "location", B["zero"], BALL_END)
+    K(BALL, "location", B["zero"] + 3, BALL_END + Vector((0.05, 0.14, -0.1))); K(BALL, "location", B["zero"] + 8, BALL_END)
+    K(BALL, "rotation_euler", B["lights"], (0, 0, 0)); K(BALL, "rotation_euler", B["zero"], (math.radians(-1440), math.radians(420), 0))
+    K(BALL, "rotation_euler", END, (math.radians(-1500), math.radians(460), 0))
+    # الإطار: يظهر خلف الكرة وهي تدور، وينغلق بضربة على النبضة
+    K(RING, "scale", 1, (0.001,) * 3); K(RING, "scale", B["b2"] - 2, (0.001,) * 3)
+    K(RING, "scale", B["b2"] + 6, (0.96,) * 3); K(RING, "scale", B["ringdone"], (0.98,) * 3)
+    K(RING, "scale", B["ringdone"] + 3, (1.1,) * 3); K(RING, "scale", B["ringdone"] + 8, (1, 1, 1))
+    K(RING, "rotation_euler", B["b2"], (0, math.radians(-90), 0)); K(RING, "rotation_euler", B["ringdone"], (0, 0, 0))
+    KD(ARC.data, "bevel_factor_end", 1, 0.0); KD(ARC.data, "bevel_factor_end", B["b2"], 0.0); KD(ARC.data, "bevel_factor_end", B["ringdone"], 1.0)
+    KD(ARC.data, "bevel_factor_start", B["orbit"], 0.0); KD(ARC.data, "bevel_factor_start", END, 0.25)
+    # «9» تنقذف بضربة الكرة، و«0» تنطبق حول الكرة
+    K(DIG, "location", 1, DIG_POS)
+    for o, f0, push in ((NINE, B["nine"], Vector((-1.2, 0, 0.5))), (ZERO, B["zero"], Vector((0.9, 0, -0.4)))):
+        base = Vector(o.location)
+        K(o, "scale", 1, (0.001,) * 3); K(o, "scale", f0 - 1, (0.001,) * 3)
+        K(o, "scale", f0 + 2, (1.25,) * 3); K(o, "scale", f0 + 6, (0.94,) * 3); K(o, "scale", f0 + 10, (1, 1, 1))
+        K(o, "location", f0, base + push); K(o, "location", f0 + 5, base - push * 0.08); K(o, "location", f0 + 10, base)
+    # الموجة الصادمة عند انطباق «0»
+    K(SHOCK, "scale", 1, (0.001,) * 3); K(SHOCK, "scale", B["zero"], (0.25,) * 3); K(SHOCK, "scale", B["zero"] + 16, (6.5,) * 3)
+    fade = M_SHOCK.node_tree.nodes["FADE"].inputs["Fac"]
+    KN(fade, 1, 0.0); KN(fade, B["zero"], 0.0); KN(fade, B["zero"] + 1, 1.0); KN(fade, B["zero"] + 16, 0.0)
+    # اللوحة «ثانية» تقفز من الأسفل على ضربة البار
+    p0, p1, p2 = T["plate"]
+    K(PLATE, "location", 1, PLATE_POS + Vector((0, 0, -4.5))); K(PLATE, "location", p0 - 3, PLATE_POS + Vector((0, 0, -4.5)))
+    K(PLATE, "location", p1, PLATE_POS + Vector((0, 0, 0.25))); K(PLATE, "location", p2, PLATE_POS)
+    K(PLATE, "scale", p0 - 3, (0.6, 1, 0.6)); K(PLATE, "scale", p1, (1.06, 1, 1.06)); K(PLATE, "scale", p2, (1, 1, 1))
+    K(WORD, "scale", 1, (0.001,) * 3); K(WORD, "scale", p1, (0.001,) * 3); K(WORD, "scale", p2 + 2, (1.12,) * 3); K(WORD, "scale", p2 + 6, (1, 1, 1))
+    o0, o1 = T["orbit"]
+    for c in (ORB.data, ORB_C.data):
+        KD(c, "bevel_factor_end", 1, 0.0); KD(c, "bevel_factor_end", o0, 0.0); KD(c, "bevel_factor_end", o1, 1.0)
+    w0, w1 = T["sweep"]
+    K(SWEEP, "location", w0, (-9, -4, 0.5)); K(SWEEP, "location", w1, (9, -4, 0.5))
+    for fr, v in ((1, 0), (w0, 0), (w0 + 3, 1200), (w1 - 3, 1200), (w1, 0)):
+        SWEEP.data.energy = v; SWEEP.data.keyframe_insert("energy", frame=fr)
+    q0, q1, q2 = T["press"]
+    K(CROWN, "location", q0, CROWN_POS); K(CROWN, "location", q1, CROWN_POS + Vector((0, 0, -0.25))); K(CROWN, "location", q2, CROWN_POS)
+    em_arc = M_MAG.node_tree.nodes["EM"].inputs["Strength"]
+    KN(em_arc, 1, 14.0); KN(em_arc, q0, 14.0); KN(em_arc, q1, 45.0); KN(em_arc, q2, 14.0)
+    KN(em_arc, B["final"] - 1, 14.0); KN(em_arc, B["final"] + 1, 50.0); KN(em_arc, B["final"] + 7, 16.0)
+    # الكاميرا: قريبة ثم ترتد للخلف مع كل ضربة، واهتزاز خفيف عند الضربات
+    CS = CAM_END + Vector((1.0, 7.5, 0.6))
+    keys = [(1, CS), (B["lights"], CS + Vector((0, -0.6, 0))), (B["ringdone"], CAM_END + Vector((0.7, 3.2, 0.4))),
+            (B["zero"], CAM_END + Vector((0.4, 1.6, 0.25))), (B["plate"], CAM_END + Vector((0.2, 0.6, 0.1))),
+            (B["final"], CAM_END), (END, CAM_END + Vector((0, -0.15, 0)))]
+    for f, v in keys: K(CAM, "location", f, tuple(v))
+    for hit in (B["ringdone"], B["zero"], B["plate"]):
+        scn.frame_set(hit); base = Vector(CAM.location)
+        for k in range(1, 7):
+            a = (1 - k / 7) * 0.12
+            K(CAM, "location", hit + k, tuple(base + Vector((random.uniform(-a, a), 0, random.uniform(-a, a)))))
+        scn.frame_set(hit + 9); K(CAM, "location", hit + 9, tuple(CAM.location))
+else:
+    r0, r1 = T["ring"]
+    K(RING, "scale", 1, (0.001,) * 3); K(RING, "scale", r0, (0.001,) * 3)
+    K(RING, "scale", r1 - 4, (1.08,) * 3); K(RING, "scale", r1, (1, 1, 1))
+    K(RING, "rotation_euler", r0, (0, math.radians(-200), 0)); K(RING, "rotation_euler", r1, (0, 0, 0))
+    # countdown arc: draws full during intro, then drains slowly (time running)
+    KD(ARC.data, "bevel_factor_end", 1, 0.0); KD(ARC.data, "bevel_factor_end", r1, 0.0)
+    KD(ARC.data, "bevel_factor_end", T["digits"][1], 1.0)
+    KD(ARC.data, "bevel_factor_start", T["digits"][1], 0.0); KD(ARC.data, "bevel_factor_start", T["end"], 0.22)
 
-s0 = b1; s1 = b1 + 16
-K(SHOCK, "scale", 1, (0.001,) * 3); K(SHOCK, "scale", s0, (0.25,) * 3); K(SHOCK, "scale", s1, (6.5,) * 3)
-fade = M_SHOCK.node_tree.nodes["FADE"].inputs["Fac"]
-KN(fade, 1, 0.0); KN(fade, s0, 0.0); KN(fade, s0 + 1, 1.0); KN(fade, s1, 0.0)
+    b0, b1 = T["ball"]
+    BALL_START = BALL_END + Vector((8.5, -5.5, 5.0)); BALL_MID = BALL_END + Vector((3.2, -3.2, 3.4))
+    K(BALL, "location", 1, BALL_START); K(BALL, "location", b0, BALL_START)
+    K(BALL, "location", (b0 + b1) // 2, BALL_MID); K(BALL, "location", b1, BALL_END)
+    K(BALL, "location", b1 + 3, BALL_END + Vector((0.06, 0.12, -0.08))); K(BALL, "location", b1 + 8, BALL_END)
+    K(BALL, "rotation_euler", b0, (0, 0, 0)); K(BALL, "rotation_euler", b1, (math.radians(-900), math.radians(300), 0))
+    K(BALL, "rotation_euler", T["end"], (math.radians(-960), math.radians(340), 0))
+    K(BALL, "scale", 1, (0.001,) * 3); K(BALL, "scale", b0, (0.001,) * 3); K(BALL, "scale", b0 + 2, (BALL_R / 4.96,) * 3)
 
-d0, d1, d2 = T["digits"]
-for i, o in enumerate((NINE, ZERO)):
-    st_ = d0 - 3 + i * 3
-    K(o, "scale", 1, (0.001,) * 3); K(o, "scale", st_, (0.001,) * 3)
-    K(o, "scale", d1 - 2 + i * 2, (1.18,) * 3); K(o, "scale", d2 + i * 2, (1, 1, 1))
-K(DIG, "location", d0 - 3, DIG_POS + Vector((0, -2.2, 0))); K(DIG, "location", d1, DIG_POS)
+    s0 = b1; s1 = b1 + 16
+    K(SHOCK, "scale", 1, (0.001,) * 3); K(SHOCK, "scale", s0, (0.25,) * 3); K(SHOCK, "scale", s1, (6.5,) * 3)
+    fade = M_SHOCK.node_tree.nodes["FADE"].inputs["Fac"]
+    KN(fade, 1, 0.0); KN(fade, s0, 0.0); KN(fade, s0 + 1, 1.0); KN(fade, s1, 0.0)
 
-p0, p1, p2 = T["plate"]
-K(PLATE, "location", 1, PLATE_POS + Vector((0, 0, -3.5))); K(PLATE, "location", p0, PLATE_POS + Vector((0, 0, -3.5)))
-K(PLATE, "location", p1, PLATE_POS + Vector((0, 0, 0.12))); K(PLATE, "location", p2, PLATE_POS)
-K(PLATE, "scale", p0, (0.55, 1, 0.55)); K(PLATE, "scale", p1, (1.04, 1, 1.04)); K(PLATE, "scale", p2, (1, 1, 1))
-K(WORD, "scale", 1, (0.001,) * 3); K(WORD, "scale", p1 - 2, (0.001,) * 3); K(WORD, "scale", p2 + 3, (1, 1, 1))
+    d0, d1, d2 = T["digits"]
+    for i, o in enumerate((NINE, ZERO)):
+        st_ = d0 - 3 + i * 3
+        K(o, "scale", 1, (0.001,) * 3); K(o, "scale", st_, (0.001,) * 3)
+        K(o, "scale", d1 - 2 + i * 2, (1.18,) * 3); K(o, "scale", d2 + i * 2, (1, 1, 1))
+    K(DIG, "location", d0 - 3, DIG_POS + Vector((0, -2.2, 0))); K(DIG, "location", d1, DIG_POS)
 
-o0, o1 = T["orbit"]
-for c in (ORB.data, ORB_C.data):
-    KD(c, "bevel_factor_end", 1, 0.0); KD(c, "bevel_factor_end", o0, 0.0); KD(c, "bevel_factor_end", o1, 1.0)
+    p0, p1, p2 = T["plate"]
+    K(PLATE, "location", 1, PLATE_POS + Vector((0, 0, -3.5))); K(PLATE, "location", p0, PLATE_POS + Vector((0, 0, -3.5)))
+    K(PLATE, "location", p1, PLATE_POS + Vector((0, 0, 0.12))); K(PLATE, "location", p2, PLATE_POS)
+    K(PLATE, "scale", p0, (0.55, 1, 0.55)); K(PLATE, "scale", p1, (1.04, 1, 1.04)); K(PLATE, "scale", p2, (1, 1, 1))
+    K(WORD, "scale", 1, (0.001,) * 3); K(WORD, "scale", p1 - 2, (0.001,) * 3); K(WORD, "scale", p2 + 3, (1, 1, 1))
 
-w0, w1 = T["sweep"]
-K(SWEEP, "location", w0, (-9, -4, 0.5)); K(SWEEP, "location", w1, (9, -4, 0.5))
-sd = SWEEP.data
-for fr, v in ((1, 0), (w0, 0), (w0 + 4, 1000), (w1 - 4, 1000), (w1, 0)):
-    sd.energy = v; sd.keyframe_insert("energy", frame=fr)
+    o0, o1 = T["orbit"]
+    for c in (ORB.data, ORB_C.data):
+        KD(c, "bevel_factor_end", 1, 0.0); KD(c, "bevel_factor_end", o0, 0.0); KD(c, "bevel_factor_end", o1, 1.0)
 
-# stopwatch button press at the end ("time's up" click)
-q0, q1, q2 = T["press"]
-K(CROWN, "location", q0, CROWN_POS); K(CROWN, "location", q1, CROWN_POS + Vector((0, 0, -0.22))); K(CROWN, "location", q2, CROWN_POS)
-em_arc = M_MAG.node_tree.nodes["EM"].inputs["Strength"]
-KN(em_arc, q0, 14.0); KN(em_arc, q1, 40.0); KN(em_arc, q2, 14.0)
+    w0, w1 = T["sweep"]
+    K(SWEEP, "location", w0, (-9, -4, 0.5)); K(SWEEP, "location", w1, (9, -4, 0.5))
+    sd = SWEEP.data
+    for fr, v in ((1, 0), (w0, 0), (w0 + 4, 1000), (w1 - 4, 1000), (w1, 0)):
+        sd.energy = v; sd.keyframe_insert("energy", frame=fr)
 
-for fr in range(1, T["end"] + 1, 5):
-    t = (fr - 1) / (T["end"] - 1)
-    K(CAM, "location", fr, tuple(CAM_START.lerp(CAM_END, 1 - (1 - t) ** 2.2)))
-K(CAM, "location", T["end"], tuple(CAM_END))
-# a little shake on the ball impact
-for k, fr in enumerate(range(b1, b1 + 10)):
-    a = (1 - k / 10) * 0.1; t = (fr - 1) / (T["end"] - 1)
-    base = CAM_START.lerp(CAM_END, 1 - (1 - t) ** 2.2)
-    K(CAM, "location", fr, tuple(base + Vector((random.uniform(-a, a), 0, random.uniform(-a, a)))))
+    # stopwatch button press at the end ("time's up" click)
+    q0, q1, q2 = T["press"]
+    K(CROWN, "location", q0, CROWN_POS); K(CROWN, "location", q1, CROWN_POS + Vector((0, 0, -0.22))); K(CROWN, "location", q2, CROWN_POS)
+    em_arc = M_MAG.node_tree.nodes["EM"].inputs["Strength"]
+    KN(em_arc, q0, 14.0); KN(em_arc, q1, 40.0); KN(em_arc, q2, 14.0)
+
+    for fr in range(1, T["end"] + 1, 5):
+        t = (fr - 1) / (T["end"] - 1)
+        K(CAM, "location", fr, tuple(CAM_START.lerp(CAM_END, 1 - (1 - t) ** 2.2)))
+    K(CAM, "location", T["end"], tuple(CAM_END))
+    # a little shake on the ball impact
+    for k, fr in enumerate(range(b1, b1 + 10)):
+        a = (1 - k / 10) * 0.1; t = (fr - 1) / (T["end"] - 1)
+        base = CAM_START.lerp(CAM_END, 1 - (1 - t) ** 2.2)
+        K(CAM, "location", fr, tuple(base + Vector((random.uniform(-a, a), 0, random.uniform(-a, a)))))
 
 # ---------------- render settings ----------------
 r = scn.render
