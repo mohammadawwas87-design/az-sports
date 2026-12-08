@@ -201,9 +201,11 @@ def seg(n, kind, src, d, gfxs):
     if kind == 'R' and isq:  # قرار محمد: أمام السؤال يظهر كل المتسابقين
         cov = [(t0, t1, 'ALL_think@' + o.split('@')[1] if '@' in o else 'ALL_think@1') for t0, t1, o in cov] or \
               [(round(d * 0.5, 2), round(min(d - 0.25, d * 0.5 + 3.4), 2), ['GH@2', 'ALL_think@1'][n % 2])]
-    elif kind == 'R' and d > 7.0 and not cov:  # جمل راشد الطويلة: لقطة استماع لمتسابق في المنتصف (تنويع + تغطية)
+    elif kind == 'R' and d > 5.5 and not cov:  # جمل راشد الطويلة: لقطات استماع وتنويع (مراجعة: تكرار راشد أمام الشعار)
         global _rot; _rot = (_rot + 1) % 3
-        cov = [(round(d * 0.42, 2), round(d * 0.42 + 2.2, 2), ['K1_booth@1.5', 'L1_booth@1.5', 'O1_booth@1.5'][_rot])]
+        LIS = ['K1_booth@1.5', 'L1_booth@1.5', 'O1_booth@1.5']
+        cov = [(round(d * 0.36, 2), round(d * 0.36 + 2.0, 2), LIS[_rot])]
+        if d > 9.5: cov.append((round(d * 0.72, 2), round(min(d - 0.4, d * 0.72 + 1.8), 2), ['GH@3', 'ALL_think@2'][n % 2]))
     COVUSED[n] = cov
     for j, (t0, t1, csrc) in enumerate(cov):
         clip, off = csrc.split('@') if '@' in csrc else (csrc, '0')
@@ -222,11 +224,11 @@ def seg(n, kind, src, d, gfxs):
         num = f"%{{eif\\:max(0\\,10-floor(t-{tt}))\\:d}}"
         en = f"gte(t\\,{tt})"
         hot = f"gte(t\\,{tt}+7)"
-        vf += (f";[{last}]drawbox=x=48:y=40:w=150:h=150:color=0x0B1030@0.88:t=fill:enable='{en}',"
-               f"drawbox=x=48:y=40:w=150:h=150:color=0x6E3BFF@0.95:t=6:enable='{en}*not({hot})',"
-               f"drawbox=x=48:y=40:w=150:h=150:color=0xFF2D7A@1:t=6:enable='{hot}',"
-               f"drawtext=fontfile='{FONT}':text='{num}':fontsize=92:fontcolor=0xE8ECF5:x=48+(150-tw)/2:y=40+(150-th)/2-6:enable='{en}*not({hot})',"
-               f"drawtext=fontfile='{FONT}':text='{num}':fontsize=100:fontcolor=0xFF2D7A:x=48+(150-tw)/2:y=40+(150-th)/2-6:enable='{hot}'[tm]")
+        vf += (f";[{last}]drawbox=x=48:y=40:w=184:h=184:color=0x0B1030@0.88:t=fill:enable='{en}',"
+               f"drawbox=x=48:y=40:w=184:h=184:color=0x6E3BFF@0.95:t=6:enable='{en}*not({hot})',"
+               f"drawbox=x=48:y=40:w=184:h=184:color=0xFF2D7A@1:t=6:enable='{hot}',"
+               f"drawtext=fontfile='{FONT}':text='{num}':fontsize=116:fontcolor=0xE8ECF5:x=48+(184-tw)/2:y=40+(184-th)/2-8:enable='{en}*not({hot})',"
+               f"drawtext=fontfile='{FONT}':text='{num}':fontsize=126:fontcolor=0xFF2D7A:x=48+(184-tw)/2:y=40+(184-th)/2-8:enable='{hot}'[tm]")
         last = 'tm'
     if voice:
         ins += ['-i', voice]; af = f"[{k}:a]aresample=48000,apad,atrim=0:{d}[a]"
@@ -327,7 +329,7 @@ sfx = [p.split('[')[-1][:-1] for p in parts if p.split('[')[-1].startswith('x')]
 fc = ';'.join(parts)
 fc += f";[0:a]aresample=48000,asplit[dlg][key]"
 fc += f";{''.join('['+m+']' for m in mus)}amix=inputs={len(mus)}:normalize=0:duration=longest,apad,atrim=0:{total:.3f}[bed]"
-fc += f";[bed][key]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[bedd]"
+fc += f";[bed]asplit[bA][bB];[bA][key]sidechaincompress=threshold=0.02:ratio=8:attack=20:release=400[bD];[bB]volume=-15dB[bF];[bD][bF]amix=inputs=2:normalize=0[bedd]"  # أرضية موسيقية لا تختفي (مراجعة: فجوات صامتة)
 fc += f";{''.join('['+x+']' for x in sfx)}amix=inputs={len(sfx)}:normalize=0:duration=longest,apad,atrim=0:{total:.3f}[fx]" if sfx else f";anullsrc=r=48000:cl=stereo,atrim=0:{total:.3f}[fx]"
 fc += f";[dlg][bedd][fx]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=9,alimiter=limit=0.84[aout]"
 run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', fc, '-map', '0:v', '-map', '[aout]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',

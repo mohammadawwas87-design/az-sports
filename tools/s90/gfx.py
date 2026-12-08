@@ -97,7 +97,8 @@ def clue(n, text, out):
 
 def wrong_frame(name, out, text=None):
     img = _canvas(); d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, W - 1, H - 1), outline=(255, 40, 60, 255), width=18)
+    gl = Image.new('RGBA', (W, H), (0, 0, 0, 0)); ImageDraw.Draw(gl).rectangle((0, 0, W - 1, H - 1), outline=(255, 30, 60, 210), width=70)
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(45)))   # توهج أحمر ناعم على الحواف بدل إطار صلب (مراجعة ChatGPT)
     if text: _panel(img, (660, 860, 1260, 990), border=(255, 40, 60), r=30); _text(img, (960, 925), text, 52)
     img.save(out)
 
