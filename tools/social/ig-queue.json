@@ -743,5 +743,22 @@
   "via": "phone",
   "posted": "2026-12-08T11:31:00Z",
   "note": "نُشر من الجوال"
+ },
+ {
+  "id": "results-2026-12-08-reel",
+  "at": "2026-12-08T20:00:00Z",
+  "type": "reel",
+  "url": "/tools/tiktok/queue/results-2026-12-07.mp4",
+  "caption": "✅ نتائج مباريات أمس | الإثنين 7 ديسمبر 2026\n⚽ أبرز النتائج من كل البطولات\n🔴 كل التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك ملخص النتائج كل يوم\n\n#AZSPORT #ازسبورت #نتائج_المباريات #كرة_القدم #football",
+  "manual": true,
+  "via": "phone"
+ },
+ {
+  "id": "results-2026-12-08-story",
+  "at": "2026-12-08T20:00:00Z",
+  "type": "story",
+  "url": "/tools/tiktok/queue/results-2026-12-07.mp4",
+  "manual": true,
+  "via": "phone"
  }
 ]
