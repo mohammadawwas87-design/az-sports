@@ -862,5 +862,23 @@
     "highlight": "في مثل هذا اليوم",
     "posted": "2026-12-09T12:42:00Z",
     "status": "posted"
+  },
+  {
+    "id": "tomorrow-2026-12-10-reel",
+    "at": "2026-12-09T13:10:00Z",
+    "type": "reel",
+    "url": "/tools/tiktok/queue/tomorrow-2026-12-10.mp4",
+    "caption": "🔥 غزل المحلة × الأهلي غداً الساعة 21:00 بتوقيت مكة\n🗓️ جدول مباريات الغد | الخميس 10 ديسمبر 2026\n🔴 تابعنا على azsport.net\n\n🔔 تابع @azsportnet ليصلك جدول الغد كل مساء\n\n#AZSPORT #ازسبورت #مباريات_الغد #جدول_المباريات #كرة_القدم #football",
+    "manual": true,
+    "via": "phone"
+  },
+  {
+    "id": "tomorrow-2026-12-10-story",
+    "at": "2026-12-09T13:10:00Z",
+    "type": "story",
+    "url": "/tools/tiktok/queue/tomorrow-2026-12-10.mp4",
+    "manual": true,
+    "via": "phone",
+    "highlight": "مباريات الغد"
   }
 ]
