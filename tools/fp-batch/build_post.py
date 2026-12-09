@@ -69,7 +69,8 @@ body = (f"✅ هل صدقت الجماهير؟ | {H['name']} × {A['name']}\n�
         f"قبل الصافرة: {P[top]}% توقعوا {pn}\nالنتيجة النهائية: {res_txt}\n{verdict}\n\n"
         f"🔜 التوقع القادم: {NX['home']['name']} × {NX['away']['name']}\n🔗 azsport.net\n\n")
 tt = body + "👇 وإنت؟ توقعتها صح؟ قلّنا بالتعليقات\n\n" + tags          # تيك توك فوق 100: السؤال مسموح
-ig = body + "🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى وحكمها\n\n" + tags  # إنستغرام تحت 100: لا أسئلة
+ig_tags = ' '.join(['#توقعات_الجماهير', H['tags'][0], A['tags'][0], '#' + spec['comp'].replace(' ', '_'), '#AZSPORT'])  # إنستغرام يقبل 5 وسوم فقط
+ig = body + "🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى وحكمها\n\n" + ig_tags  # إنستغرام تحت 100: لا أسئلة
 q_p = os.path.join(ROOT, 'tools', 'social', 'ig-queue.json'); q = json.load(open(q_p)); key = 'fp-' + sid + '-post'
 q = [i for i in q if not i.get('id', '').startswith(key)]
 at = pub.strftime('%Y-%m-%dT%H:%M:%SZ'); url = f"/assets/channel/fp/{sid}-post-v.mp4"
