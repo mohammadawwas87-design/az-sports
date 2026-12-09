@@ -44,7 +44,17 @@
    "publish": "2026-12-08T17:00:00Z",
    "status": "built",
    "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط — عنوان يوتيوب: الصيغة المعتادة (ضابط اختبار جولة 8 ديسمبر 06:35).",
-   "youtube_title": "🔮 توقعات الجماهير | مانشستر يونايتد × لايبزيغ #Shorts | AZ SPORT"
+   "youtube_title": "🔮 توقعات الجماهير | مانشستر يونايتد × لايبزيغ #Shorts | AZ SPORT",
+   "post": {
+    "result": "1-1",
+    "hit": false,
+    "sources": "azsport.net/api/fans (FINISHED 1-1) + ESPN (FT 1-1)",
+    "tiktok": "https://www.tiktok.com/@azsport20/video/7717180025342201106",
+    "youtube": "https://youtube.com/shorts/pKKOX3qlQj4",
+    "instagram": "ريل + قصة من الجوال 06:03–06:05 UTC، القصة في «توقعات الجماهير»",
+    "related": "Short التوقع لهذه المباراة لم يُنشر على يوتيوب (ولا تيك توك) — رُبطت بآخر Short توقعات منشور: إشبيلية × مالقا 1vLIuF0zXpo",
+    "note": "نُشرت 10:00 الإمارات."
+   }
   },
   {
    "id": "2026-12-09-barcelona-mancity",
