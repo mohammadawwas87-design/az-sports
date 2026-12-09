@@ -789,5 +789,22 @@
   "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-post-v.mp4",
   "manual": true,
   "via": "phone"
+ },
+ {
+  "id": "fp-2026-12-09-barcelona-mancity-post-reel",
+  "at": "2026-12-09T06:30:00Z",
+  "type": "reel",
+  "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-post-v.mp4",
+  "caption": "✅ هل صدقت الجماهير؟ | برشلونة × مانشستر سيتي\n🏆 دوري أبطال أوروبا\n\nقبل الصافرة: 71% توقعوا فوز برشلونة\nالنتيجة النهائية: فوز برشلونة 2–1\n✅ الجماهير جابوها صح\n\n🔜 التوقع القادم: ليفربول × بورتو\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى وحكمها\n\n#توقعات_الجماهير #برشلونة #برشا #مانشستر_سيتي #دوري_أبطال_أوروبا #AZSPORT",
+  "manual": true,
+  "via": "phone"
+ },
+ {
+  "id": "fp-2026-12-09-barcelona-mancity-post-story",
+  "at": "2026-12-09T06:30:00Z",
+  "type": "story",
+  "url": "/assets/channel/fp/2026-12-09-barcelona-mancity-post-v.mp4",
+  "manual": true,
+  "via": "phone"
  }
 ]
