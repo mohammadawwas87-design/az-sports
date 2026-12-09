@@ -772,5 +772,22 @@
   "via": "phone",
   "posted": "2026-12-08T20:11:00Z",
   "note": "نُشر من الجوال"
+ },
+ {
+  "id": "fp-2026-12-09-manutd-leipzig-post-reel",
+  "at": "2026-12-09T06:00:00Z",
+  "type": "reel",
+  "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-post-v.mp4",
+  "caption": "✅ هل صدقت الجماهير؟ | مانشستر يونايتد × لايبزيغ\n🏆 دوري أبطال أوروبا\n\nقبل الصافرة: 56% توقعوا فوز مانشستر يونايتد\nالنتيجة النهائية: تعادل 1–1\n❌ الجماهير أخطأوا التوقع\n\n🔜 التوقع القادم: أرسنال × ريال مدريد\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى وحكمها\n\n#توقعات_الجماهير #مانشستر_يونايتد #اليونايتد #لايبزيغ #دوري_أبطال_أوروبا #AZSPORT",
+  "manual": true,
+  "via": "phone"
+ },
+ {
+  "id": "fp-2026-12-09-manutd-leipzig-post-story",
+  "at": "2026-12-09T06:00:00Z",
+  "type": "story",
+  "url": "/assets/channel/fp/2026-12-09-manutd-leipzig-post-v.mp4",
+  "manual": true,
+  "via": "phone"
  }
 ]
