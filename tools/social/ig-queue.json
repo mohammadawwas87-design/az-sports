@@ -698,23 +698,6 @@
   "note": "نُشر من الجوال"
  },
  {
-  "id": "fp-2026-12-10-arsenal-realmadrid-pre-reel",
-  "at": "2026-12-09T17:00:00Z",
-  "type": "reel",
-  "url": "/assets/channel/fp/2026-12-10-arsenal-realmadrid-pre-v.mp4",
-  "caption": "🔮 توقعات الجماهير | أرسنال × ريال مدريد\n🏆 دوري أبطال أوروبا\n🗓 ليلة الأربعاء على الخميس 9–10 ديسمبر · 12:00 ص بتوقيت الإمارات\n\nنحو 59 ألف صوت قالوا كلمتهم… أرسنال 29% · تعادل 8% · ريال مدريد 63%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #أرسنال #ريال_مدريد #الريال #دوري_أبطال_أوروبا #AZSPORT",
-  "manual": true,
-  "via": "phone"
- },
- {
-  "id": "fp-2026-12-10-arsenal-realmadrid-pre-story",
-  "at": "2026-12-09T17:00:00Z",
-  "type": "story",
-  "url": "/assets/channel/fp/2026-12-10-arsenal-realmadrid-pre-v.mp4",
-  "manual": true,
-  "via": "phone"
- },
- {
   "id": "fp-2026-12-10-liverpool-porto-pre-reel",
   "at": "2026-12-09T17:30:00Z",
   "type": "reel",
@@ -835,5 +818,22 @@
   "via": "phone",
   "posted": "2026-12-09T07:03:30Z",
   "note": "نُشر من الجوال"
+ },
+ {
+  "id": "fp-2026-12-10-arsenal-realmadrid-pre-reel",
+  "at": "2026-12-09T10:30:00Z",
+  "type": "reel",
+  "url": "/assets/channel/fp/2026-12-10-arsenal-realmadrid-pre-v.mp4",
+  "caption": "🔮 توقعات الجماهير | أرسنال × ريال مدريد\n🏆 دوري أبطال أوروبا\n🗓 ليلة الأربعاء على الخميس 9–10 ديسمبر · 12:00 ص بتوقيت الإمارات\n\nنحو 150 ألف صوت قالوا كلمتهم… أرسنال 32% · تعادل 12% · ريال مدريد 56%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #أرسنال #ريال_مدريد #الريال #دوري_أبطال_أوروبا #AZSPORT",
+  "manual": true,
+  "via": "phone"
+ },
+ {
+  "id": "fp-2026-12-10-arsenal-realmadrid-pre-story",
+  "at": "2026-12-09T10:30:00Z",
+  "type": "story",
+  "url": "/assets/channel/fp/2026-12-10-arsenal-realmadrid-pre-v.mp4",
+  "manual": true,
+  "via": "phone"
  }
 ]
