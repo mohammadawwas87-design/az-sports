@@ -87,6 +87,38 @@
    ]
   },
   {
+   "id": "2026-12-10-liverpool-porto-post",
+   "date": "2026-12-10",
+   "publish": "2026-12-10T09:30:00+04:00",
+   "kind": "بعد المباراة",
+   "title": "هل صدقت الجماهير؟ ليفربول × بورتو",
+   "match": "دوري أبطال أوروبا · النتيجة النهائية",
+   "file": "assets/channel/fp/2026-12-10-liverpool-porto-post.mp4",
+   "poster": "assets/channel/fp/2026-12-10-liverpool-porto-post.jpg",
+   "duration": "19 ثانية",
+   "items": [
+    "82% توقعوا فوز ليفربول",
+    "النتيجة: فوز بورتو 2–1",
+    "الجماهير أخطأوا التوقع"
+   ]
+  },
+  {
+   "id": "2026-12-10-arsenal-realmadrid-post",
+   "date": "2026-12-10",
+   "publish": "2026-12-10T09:00:00+04:00",
+   "kind": "بعد المباراة",
+   "title": "هل صدقت الجماهير؟ أرسنال × ريال مدريد",
+   "match": "دوري أبطال أوروبا · النتيجة النهائية",
+   "file": "assets/channel/fp/2026-12-10-arsenal-realmadrid-post.mp4",
+   "poster": "assets/channel/fp/2026-12-10-arsenal-realmadrid-post.jpg",
+   "duration": "19 ثانية",
+   "items": [
+    "56% توقعوا فوز ريال مدريد",
+    "النتيجة: فوز ريال مدريد 4–2",
+    "الجماهير جابوها صح"
+   ]
+  },
+  {
    "id": "2026-12-10-liverpool-porto-pre",
    "date": "2026-12-10",
    "publish": "2026-12-09T20:30:00+04:00",
