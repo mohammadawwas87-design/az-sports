@@ -106,7 +106,17 @@
    "publish": "2026-12-09T17:30:00Z",
    "status": "built",
    "note": "مبنية مسبقاً 7 ديسمبر بنسب Sofascore — تُحدَّث فقط إن تغيّرت نسبة ≥5 نقاط — عنوان يوتيوب: الصيغة المعتادة (ضابط اختبار 8 ديسمبر 06:35).",
-   "youtube_title": "🔮 توقعات الجماهير | ليفربول × بورتو #Shorts | AZ SPORT"
+   "youtube_title": "🔮 توقعات الجماهير | ليفربول × بورتو #Shorts | AZ SPORT",
+   "post": {
+    "result": "1-2",
+    "hit": false,
+    "sources": "azsport.net/api/fans (FINISHED 1-2) + ESPN (FT 1-2)",
+    "tiktok": "https://www.tiktok.com/@azsport20/video/7717558889809530119",
+    "youtube": "https://youtube.com/shorts/FCzwD2E5f3A",
+    "instagram": "ريل + قصة من الجوال 06:31–06:32 UTC",
+    "related": "Short التوقع لهذه المباراة لم يُنشر على يوتيوب — رُبطت بحلقة «بعد المباراة» أرسنال × ريال مدريد QvG6k5wiY4E",
+    "note": "نُشرت 10:30 الإمارات. ضمّ القصة لهايلايت «توقعات الجماهير» متروك لمهمة إنستغرام الساعية. مسودة ريل زائدة بقيت في إنستغرام من محاولة أولى لم تُنشر (لم تُحذف)."
+   }
   },
   {
    "id": "2026-12-12-liverpool-leeds",
