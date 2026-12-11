@@ -447,6 +447,19 @@
       "candidates": [
         "https://www.betexplorer.com/football/botswana/premier-league/results/"
       ]
+    },
+    {
+      "id": "af1578838",
+      "utc": "2026-12-11T19:45:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "هيل أوف بيث هاوثورن",
+      "away": "بروكسبرن أثلتيك",
+      "status": "unavailable",
+      "note": "23:40Z: مؤجلة (P - P) بحسب Football Web Pages — دوري لولاند الشرقي، الجمعة 11 ديسمبر؛ لا نتيجة",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/hill-of-beath-hawthorn/fixtures-results",
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261211"
+      ]
     }
   ]
 }
