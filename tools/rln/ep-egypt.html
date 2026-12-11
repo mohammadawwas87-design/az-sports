@@ -98,7 +98,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ink);font-
 const $=id=>document.getElementById(id);
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), seg=(t,a,b)=>cl((t-a)/(b-a));
 const eo=x=>1-Math.pow(1-x,3), back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
-const YEARS=[1957,1959,1986,1998,2006,2008,2010], Y0=7.2, DY=0.8, TRI=Y0+7*DY+0.2, FACT=14.0, END=16.5, DUR=18.0;
+const YEARS=[1957,1959,1986,1998,2006,2008,2010], Y0=10.4, DY=0.8, TRI=Y0+7*DY+0.2, FACT=17.3, END=21.6, DUR=23.0;
 window.TICKS=YEARS.map((_,i)=>+(Y0+i*DY).toFixed(2)); window.HITS=[0.05,TRI,FACT]; window.ENDT=END;
 const tl=$('tl'); YEARS.forEach((y,i)=>{const d=document.createElement('div');d.className='yr'+(i>=4?' hot':'');d.id='y'+i;d.textContent=y;
  d.style.right=(i<4? i*243 : 121+(i-4)*243)+'px'; d.style.top=(i<4?0:150)+'px';tl.appendChild(d)});
@@ -110,17 +110,17 @@ function render(t){
  $('stage').style.transform=`translate(${sh*Math.sin(t*90)}px,${sh*Math.cos(t*80)}px)`;
  // الهوك: الرقم يرتطم من أول إطار
  const hi=seg(t,0,0.28);
- const toTop=eo(seg(t,6.6,7.2));       // ينكمش ويصعد ليفسح للخط الزمني
+ const toTop=eo(seg(t,9.8,10.4));       // ينكمش ويصعد ليفسح للخط الزمني
  const toFact=eo(seg(t,FACT-0.3,FACT)); // يختفي عند ختم الحقيقة
  const nsc=(t<0.28? 1.8-0.8*back(hi) : 1)*(1-0.45*toTop);
  $('numwrap').style.transform=`translateY(${-170*toTop}px) scale(${nsc})`; $('numwrap').style.opacity=Math.min(1,hi*3)*(1-toFact);
  $('ghost').style.transform=`translate(${26+8*Math.sin(t*2)}px,${18+6*Math.cos(t*2)}px)`;
  const tm=eo(seg(t,0.12,0.4)); $('team').style.opacity=tm*(1-toFact); $('team').style.transform=`translateY(${(1-tm)*-60-60*toTop}px) scale(${1-0.25*toTop})`;
- const un=eo(seg(t,0.35,0.7)), unOut=eo(seg(t,6.4,6.9)); $('unit').style.opacity=un*(1-unOut); $('unit').style.transform=`translateY(${(1-un)*40}px)`;
+ const un=eo(seg(t,0.35,0.7)), unOut=eo(seg(t,9.6,10.1)); $('unit').style.opacity=un*(1-unOut); $('unit').style.transform=`translateY(${(1-un)*40}px)`;
  // بطاقة الفريق 2–7
- const ci=eo(seg(t,2.0,2.45)), co=eo(seg(t,6.4,6.9));
+ const ci=eo(seg(t,3.3,3.75)), co=eo(seg(t,9.6,10.1));
  $('card').style.opacity=ci*(1-co); $('card').style.transform=`translateX(${(1-ci)*-1100+co*1100}px)`;
- const cx=eo(seg(t,3.4,3.8)), cxo=eo(seg(t,6.4,6.9)); $('ctx').style.opacity=cx*(1-cxo); $('ctx').style.transform=`translateY(${(1-cx)*30}px)`;
+ const cx=eo(seg(t,4.6,5.0)), cxo=eo(seg(t,9.6,10.1)); $('ctx').style.opacity=cx*(1-cxo); $('ctx').style.transform=`translateY(${(1-cx)*30}px)`;
  // الخط الزمني 7–14
  const tlv=eo(seg(t,Y0-0.4,Y0)); $('tl').style.opacity=tlv*(1-toFact); $('tl').style.transform=`translateY(${-150+40*(1-tlv)}px)`;
  YEARS.forEach((y,i)=>{const a=Y0+i*DY,x=seg(t,a,a+0.25),el=$('y'+i);el.style.opacity=t<a?0:1;
