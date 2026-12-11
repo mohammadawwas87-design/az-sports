@@ -9,7 +9,7 @@ async def shoot(seg, out, stills=None):
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'))
         pg = await b.new_page(viewport={'width': 1080, 'height': 1920})
-        await pg.goto((HERE / 'seg.html').as_uri()); await pg.wait_for_timeout(500)
+        await pg.goto((HERE / os.environ.get('SEG_HTML','seg.html')).as_uri()); await pg.wait_for_timeout(500)
         T = await pg.evaluate('s=>build(s)', seg)
         await pg.evaluate('document.fonts.ready'); await pg.wait_for_timeout(600)
         if stills:
