@@ -2809,14 +2809,28 @@ async function fetchNames() {
 
 /* ---------- صفحة المباراة: ربط لاعبي API-Football بلاعبي تيفو ---------- */
 const plNorm = n => String(n || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/ß/g, 'ss').toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/\s+/).filter(Boolean);
-async function afTeamToTifo(afId, nameAr, nameEn, ctx) {
+async function afTeamCands(afId, nameAr, nameEn, ctx) {
   const rev = {}; for (const k in ID_MEM) rev[ID_MEM[k]] = +k;
-  if (rev[afId] != null) return rev[afId];
-  const nm = await cached('nm', 'all', 86400, fetchNames, ctx); if (!nm || !nm.teams) return null;
+  if (rev[afId] != null) return [rev[afId]];
+  const nm = await cached('nm', 'all', 86400, fetchNames, ctx); if (!nm || !nm.teams) return [];
   const ids = Object.keys(nm.teams);
+  // الاسم العربي قد يتكرر (الأهلي السعودي والمصري، القادسية السعودي والكويتي) فتُختبر المرشّحات بتشكيلتها
   let c = nameAr ? ids.filter(i => nm.teams[i][1] === nameAr) : [];
-  if (c.length !== 1) { const sc = ids.map(i => simSk(skEn(nm.teams[i][0]), skEn(nameEn))), top = Math.max(0, ...sc); c = top >= 0.9 && sc.filter(v => v >= 0.85).length === 1 ? [ids[sc.indexOf(top)]] : []; }
-  return c.length === 1 ? +c[0] : null;
+  if (!c.length) { const sc = ids.map(i => simSk(skEn(nm.teams[i][0]), skEn(nameEn))), top = Math.max(0, ...sc); c = top >= 0.9 && sc.filter(v => v >= 0.85).length === 1 ? [ids[sc.indexOf(top)]] : []; }
+  return c.slice(0, 4).map(Number);
+}
+function squadPicker(t) {
+  const squad = [].concat(...(t.squad || []).map(g => g.players || [])).map(p => ({ id: p.id, n: p.number, w: plNorm(p.name) })).filter(p => p.w.length);
+  return (name, num) => {
+    const w = plNorm(name); if (!w.length) return null;
+    const last = w[w.length - 1], init = w[0][0];
+    const same = q => q.w.includes(last) || q.w.join('') === w.join('') || q.w[q.w.length - 1] === last;
+    let c = num != null ? squad.filter(q => q.n === num && same(q)) : [];
+    if (c.length !== 1) { c = squad.filter(q => same(q) && (w.length < 2 || q.w[0][0] === init || q.w.join(' ').includes(w.join(' ')))); }
+    // نفس الرقم في نفس الفريق ونفس الاسم الأول الكامل (Mohammed Yousef ← Mohammed Abdulrahman رقم 29)
+    if (c.length !== 1 && num != null && w[0].length > 2) c = squad.filter(q => q.n === num && q.w[0] === w[0]);
+    return c.length === 1 ? c[0] : null;
+  };
 }
 async function linkAfPlayers(data, env, ctx) {
   if (!data.lineups || !data.lineups.length) return;
@@ -2824,21 +2838,16 @@ async function linkAfPlayers(data, env, ctx) {
   const PN = (await playerNamesAr(env)).map || {}, byTeam = {};
   for (const l of data.lineups) {
     const side = l.team === data.home.id ? data.home : l.team === data.away.id ? data.away : null; if (!side) continue;
-    const tid = await afTeamToTifo(side.id, side.name_ar, side.name, ctx); if (tid == null) continue;
-    const t = await cached('tt', tid, 21600, () => fetchTifoTeam(tid), ctx); if (!t || t.error || !t.squad) continue;
-    const squad = [].concat(...t.squad.map(g => g.players || [])).map(p => ({ id: p.id, n: p.number, w: plNorm(p.name) })).filter(p => p.w.length);
-    const pick = (name, num) => {
-      const w = plNorm(name); if (!w.length) return null;
-      const last = w[w.length - 1], init = w[0][0];
-      const same = q => q.w.includes(last) || q.w.join('') === w.join('') || q.w[q.w.length - 1] === last;
-      let c = num != null ? squad.filter(q => q.n === num && same(q)) : [];
-      if (c.length !== 1) { c = squad.filter(q => same(q) && (w.length < 2 || q.w[0][0] === init || q.w.join(' ').includes(w.join(' ')))); }
-      // نفس الرقم في نفس الفريق ونفس الاسم الأول الكامل (Mohammed Yousef ← Mohammed Abdulrahman رقم 29)
-      if (c.length !== 1 && num != null && w[0].length > 2) c = squad.filter(q => q.n === num && q.w[0] === w[0]);
-      return c.length === 1 ? c[0] : null;
-    };
-    const known = [];
-    for (const p of (l.start || []).concat(l.subs || [])) { const q = pick(p.name, p.n); if (q) { p.tid = q.id; if (PN[q.id]) p.ar = PN[q.id]; known.push({ w: plNorm(p.name), q }); } }
+    const all = (l.start || []).concat(l.subs || []);
+    let best = null, bestN = 0, tie = false;
+    for (const tid of await afTeamCands(side.id, side.name_ar, side.name, ctx)) {   // طلبات تيفو متتالية ومحفوظة 6 ساعات (نفس مفتاح /tteam)
+      const t = await cached('tt', tid, 21600, () => fetchTifoTeam(tid), ctx); if (!t || t.error || !t.squad) continue;
+      const pick = squadPicker(t), n = all.filter(p => pick(p.name, p.n)).length;
+      if (n > bestN) { best = pick; bestN = n; tie = false; } else if (n && n === bestN) tie = true;
+    }
+    if (!best || tie || bestN < Math.max(3, Math.ceil(all.length * 0.3))) continue;   // تطابق ضعيف = فريق آخر يحمل الاسم نفسه
+    const pick = best, known = [];
+    for (const p of all) { const q = pick(p.name, p.n); if (q) { p.tid = q.id; if (PN[q.id]) p.ar = PN[q.id]; known.push({ w: plNorm(p.name), q }); } }
     byTeam[l.team] = name => { const w = plNorm(name), last = w[w.length - 1]; let c = known.filter(k => k.w[k.w.length - 1] === last);
       if (c.length !== 1) c = known.filter(k => k.w.length >= 2 && k.w.every(t => w.includes(t)));   // Matheus Gonçalves Martins ← Matheus Gonçalves
       return c.length === 1 ? c[0].q : pick(name, null); };
@@ -2849,7 +2858,7 @@ async function linkAfPlayers(data, env, ctx) {
 /* ---------- صفحة المباراة (API-Football) ---------- */
 async function matchDetails(id, env, ctx) {
   const cache = caches.default;
-  const key = new Request('https://az-sports-cache/m3/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
+  const key = new Request('https://az-sports-cache/m4/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
   const hit = await cache.match(key);
   if (hit) return cors(new Response(hit.body, hit));
   // آخر نسخة سليمة تُحفظ أسبوعاً لتُعرض إن رفض API-Football الطلب لحظياً (كان الرفض يُرجع 404 «غير موجودة» فتظهر صفحة المباراة فارغة)
