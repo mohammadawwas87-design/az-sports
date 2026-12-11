@@ -63,6 +63,11 @@
   }
 
   /* ================= صفحة المباراة ================= */
+  // لاعب من API-Football: الاسم العربي ورابط ملفه إن رُبط بلاعب تيفو في الخادم، وإلا الاسم الأجنبي داخل ltr
+  function afPl(tid, ar, en) {
+    var t = ar ? esc(ar) : '<span class="ltr">' + esc(en || '') + '</span>';
+    return tid ? '<a href="player?id=' + encodeURIComponent(tid) + '">' + t + '</a>' : t;
+  }
   var EV = { Goal: ['هدف', 'ok'], Card: ['بطاقة', 'warn'], subst: ['تبديل', 'acc2'], Var: ['فار', 'acc'] };
   var EV_DETAIL = { 'Yellow Card': 'بطاقة صفراء', 'Red Card': 'بطاقة حمراء', 'Second Yellow card': 'إنذار ثانٍ', 'Normal Goal': 'هدف', 'Own Goal': 'هدف عكسي', Penalty: 'هدف من ركلة جزاء', 'Missed Penalty': 'جزاء ضائع', 'Penalty confirmed': 'فار: ركلة جزاء', 'Goal confirmed': 'فار: هدف صحيح', 'Goal cancelled': 'فار: إلغاء هدف', 'Goal Disallowed': 'فار: إلغاء هدف', 'Penalty cancelled': 'فار: إلغاء ركلة جزاء', 'Card upgrade': 'فار: تعديل البطاقة' };
   var ST_AR = { 'Ball Possession': 'الاستحواذ', 'Total Shots': 'التسديدات', 'Shots on Goal': 'على المرمى', 'Corner Kicks': 'الركنيات', Fouls: 'الأخطاء', 'Yellow Cards': 'البطاقات الصفراء', 'Red Cards': 'البطاقات الحمراء', Offsides: 'التسلل', 'Goalkeeper Saves': 'تصديات الحارس', 'Total passes': 'التمريرات', 'Passes %': 'دقة التمرير', expected_goals: 'الأهداف المتوقعة' };
@@ -92,7 +97,7 @@
         var k = EV[e.type] || [e.type, 'acc'], lbl = EV_DETAIL[e.detail] || k[0];
         return '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><b class="ltr muted" style="width:48px;text-align:center">' + e.min + (e.extra ? '+' + e.extra : '') + "'</b>" +
           '<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--' + k[1] + ');color:var(--' + k[1] + ')">' + lbl + '</span>' +
-          '<span><span class="ltr">' + esc(e.player || '') + '</span> <span class="muted">— ' + esc(side(e.team)) + '</span></span></div>';
+          '<span>' + afPl(e.pid, e.ar, e.player) + ' <span class="muted">— ' + esc(side(e.team)) + '</span></span></div>';
       }).join('') : note('لا أحداث بعد.');
 
       var sH = (m.stats.find(function (s) { return s.team === H.id; }) || {}).items, sA = (m.stats.find(function (s) { return s.team === A.id; }) || {}).items;
@@ -105,8 +110,8 @@
       var lineup = m.lineups.length ? '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">' + m.lineups.map(function (l) {
         return '<div class="card"><b>' + esc(side(l.team)) + '</b> <span class="muted ltr">' + esc(l.formation || '') + '</span>' +
           (l.coach ? '<div class="muted" style="font-size:13px;margin:4px 0 8px">المدرب: ' + lbl('coach', l.coach) + '</div>' : '') +
-          l.start.map(function (p) { return '<div class="lrow" style="padding:6px 0"><b class="muted" style="width:28px">' + (p.n || '') + '</b><span class="ltr" style="flex:1;text-align:right">' + esc(p.name) + '</span></div>'; }).join('') +
-          (l.subs.length ? '<div class="muted" style="font-size:12px;margin-top:8px">البدلاء: <span class="ltr">' + l.subs.map(function (p) { return esc(p.name); }).join('، ') + '</span></div>' : '') + '</div>';
+          l.start.map(function (p) { return '<div class="lrow" style="padding:6px 0"><b class="muted" style="width:28px">' + esc(p.n || '') + '</b><span style="flex:1;text-align:right">' + afPl(p.tid, p.ar, p.name) + '</span></div>'; }).join('') +
+          (l.subs.length ? '<div class="muted" style="font-size:12px;margin-top:8px">البدلاء: ' + l.subs.map(function (p) { return afPl(p.tid, p.ar, p.name); }).join('، ') + '</div>' : '') + '</div>';
       }).join('') + '</div>' : note('تُعرض التشكيلة الرسمية عند إعلانها، عادةً قبل المباراة بساعة.');
 
       var area = $('tabArea');
