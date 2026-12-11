@@ -2813,11 +2813,14 @@ async function matchDetails(id, env, ctx) {
   const key = new Request('https://az-sports-cache/m/' + id);
   const hit = await cache.match(key);
   if (hit) return cors(new Response(hit.body, hit));
-  const res = await fetch(`${AF_BASE}/fixtures?id=${id}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
-  if (!res.ok) return json({ error: 'API-Football ' + res.status }, 502);
-  const raw = await res.json();
-  const x = (raw.response || [])[0];
-  if (!x) return json({ error: 'المباراة غير موجودة', detail: JSON.stringify(raw.errors || '').slice(0, 200) }, 404);
+  // آخر نسخة سليمة تُحفظ أسبوعاً لتُعرض إن رفض API-Football الطلب لحظياً (كان الرفض يُرجع 404 «غير موجودة» فتظهر صفحة المباراة فارغة)
+  const lastKey = new Request('https://az-sports-cache/m-last/' + id), failKey = new Request('https://az-sports-cache/af-fail');
+  const stale = async (e) => { const l = await cache.match(lastKey); return l ? cors(new Response(l.body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' } })) : json({ error: 'تعذّر جلب المباراة مؤقتاً، أعد المحاولة', retry: true, detail: String(e || '').slice(0, 160) }, 503); };
+  if (await cache.match(failKey)) return stale('af-fail');
+  let list;
+  try { list = await afGet(env, `/fixtures?id=${id}&timezone=${encodeURIComponent(TZ)}`, 3); } catch (e) { return stale(e.message); }
+  const x = list[0];
+  if (!x) return json({ error: 'المباراة غير موجودة' }, 404);
   const status = AF_STATUS[x.fixture.status?.short] || 'SCHEDULED';
   const data = {
     id: 'af' + x.fixture.id, utcDate: new Date(x.fixture.timestamp * 1000).toISOString(), status,
@@ -2835,6 +2838,7 @@ async function matchDetails(id, env, ctx) {
   const ttl = status === 'FINISHED' || status === 'AWARDED' ? 604800 : status === 'IN_PLAY' || status === 'PAUSED' ? 600 : 21600;
   const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });
   ctx.waitUntil(cache.put(key, out.clone()));
+  ctx.waitUntil(cache.put(lastKey, new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=604800' } })));
   return cors(out);
 }
 

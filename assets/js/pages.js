@@ -9,6 +9,14 @@
   function $(id) { return document.getElementById(id); }
   function q(k) { return new URLSearchParams(location.search).get(k); }
   function get(path) { return fetch(U.API + path).then(function (r) { return r.json(); }).then(function (d) { if (d.error) throw new Error(d.error); return d; }); }
+  // إعادة المحاولة عند الرفض اللحظي (503 من الخادم) قبل إظهار الفشل — كانت صفحة المباراة تفشل من أول رفض
+  function getRetry(path, waits) {
+    return fetch(U.API + path + (path.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); }).then(function (x) {
+      if (!x.d.error) return x.d;
+      if (x.s !== 404 && waits && waits.length) return new Promise(function (ok) { setTimeout(ok, waits[0]); }).then(function () { return getRetry(path, waits.slice(1)); });
+      throw new Error(x.d.error);
+    });
+  }
   // شعار مفقود ← درع AZ بدلاً من صورة مكسورة
   function img(src, s) { return src ? '<img src="' + esc(src) + '" alt="" width="' + s + '" height="' + s + '" loading="lazy" style="object-fit:contain;flex:none" onerror="this.onerror=null;this.src=\'assets/img/shield.svg\'">' : ''; }
   function teamLink(t, extra) { return '<a href="team?name=' + encodeURIComponent(t.name) + '"' + (extra || '') + '>' + esc(U.ar(t)) + '</a>'; }
@@ -63,7 +71,7 @@
     var id = q('id');
     if (!U.API || !id) return false;
     if (/^tf\d+$/.test(id)) return tifoMatchPage(id.slice(2));
-    U.loadNames().then(function () { return get('/match?id=' + encodeURIComponent(id)); }).then(function (m) {
+    U.loadNames().then(function () { return getRetry('/match?id=' + encodeURIComponent(id), [2500, 6000]); }).then(function (m) {
       var H = m.home, A = m.away, st = U.status(m), started = m.score.home != null, live = st[0] === 'live';
       var title = U.ar(H) + ' × ' + U.ar(A);
       document.title = title + ' — AZ SPORT';
@@ -110,7 +118,7 @@
       if (window.AZPoll) AZPoll(U.ar(H), U.ar(A));
       var wt = $('wtH'); if (wt) wt.parentNode.querySelector('p').textContent = 'لا تتوفر معلومات القنوات لهذه المباراة بعد.';
     }).catch(function () {
-      $('tabArea').insertAdjacentHTML('afterbegin', '<p class="muted">تعذّر جلب تفاصيل هذه المباراة الآن، المعروض تصميم تجريبي.</p>');
+      $('tabArea').innerHTML = '<div class="card" style="text-align:center"><p class="muted">تعذّر جلب تفاصيل هذه المباراة الآن.</p><button type="button" class="btn" onclick="location.reload()">أعد المحاولة</button></div>';
     });
     return true;
   }
