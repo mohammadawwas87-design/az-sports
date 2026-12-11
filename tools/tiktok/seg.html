@@ -64,7 +64,8 @@ function build(seg){
   pages.forEach((p,pi)=>p.forEach((m,i)=>{
     const y=ROW0+i*PITCH; const cr=t=>t.img?`<img class="cr" style="${t.side}" src="${t.img}">`:/^\d+$/.test(t.id)?`<img class="cr" style="${t.side}" src="crests/${t.id}.png">`:`<div class="ini" style="${t.side}">${t.n.replace(/^ال/,'').slice(0,2)}</div>`;
     const fs=n=>n.length>18?21:n.length>15?24:n.length>12?27:n.length>9?31:34;
-    h+=`<div class="cmp" id="c${pi}_${i}" style="top:${y-40}px">${m.comp}</div>
+    const sameL=i>0&&p[i-1].comp===m.comp; // اسم الدوري مرة واحدة لكل مجموعة في الصفحة
+    h+=`<div class="cmp${sameL?' rep':''}" id="c${pi}_${i}" style="top:${y-40}px">${sameL?'':m.comp}</div>
     <div class="row${m.hot?' hot':''}" id="r${pi}_${i}" style="top:${y}px">${cr({...m.home,side:'right:28px'})}${cr({...m.away,side:'left:28px'})}
       <div class="nm h" style="font-size:${fs(m.home.n)}px">${m.home.n}</div><div class="nm a" style="font-size:${fs(m.away.n)}px">${m.away.n}</div>
       <div class="mid"><b>${m.center}</b>${m.note?`<small>${m.note}</small>`:''}</div></div>`;

@@ -21,6 +21,18 @@ def pr(m):
         if (m.get('comp') or '').startswith(p): return i - (3 if any(a in m['home'] + m['away'] for a in ARAB) else 0)
     return 50 - (30 if any(a in m['home'] + m['away'] for a in ARAB) else 0)
 
+# ترتيب عرض الدوريات في الجدول (قرار محمد 11 ديسمبر): الأكثر متابعة أولاً، ومباريات كل دوري متجاورة
+LEAGUES = ['دوري أبطال أوروبا', 'الدوري الإنجليزي الممتاز', 'الدوري الإسباني', 'كأس العرب', 'كأس العالم', 'دوري روشن السعودي', 'الدوري السعودي',
+           'الدوري الإيطالي', 'الدوري الألماني', 'الدوري الفرنسي', 'دوري أبطال آسيا النخبة', 'الدوري الأوروبي', 'دوري أبطال أفريقيا', 'دوري أبطال إفريقيا',
+           'الدوري المصري', 'كأس ملك إسبانيا', 'كأس الاتحاد الإنجليزي', 'كأس الرابطة الإنجليزية', 'كأس إيطاليا', 'كأس ألمانيا', 'كأس فرنسا']
+def lrank(m):
+    c = m.get('comp') or ''
+    for i, p in enumerate(LEAGUES):
+        if c.startswith(p): return i
+    return len(LEAGUES)
+def grouped(L, key):  # الدوريات بالترتيب، وداخل كل دوري حسب المفتاح (الوقت)
+    return sorted(L, key=lambda m: (lrank(m), m.get('comp') or '', key(m)))
+
 def label(d): return f"{DAYS[d.weekday()]} {d.day} {MON[d.month-1]} {d.year}"
 def crest(u, cdir):
     if not u: return None
@@ -43,7 +55,7 @@ def main():
     mecca_today = now.date()
     if kind == 'results':
         L = [m for m in rows if m.get('state') == 'RESULT' and m['tab'] in ('أمس', 'اليوم')]
-        L.sort(key=pr); L = L[:12]
+        L.sort(key=pr); L = grouped(L[:12], lambda m: m['k'])
         ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': f"{m['sa']} - {m['sh']}", 'note': 'بالترجيح' if m.get('extra') else 'انتهت'} for m in L]
         day = mecca_today - dt.timedelta(days=1)
         seg = {'title': 'نتائج المباريات', 'sub': 'أبرز نتائج أمس · ' + label(day), 'voice': str(HERE / 'voice/results.wav')}
@@ -55,7 +67,7 @@ def main():
         # خطاف المباراة الكبرى (قرار جولة 7 ديسمبر 17:40): أعلى مباراة أولوية تُطبع لأول سطر في الوصف
         hero = L[0] if L else None
         if hero: print('HERO', f"{hero['home']} × {hero['away']}", '|', hero['comp'], '|', hero['k'].strftime('%H:%M'))
-        L.sort(key=lambda m: m['k'])
+        L = grouped(L, lambda m: m['k'])
         ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': m['k'].strftime('%H:%M'), 'note': '', 'hot': m is hero} for m in L]
         seg = {'title': 'مباريات الغد' if kind == 'tomorrow' else 'مباريات اليوم', 'sub': label(day) + ' · بتوقيت مكة المكرمة', 'voice': str(HERE / ('voice/tomorrow.wav' if kind == 'tomorrow' else 'voice/today.wav'))}
         # الخطاف المرئي (جولة 7 ديسمبر 18:40، اتفاق ChatGPT وGemini: 1.8 ث بلا كلمة «قمة»): أول 1.8 ث بطاقة المباراة الكبرى بدل مقدمة الشعار
