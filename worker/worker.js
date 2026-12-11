@@ -71,6 +71,7 @@ export default {
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
       const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null));
+      if (mi % 10 === 9) ctx.waitUntil(plVerify(env).catch(e => logErr(env, 'pl:verr', String(e && e.message || e).slice(0, 300))));   // تحقق الأسماء المشكوك فيها
       if (mi % 10 === 7) ctx.waitUntil(plFillBatch(env, ctx).catch(e => logErr(env, 'pl:err', String(e && e.message || e).slice(0, 300))));   // قاموس الأسماء المعرّبة
       if (mi % 10 === 3) ctx.waitUntil(koooraImport(env).catch(e => logErr(env, 'kooora:err', String(e && e.message || e).slice(0, 300)))); }
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
@@ -309,6 +310,7 @@ export default {
         try { const r = await buildNamesBatch(KV, +b, ctx); await KV.put('pnb2:' + b, '1', { expirationTtl: 2592000 }); return json(r); }
         catch (e) { return json({ error: String(e.message || e).slice(0, 120), batch: +b }, 502); }
       }
+      if (url.searchParams.get('status') != null) { const ai = await plAiRaw(env), v0 = Object.values(ai); return json({ ai: v0.filter(x => x && x[1]).length, tried: v0.filter(x => x && !x[1]).length, doubt: v0.filter(x => x && x[2] === 1).length, last: JSON.parse((await KV.get('pl:last')) || 'null'), verify: JSON.parse((await KV.get('pl:verify:last')) || 'null') }); }
       const v = JSON.stringify({ ...(await plAiAr(env)), ...JSON.parse((await KV.get('pn:wd')) || '{}') });   // ويكي داتا أولاً ثم قاموس التعريب
       return cors(new Response(v || '{}', { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
     }
@@ -2831,17 +2833,30 @@ async function plFill(env, list, max = 60) {
   // سقف مستقل (لا يمس سقف الأخبار ولا سقف ترجمة الفرق): 120 دفعة يومياً × 60 اسماً، وكل اسم يُعرّب مرة واحدة
   const dk = 'plai:' + new Date().toISOString().slice(0, 10), used = +((await KV.get(dk)) || 0); if (used >= 120) return {};
   await KV.put(dk, String(used + 1), { expirationTtl: 172800 });
-  const sys = 'Transliterate football players\' names into Arabic exactly as Arabic sports media write them. Players from Arab countries get their original Arabic name (Ahmed Sharahili → أحمد الشراحيلي, Marwan Al Sahafi → مروان الصحفي, Ziyad Al Johani → زياد الجهني). Others get the standard Arabic transliteration (Ivan Toney → إيفان توني, Kingsley Coman → كينغسلي كومان). Never translate the meaning of a name. Reply with a JSON object only, using the exact input keys, values in Arabic letters only.';
+  const sys = 'Transliterate football players\' names into Arabic exactly as Arabic sports media write them. Players from Arab countries get their original Arabic name (Ahmed Sharahili → أحمد الشراحيلي, Marwan Al Sahafi → مروان الصحفي, Ziyad Al Johani → زياد الجهني). Others get the standard Arabic transliteration (Ivan Toney → إيفان توني, Kingsley Coman → كينغسلي كومان). Never translate the meaning of a name. If you are not confident that this is how Arabic media spell this player\'s name, prefix the value with ? (e.g. "?فارس غجميس"). Reply with a JSON object only, using the exact input keys, values in Arabic letters only.';
   let raw = null;
   try { const g = await gemini(env, KV, JSON.stringify(miss), { sys, json: true, temp: 0.1, cap: 400, capKey: 'pl:gem:' + new Date().toISOString().slice(0, 10) }); raw = g.text; }
   catch (ge) { if (!env.AI) return {}; const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: sys }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 4096, temperature: 0.1 }); raw = r.response != null ? r.response : (r.result != null ? r.result : ''); }
   const txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
   const add = {};
-  for (const [k, v] of Object.entries(j || {})) { const a = typeof v === 'string' ? namePolicy(faAr(v.trim())) : ''; if (miss[k] && okAr(a) && !/[A-Za-z]/.test(a) && a.length < 50) add[k] = [miss[k], a]; }
+  // «؟» في أول الاسم = غير متأكد ← يُعلَّم للتحقق من محركات البحث (plVerify)
+  for (const [k, v] of Object.entries(j || {})) { const raw0 = typeof v === 'string' ? v.trim() : '', doubt = /^[?؟]/.test(raw0), a = namePolicy(faAr(raw0.replace(/^[?؟]\s*/, ''))); if (miss[k] && okAr(a) && !/[A-Za-z?؟]/.test(a) && a.length < 50) add[k] = doubt ? [miss[k], a, 1] : [miss[k], a]; }
   const mark = {}; for (const k in miss) mark[k] = add[k] || [miss[k], ''];   // ما لم يُعرَّب يُعلَّم «جُرِّب» فلا يُعاد طلبه في كل زيارة
   { const cur = await KV.get('pn:ai'); await KV.put('pn:ai', JSON.stringify({ ...JSON.parse(cur || '{}'), ...mark })); PLEN_AT = 0; }
   await KV.put('pl:last', JSON.stringify({ at: new Date().toISOString(), asked: seen.size, added: Object.keys(add).length }));
   const out = {}; for (const k in add) out[k] = add[k][1]; return out;
+}
+// التحقق من الأسماء المشكوك فيها من محركات البحث (طلب محمد 12 ديسمبر): Gemini مع بحث Google يقارن بالتهجئة الأكثر استخداماً في المواقع الرياضية العربية
+async function plVerify(env) {
+  const KV = env && env.ARTICLES; if (!KV) return;
+  const ai = await plAiRaw(env), ids = Object.keys(ai).filter(k => ai[k] && ai[k][1] && ai[k][2] === 1).slice(0, 12); if (!ids.length) return;
+  const q = {}; for (const k of ids) q[k] = ai[k][0] + ' | ' + ai[k][1];
+  const sys = 'You verify Arabic spellings of football players\' names. Each value is "English name | current Arabic spelling". For each player search the web, especially Arabic sports sites (kooora.com, goal.com/ar, filgoal.com, yallakora.com, aljazeera.net, alarabiya.net, ar.wikipedia.org), and return the Arabic spelling most used there for that exact player. If you find no Arabic coverage of the player, return the current Arabic spelling unchanged. Reply with a JSON object only: {"<key>": "<Arabic spelling>"} using the exact input keys.';
+  const g = await gemini(env, KV, JSON.stringify(q), { sys, search: true, temp: 0.1, cap: 60, capKey: 'pl:ver:' + new Date().toISOString().slice(0, 10) });
+  const t = g.text, j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)), upd = {}, changed = [];
+  for (const k of ids) { const a = typeof j[k] === 'string' ? namePolicy(faAr(j[k].trim().replace(/^[?؟]\s*/, ''))) : ''; const ok = okAr(a) && !/[A-Za-z?؟]/.test(a) && a.length < 50; upd[k] = [ai[k][0], ok ? a : ai[k][1]]; if (ok && a !== ai[k][1]) changed.push(ai[k][0] + ': ' + ai[k][1] + ' ← ' + a); }
+  const cur = JSON.parse((await KV.get('pn:ai')) || '{}'); await KV.put('pn:ai', JSON.stringify({ ...cur, ...upd })); PLEN_AT = 0;
+  await KV.put('pl:verify:last', JSON.stringify({ at: new Date().toISOString(), checked: ids.length, changed, sources: (g.sources || []).slice(0, 8).map(x => x.url) }));
 }
 // دفعة مجدولة: لاعبو قوائم الدوريات (فهرس البحث) الذين لا اسم عربياً لهم
 async function plFillBatch(env, ctx) {
