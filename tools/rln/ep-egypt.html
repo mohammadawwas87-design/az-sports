@@ -1,0 +1,144 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* «رقم لا يُنسى» — هوية البرنامج: عنابي/أسود فحمي/فضي، رقمي هندسي حاد (مواصفات ChatGPT 12 ديسمبر) */
+@font-face{font-family:C;src:url(Cairo.ttf)}
+:root{--cr:#7A0A12;--crg:#CE1126;--red:#E8B53A;--ink:#070707;--sil:#ECECEC;--w:#fff;--bg1:#3a0508;--glow:rgba(206,17,38,.55)}
+/* هوية الفريق (مصر): أحمر العلم #CE1126، أسود، أبيض، ذهبي النسر #C09300 كلون إبراز */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--ink);font-family:C;color:var(--w)}
+.abs{position:absolute}
+#bg{inset:0;background:radial-gradient(ellipse 90% 60% at 50% 38%,var(--bg1) 0%,#120607 45%,var(--ink) 80%)}
+#grid{inset:0;opacity:.18;background-image:linear-gradient(rgba(217,222,229,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(217,222,229,.25) 1px,transparent 1px);background-size:90px 90px;
+ -webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 40%,#000 20%,transparent 75%)}
+#glow{left:-300px;top:300px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 65%);filter:blur(10px)}
+#stage{inset:0;transform-origin:50% 40%}
+/* شعار البرنامج */
+.mark{display:flex;align-items:center;gap:22px;direction:rtl}
+.hex{width:96px;height:110px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--sil);display:flex;align-items:center;justify-content:center}
+.hex i{width:86px;height:99px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,var(--crg),var(--cr));display:flex;align-items:center;justify-content:center;
+ font-style:normal;font-weight:900;font-size:62px;color:#fff;line-height:1}
+.mark b{font-size:58px;font-weight:900;letter-spacing:0;color:#fff;line-height:1}
+.mark b em{font-style:normal;color:var(--red)}
+#topmark{right:60px;top:110px;transform-origin:100% 50%}
+#topmark .hex{width:66px;height:76px}#topmark .hex i{width:58px;height:67px;font-size:42px}#topmark b{font-size:40px}
+#azlogo{left:60px;top:122px;height:56px;opacity:.9}
+/* الهوك: الاسم + الرقم */
+#team{left:0;right:0;top:330px;text-align:center;font-size:120px;font-weight:900;direction:rtl;line-height:1}
+#team span{display:inline-block;padding:0 36px 6px;border-bottom:10px solid;border-image:linear-gradient(90deg,#CE1126 33%,#fff 33% 66%,#000 66%) 1}
+#tcrest{width:104px;height:104px;border-radius:50%;vertical-align:middle;margin-left:26px;box-shadow:0 0 0 4px #ECECEC,0 0 30px rgba(206,17,38,.6)}
+#numwrap{left:50%;top:470px;width:700px;height:760px;margin-left:-350px;transform-origin:50% 50%}
+#ghost{inset:0;text-align:center;font-size:860px;font-weight:900;line-height:760px;color:rgba(206,17,38,.45);transform:translate(26px,18px)}
+#num{inset:0;text-align:center;font-size:860px;font-weight:900;line-height:760px;
+ background:linear-gradient(180deg,#fff 10%,#D9DEE5 55%,#9aa3ad 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 18px 40px rgba(0,0,0,.8))}
+.cor{position:absolute;width:120px;height:120px;border-color:var(--sil);border-style:solid;opacity:.85}
+.cor.a{left:0;top:0;border-width:8px 0 0 8px}.cor.b{right:0;top:0;border-width:8px 8px 0 0}
+.cor.c{left:0;bottom:0;border-width:0 0 8px 8px}.cor.d{right:0;bottom:0;border-width:0 8px 8px 0}
+#unit{left:0;right:0;top:1250px;text-align:center;font-size:88px;font-weight:900;direction:rtl;color:var(--sil)}
+#unit u{text-decoration:none;color:var(--red)}
+/* بطاقة الفريق */
+#card{left:70px;right:70px;top:1380px;height:200px;background:linear-gradient(90deg,#0f0f12,#16080b);border:4px solid var(--cr);border-radius:10px;direction:rtl;
+ box-shadow:0 0 50px rgba(165,29,50,.35);overflow:hidden}
+#card .flag{position:absolute;left:40px;top:42px;width:150px;height:110px;border-radius:6px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+#card .flag.img{width:130px;height:130px;top:34px;border-radius:50%;box-shadow:0 0 0 4px #ECECEC,0 8px 22px rgba(0,0,0,.6)}
+#card .flag.code{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#A51D32,#6B0F1A);border:3px solid #D9DEE5;font-size:52px;font-weight:900;letter-spacing:4px;color:#fff}
+#card .n{position:absolute;right:44px;top:30px;font-size:66px;font-weight:900;line-height:1.2}
+#card .s{position:absolute;right:46px;top:118px;font-size:38px;font-weight:700;color:var(--sil)}
+/* الخط الزمني */
+#tl{left:70px;right:70px;top:1300px;height:420px;direction:rtl}
+#tl .line{display:none;position:absolute;right:0;left:0;top:44px;height:6px;background:rgba(217,222,229,.18)}
+#tl .line i{position:absolute;right:0;top:0;bottom:0;background:linear-gradient(270deg,var(--red),var(--crg));width:0}
+.yr{position:absolute;top:0;width:210px;height:120px;border:3px solid var(--sil);border-radius:10px;background:#0d0d10;display:flex;align-items:center;justify-content:center;
+ font-size:62px;font-weight:900;direction:ltr;transform-origin:50% 50%}
+.yr.hot{border-color:var(--red);background:linear-gradient(160deg,var(--crg),var(--cr));box-shadow:0 0 30px rgba(232,181,58,.55)}
+#tri{left:0;right:0;top:310px;text-align:center;font-size:56px;font-weight:900;color:#fff;direction:rtl}
+#tri em{font-style:normal;color:var(--red)}
+#ctx{left:70px;right:70px;top:1620px;text-align:center;font-size:50px;font-weight:700;color:var(--sil);direction:rtl;line-height:1.35}
+#cnt{left:0;right:0;top:1500px;text-align:center;direction:rtl;display:flex;justify-content:center;align-items:baseline;gap:24px}
+#cnt b{font-size:230px;font-weight:900;color:var(--red);line-height:1;text-shadow:0 0 40px rgba(232,181,58,.5)}#cnt span{font-size:80px;font-weight:900;color:#D9DEE5}
+/* ختم الحقيقة */
+#fact{left:80px;right:80px;top:820px;height:560px;direction:rtl;text-align:center}
+#seal{position:absolute;left:50%;top:0;width:250px;height:250px;margin-left:-125px;border-radius:50%;border:8px double var(--sil);display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(circle,#1a0a0e,#09090B);box-shadow:0 0 40px rgba(165,29,50,.5)}
+#seal b{font-size:44px;font-weight:900;line-height:1.1}#seal small{font-size:30px;color:var(--sil);font-weight:700}
+#seal i{width:18px;height:18px;border-radius:50%;background:var(--red);margin-top:8px}
+#ftxt{position:absolute;left:0;right:0;top:300px;font-size:68px;font-weight:900;line-height:1.3}
+#ftxt em{font-style:normal;color:var(--red)}
+/* الختام */
+#end{inset:0;background:radial-gradient(ellipse 80% 50% at 15% 50%,rgba(165,29,50,.45),transparent 70%),#09090B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:70px}
+#end .mark{transform:scale(1.5)}
+#end p{font-size:62px;font-weight:900;direction:rtl;text-align:center;line-height:1.4}
+#end p em{font-style:normal;color:var(--red)}
+#end .az{display:flex;align-items:center;gap:26px;font-size:46px;font-weight:700;color:var(--sil);direction:rtl}
+#end .az img{height:64px}
+#bar{left:60px;right:60px;top:200px;height:6px;background:rgba(217,222,229,.15);border-radius:3px;overflow:hidden}
+#bar i{position:absolute;right:0;top:0;bottom:0;background:var(--crg);width:0}
+#flash{inset:0;background:radial-gradient(circle,#fff,#E63946 60%,transparent);opacity:0;mix-blend-mode:screen}
+</style></head><body>
+<div class="abs" id="bg"></div><div class="abs" id="grid"></div><div class="abs" id="glow"></div>
+<div class="abs" id="stage">
+ <div class="abs" id="team"><img id="tcrest" src="crest.png"><span>مِصْر</span></div>
+ <div class="abs" id="numwrap"><div class="abs" id="ghost">7</div><div class="abs" id="num">7</div>
+  <i class="cor a"></i><i class="cor b"></i><i class="cor c"></i><i class="cor d"></i></div>
+ <div class="abs" id="unit">ألقاب <u>أمم أفريقيا</u></div>
+ <div class="abs" id="card"><img class="flag img" src="crest.png">
+  <div class="n">فراعنتنا · منتخب مصر</div><div class="s">كأس أمم أفريقيا · منذ 1957</div></div>
+ <div class="abs" id="tl"><div class="line"><i></i></div><div class="abs" id="tri">ثلاثية <em>متتالية</em> لم يكررها أحد</div></div>
+ <div class="abs" id="cnt"><b id="cn">1</b><span>لقب</span></div>
+ <div class="abs" id="ctx">فخر العرب… ولا منتخب في القارة وصل إلى هذا الرقم</div>
+ <div class="abs" id="fact"><div id="seal"><b>حقيقة</b><small>موثّقة</small><i></i></div>
+  <div id="ftxt">الفراعنة <em>ملوك أفريقيا</em><br>والرقم القياسي عربي<br><span style="color:#D9DEE5;font-size:52px">7 ألقاب · والأقرب الكاميرون بـ 5</span></div></div>
+</div>
+<div class="abs" id="topmark"><div class="mark"><div class="hex"><i>#</i></div><b>رقم <em>لا يُنسى</em></b></div></div>
+<img class="abs" id="azlogo" src="logo-wide.png">
+<div class="abs" id="bar"><i></i></div>
+<div class="abs" id="end"><div class="mark"><div class="hex"><i>#</i></div><b>رقم <em>لا يُنسى</em></b></div>
+ <p>الأرقام تُنسى…<br><em>إلا التي صنعها العرب</em></p>
+ <div class="az"><img src="logo-wide.png"><span>تابع AZ SPORT</span></div></div>
+<div class="abs" id="flash"></div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const YEARS=[1957,1959,1986,1998,2006,2008,2010], Y0=7.2, DY=0.8, TRI=Y0+7*DY+0.2, FACT=14.0, END=16.5, DUR=18.0;
+window.TICKS=YEARS.map((_,i)=>+(Y0+i*DY).toFixed(2)); window.HITS=[0.05,TRI,FACT]; window.ENDT=END;
+const tl=$('tl'); YEARS.forEach((y,i)=>{const d=document.createElement('div');d.className='yr'+(i>=4?' hot':'');d.id='y'+i;d.textContent=y;
+ d.style.right=(i<4? i*243 : 121+(i-4)*243)+'px'; d.style.top=(i<4?0:150)+'px';tl.appendChild(d)});
+function render(t){
+ $('bg').style.transform=`scale(${1+0.05*t/DUR})`; $('glow').style.transform=`translate(${40*Math.sin(t*0.4)}px,${30*Math.cos(t*0.3)}px)`;
+ // وميض الضربات
+ let f=0; for(const h of HITS){ if(t>=h&&t<h+0.3) f=Math.max(f,(h<0.1?0.55:0.35)*(1-(t-h)/0.3)); } $('flash').style.opacity=f;
+ let sh=0; for(const h of [0.05,FACT]){ if(t>=h&&t<h+0.35) sh=Math.max(sh,16*(1-(t-h)/0.35)); }
+ $('stage').style.transform=`translate(${sh*Math.sin(t*90)}px,${sh*Math.cos(t*80)}px)`;
+ // الهوك: الرقم يرتطم من أول إطار
+ const hi=seg(t,0,0.28);
+ const toTop=eo(seg(t,6.6,7.2));       // ينكمش ويصعد ليفسح للخط الزمني
+ const toFact=eo(seg(t,FACT-0.3,FACT)); // يختفي عند ختم الحقيقة
+ const nsc=(t<0.28? 1.8-0.8*back(hi) : 1)*(1-0.45*toTop);
+ $('numwrap').style.transform=`translateY(${-170*toTop}px) scale(${nsc})`; $('numwrap').style.opacity=Math.min(1,hi*3)*(1-toFact);
+ $('ghost').style.transform=`translate(${26+8*Math.sin(t*2)}px,${18+6*Math.cos(t*2)}px)`;
+ const tm=eo(seg(t,0.12,0.4)); $('team').style.opacity=tm*(1-toFact); $('team').style.transform=`translateY(${(1-tm)*-60-60*toTop}px) scale(${1-0.25*toTop})`;
+ const un=eo(seg(t,0.35,0.7)), unOut=eo(seg(t,6.4,6.9)); $('unit').style.opacity=un*(1-unOut); $('unit').style.transform=`translateY(${(1-un)*40}px)`;
+ // بطاقة الفريق 2–7
+ const ci=eo(seg(t,2.0,2.45)), co=eo(seg(t,6.4,6.9));
+ $('card').style.opacity=ci*(1-co); $('card').style.transform=`translateX(${(1-ci)*-1100+co*1100}px)`;
+ const cx=eo(seg(t,3.4,3.8)), cxo=eo(seg(t,6.4,6.9)); $('ctx').style.opacity=cx*(1-cxo); $('ctx').style.transform=`translateY(${(1-cx)*30}px)`;
+ // الخط الزمني 7–14
+ const tlv=eo(seg(t,Y0-0.4,Y0)); $('tl').style.opacity=tlv*(1-toFact); $('tl').style.transform=`translateY(${-150+40*(1-tlv)}px)`;
+ YEARS.forEach((y,i)=>{const a=Y0+i*DY,x=seg(t,a,a+0.25),el=$('y'+i);el.style.opacity=t<a?0:1;
+  el.style.transform=`scale(${t<a?0:(x<1?0.4+0.6*back(x):1)+(i>=4?0.08*Math.max(0,1-Math.abs(t-TRI-0.1)/0.3):0)})`;});
+ const lastIdx=Math.min(6,Math.floor(cl((t-Y0)/DY+1e-6,0,6.99)));
+ $('tl').querySelector('.line i').style.width=(t<Y0?0:100*Math.min(1,(lastIdx+seg(t,Y0+lastIdx*DY,Y0+lastIdx*DY+0.25))/7))+'%';
+ const cv=t<Y0?0:lastIdx+1; $('cn').textContent=cv; $('cnt').querySelector('span').textContent=cv<=2?(cv==1?'لقب':'لقبان'):'ألقاب'; if(cv==2)$('cn').textContent='2';
+ $('cnt').style.opacity=(t<Y0?0:1)*(1-toFact);$('cnt').style.transform=`translateY(${120*eo(seg(t,TRI,TRI+0.3))}px)`; const pz=Math.max(0,1-(t-(Y0+lastIdx*DY))/0.25); $('cn').style.transform=`scale(${1+0.25*pz})`;$('cn').style.display='inline-block';
+ const tr=eo(seg(t,TRI,TRI+0.3)); $('tri').style.opacity=tr; $('tri').style.transform=`scale(${0.8+0.2*tr})`;
+ // ختم الحقيقة 14–16.5
+ const fi=seg(t,FACT,FACT+0.16), fo=eo(seg(t,END-0.25,END));
+ $('fact').style.opacity=t<FACT?0:Math.min(1,fi*2)*(1-fo);
+ $('seal').style.transform=`rotate(-10deg) scale(${t<FACT+0.16?1.9-0.9*fi*fi*fi:1})`;
+ const ft=eo(seg(t,FACT+0.25,FACT+0.6)); $('ftxt').style.opacity=ft; $('ftxt').style.transform=`translateY(${(1-ft)*40}px)`;
+ // الختام 16.5–18
+ const ei=eo(seg(t,END,END+0.35)); $('end').style.opacity=ei; $('end').querySelector('.mark').style.transform=`scale(${1.5*(0.85+0.15*ei)})`;
+ $('topmark').style.opacity=eo(seg(t,0.2,0.6))*(1-ei); $('azlogo').style.opacity=0.9*eo(seg(t,0.2,0.6))*(1-ei);
+ $('bar').style.opacity=1-ei; $('bar').querySelector('i').style.width=(100*seg(t,0,END))+'%';
+}
+window.render=render; render(0);
+</script></body></html>
