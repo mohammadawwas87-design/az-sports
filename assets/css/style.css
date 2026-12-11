@@ -1,21 +1,22 @@
 /* AZ SPORTS — نظام التصميم */
+/* هوية AZ SPORT الجديدة (12 ديسمبر 2026): فحمي + أخضر ليموني كهربائي + أبيض، والأحمر للمباشر والعاجل */
 :root,[data-theme="dark"]{
-  --bg:#0D0B0C;--bg2:#161214;--card:#1E181B;
-  --acc:#D24A6C;--acc2:#E0B04F;--on-acc:#FFFFFF;
-  --tx:#FFFFFF;--tx2:#B9AEB2;
-  --ok:#2FB57A;--bad:#E5484D;--warn:#E0B04F;
+  --bg:#0B0E12;--bg2:#11151A;--card:#171B20;
+  --acc:#C7F36B;--acc2:#C7F36B;--on-acc:#0B0E12;
+  --tx:#F5F7FA;--tx2:#929BA6;
+  --ok:#C7F36B;--bad:#E84D5B;--warn:#C7F36B;
   --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.2);
-  --acc-soft:rgba(210,74,108,.14);
-  --brand:#7B1E3A;--brand2:#4A0C1F;--gold:#E0B04F;
+  --acc-soft:rgba(199,243,107,.12);
+  --brand:#171B20;--brand2:#0B0E12;--gold:#C7F36B;--live:#E84D5B;
 }
 [data-theme="light"]{
-  --bg:#FAF6F7;--bg2:#FFFFFF;--card:#F4EDEF;
-  --acc:#7B1E3A;--acc2:#9A6B12;--on-acc:#FFFFFF;
-  --tx:#1A1114;--tx2:#6B5C62;
-  --ok:#17834F;--bad:#C8323C;--warn:#9A6B12;
-  --line:#EADFE3;--line2:#D6C5CB;
-  --acc-soft:rgba(123,30,58,.08);
-  --brand:#7B1E3A;--brand2:#4A0C1F;--gold:#E0B04F;
+  --bg:#F5F7FA;--bg2:#FFFFFF;--card:#EEF1F4;
+  --acc:#3F6B00;--acc2:#3F6B00;--on-acc:#FFFFFF;
+  --tx:#0B0E12;--tx2:#5B6570;
+  --ok:#2E7D1E;--bad:#C8323C;--warn:#C7F36B;
+  --line:#E2E6EB;--line2:#CBD2DA;
+  --acc-soft:rgba(63,107,0,.08);
+  --brand:#171B20;--brand2:#0B0E12;--gold:#C7F36B;--live:#E84D5B;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -31,8 +32,8 @@ main.wrap{padding-top:24px;padding-bottom:40px;display:flex;flex-direction:colum
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* Header */
-.hdr{background:linear-gradient(100deg,var(--brand2),var(--brand) 60%,#93264A);border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:20;
-  --tx:#FFFFFF;--tx2:rgba(255,255,255,.78);--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.3);--card:rgba(255,255,255,.08);--bg2:rgba(0,0,0,.15);--acc:#F2C460;--acc-soft:rgba(255,255,255,.14);--on-acc:#2A0812;color:#fff}
+.hdr{background:linear-gradient(100deg,var(--brand2),var(--brand) 60%,#1E242B);border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:20;
+  --tx:#FFFFFF;--tx2:rgba(255,255,255,.78);--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.3);--card:rgba(255,255,255,.08);--bg2:rgba(0,0,0,.15);--acc:#C7F36B;--acc-soft:rgba(255,255,255,.14);--on-acc:#0B0E12;color:#fff}
 .hdr-top{display:flex;align-items:center;gap:18px;padding:12px 0;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px}
 .logo-word{display:flex;align-items:baseline;gap:7px;direction:ltr}
@@ -150,7 +151,7 @@ tr.me td{background:var(--acc-soft)}
 .ph{background:var(--card);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--tx2);font-size:13px}
 
 /* Footer */
-.ftr{background:#0B0909;border-top:3px solid var(--brand);margin-top:20px;--tx:#FFFFFF;--tx2:#B9AEB2;--line:rgba(255,255,255,.1);--acc:#E0B04F;color:#fff}
+.ftr{background:#0B0E12;border-top:3px solid var(--brand);margin-top:20px;--tx:#FFFFFF;--tx2:#929BA6;--line:rgba(255,255,255,.1);--acc:#C7F36B;color:#fff}
 .ftr a:hover{color:var(--gold)}
 .ftr .wrap{display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;padding-top:32px;padding-bottom:32px}
 .ftr .col{display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--tx2)}
@@ -181,13 +182,13 @@ tr.me td{background:var(--acc-soft)}
 .hdr .logo-word span{color:var(--gold)}
 .sec-h h2,.box h2{position:relative}
 .sec-h h2::before{content:"";display:inline-block;width:4px;height:18px;border-radius:2px;background:var(--acc);margin-inline-end:8px;vertical-align:-3px}
-.btn{background:linear-gradient(100deg,var(--brand),#A8325A)}
+.btn{background:linear-gradient(100deg,var(--brand),#C7F36B)}
 .btn.ghost{background:transparent}
 .box.accent{border-color:var(--acc);background:linear-gradient(160deg,var(--acc-soft),transparent 60%),var(--bg2)}
 .tab.on{background:var(--brand);color:#fff}
 .pill.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .hdr .pill{color:rgba(255,255,255,.85);border-color:rgba(255,255,255,.25)}
-.hdr .pill.on{background:var(--gold);border-color:var(--gold);color:#2A0812}
+.hdr .pill.on{background:var(--gold);border-color:var(--gold);color:#0B0E12}
 .avatar{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(140deg,var(--brand),var(--brand2));color:#fff;font-family:'Cairo';font-weight:800;border:3px solid var(--gold);flex:none}
 .news-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
 .news-hero .lead{display:flex;flex-direction:column;gap:10px;justify-content:flex-end;min-height:280px;padding:22px;border-radius:16px;color:#fff;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.85)),linear-gradient(140deg,var(--brand),var(--brand2));background-size:cover;background-position:center}
@@ -199,39 +200,39 @@ tr.me td{background:var(--acc-soft)}
 .article h1{font-size:30px;line-height:1.6}
 .article .cover{width:100%;max-height:420px;object-fit:cover;border-radius:16px}
 
-.logo-img{border-radius:12px;object-fit:cover;box-shadow:0 0 0 2px rgba(224,176,79,.5),0 6px 18px rgba(0,0,0,.35)}
+.logo-img{border-radius:12px;object-fit:cover;box-shadow:0 0 0 2px rgba(199,243,107,.5),0 6px 18px rgba(0,0,0,.35)}
 /* عنابي متدرج */
-:root{--grad:linear-gradient(120deg,#3B0918 0%,#6E1832 45%,#9B2A4E 100%);--grad-soft:linear-gradient(140deg,rgba(155,42,78,.22),rgba(59,9,24,.05))}
-.hdr{background:var(--grad)}
-.btn{background:var(--grad);border:1px solid rgba(224,176,79,.35)}
-.tab.on,.pill.on{background:var(--grad);border-color:#9B2A4E}
-.box{border-color:rgba(155,42,78,.28)}
+:root{--grad:linear-gradient(120deg,#B6E85A 0%,#C7F36B 60%,#D9FF8A 100%);--grad-soft:linear-gradient(140deg,rgba(199,243,107,.22),rgba(11,14,18,.05))}
+.hdr{background:linear-gradient(100deg,#0B0E12,#141920 60%,#1A2027);border-bottom:2px solid #C7F36B}
+.btn{background:var(--grad);border:1px solid rgba(199,243,107,.35);color:#0B0E12}
+.tab.on,.pill.on{background:var(--grad);border-color:#C7F36B;color:#0B0E12}
+.box{border-color:rgba(199,243,107,.28)}
 .box.accent{background:var(--grad-soft),var(--bg2)}
-.live{background:linear-gradient(120deg,#B3203F,#E5484D)}
+.live{background:linear-gradient(120deg,#C23240,#E5484D)}
 /* بطاقات الأخبار: إطار عنابي */
-#news .card,.news-hero .side .card,#newsAll .card,#teamNews .card,.article .card{border:1.5px solid #8E2546;background:linear-gradient(160deg,rgba(155,42,78,.12),transparent 55%),var(--bg2)}
+#news .card,.news-hero .side .card,#newsAll .card,#teamNews .card,.article .card{border:1.5px solid #1E242B;background:linear-gradient(160deg,rgba(199,243,107,.12),transparent 55%),var(--bg2)}
 #news .card:hover,#newsAll .card:hover{border-color:var(--gold)}
-.news-hero .lead{border:2px solid #8E2546}
+.news-hero .lead{border:2px solid #1E242B}
 .sec-h h2::before{background:var(--grad);width:5px}
-[data-theme="light"] .box{border-color:rgba(123,30,58,.18)}
+[data-theme="light"] .box{border-color:rgba(23,27,32,.18)}
 /* البحث الفوري */
-.search-drop{position:absolute;top:calc(100% + 6px);inset-inline:0;min-width:320px;max-height:70vh;overflow:auto;background:#161214;border:1.5px solid #8E2546;border-radius:14px;padding:8px;z-index:50;box-shadow:0 18px 40px rgba(0,0,0,.5);color:#fff}
-.search-drop h4{margin:8px 8px 4px;font-size:12px;color:#E0B04F;font-weight:700}
+.search-drop{position:absolute;top:calc(100% + 6px);inset-inline:0;min-width:320px;max-height:70vh;overflow:auto;background:#11151A;border:1.5px solid #1E242B;border-radius:14px;padding:8px;z-index:50;box-shadow:0 18px 40px rgba(0,0,0,.5);color:#fff}
+.search-drop h4{margin:8px 8px 4px;font-size:12px;color:#C7F36B;font-weight:700}
 .search-drop a{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;color:#fff}
-.search-drop a:hover,.search-drop a:focus{background:rgba(155,42,78,.3)}
-.search-drop small{color:#B9AEB2}
-.search-drop p{margin:10px;color:#B9AEB2;font-size:14px}
+.search-drop a:hover,.search-drop a:focus{background:rgba(199,243,107,.3)}
+.search-drop small{color:#929BA6}
+.search-drop p{margin:10px;color:#929BA6;font-size:14px}
 @media (max-width:760px){.hdr .search{display:flex;width:100%;order:5}.search-drop{min-width:0}}
 /* الأدوار الإقصائية */
 .bracket{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px}
 .bracket .round{min-width:220px;display:flex;flex-direction:column;gap:10px}
 .bracket h3{font-size:14px;color:var(--gold);margin:0 0 4px}
-.bracket .tie{border:1.5px solid rgba(155,42,78,.45);border-radius:12px;padding:8px;background:var(--card);display:flex;flex-direction:column;gap:6px}
+.bracket .tie{border:1.5px solid rgba(199,243,107,.45);border-radius:12px;padding:8px;background:var(--card);display:flex;flex-direction:column;gap:6px}
 .bracket .side{display:flex;align-items:center;gap:6px;font-size:14px}
 .bracket .side.win{font-weight:700}
 .bracket .side.win::after{content:"✓";color:var(--ok);margin-inline-start:auto}
 .bracket .legs{font-size:12px;color:var(--tx2);display:flex;gap:6px;flex-wrap:wrap}
-.bar-pct{display:inline-block;min-width:54px;padding:2px 6px;border-radius:6px;background:linear-gradient(90deg,rgba(155,42,78,.55) var(--w),transparent var(--w));font-weight:700}
+.bar-pct{display:inline-block;min-width:54px;padding:2px 6px;border-radius:6px;background:linear-gradient(90deg,rgba(199,243,107,.55) var(--w),transparent var(--w));font-weight:700}
 /* تشكيلة الجولة */
 .pitch{background:linear-gradient(180deg,#123d24,#0d2d1b);border:2px solid rgba(255,255,255,.15);border-radius:16px;padding:18px 8px;display:flex;flex-direction:column;gap:18px}
 .pitch-line{display:flex;justify-content:space-around;gap:6px;flex-wrap:wrap}
@@ -243,12 +244,12 @@ tr.me td{background:var(--acc-soft)}
 .prog i{display:block;height:100%;background:var(--grad)}
 .report p{line-height:2;margin:0 0 10px;font-size:16px}
 .report .byline{color:var(--gold);font-size:13px;border-top:1px solid var(--line);padding-top:10px}
-.vid{position:relative;display:flex;flex-direction:column;gap:8px;text-align:right;color:var(--tx);font:inherit;cursor:pointer;border:1.5px solid #8E2546}
+.vid{position:relative;display:flex;flex-direction:column;gap:8px;text-align:right;color:var(--tx);font:inherit;cursor:pointer;border:1.5px solid #1E242B}
 .vid img{width:100%;height:160px;object-fit:cover;border-radius:10px}
-.vid .play{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;border:2px solid var(--gold)}
+.vid .play{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#0B0E12;font-size:18px;border:2px solid var(--gold)}
 .embed{margin:12px 0;border-radius:12px;overflow:hidden}
 .embed iframe{width:100%;min-height:420px;border:0}
-.tag.excl{background:var(--grad);color:#fff;border-color:var(--gold)}
+.tag.excl{background:var(--grad);color:#0B0E12;border-color:var(--gold)}
 .article .lede{font-size:18px;line-height:1.9;color:var(--tx2);margin:0}
 .article-body p{font-size:17px;line-height:2.1;margin:0 0 14px}
 .article .byline{color:var(--gold);border-top:1px solid var(--line);padding-top:12px;font-size:14px}
@@ -256,9 +257,9 @@ tr.me td{background:var(--acc-soft)}
 .inp:focus{outline:2px solid var(--acc);outline-offset:1px}
 #editor[hidden],#login[hidden]{display:none!important}
 /* صورة خبر AZ SPORT المولّدة */
-.az-art{position:relative;overflow:hidden;border-radius:12px;padding:12px 10px 14px;background:radial-gradient(120% 90% at 50% 0%,#9B2A4E 0%,#5A1229 55%,#2A0812 100%);border:1px solid rgba(224,176,79,.45);color:#fff;display:flex;flex-direction:column;gap:8px;min-height:150px;justify-content:center}
+.az-art{position:relative;overflow:hidden;border-radius:12px;padding:12px 10px 14px;background:radial-gradient(120% 90% at 50% 0%,#C7F36B 0%,#11151A 55%,#0B0E12 100%);border:1px solid rgba(199,243,107,.45);color:#fff;display:flex;flex-direction:column;gap:8px;min-height:150px;justify-content:center}
 .az-art::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 14px,transparent 14px 28px)}
-.az-art .az-comp{position:relative;font-size:12px;color:#E0B04F;font-weight:700;text-align:center}
+.az-art .az-comp{position:relative;font-size:12px;color:#C7F36B;font-weight:700;text-align:center}
 .az-art .az-row{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .az-art .az-t{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .az-art .az-t img{filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
@@ -273,9 +274,9 @@ tr.me td{background:var(--acc-soft)}
 /* (1) الشريط السينمائي */
 #spotlight[hidden]{display:none}
 .spot{display:flex;flex-direction:column;gap:14px;padding:22px 18px;border-radius:20px;color:#fff;position:relative;overflow:hidden;
-  background:radial-gradient(120% 140% at 50% 0%,#A3304F 0%,#5E1430 45%,#1A0910 100%);border:1.5px solid rgba(224,176,79,.5);box-shadow:0 18px 50px rgba(74,12,31,.45)}
+  background:radial-gradient(120% 140% at 50% 0%,#C7F36B 0%,#141920 45%,#0B0E12 100%);border:1.5px solid rgba(199,243,107,.5);box-shadow:0 18px 50px rgba(11,14,18,.45)}
 .spot::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(110deg,rgba(255,255,255,.035) 0 18px,transparent 18px 36px)}
-.spot::after{content:"";position:absolute;left:50%;top:-60%;width:70%;height:160%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(242,196,96,.16),transparent);pointer-events:none}
+.spot::after{content:"";position:absolute;left:50%;top:-60%;width:70%;height:160%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(199,243,107,.16),transparent);pointer-events:none}
 .spot>*{position:relative}
 .sp-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:rgba(255,255,255,.85);flex-wrap:wrap}
 .sp-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
@@ -285,18 +286,18 @@ tr.me td{background:var(--acc-soft)}
 .sp-t b{font-size:20px}
 .sp-mid{display:flex;flex-direction:column;align-items:center;gap:4px}
 .sp-mid b{font-family:'Cairo';font-size:46px;font-weight:800;text-shadow:0 4px 20px rgba(0,0,0,.6)}
-.sp-mid small{color:#F2C460;font-weight:700}
-.sp-cta{align-self:center;font-weight:700;color:#F2C460}
+.sp-mid small{color:#C7F36B;font-weight:700}
+.sp-cta{align-self:center;font-weight:700;color:#C7F36B}
 .spot.is-live{animation:spotglow 2.4s ease-in-out infinite}
-@keyframes spotglow{50%{box-shadow:0 18px 60px rgba(229,72,77,.35),0 0 0 1px rgba(242,196,96,.6)}}
+@keyframes spotglow{50%{box-shadow:0 18px 60px rgba(229,72,77,.35),0 0 0 1px rgba(199,243,107,.6)}}
 @media (max-width:760px){.sp-t img{width:58px;height:58px}.sp-t b{font-size:15px}.sp-mid b{font-size:32px}}
 /* (2) ليلة المباراة */
-body.matchnight .hdr{box-shadow:0 2px 30px rgba(242,196,96,.25)}
-body.matchnight .box{box-shadow:0 0 0 1px rgba(242,196,96,.08),0 10px 30px rgba(0,0,0,.25)}
-body.matchnight .sec-h h2::before{background:linear-gradient(180deg,#F2C460,#B8862E)}
+body.matchnight .hdr{box-shadow:0 2px 30px rgba(199,243,107,.25)}
+body.matchnight .box{box-shadow:0 0 0 1px rgba(199,243,107,.08),0 10px 30px rgba(0,0,0,.25)}
+body.matchnight .sec-h h2::before{background:linear-gradient(180deg,#C7F36B,#C7F36B)}
 /* (3) بطاقات متحركة ونبض المباشر */
 .mrow{transition:background .2s,transform .2s}
-a.mrow:hover{background:rgba(155,42,78,.12);transform:translateX(-3px)}
+a.mrow:hover{background:rgba(199,243,107,.12);transform:translateX(-3px)}
 .st-live{position:relative;padding-inline-start:14px}
 .st-live::before{content:"";position:absolute;inset-inline-start:0;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--bad);animation:pulse 1.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.6)}70%{box-shadow:0 0 0 8px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
@@ -304,7 +305,7 @@ a.mrow:hover{background:rgba(155,42,78,.12);transform:translateX(-3px)}
 a.lcard:hover,a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* (4) هياكل التحميل */
-.skel{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--card) 25%,rgba(155,42,78,.18) 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.3s infinite}
+.skel{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--card) 25%,rgba(199,243,107,.18) 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.3s infinite}
 .skel-box{display:flex;flex-direction:column;gap:10px;padding:6px 0}
 .skel-row .skel{height:16px}
 @keyframes shimmer{to{background-position:-200% 0}}
@@ -314,17 +315,17 @@ a.lcard:hover,a.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgb
 /* (7) شريط الجوال بالأيقونات + قائمة المزيد */
 .bnav a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--tx2);padding:4px 0}
 .bnav a.on{color:var(--gold)}
-.bnav a.on .ic{filter:drop-shadow(0 0 6px rgba(224,176,79,.5))}
+.bnav a.on .ic{filter:drop-shadow(0 0 6px rgba(199,243,107,.5))}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:flex-end}
 .sheet[hidden]{display:none}
-.sheet-in{width:100%;background:#161214;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;padding:14px 14px 90px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.sheet-in a{display:flex;align-items:center;gap:10px;padding:14px;border-radius:12px;background:rgba(155,42,78,.18);color:#fff;font-weight:600}
+.sheet-in{width:100%;background:#11151A;border-top:2px solid var(--gold);border-radius:18px 18px 0 0;padding:14px 14px 90px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.sheet-in a{display:flex;align-items:center;gap:10px;padding:14px;border-radius:12px;background:rgba(199,243,107,.18);color:#fff;font-weight:600}
 /* «المزيد» مصنّفة بعناوين (7 ديسمبر 22:35) */
 #moreSheet .sheet-in{max-height:86vh;overflow-y:auto;overscroll-behavior:contain;gap:8px}
-.sheet-h{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.2px;margin:8px 2px 0;padding-bottom:4px;border-bottom:1px solid rgba(224,176,79,.22)}
+.sheet-h{grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.2px;margin:8px 2px 0;padding-bottom:4px;border-bottom:1px solid rgba(199,243,107,.22)}
 .sheet-h:first-child{margin-top:0}
 #moreSheet .sheet-in a{padding:11px 12px;font-size:14px;line-height:1.35;gap:8px}
-.sheet-in a.orig{background:linear-gradient(135deg,rgba(155,42,78,.42),rgba(224,176,79,.16));border:1px solid rgba(224,176,79,.4)}
+.sheet-in a.orig{background:linear-gradient(135deg,rgba(199,243,107,.42),rgba(199,243,107,.16));border:1px solid rgba(199,243,107,.4)}
 .sheet-in a.orig:first-of-type{grid-column:1/-1}
 [data-theme="light"] .sheet-h{color:var(--brand)}
 [data-theme="light"] .sheet-in a.orig{background:var(--acc-soft);border-color:var(--gold)}
@@ -357,11 +358,11 @@ img,svg,video,iframe,table{max-width:100%}
 .wd small{font-size:11px;color:var(--tx2);white-space:nowrap}
 .wd b{font-size:16px}
 .wd.today small{color:var(--gold)}
-.wd.on{background:var(--grad);border-color:transparent;color:#fff}
-.wd.on small{color:#fff}
+.wd.on{background:var(--grad);border-color:transparent;color:#0B0E12}
+.wd.on small{color:#0B0E12}
 #dateBar{flex-wrap:nowrap!important}
 /* (10) زر التثبيت (11) المشاركة */
-.install-btn{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--grad);color:#fff;font:inherit;font-weight:700;cursor:pointer;margin-top:6px}
+.install-btn{display:flex;align-items:center;gap:10px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--grad);color:#0B0E12;font:inherit;font-weight:700;cursor:pointer;margin-top:6px}
 .install-btn[hidden],.ios-tip[hidden]{display:none}
 .ios-tip{font-size:13px;color:var(--tx2);margin:8px 4px 0;line-height:1.7}
 .share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
@@ -438,19 +439,19 @@ img,svg,video,iframe,table{max-width:100%}
 /* (24) شكل النتائج الأخيرة */
 .form{display:inline-flex;gap:4px}
 .form .f{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:var(--line2)}
-.form .fW{background:#2E9E5B}.form .fL{background:#C23B4E}.form .fD{background:#8A8086}
+.form .fW{background:#2E9E5B}.form .fL{background:#C7F36B}.form .fD{background:#8A8086}
 select.inp{appearance:auto}
 /* (31) الدقيقة بالدقيقة */
 .cmt{display:flex;flex-direction:column}
 .cmt-row{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:start}
 .cmt-row b{color:var(--tx2);font-size:14px;text-align:center}
 .cmt-row p{margin:0;line-height:1.8}
-.cmt-row.goal{background:linear-gradient(90deg,transparent,rgba(224,176,79,.10));border-inline-start:3px solid var(--gold)}
+.cmt-row.goal{background:linear-gradient(90deg,transparent,rgba(199,243,107,.10));border-inline-start:3px solid var(--gold)}
 .cmt-row.goal b{color:var(--gold)}
 .cmt-row.red{border-inline-start:3px solid var(--bad)}
 .cmt-row.key p{font-weight:700}
 /* (32) تنبيه الأهداف */
-.toast{position:fixed;inset-inline:12px;bottom:84px;z-index:50;max-width:420px;margin-inline:auto;background:var(--grad);color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);font-weight:700;display:flex;gap:10px;align-items:center;animation:tin .3s ease}
+.toast{position:fixed;inset-inline:12px;bottom:84px;z-index:50;max-width:420px;margin-inline:auto;background:var(--grad);color:#0B0E12;border-radius:14px;padding:12px 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);font-weight:700;display:flex;gap:10px;align-items:center;animation:tin .3s ease}
 @keyframes tin{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
 /* بطاقات الأخبار بصور الملاعب */
 .az-art.scene{background-size:cover;background-position:center;transition:background-image .3s}
@@ -461,7 +462,7 @@ select.inp{appearance:auto}
 /* (36) رجل المباراة */
 .motm{display:flex;flex-direction:column;gap:6px}
 .motm-opt{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:inherit;cursor:pointer;text-align:right}
-.motm-opt.on{border-color:var(--gold);background:rgba(224,176,79,.12)}
+.motm-opt.on{border-color:var(--gold);background:rgba(199,243,107,.12)}
 /* (37) أرقام وسلاسل */
 .facts{margin:8px 0 0;padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;line-height:1.8;font-size:14px}
 .facts li.stake{color:var(--gold)}
@@ -470,12 +471,12 @@ select.inp{appearance:auto}
 .guess-opts .opt{padding:12px 8px}
 /* (38) قمم الأسبوع */
 .bigms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.bigm{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border-radius:14px;border:1px solid rgba(224,176,79,.45);background:radial-gradient(120% 90% at 50% 0%,#9B2A4E 0%,#5A1229 55%,#2A0812 100%);background-size:cover;background-position:center;color:#fff;text-align:center}
-.bigm .az-comp{color:#E0B04F;font-weight:700}
+.bigm{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 10px;border-radius:14px;border:1px solid rgba(199,243,107,.45);background:radial-gradient(120% 90% at 50% 0%,#C7F36B 0%,#11151A 55%,#0B0E12 100%);background-size:cover;background-position:center;color:#fff;text-align:center}
+.bigm .az-comp{color:#C7F36B;font-weight:700}
 .bigm-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;width:100%}
 .bigm-row>span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .bigm-row b{text-shadow:0 2px 8px rgba(0,0,0,.8)}
-.bigm .cd{font-family:'Cairo';font-size:22px;font-weight:800;color:#E0B04F;white-space:nowrap}
+.bigm .cd{font-family:'Cairo';font-size:22px;font-weight:800;color:#C7F36B;white-space:nowrap}
 .bigm small.muted{color:rgba(255,255,255,.8)}
 .bigm .cd{display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .bigm .cdd{font-family:inherit;font-size:12px;font-weight:600;color:#fff;opacity:.85}
@@ -486,7 +487,7 @@ select.inp{appearance:auto}
 .az-news img{filter:drop-shadow(0 4px 12px rgba(0,0,0,.6));background:rgba(255,255,255,.08);border-radius:50%;padding:6px}
 .pp.xl,.pp.xl img{width:86px;height:86px}
 .az-art.big .pp.xl,.az-art.big .pp.xl img{width:120px;height:120px}
-.pp.xl img{border:3px solid var(--gold);padding:0;background:#2A0812}
+.pp.xl img{border:3px solid var(--gold);padding:0;background:#0B0E12}
 .az-who{position:relative;font-family:'Cairo';font-size:18px;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 .az-art.big .az-who{font-size:26px}
 .az-art .az-src{position:absolute;top:8px;left:10px;font-size:10px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.35);padding:2px 8px;border-radius:99px;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -510,23 +511,23 @@ select.inp{appearance:auto}
 button.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:4px}
 
 /* الملف الشخصي والترحيب */
-.av{display:inline-grid;place-items:center;border-radius:50%;object-fit:cover;background:var(--grad);color:#fff;font-weight:800;border:2px solid var(--gold);flex:none}
+.av{display:inline-grid;place-items:center;border-radius:50%;object-fit:cover;background:var(--grad);color:#0B0E12;font-weight:800;border:2px solid var(--gold);flex:none}
 .ibtn .av{border-width:1px}
 .club-line{display:flex;align-items:center;gap:6px;color:var(--gold);font-weight:700;width:100%;margin-bottom:4px}
 .heart{background:none;border:0;color:var(--acc);font-size:15px;cursor:pointer;padding:0 2px;line-height:1}
 .heart.on{color:#E5484D}
 .ob-grid{display:flex;flex-wrap:wrap;gap:8px}
 .ob-t{cursor:pointer;opacity:.75}
-.ob-t.on{opacity:1;border-color:var(--gold);background:rgba(224,176,79,.12)}
+.ob-t.on{opacity:1;border-color:var(--gold);background:rgba(199,243,107,.12)}
 .sheet-in.ob{padding-bottom:24px}
 
 
 /* ===== هيدر AZ SPORT — Premium Sports UI (هادئ، متوازن، خفيف) ===== */
-.hdr{background:linear-gradient(118deg,#36081A 0%,#4F0F25 45%,#661833 100%);border-bottom:1px solid rgba(224,176,79,.55);box-shadow:0 6px 24px rgba(0,0,0,.28);isolation:isolate}
+.hdr{background:linear-gradient(118deg,#0B0E12 0%,#141920 45%,#1E242B 100%);border-bottom:1px solid rgba(199,243,107,.55);box-shadow:0 6px 24px rgba(0,0,0,.28);isolation:isolate}
 /* زخرفة هندسية مجردة شبه شفافة (خطوط مائلة ناعمة) — بلا صور */
-.hdr::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 1px,transparent 1px 22px),linear-gradient(90deg,transparent 0,rgba(224,176,79,.05) 50%,transparent 100%)}
+.hdr::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 1px,transparent 1px 22px),linear-gradient(90deg,transparent 0,rgba(199,243,107,.05) 50%,transparent 100%)}
 /* إضاءة ناعمة بطيئة جداً */
-.hdr::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(35% 160% at 50% 50%,rgba(224,176,79,.13),transparent 70%) no-repeat;background-size:60% 100%;animation:azGlow 30s ease-in-out infinite alternate}
+.hdr::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(35% 160% at 50% 50%,rgba(199,243,107,.13),transparent 70%) no-repeat;background-size:60% 100%;animation:azGlow 30s ease-in-out infinite alternate}
 @keyframes azGlow{0%{background-position:-30% 0}100%{background-position:130% 0}}
 .hdr-top{display:flex;align-items:center;gap:22px;padding:8px 0;flex-wrap:nowrap;min-height:60px}
 .logo{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;flex:none;text-decoration:none}
@@ -540,19 +541,19 @@ button.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointe
 .hdr .nav a.hot{color:var(--gold)}
 .hdr .tools{display:flex;align-items:center;gap:8px;flex:none;margin:0;width:auto}
 .hdr .search{height:38px;width:220px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:border-color .2s ease,background-color .2s ease}
-.hdr .search:focus-within{border-color:rgba(224,176,79,.7);background:rgba(255,255,255,.11)}
+.hdr .search:focus-within{border-color:rgba(199,243,107,.7);background:rgba(255,255,255,.11)}
 .hdr .search input{color:#fff}.hdr .search input::placeholder{color:rgba(255,255,255,.55)}
 .hdr .search svg{color:rgba(255,255,255,.7)}
 .hdr .ibtn{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;transition:background-color .2s ease,border-color .2s ease,transform .2s ease}
-.hdr .ibtn:hover{background:rgba(255,255,255,.13);border-color:rgba(224,176,79,.55)}
+.hdr .ibtn:hover{background:rgba(255,255,255,.13);border-color:rgba(199,243,107,.55)}
 .hdr .ibtn.on{border-color:var(--gold);color:var(--gold)}
 /* شريط البطولات: منفصل بصرياً عن الهيدر مع نفس الهوية */
-.sports{background:#1B0A11;border-bottom:1px solid rgba(224,176,79,.16);border-top:0;position:relative;z-index:19}
-html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122,24,54,.15)}
+.sports{background:#0B0E12;border-bottom:1px solid rgba(199,243,107,.16);border-top:0;position:relative;z-index:19}
+html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(11,14,18,.15)}
 .sports .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:9px;padding-bottom:9px;scrollbar-width:none}
-.sports .pill{flex:none;font-size:13px;padding:6px 14px;border-radius:999px;border:1px solid rgba(224,176,79,.22);color:var(--tx);background:transparent;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
-.sports .pill:hover{border-color:rgba(224,176,79,.6);background:rgba(224,176,79,.08)}
-.sports .pill.on{background:var(--gold);border-color:var(--gold);color:#2A0812;font-weight:700}
+.sports .pill{flex:none;font-size:13px;padding:6px 14px;border-radius:999px;border:1px solid rgba(199,243,107,.22);color:var(--tx);background:transparent;transition:background-color .2s ease,border-color .2s ease,color .2s ease}
+.sports .pill:hover{border-color:rgba(199,243,107,.6);background:rgba(199,243,107,.08)}
+.sports .pill.on{background:var(--gold);border-color:var(--gold);color:#0B0E12;font-weight:700}
 /* شاشات متوسطة: القائمة تتمرّر أفقياً دون كسر الصف */
 @media (max-width:1180px){.hdr .search{width:170px}.hdr-top{gap:14px}}
 /* الجوال: صف للشعار والأزرار، وصف للبحث؛ القائمة في الشريط السفلي */
@@ -581,22 +582,22 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .rp-media{position:relative;aspect-ratio:16/9;background:var(--bg2)}
 .rp-card.big .rp-media{aspect-ratio:16/8}
 .rp-img{width:100%;height:100%;object-fit:cover;display:block}
-.rp-ph{width:100%;height:100%;background:linear-gradient(135deg,var(--brand2),var(--brand) 60%,#2a0812);position:relative}
-.rp-ph::after{content:"AZ";position:absolute;inset:0;display:grid;place-items:center;font:800 34px Cairo,sans-serif;color:rgba(224,176,79,.35)}
+.rp-ph{width:100%;height:100%;background:linear-gradient(135deg,var(--brand2),var(--brand) 60%,#0B0E12);position:relative}
+.rp-ph::after{content:"AZ";position:absolute;inset:0;display:grid;place-items:center;font:800 34px Cairo,sans-serif;color:rgba(199,243,107,.35)}
 .rp-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .rp-body h3{font-size:16px;line-height:1.6;margin:0}.rp-card.big h3{font-size:20px}
 .rp-body p{margin:0;font-size:14px;line-height:1.8}
 .rp-comp{color:var(--gold);font-size:12px;font-weight:700}.rp-meta{margin-top:auto;font-size:12px}
 .rp-badge{display:inline-block;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.18)}
 .rp-media .rp-badge{position:absolute;top:10px;right:10px}
-.b-lv{background:#C8323C;border-color:#C8323C}.b-ft{background:#2b2427}.b-pl{background:var(--brand)}.b-pre{background:rgba(74,12,31,.85);border-color:rgba(224,176,79,.5)}
+.b-lv{background:#C8323C;border-color:#C8323C}.b-ft{background:#2b2427}.b-pl{background:var(--brand)}.b-pre{background:rgba(11,14,18,.85);border-color:rgba(199,243,107,.5)}
 .rp-filters{display:grid;grid-template-columns:2fr repeat(6,1fr);gap:8px;margin:14px 0;padding:12px}
 .rp-filters .inp{min-width:0}
 .rp-empty{padding:24px;text-align:center;grid-column:1/-1}
 .rp-art{max-width:860px;margin:0 auto}
 .rp-hero{position:relative;border-radius:16px;overflow:hidden;min-height:300px;display:flex;align-items:flex-end;background:var(--brand2)}
 .rp-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.rp-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(20,4,10,.95),rgba(20,4,10,.55) 55%,rgba(20,4,10,.15))}
+.rp-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(11,14,18,.95),rgba(11,14,18,.55) 55%,rgba(11,14,18,.15))}
 .rp-hero-in{position:relative;z-index:1;padding:22px;color:#fff;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 .rp-hero h1{font-size:28px;line-height:1.5;margin:0;color:#fff}
 .rp-lede{margin:0;font-size:16px;line-height:1.9;color:rgba(255,255,255,.88)}.rp-by{color:rgba(255,255,255,.75)}
@@ -636,7 +637,7 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .rp-divider{display:flex;align-items:center;gap:10px;margin:22px 0 4px;color:var(--gold);font-weight:700}.rp-divider::before,.rp-divider::after{content:"";flex:1;height:1px;background:var(--line2)}
 .rp-src{border-bottom:0}.rp-src li{word-break:break-word}
 .rp-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.rp-links a{border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:13px}.rp-links a:hover{border-color:var(--gold)}
-.rp-banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(224,176,79,.45);border-radius:14px;background:var(--acc-soft);color:var(--tx)}
+.rp-banner{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(199,243,107,.45);border-radius:14px;background:var(--acc-soft);color:var(--tx)}
 .rp-banner b{flex:1;font-size:15px}.rp-banner:hover{border-color:var(--gold)}
 .rp-ssr h1{font-size:26px}.rp-ssr h2{font-size:19px;margin-top:16px}.rp-ssr p{line-height:2}
 @media (max-width:900px){.rp-top{grid-template-columns:1fr 1fr}.rp-top .rp-card.big{grid-column:1/-1}.rp-filters{grid-template-columns:1fr 1fr 1fr}.rp-filters #rpQ{grid-column:1/-1}}
@@ -657,7 +658,7 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 /* ===== موسوعة AZ SPORT ===== */
 .enc-page{display:flex;flex-direction:column;gap:20px}
 .enc-crumbs{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--tx2)}.enc-crumbs b{color:var(--tx);font-weight:600}
-.enc-hero{background:linear-gradient(135deg,var(--brand2),#2a0812);border:1px solid rgba(224,176,79,.25);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;color:#fff}
+.enc-hero{background:linear-gradient(135deg,var(--brand2),#0B0E12);border:1px solid rgba(199,243,107,.25);border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:14px;color:#fff}
 .enc-hero h1{font-size:30px;margin:0;color:#fff}.enc-hero p{margin:0;line-height:1.9;color:rgba(255,255,255,.85);max-width:780px}
 .enc-search{position:relative}.enc-search .inp{width:100%;font-size:16px}
 .enc-res{position:absolute;top:100%;right:0;left:0;z-index:20;background:var(--bg2);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.4);overflow:hidden}
@@ -687,7 +688,7 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .st-complete{color:var(--ok)}.st-partial{color:var(--gold)}.st-in_progress{color:var(--tx2)}.st-conflict{color:var(--bad)}.st-unverified{color:var(--tx2)}
 .enc-podium{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .enc-pod{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.enc-pod small{color:var(--tx2);font-weight:700}.enc-pod.p-champion{border-color:rgba(224,176,79,.6);background:linear-gradient(160deg,rgba(224,176,79,.12),var(--card))}.enc-pod.p-champion small{color:var(--gold)}
+.enc-pod small{color:var(--tx2);font-weight:700}.enc-pod.p-champion{border-color:rgba(199,243,107,.6);background:linear-gradient(160deg,rgba(199,243,107,.12),var(--card))}.enc-pod.p-champion small{color:var(--gold)}
 .enc-pod .enc-team{font-size:18px;font-weight:700}.enc-pod .enc-team img{width:34px;height:34px}.enc-tr{font-size:12px;color:var(--ok)}
 .enc-pn{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.enc-pn a{border:1px solid var(--line2);border-radius:999px;padding:6px 14px}
 .enc-tg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}.enc-tg h3{font-size:17px;margin:0 0 10px}
@@ -712,11 +713,11 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .news-hero .lead{background-position:center 25%}
 #news .card img:not(.az-mark),#newsAll .card img:not(.az-mark),#teamNews .card img:not(.az-mark){object-fit:cover;object-position:50% 22%;flex:none}
 .rp-art>.rp-lede{color:var(--tx);font-size:17px;line-height:2;margin:12px 0 0;padding-inline-start:12px;border-inline-start:3px solid var(--gold)}
-.rp-hero::after{background:linear-gradient(to top,rgba(20,4,10,.92),rgba(20,4,10,.35) 50%,rgba(20,4,10,0) 75%)}
+.rp-hero::after{background:linear-gradient(to top,rgba(11,14,18,.92),rgba(11,14,18,.35) 50%,rgba(11,14,18,0) 75%)}
 @media (max-width:560px){.rp-hero{aspect-ratio:16/10}.rp-art>.rp-lede{font-size:15.5px}}
 @media (max-width:560px){.enc-facts{grid-template-columns:1fr 1fr}.enc-facts div{padding:8px 10px}}
 /* ===== متتبّع المباراة ===== */
-.tk{display:flex;flex-direction:column;gap:12px;padding:16px;background:linear-gradient(160deg,rgba(74,12,31,.35),var(--card) 60%)}
+.tk{display:flex;flex-direction:column;gap:12px;padding:16px;background:linear-gradient(160deg,rgba(11,14,18,.35),var(--card) 60%)}
 .tk-head{direction:ltr;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
 .tk-t{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;min-width:0}.tk-t.a{justify-content:flex-end}
 .tk-t.h{color:var(--acc)}.tk-t.a{color:var(--gold)}.tk-dir{font-size:16px;opacity:.8}
@@ -728,19 +729,19 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 [data-theme="light"] .tk-pitch .g1{fill:#2f7a4a}[data-theme="light"] .tk-pitch .g2{fill:#348352}
 .tk-lines rect,.tk-lines line,.tk-lines circle,.tk-lines path{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.35}
 .tk-lines .dot{fill:rgba(255,255,255,.7)}.tk-lines .goal{fill:rgba(255,255,255,.25)}
-.tk-zone.home{fill:url(#tkGrass);fill:#D24A6C}.tk-zone.away{fill:#E0B04F}
+.tk-zone.home{fill:url(#tkGrass);fill:#C7F36B}.tk-zone.away{fill:#C7F36B}
 .tk-zone{animation:tkPulse 3.2s ease-in-out infinite}
 .tk-arrow path{fill:none;stroke:#fff;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .tk-arrow{animation:tkNudge 1.6s ease-in-out infinite}
-.tk-shot circle{stroke-width:.5;fill-opacity:.25}.tk-shot.h circle{stroke:#ff8fab;fill:#D24A6C}.tk-shot.a circle{stroke:#f5d37a;fill:#E0B04F}
+.tk-shot circle{stroke-width:.5;fill-opacity:.25}.tk-shot.h circle{stroke:#C7F36B;fill:#C7F36B}.tk-shot.a circle{stroke:#C7F36B;fill:#C7F36B}
 .tk-shot.g circle{fill-opacity:.95;stroke:#fff;stroke-width:.6}.tk-shot text{font-size:2.6px}
 .tk-shot.new circle{animation:tkPop 1.4s ease-out 2}
 .tk-ev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .tk-ev li{display:grid;grid-template-columns:46px 26px 1fr auto;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--bg2);border:1px solid var(--line);font-size:14px}
-.tk-ev li.top{border-color:rgba(224,176,79,.55);animation:tkIn .5s ease-out}
+.tk-ev li.top{border-color:rgba(199,243,107,.55);animation:tkIn .5s ease-out}
 .tk-ev .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tk-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-size:12.5px}
-.tk-legend .d{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}.tk-legend .d.h{background:#D24A6C}.tk-legend .d.a{background:#E0B04F}
+.tk-legend .d{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:5px;vertical-align:middle}.tk-legend .d.h{background:#C7F36B}.tk-legend .d.a{background:#C7F36B}
 @keyframes tkPulse{0%,100%{opacity:.18}50%{opacity:.38}}
 @keyframes tkNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(1.5px)}}
 @keyframes tkPop{0%{r:6;stroke-opacity:1}100%{stroke-opacity:.6}}
@@ -764,7 +765,7 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 .desk{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
 .desk b{font-size:16px}.desk small{color:var(--gold);font-weight:600}.desk p{margin:6px 0 0;font-size:14px;line-height:1.8;color:var(--tx2)}
 .info-tbl{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:8px}.info-tbl th,.info-tbl td{text-align:start;padding:10px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.8}.info-tbl th{color:var(--tx2)}
-.contact-card{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg2);border:1px solid rgba(224,176,79,.4);border-radius:14px;padding:14px 16px;margin:12px 0}
+.contact-card{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg2);border:1px solid rgba(199,243,107,.4);border-radius:14px;padding:14px 16px;margin:12px 0}
 .contact-card a{font-weight:700;font-size:17px;color:var(--gold)}
 .contact-form{display:flex;flex-direction:column;gap:12px;margin-top:10px}.contact-form label{display:flex;flex-direction:column;gap:6px;font-weight:600}
 .contact-form .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
@@ -854,7 +855,7 @@ html[data-theme="light"] .sports{background:#F4EDEF;border-bottom-color:rgba(122
 :root{--r-card:14px;--r-box:16px;--card-line:var(--line)}
 .card{border-radius:var(--r-card);border:1px solid var(--card-line);transition:border-color .18s ease,transform .18s ease,box-shadow .18s ease}
 a.card{color:inherit;text-decoration:none}
-a.card:hover{border-color:rgba(224,176,79,.55);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.22)}
+a.card:hover{border-color:rgba(199,243,107,.55);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.22)}
 a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .box{border-radius:var(--r-box)}
 .card.is-key,.box.is-key{border-color:var(--gold)}
@@ -912,7 +913,7 @@ a.card:focus-visible,.box a:focus-visible,.pill:focus-visible,.btn:focus-visible
 .lcard .lc-t b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .lcard .lc-t img{width:34px!important;height:34px!important}
 .lcard .lc-s{font-size:24px;font-weight:800;white-space:nowrap}
-a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:border-color .18s,transform .18s}a.lcard:hover{border-color:rgba(224,176,79,.55);transform:translateY(-2px)}a.lcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transition:border-color .18s,transform .18s}a.lcard:hover{border-color:rgba(199,243,107,.55);transform:translateY(-2px)}a.lcard:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 
 /* تشكيلة الجولة: ملعب احترافي بخطوط حقيقية وعشب مخطط */
 .pitch.pro{position:relative;overflow:hidden;border:2px solid rgba(255,255,255,.55);border-radius:14px;padding:26px 6px 22px;gap:26px;
@@ -927,10 +928,10 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 .pitch.pro .pm-arc.top{top:15%}.pitch.pro .pm-arc.bot{bottom:15%;border-radius:999px 999px 0 0;border-top:2px solid rgba(255,255,255,.55);border-bottom:0}
 .pitch.pro .pitch-line{position:relative;z-index:1}
 .pitch.pro .pitch-p{text-decoration:none;max-width:96px}
-.pitch.pro .pp-tok{position:relative;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid #E0B04F;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.pitch.pro .pp-tok{position:relative;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid #C7F36B;box-shadow:0 6px 14px rgba(0,0,0,.35)}
 .pitch.pro .pp-tok img{object-fit:contain}
-.pitch.pro .pp-rt{position:absolute;bottom:-6px;inset-inline-start:-8px;font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:4px 6px;border-radius:8px;background:#0B0909;color:#fff;font-variant-numeric:tabular-nums}
-.pitch.pro .pp-rt.top{background:#E0B04F;color:#2A0812}
+.pitch.pro .pp-rt{position:absolute;bottom:-6px;inset-inline-start:-8px;font-style:normal;font-size:11px;font-weight:800;line-height:1;padding:4px 6px;border-radius:8px;background:#0B0E12;color:#fff;font-variant-numeric:tabular-nums}
+.pitch.pro .pp-rt.top{background:#C7F36B;color:#0B0E12}
 .pitch.pro .pitch-p b{margin-top:6px;font-size:12.5px;text-shadow:0 1px 3px rgba(0,0,0,.6);line-height:1.3}
 .pitch.pro .pitch-p small{font-size:11px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .pitch.pro .pitch-p:hover .pp-tok{transform:scale(1.06)}
@@ -938,7 +939,7 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 
 /* team fixtures: home right, score centre, away left */
 .fxr{display:grid;grid-template-columns:64px minmax(0,1fr) 64px minmax(0,1fr) 26px;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);color:inherit;text-decoration:none;transition:background .18s}
-.fxr:hover{background:rgba(155,42,78,.12)}.fxr:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.fxr:hover{background:rgba(199,243,107,.12)}.fxr:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .fx-t{display:flex;align-items:center;gap:6px;min-width:0;font-weight:600}.fx-t.h{justify-content:flex-end}.fx-t.a{justify-content:flex-start}
 .fx-t.me{color:var(--gold)}.fx-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fx-t img{flex:0 0 auto}
 .fx-s{text-align:center;font-variant-numeric:tabular-nums}.fx-d{font-size:12px}
@@ -949,12 +950,12 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 
 /* رأس مجموعة البطولة: الشعار والاسم رابط لصفحة البطولة، والسهم وحده يطوي */
 .comp-h .cg-go{display:flex;align-items:center;gap:8px;flex:1;min-width:0;color:inherit;text-decoration:none}
-.comp-h .cg-go:hover .cg-t{color:var(--gold,#e0b04f);text-decoration:underline}
+.comp-h .cg-go:hover .cg-t{color:var(--gold,#C7F36B);text-decoration:underline}
 .comp-h{cursor:default}
 .comp-h .cg-chev{cursor:pointer;position:relative}.comp-h .cg-chev::after{content:"";position:absolute;inset:-16px}
 
 /* الوضع الفاتح: نوافذ الحساب والقوائم المنبثقة كانت بخلفية داكنة ثابتة فتختفي الأزرار */
-[data-theme="light"] .sheet-in{background:var(--bg2);color:var(--tx);box-shadow:0 -8px 30px rgba(74,12,31,.12)}
+[data-theme="light"] .sheet-in{background:var(--bg2);color:var(--tx);box-shadow:0 -8px 30px rgba(11,14,18,.12)}
 [data-theme="light"] .sheet-in a{background:var(--acc-soft);color:var(--tx)}
 [data-theme="light"] .sheet-in .btn.ghost{border-color:var(--line2);color:var(--tx);background:var(--bg2)}
 [data-theme="light"] .sheet-in .btn.ghost:hover{background:var(--acc-soft)}
@@ -972,20 +973,20 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 /* شاشة AZ SPORT — بطاقات الفيديو في الرئيسية */
 .vd-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
 .vd-card,.vd-more{display:flex;flex-direction:column;background:var(--card,#151515);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .2s,border-color .2s}
-.vd-card:hover,.vd-more:hover{transform:translateY(-2px);border-color:var(--gold,#c9a227)}
+.vd-card:hover,.vd-more:hover{transform:translateY(-2px);border-color:var(--gold,#C7F36B)}
 .vd-card.big{grid-row:span 2}
 .vd-th{position:relative;display:block;aspect-ratio:16/9;background:#000}
 .vd-th img{width:100%;height:100%;object-fit:cover;display:block}
 .vd-play{position:absolute;inset:0;margin:auto;width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.85);transition:background .2s}
 .vd-play:after{content:"";position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:10px 0 10px 17px;border-color:transparent transparent transparent #fff}
-.vd-card:hover .vd-play{background:var(--gold,#c9a227)}
-.vd-badge{position:absolute;top:10px;right:10px;font-style:normal;font-size:12px;font-weight:700;background:var(--gold,#c9a227);color:#111;padding:3px 9px;border-radius:999px}
+.vd-card:hover .vd-play{background:var(--gold,#C7F36B)}
+.vd-badge{position:absolute;top:10px;right:10px;font-style:normal;font-size:12px;font-weight:700;background:var(--gold,#C7F36B);color:#111;padding:3px 9px;border-radius:999px}
 .vd-tx{display:flex;flex-direction:column;gap:4px;padding:12px 14px}
-.vd-tx small{color:var(--gold,#c9a227);font-weight:700;font-size:12px}
+.vd-tx small{color:var(--gold,#C7F36B);font-weight:700;font-size:12px}
 .vd-tx b{font-size:16px;line-height:1.5}
 .vd-card.big .vd-tx b{font-size:19px}
 .vd-tx .muted{font-size:13px}
-.vd-more{justify-content:center;gap:6px;padding:16px;text-align:center;background:linear-gradient(135deg,rgba(201,162,39,.14),transparent)}
+.vd-more{justify-content:center;gap:6px;padding:16px;text-align:center;background:linear-gradient(135deg,rgba(199,243,107,.14),transparent)}
 @media (max-width:820px){.vd-grid{grid-template-columns:1fr 1fr}.vd-card.big{grid-column:1/-1;grid-row:auto}}
 @media (max-width:480px){.vd-grid{grid-template-columns:1fr}}
 
@@ -1011,7 +1012,7 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 .fan-picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .fan-pick{background:var(--bg2);color:var(--tx);border:1px solid var(--line2);border-radius:12px;padding:10px 6px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
 .fan-pick:hover:not(:disabled){border-color:var(--gold)}
-.fan-pick.on{background:var(--brand);border-color:var(--gold);color:#fff;box-shadow:0 0 0 2px rgba(224,176,79,.25)}
+.fan-pick.on{background:var(--brand);border-color:var(--gold);color:#fff;box-shadow:0 0 0 2px rgba(199,243,107,.25)}
 .fan-pick:disabled{opacity:.6;cursor:default}
 .fan-src h3{font-size:14px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .fan-bars{display:flex;flex-direction:column;gap:6px}
@@ -1035,7 +1036,7 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 .vp-grid{grid-template-columns:2fr 1fr 1fr;align-items:start}
 .vp-item{display:flex;flex-direction:column;gap:6px;min-width:0}
 .vp-item .vd-card{flex:1}
-.vp-all{font-size:13px;font-weight:700;color:var(--gold,#c9a227);text-decoration:none;padding:2px 4px}
+.vp-all{font-size:13px;font-weight:700;color:var(--gold,#C7F36B);text-decoration:none;padding:2px 4px}
 .vp-all:hover{text-decoration:underline}
 @media (max-width:820px){.vp-grid{grid-template-columns:1fr 1fr}.vp-item.big{grid-column:1/-1}}
 @media (max-width:520px){.vp-grid{grid-template-columns:1fr}}
@@ -1047,7 +1048,7 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
   .mnav .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:6px;padding-bottom:6px}
   .mnav .wrap::-webkit-scrollbar{display:none}
   .mnav a{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:32px;padding:0 9px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.9);font-size:12.5px;font-weight:600;white-space:nowrap}
-  .mnav a.on{background:var(--gold);border-color:var(--gold);color:#2A0812}
+  .mnav a.on{background:var(--gold);border-color:var(--gold);color:#0B0E12}
   .mn-dot{width:7px;height:7px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.25)}
   .pg-home .sports{display:none}
   .m-empty,.m-cut{display:none!important}
@@ -1071,10 +1072,10 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 }
 
 /* بطاقة إنتاج AZ SPORT الأصلي داخل الموسوعة (أولوية 9) */
-.enc-orig{display:flex;gap:14px;align-items:center;margin:4px 0 16px;padding:10px;border:1px solid var(--line);border-inline-start:3px solid var(--gold,#c9a227);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;max-width:640px}
-.enc-orig:hover{border-color:var(--gold,#c9a227)}
+.enc-orig{display:flex;gap:14px;align-items:center;margin:4px 0 16px;padding:10px;border:1px solid var(--line);border-inline-start:3px solid var(--gold,#C7F36B);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;max-width:640px}
+.enc-orig:hover{border-color:var(--gold,#C7F36B)}
 .enc-orig img{width:200px;height:113px;object-fit:cover;border-radius:8px;flex:none}
 .enc-orig-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .enc-orig-t b{font-size:16px;line-height:1.5}
-.enc-orig-b{margin-top:4px;font-weight:700;font-size:14px;color:var(--gold,#c9a227)}
+.enc-orig-b{margin-top:4px;font-weight:700;font-size:14px;color:var(--gold,#C7F36B)}
 @media (max-width:560px){.enc-orig img{width:120px;height:68px}.enc-orig-t b{font-size:14px}}

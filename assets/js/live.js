@@ -106,7 +106,7 @@
     var href = /^(af|tf)/.test(String(pick.id)) ? 'match?id=' + pick.id : '#';
     function team(t) { crest(t); return '<span class="sp-t">' + (t.crest ? '<img src="' + esc(t.crest) + '" alt="" width="88" height="88">' : '') + '<b>' + esc(ar(t)) + '</b></span>'; }
     el.innerHTML = '<a class="spot' + (live ? ' is-live' : '') + '" href="' + href + '">' +
-      '<span class="sp-head">' + (live ? '<span class="live"><i></i>' + esc(st[1]) + '</span>' : '<span class="tag" style="background:var(--gold);color:#2A0812;border:0">المباراة الأبرز اليوم</span>') + '<span>' + esc(compName(pick.competition)) + '</span></span>' +
+      '<span class="sp-head">' + (live ? '<span class="live"><i></i>' + esc(st[1]) + '</span>' : '<span class="tag" style="background:var(--gold);color:#0B0E12;border:0">المباراة الأبرز اليوم</span>') + '<span>' + esc(compName(pick.competition)) + '</span></span>' +
       '<span class="sp-row">' + team(pick.home) + '<span class="sp-mid">' + (pick.score.home != null ? '<b class="ltr">' + pick.score.away + ' - ' + pick.score.home + '</b>' : '<b>' + hm(pick.utcDate) + '</b><small>' + countdown(pick.utcDate) + '</small>') + '</span>' + team(pick.away) + '</span>' +
       '<span class="sp-cta">' + (live ? 'تابع المباراة مباشرة ‹' : 'مركز المباراة ‹') + '</span></a>';
     el.hidden = false;

@@ -779,7 +779,7 @@
   function newsHero(list) {
     var lead = list[0], rest = list.slice(1, 5), more = list.slice(5);
     return '<div class="news-hero"><a class="lead" href="' + nhref(lead) + '"' + (lead.image ? ' style="background-image:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.85)),url(\'' + esc(lead.image) + '\')"' : '') + '>' +
-      (!lead.image && lead.card ? newsCardArt(lead.card, true) : '') + '<span class="tag" style="align-self:flex-start;background:var(--gold);color:#2A0812;border:0">' + (lead.az ? 'حصري AZ SPORT' : KIND[lead.kind] || 'أخبار') + '</span><b>' + esc(lead.title) + '</b><small>' + esc(lead.source.name) + ' · ' + ago(lead.at) + '</small></a>' +
+      (!lead.image && lead.card ? newsCardArt(lead.card, true) : '') + '<span class="tag" style="align-self:flex-start;background:var(--gold);color:#0B0E12;border:0">' + (lead.az ? 'حصري AZ SPORT' : KIND[lead.kind] || 'أخبار') + '</span><b>' + esc(lead.title) + '</b><small>' + esc(lead.source.name) + ' · ' + ago(lead.at) + '</small></a>' +
       '<div class="side">' + rest.map(function (n) {
         return '<a class="card nside" href="' + nhref(n) + '"><span class="n-thumb">' + nThumb(n) + '</span><span class="n-body"><span class="n-meta"><span class="tag' + (n.az ? ' excl' : '') + '">' + nTag(n) + '</span><small class="muted">' + ago(n.at) + '</small></span><b class="n-title">' + esc(n.title) + '</b></span></a>';
       }).join('') + '</div></div>' +
@@ -1389,14 +1389,14 @@
       el.innerHTML = (r[0].since ? '<p class="muted" style="margin:0 0 10px;font-size:13px">السجلات محسوبة منذ موسم ' + esc(r[0].since) + '</p>' : '') + ids.slice(0, 12).map(function (k) {
         var m = fx[k], head = m ? '<a href="match?id=tf' + k + '" style="display:flex;align-items:center;gap:8px;font-weight:700">' + img(m.home.logo, 22) + esc(m.home.name_ar || m.home.name) + ' <small class="muted">ضد</small> ' + esc(m.away.name_ar || m.away.name) + img(m.away.logo, 22) + '<small class="muted" style="margin-inline-start:auto">' + new Date(m.kickoff_utc).toLocaleDateString('ar', { weekday: 'short', day: 'numeric', month: 'short' }) + '</small></a>' : '';
         return '<div class="card" style="margin-bottom:10px">' + head + '<ul class="facts">' + F[k].filter(function (f) { return f.text_ar; }).slice(0, 5).map(function (f) {
-          return '<li' + (f.record_at_stake ? ' class="stake"' : '') + '>' + (f.record_at_stake ? '<b class="tag" style="background:var(--gold);color:#2A0812">رقم قياسي مهدد</b> ' : '') + esc(f.text_ar) + '</li>';
+          return '<li' + (f.record_at_stake ? ' class="stake"' : '') + '>' + (f.record_at_stake ? '<b class="tag" style="background:var(--gold);color:#0B0E12">رقم قياسي مهدد</b> ' : '') + esc(f.text_ar) + '</li>';
         }).join('') + '</ul></div>';
       }).join('') + '<small class="muted">عبر ' + CREDIT + '</small>';
     }).catch(function () { el.innerHTML = note('لا تتوفر أرقام لهذه البطولة الآن.'); });
   }
 
   // (25) مسار الترتيب جولة بجولة (رسم بياني)
-  var BUMP_COLORS = ['#E0B04F', '#D24A6C', '#4FB0E0', '#7BD389', '#B07BE0', '#F08A4B'];
+  var BUMP_COLORS = ['#C7F36B', '#C7F36B', '#4FB0E0', '#7BD389', '#B07BE0', '#F08A4B'];
   function bumpView(comp) {
     var el = $('compBump'); if (!el) return;
     get('/extra?comp=' + comp + '&kind=bump').then(function (d) {
