@@ -310,7 +310,7 @@ export default {
         try { const r = await buildNamesBatch(KV, +b, ctx); await KV.put('pnb2:' + b, '1', { expirationTtl: 2592000 }); return json(r); }
         catch (e) { return json({ error: String(e.message || e).slice(0, 120), batch: +b }, 502); }
       }
-      if (url.searchParams.get('doubt') != null) { const ai = await plAiRaw(env); return json({ doubt: Object.keys(ai).filter(k => ai[k] && ai[k][1] && ai[k][2] === 1).slice(0, 200).map(k => [+k, ai[k][0], ai[k][1]]) }); }   // للمراجعة اليدوية
+      if (url.searchParams.get('doubt') != null) { const ai = await plAiRaw(env); return json({ doubt: Object.keys(ai).filter(k => ai[k] && ai[k][1] && (ai[k][2] === 1 || ai[k].length === 2 || url.searchParams.get('doubt') === 'all')).slice(0, 400).map(k => [+k, ai[k][0], ai[k][1]]) }); }   // للمراجعة اليدوية
       if (url.searchParams.get('status') != null) { const ai = await plAiRaw(env), v0 = Object.values(ai); return json({ ai: v0.filter(x => x && x[1]).length, tried: v0.filter(x => x && !x[1]).length, doubt: v0.filter(x => x && x[1] && (x[2] === 1 || x.length === 2)).length, last: JSON.parse((await KV.get('pl:last')) || 'null'), verify: JSON.parse((await KV.get('pl:verify:last')) || 'null'), verifyErr: await KV.get('pl:verr'), fillErr: await KV.get('pl:err') }); }
       const v = JSON.stringify({ ...(await plAiAr(env)), ...JSON.parse((await KV.get('pn:wd')) || '{}') });   // ويكي داتا أولاً ثم قاموس التعريب
       return cors(new Response(v || '{}', { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
