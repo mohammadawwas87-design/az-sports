@@ -311,7 +311,7 @@ export default {
         catch (e) { return json({ error: String(e.message || e).slice(0, 120), batch: +b }, 502); }
       }
       if (url.searchParams.get('doubt') != null) { const ai = await plAiRaw(env); return json({ doubt: Object.keys(ai).filter(k => ai[k] && ai[k][1] && (ai[k][2] === 1 || ai[k].length === 2 || url.searchParams.get('doubt') === 'all')).slice(0, 400).map(k => [+k, ai[k][0], ai[k][1]]) }); }   // للمراجعة اليدوية
-      if (url.searchParams.get('status') != null) { const ai = await plAiRaw(env), v0 = Object.values(ai); return json({ ai: v0.filter(x => x && x[1]).length, tried: v0.filter(x => x && !x[1]).length, doubt: v0.filter(x => x && x[1] && (x[2] === 1 || x.length === 2)).length, last: JSON.parse((await KV.get('pl:last')) || 'null'), verify: JSON.parse((await KV.get('pl:verify:last')) || 'null'), verifyErr: await KV.get('pl:verr'), fillErr: await KV.get('pl:err') }); }
+      if (url.searchParams.get('status') != null) { const ai = await plAiRaw(env), v0 = Object.values(ai); return json({ ai: v0.filter(x => x && x[1]).length, tried: v0.filter(x => x && !x[1]).length, doubt: v0.filter(x => x && x[1] && (x[2] === 1 || x.length === 2)).length, verified: Object.keys(await plOk(env)).length, last: JSON.parse((await KV.get('pl:last')) || 'null'), verify: JSON.parse((await KV.get('pl:verify:last')) || 'null'), verifyErr: await KV.get('pl:verr'), fillErr: await KV.get('pl:err') }); }
       const v = JSON.stringify({ ...(await plAiAr(env)), ...JSON.parse((await KV.get('pn:wd')) || '{}') });   // ويكي داتا أولاً ثم قاموس التعريب
       return cors(new Response(v || '{}', { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
     }
@@ -2843,10 +2843,12 @@ function fixMoji(s) { if (!s || !/[ÃÄÅÐÑ]/.test(s)) return s; try { const t
    يدوي (players-ar.json) ← ويكي داتا (pn:wd) ← تعريب آلي يُحفظ للأبد (pn:ai = { رقم لاعب تيفو: [الاسم الإنجليزي، العربي] }).
    يُملأ فوراً عند فتح صفحة مباراة أو فريق، ودفعة كل 10 دقائق من قوائم الدوريات، ويُستخدم في التشكيلة والأحداث والأرقام والأخبار */
 async function plAiRaw(env) { return env && env.ARTICLES ? JSON.parse((await env.ARTICLES.get('pn:ai')) || '{}') : {}; }
-async function plAiAr(env) { const a = await plAiRaw(env), o = {}; for (const k in a) if (a[k] && a[k][1]) o[k] = a[k][1]; return o; }
+// pn:ok = الأسماء التي تحقق منها البحث: مفتاح مستقل لا يكتبه إلا plVerify، فلا تمسحه كتابة متزامنة ولا يُعاد التحقق منها أبداً (طلب محمد 12 ديسمبر)
+async function plOk(env) { return env && env.ARTICLES ? JSON.parse((await env.ARTICLES.get('pn:ok')) || '{}') : {}; }
+async function plAiAr(env) { const a = await plAiRaw(env), ok = await plOk(env), o = {}; for (const k in a) if (a[k] && a[k][1]) o[k] = a[k][1]; return { ...o, ...ok }; }
 async function plFill(env, list, max = 60) {
   const KV = env && env.ARTICLES; if (!KV || !list || !list.length) return {};
-  const PN = (await playerNamesAr(env)).map || {}, tried = await plAiRaw(env), seen = new Set(), miss = {};
+  const PN = (await playerNamesAr(env)).map || {}, tried = { ...(await plAiRaw(env)), ...(await plOk(env)) }, seen = new Set(), miss = {};
   for (const p of list) { if (!p || p.id == null || !p.name || PN[p.id] || tried[p.id] || seen.has(p.id) || !/[A-Za-z\u00C0-\u024F]/.test(p.name)) continue; seen.add(p.id); miss[p.id] = String(p.name).slice(0, 60); if (seen.size >= max) break; }
   if (!seen.size) return {};
   // سقف مستقل (لا يمس سقف الأخبار ولا سقف ترجمة الفرق): 120 دفعة يومياً × 60 اسماً، وكل اسم يُعرّب مرة واحدة
@@ -2869,13 +2871,14 @@ async function plFill(env, list, max = 60) {
 // التحقق من الأسماء المشكوك فيها من محركات البحث (طلب محمد 12 ديسمبر): Gemini مع بحث Google يقارن بالتهجئة الأكثر استخداماً في المواقع الرياضية العربية
 async function plVerify(env) {
   const KV = env && env.ARTICLES; if (!KV) return;
-  const ai = await plAiRaw(env), ids = Object.keys(ai).filter(k => ai[k] && ai[k][1] && (ai[k][2] === 1 || ai[k].length === 2)).slice(0, 12)   // المشكوك فيها + ما عُرّب قبل نظام التحقق (مرة واحدة); if (!ids.length) return;
+  const ai = await plAiRaw(env), okm = await plOk(env), ids = Object.keys(ai).filter(k => !okm[k] && ai[k] && ai[k][1] && (ai[k][2] === 1 || ai[k].length === 2)).slice(0, 12)   // المشكوك فيها + ما عُرّب قبل نظام التحقق (مرة واحدة); if (!ids.length) return;
   const q = {}; for (const k of ids) q[k] = ai[k][0] + ' | ' + ai[k][1];
   const sys = 'You verify Arabic spellings of football players\' names. Each value is "English name | current Arabic spelling". For each player search the web, especially Arabic sports sites (kooora.com, goal.com/ar, filgoal.com, yallakora.com, aljazeera.net, alarabiya.net, ar.wikipedia.org), and return the Arabic spelling most used there for that exact player. If you find no Arabic coverage of the player, return the current Arabic spelling unchanged. Reply with a JSON object only: {"<key>": "<Arabic spelling>"} using the exact input keys.';
   const g = await gemini(env, KV, JSON.stringify(q), { sys, search: true, temp: 0.1, cap: 60, capKey: 'pl:ver:' + new Date().toISOString().slice(0, 10) });
   const t = g.text, j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)), upd = {}, changed = [];
-  for (const k of ids) { const a = typeof j[k] === 'string' ? namePolicy(faAr(j[k].trim().replace(/^[?؟]\s*/, ''))) : ''; const ok = okAr(a) && !/[A-Za-z?؟]/.test(a) && a.length < 50; upd[k] = [ai[k][0], ok ? a : ai[k][1], 0]; if (ok && a !== ai[k][1]) changed.push(ai[k][0] + ': ' + ai[k][1] + ' ← ' + a); }
-  const cur = JSON.parse((await KV.get('pn:ai')) || '{}'); await KV.put('pn:ai', JSON.stringify({ ...cur, ...upd })); PLEN_AT = 0;
+  for (const k of ids) { const a = typeof j[k] === 'string' ? namePolicy(faAr(j[k].trim().replace(/^[?؟]\s*/, ''))) : ''; const ok = okAr(a) && !/[A-Za-z?؟]/.test(a) && a.length < 50; upd[k] = [ai[k][0], ok ? a : ai[k][1], 2]; /* 2 = تحقق منه البحث */ if (ok && a !== ai[k][1]) changed.push(ai[k][0] + ': ' + ai[k][1] + ' ← ' + a); }
+  const cur = JSON.parse((await KV.get('pn:ai')) || '{}'); await KV.put('pn:ai', JSON.stringify({ ...cur, ...upd }));
+  const okNow = JSON.parse((await KV.get('pn:ok')) || '{}'); for (const k in upd) okNow[k] = upd[k][1]; await KV.put('pn:ok', JSON.stringify(okNow)); PLEN_AT = 0;
   await KV.put('pl:verify:last', JSON.stringify({ at: new Date().toISOString(), checked: ids.length, changed, sources: (g.sources || []).slice(0, 8).map(x => x.url) }));
 }
 // دفعة مجدولة: لاعبو قوائم الدوريات (فهرس البحث) الذين لا اسم عربياً لهم
