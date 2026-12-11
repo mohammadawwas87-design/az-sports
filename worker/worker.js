@@ -2856,7 +2856,8 @@ async function plFill(env, list, max = 60) {
   let raw = null;
   try { const g = await gemini(env, KV, JSON.stringify(miss), { sys, json: true, temp: 0.1, cap: 400, capKey: 'pl:gem:' + new Date().toISOString().slice(0, 10) }); raw = g.text; }
   catch (ge) { if (!env.AI) return {}; const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: sys }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 4096, temperature: 0.1 }); raw = r.response != null ? r.response : (r.result != null ? r.result : ''); }
-  const txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+  // ردّ Workers AI قد يحمل فاصلة زائدة قبل القوس فيفشل JSON.parse (فشل التعريب 22:47 ليلة 12 ديسمبر)
+  const txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1).replace(/,\s*([}\]])/g, '$1'));
   const add = {};
   // «؟» في أول الاسم = غير متأكد ← يُعلَّم للتحقق من محركات البحث (plVerify)
   for (const [k, v] of Object.entries(j || {})) { const raw0 = typeof v === 'string' ? v.trim() : '', doubt = /^[?؟]/.test(raw0), a = namePolicy(faAr(raw0.replace(/^[?؟]\s*/, ''))); if (miss[k] && okAr(a) && !/[A-Za-z?؟]/.test(a) && a.length < 50) add[k] = [miss[k], a, doubt ? 1 : 0]; }
