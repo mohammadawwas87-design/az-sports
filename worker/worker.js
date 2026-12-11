@@ -2810,7 +2810,7 @@ async function fetchNames() {
 /* ---------- صفحة المباراة (API-Football) ---------- */
 async function matchDetails(id, env, ctx) {
   const cache = caches.default;
-  const key = new Request('https://az-sports-cache/m/' + id);
+  const key = new Request('https://az-sports-cache/m2/' + id);   // m2: مع الأسماء العربية
   const hit = await cache.match(key);
   if (hit) return cors(new Response(hit.body, hit));
   // آخر نسخة سليمة تُحفظ أسبوعاً لتُعرض إن رفض API-Football الطلب لحظياً (كان الرفض يُرجع 404 «غير موجودة» فتظهر صفحة المباراة فارغة)
@@ -2834,6 +2834,14 @@ async function matchDetails(id, env, ctx) {
     stats: (x.statistics || []).map(t => ({ team: t.team?.id, items: Object.fromEntries((t.statistics || []).map(s => [s.type, s.value])) })),
     fetchedAt: new Date().toISOString()
   };
+  // الأسماء العربية كما في قائمة المباريات (afToAr) — كانت صفحة المباراة تعرض «Division 1» و«Al Orubah» بينما الكرت بالعربية
+  try {
+    const a = afToAr({ competition: { id: data.competition.id, name: data.competition.name, country: data.competition.country }, home: { id: data.home.id, name: data.home.name }, away: { id: data.away.id, name: data.away.name } }, await teamTr(env));
+    const isAr = v => /[\u0600-\u06FF]/.test(v || '') && !/[A-Za-z]/.test(v || '');
+    if (isAr(a.competition.name)) data.competition.name_ar = a.competition.name;
+    if (isAr(a.home.name)) data.home.name_ar = a.home.name;
+    if (isAr(a.away.name)) data.away.name_ar = a.away.name;
+  } catch (e) {}
   // المنتهية تُحفظ أسبوعاً، الجارية 10 دقائق، القادمة 6 ساعات — حتى لا تُستنزف الـ100 طلب
   const ttl = status === 'FINISHED' || status === 'AWARDED' ? 604800 : status === 'IN_PLAY' || status === 'PAUSED' ? 600 : 21600;
   const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });

@@ -41,7 +41,7 @@
   // ربط بطولات API-Football بصفحة البطولة (الترتيب والهدافون من football-data.org)
   var FD_CODE = { 39: 'PL', 140: 'PD', 135: 'SA', 78: 'BL1', 61: 'FL1', 2: 'CL', 94: 'PPL', 88: 'DED', 40: 'ELC', 1: 'WC', 4: 'EC' };
   function fdCode(c) { if (c.tifo != null) { var k = known(c); return k ? FD_CODE[k.af] || null : null; } if (c.id == null) return COMP_AR[c.code] ? c.code : null; var k = known(c); return k ? FD_CODE[c.id] || null : null; }
-  function compName(c) { var k = known(c); if (k) return k.ar; if (c.tifo != null) return c.name; return c.name; }   // اسم الدولة من API-Football إنجليزي (Iraq، Burkina-Faso) فلا يُلحق بالاسم العربي
+  function compName(c) { var k = known(c); if (k) return k.ar; if (c.name_ar) return c.name_ar; if (c.tifo != null) return c.name; return c.name; }   // اسم الدولة من API-Football إنجليزي (Iraq، Burkina-Faso) فلا يُلحق بالاسم العربي
   var NAMES = {};
 
   function norm(s) {
@@ -52,7 +52,7 @@
   // يحفظ لاحقة «(سيدات)» أو «تحت NN» عند ترجمة اسم النادي من القاموس
   function ar(t) {
     var n = t.name || '', sfx = ((n.match(/(\(سيدات\)|تحت \d+)\s*$/) || [''])[0]);
-    var r = NAMES[norm(n)] || NAMES[norm(t.short)];
+    var r = NAMES[norm(n)] || NAMES[norm(t.short)] || t.name_ar;   // name_ar: الاسم العربي من الخادم (صفحة المباراة)
     if (!r) return t.short || n || '—';
     return sfx && r.indexOf(sfx) < 0 ? r + ' ' + sfx : r;
   }

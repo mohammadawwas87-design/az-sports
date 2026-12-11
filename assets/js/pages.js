@@ -64,7 +64,7 @@
 
   /* ================= صفحة المباراة ================= */
   var EV = { Goal: ['هدف', 'ok'], Card: ['بطاقة', 'warn'], subst: ['تبديل', 'acc2'], Var: ['فار', 'acc'] };
-  var EV_DETAIL = { 'Yellow Card': 'بطاقة صفراء', 'Red Card': 'بطاقة حمراء', 'Second Yellow card': 'إنذار ثانٍ', 'Normal Goal': 'هدف', 'Own Goal': 'هدف عكسي', Penalty: 'ركلة جزاء', 'Missed Penalty': 'جزاء ضائع' };
+  var EV_DETAIL = { 'Yellow Card': 'بطاقة صفراء', 'Red Card': 'بطاقة حمراء', 'Second Yellow card': 'إنذار ثانٍ', 'Normal Goal': 'هدف', 'Own Goal': 'هدف عكسي', Penalty: 'هدف من ركلة جزاء', 'Missed Penalty': 'جزاء ضائع', 'Penalty confirmed': 'فار: ركلة جزاء', 'Goal confirmed': 'فار: هدف صحيح', 'Goal cancelled': 'فار: إلغاء هدف', 'Goal Disallowed': 'فار: إلغاء هدف', 'Penalty cancelled': 'فار: إلغاء ركلة جزاء', 'Card upgrade': 'فار: تعديل البطاقة' };
   var ST_AR = { 'Ball Possession': 'الاستحواذ', 'Total Shots': 'التسديدات', 'Shots on Goal': 'على المرمى', 'Corner Kicks': 'الركنيات', Fouls: 'الأخطاء', 'Yellow Cards': 'البطاقات الصفراء', 'Red Cards': 'البطاقات الحمراء', Offsides: 'التسلل', 'Goalkeeper Saves': 'تصديات الحارس', 'Total passes': 'التمريرات', 'Passes %': 'دقة التمرير', expected_goals: 'الأهداف المتوقعة' };
 
   function matchPage() {
