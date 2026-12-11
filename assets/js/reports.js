@@ -100,7 +100,7 @@
   var EVI = function (t) { return /own/.test(t) ? '⚽ (عكسي)' : /goal|pen/.test(t) && !/miss/.test(t) ? '⚽' : /red|second/.test(t) ? '🟥' : /yellow/.test(t) ? '🟨' : /sub/.test(t) ? '🔁' : /miss/.test(t) ? '✖' : '•'; };
   var SK = { BallPossesion: 'الاستحواذ %', expected_goals: 'الأهداف المتوقعة', total_shots: 'التسديدات', ShotsOnTarget: 'على المرمى', big_chance: 'فرص محققة', corners: 'الركنيات', fouls: 'الأخطاء' };
   // أسماء اللاعبين بالعربي: قاموسنا اليدوي أولاً ثم أسماء ويكي داتا
-  var PN = {}; (function () { Promise.all([fetch('/assets/data/players-ar.json?v=202612120300').then(function (r) { return r.json(); }).catch(function () { return {}; }), fetch(API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (x) { Object.keys(x[1] || {}).forEach(function (k) { PN[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { PN[k] = x[0][k]; }); }); })();
+  var PN = {}; (function () { Promise.all([fetch('/assets/data/players-ar.json?v=202612120400').then(function (r) { return r.json(); }).catch(function () { return {}; }), fetch(API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (x) { Object.keys(x[1] || {}).forEach(function (k) { PN[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { PN[k] = x[0][k]; }); }); })();
   var EVT = { half: 'نهاية الشوط الأول', halftime: 'نهاية الشوط الأول', fulltime: 'نهاية المباراة', added_time: 'وقت بدل ضائع' };
   function liveBox(r, m) {
     var D = r.data, H = D.home, A = D.away, st = m ? m.status : (r.phase === 'final' ? 'finished' : 'scheduled');
