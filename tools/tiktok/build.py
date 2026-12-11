@@ -16,6 +16,10 @@ DAYS = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'
 MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 ARAB = ['مصر', 'السعودية', 'المغرب', 'الجزائر', 'تونس', 'الأردن', 'قطر', 'الإمارات', 'العراق', 'الكويت', 'عمان', 'البحرين', 'سوريا', 'لبنان', 'فلسطين', 'ليبيا', 'السودان', 'الهلال', 'النصر', 'الأهلي', 'الاتحاد', 'الزمالك', 'الوداد', 'الرجاء', 'الترجي']
 
+BIG = ['برشلونة', 'ريال مدريد', 'أتلتيكو مدريد', 'مانشستر سيتي', 'ليفربول', 'أرسنال', 'مانشستر يونايتد', 'تشيلسي', 'توتنهام', 'بايرن ميونخ', 'باريس سان جيرمان', 'يوفنتوس', 'إنتر', 'ميلان', 'بوروسيا دورتموند', 'نابولي']
+def gpr(m):  # قرار محمد 12 ديسمبر: الأهم عالمياً أولاً (الأندية الكبرى ثم ترتيب الدوريات)
+    big = any(b in m['home'] or b in m['away'] for b in BIG)
+    return (0 if big else 1, lrank(m))
 def pr(m):
     for i, p in enumerate(PRI):
         if (m.get('comp') or '').startswith(p): return i - (3 if any(a in m['home'] + m['away'] for a in ARAB) else 0)
@@ -55,7 +59,7 @@ def main():
     mecca_today = now.date()
     if kind == 'results':
         L = [m for m in rows if m.get('state') == 'RESULT' and m['tab'] in ('أمس', 'اليوم')]
-        L.sort(key=pr); L = grouped(L[:12], lambda m: m['k'])
+        L.sort(key=gpr); L = grouped(L[:12], lambda m: m['k'])
         ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': f"{m['sa']} - {m['sh']}", 'note': 'بالترجيح' if m.get('extra') else 'انتهت'} for m in L]
         day = mecca_today - dt.timedelta(days=1)
         seg = {'title': 'نتائج المباريات', 'sub': 'أبرز نتائج أمس · ' + label(day), 'voice': str(HERE / 'voice/results.wav')}
@@ -63,7 +67,7 @@ def main():
         # kind: today | tomorrow (نسبةً لتاريخ اليوم الممرَّر) ؛ ويمكن تمرير تاريخ هدف صريح كوسيط سادس YYYY-MM-DD
         day = dt.date.fromisoformat(sys.argv[6]) if len(sys.argv) > 6 else mecca_today + (dt.timedelta(days=1) if kind == 'tomorrow' else dt.timedelta(0))
         L = [m for m in rows if m.get('state') == 'FIXTURE' and m.get('k') and m['k'].date() == day]
-        L.sort(key=pr); L = L[:12]
+        L.sort(key=gpr); L = L[:12]
         # خطاف المباراة الكبرى (قرار جولة 7 ديسمبر 17:40): أعلى مباراة أولوية تُطبع لأول سطر في الوصف
         hero = L[0] if L else None
         if hero: print('HERO', f"{hero['home']} × {hero['away']}", '|', hero['comp'], '|', hero['k'].strftime('%H:%M'))
