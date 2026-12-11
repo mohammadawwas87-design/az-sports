@@ -2264,9 +2264,13 @@ const AUTO_COMPS = [47, 87, 55, 54, 53, 42, 73, 10216, 536, 519, 538, 535, 530, 
 const SITE = 'https://azsport.net';
 
 async function playerNamesAr(env) {
-  const base = await cached('pn', 'ar', 86400, async () => { const r = await fetch(SITE + '/assets/data/players-ar.json'); return r.ok ? { map: await r.json() } : { map: {} }; }, { waitUntil: () => {} });
+  // القاموس اليدوي من ملفات الموقع مباشرة (ربط ASSETS): كان الجلب عبر الدومين يفشل فيُحفظ قاموس فارغ يوماً كاملاً فتتقدّم عليه أسماء ويكي داتا الخاطئة
+  const base = await cached('pn2', 'ar', 86400, async () => {
+    const u = SITE + '/assets/data/players-ar.json', r = env && env.ASSETS ? await env.ASSETS.fetch(new Request(u)) : await fetch(u);
+    const m = r.ok ? await r.json() : null; if (!m || !Object.keys(m).length) throw new Error('players-ar ' + r.status); return { map: m };
+  }, { waitUntil: () => {} });
   const wd = env && env.ARTICLES ? JSON.parse((await env.ARTICLES.get('pn:wd')) || '{}') : {};
-  return { map: { ...(await plAiAr(env)), ...wd, ...base.map } };   // قاموسنا اليدوي أولاً، ثم ويكي داتا، ثم التعريب الآلي
+  return { map: { ...(await plAiAr(env)), ...wd, ...((base && base.map) || {}) } };   // قاموسنا اليدوي أولاً، ثم ويكي داتا، ثم التعريب الآلي
 }
 function factsFromMatch(m, PN) {
   const H = m.home.name_ar || m.home.name, A = m.away.name_ar || m.away.name, n = p => (p && (PN[p.id] || p.name)) || '';
@@ -2812,6 +2816,8 @@ async function fetchNames() {
   return { generated: d.generated, credit: 'tifo.elyoxe.com', teams };
 }
 
+// أسماء مشوّهة الترميز من API-Football (JovanoviÄ‡ ← Jovanović): نعيد فك UTF-8، وإلا نحذف بقايا الترميز
+function fixMoji(s) { if (!s || !/[ÃÄÅÐÑ]/.test(s)) return s; try { const t = decodeURIComponent(escape(s)); if (!/\uFFFD/.test(t)) return t; } catch (e) {} return s.replace(/[\u0080-\u009F]/g, ''); }
 /* ---------- قاموس أسماء اللاعبين المعرّبة (قرار محمد 12 ديسمبر 2026) ----------
    يدوي (players-ar.json) ← ويكي داتا (pn:wd) ← تعريب آلي يُحفظ للأبد (pn:ai = { رقم لاعب تيفو: [الاسم الإنجليزي، العربي] }).
    يُملأ فوراً عند فتح صفحة مباراة أو فريق، ودفعة كل 10 دقائق من قوائم الدوريات، ويُستخدم في التشكيلة والأحداث والأرقام والأخبار */
@@ -2935,7 +2941,7 @@ async function linkAfPlayers(data, env, ctx) {
 /* ---------- صفحة المباراة (API-Football) ---------- */
 async function matchDetails(id, env, ctx) {
   const cache = caches.default;
-  const key = new Request('https://az-sports-cache/m5/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
+  const key = new Request('https://az-sports-cache/m6/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
   const hit = await cache.match(key);
   if (hit) return cors(new Response(hit.body, hit));
   // آخر نسخة سليمة تُحفظ أسبوعاً لتُعرض إن رفض API-Football الطلب لحظياً (كان الرفض يُرجع 404 «غير موجودة» فتظهر صفحة المباراة فارغة)
@@ -2954,8 +2960,8 @@ async function matchDetails(id, env, ctx) {
     home: { id: x.teams.home.id, name: x.teams.home.name, crest: x.teams.home.logo },
     away: { id: x.teams.away.id, name: x.teams.away.name, crest: x.teams.away.logo },
     score: { home: x.goals.home, away: x.goals.away, ht: x.score?.halftime },
-    events: (x.events || []).map(e => ({ min: e.time?.elapsed, extra: e.time?.extra, team: e.team?.id, player: e.player?.name, assist: e.assist?.name, type: e.type, detail: e.detail })),
-    lineups: (x.lineups || []).map(l => ({ team: l.team?.id, formation: l.formation, coach: l.coach?.name, start: (l.startXI || []).map(p => ({ n: p.player.number, name: p.player.name, pos: p.player.pos })), subs: (l.substitutes || []).map(p => ({ n: p.player.number, name: p.player.name })) })),
+    events: (x.events || []).map(e => ({ min: e.time?.elapsed, extra: e.time?.extra, team: e.team?.id, player: fixMoji(e.player?.name), assist: fixMoji(e.assist?.name), type: e.type, detail: e.detail })),
+    lineups: (x.lineups || []).map(l => ({ team: l.team?.id, formation: l.formation, coach: fixMoji(l.coach?.name), start: (l.startXI || []).map(p => ({ n: p.player.number, name: fixMoji(p.player.name), pos: p.player.pos })), subs: (l.substitutes || []).map(p => ({ n: p.player.number, name: fixMoji(p.player.name) })) })),
     stats: (x.statistics || []).map(t => ({ team: t.team?.id, items: Object.fromEntries((t.statistics || []).map(s => [s.type, s.value])) })),
     fetchedAt: new Date().toISOString()
   };

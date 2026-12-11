@@ -95,7 +95,7 @@
       var evs = live ? m.events.slice().reverse() : m.events;   // في المباشر: الأحدث أولاً
       var events = evs.length ? (live ? '<p class="muted" style="margin:0 0 8px">● مجريات مباشرة تتحدث كل 30 ثانية</p>' : '') + evs.map(function (e) {
         var k = EV[e.type] || [e.type, 'acc'], lbl = EV_DETAIL[e.detail] || k[0];
-        return '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><b class="ltr muted" style="width:48px;text-align:center">' + e.min + (e.extra ? '+' + e.extra : '') + "'</b>" +
+        return '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><b class="ltr muted" style="width:48px;text-align:center">' + (e.min == null || e.min < 0 ? '—' : e.min + (e.extra ? '+' + e.extra : '') + "'") + '</b>' +
           '<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--' + k[1] + ');color:var(--' + k[1] + ')">' + lbl + '</span>' +
           '<span>' + afPl(e.pid, e.ar, e.player) + ' <span class="muted">— ' + esc(side(e.team)) + '</span></span></div>';
       }).join('') : note('لا أحداث بعد.');
@@ -921,7 +921,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202611300220').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202612120230').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));

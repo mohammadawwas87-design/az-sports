@@ -182,7 +182,7 @@ html,body{margin:0;height:100%;background:#050304;font-family:Cairo,system-ui,sa
   var PN = {};
   var d0 = new Date(day + 'T00:00:00+04:00').getTime(), d1 = d0 + 864e5;
   var prev = new Date(d0 - 864e5 + 4 * 3600e3).toISOString().slice(0, 10);
-  Promise.all([fetch('assets/data/players-ar.json?v=202611300220').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+  Promise.all([fetch('assets/data/players-ar.json?v=202612120230').then(function (r) { return r.json(); }).catch(function () { return {}; }),
     fetch(API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; })].concat([day, prev].map(function (d) { return fetch(API + '/matches?date=' + d).then(function (r) { return r.json(); }).catch(function () { return { matches: [] }; }); }))).then(function (rs) {
     Object.keys(rs[1] || {}).forEach(function (k) { PN[k] = rs[1][k]; }); Object.keys(rs[0] || {}).forEach(function (k) { PN[k] = rs[0][k]; });
     var seen = {}, all = [];
