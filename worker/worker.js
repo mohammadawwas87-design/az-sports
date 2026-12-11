@@ -71,6 +71,7 @@ export default {
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
       const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null));
+      if (mi % 10 === 7) ctx.waitUntil(plFillBatch(env, ctx).catch(e => logErr(env, 'pl:err', String(e && e.message || e).slice(0, 300))));   // قاموس الأسماء المعرّبة
       if (mi % 10 === 3) ctx.waitUntil(koooraImport(env).catch(e => logErr(env, 'kooora:err', String(e && e.message || e).slice(0, 300)))); }
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
     else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env), stadiumFix(env).catch(() => null)]).catch(() => null));
@@ -248,6 +249,8 @@ export default {
       if (url.pathname === '/tstandings' && TF2AF[id] && env.API_FOOTBALL_KEY && await tfDownNow()) { const a = await cached('ts-af2', id, 900, async () => { const r = await fetchTifoStandings(id); if (r.src !== 'af') throw new Error('af-fail: ' + (r.afError || '')); return r; }, ctx); if (!a.error) return json(a, 200, 600); afE = a.error; }
       const [tag, ttl, fn] = url.pathname === '/tteam' ? ['tt', 21600, () => fetchTifoTeam(id)] : ['ts', 1800, () => fetchTifoStandings(id)];
       const d = await cached(tag, id, ttl, fn, ctx); if (afE && !d.error) d.afError = afE;
+      // صفحة الفريق: تعريب لاعبي التشكيلة الناقصين في الخلفية (يظهر في الزيارة التالية)
+      if (tag === 'tt' && !d.error && d.squad) ctx.waitUntil(plFill(env, [].concat(...d.squad.map(g => g.players || [])).map(p => ({ id: p.id, name: p.name }))).catch(() => null));
       return d.error ? json(d, /404/.test(d.error) ? 404 : 502) : json(d, 200, afE ? 60 : 600);
     }
 
@@ -306,7 +309,7 @@ export default {
         try { const r = await buildNamesBatch(KV, +b, ctx); await KV.put('pnb2:' + b, '1', { expirationTtl: 2592000 }); return json(r); }
         catch (e) { return json({ error: String(e.message || e).slice(0, 120), batch: +b }, 502); }
       }
-      const v = await KV.get('pn:wd');
+      const v = JSON.stringify({ ...(await plAiAr(env)), ...JSON.parse((await KV.get('pn:wd')) || '{}') });   // ويكي داتا أولاً ثم قاموس التعريب
       return cors(new Response(v || '{}', { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
     }
     // (27) تعريب الملاعب والمدربين
@@ -1235,7 +1238,8 @@ async function newsroom(request, url, env, ctx) {
     const rg = url.searchParams.get('region');
     if (rg) list = list.filter(a => a.region && (rg === 'all' || a.region === rg));
     else if (!tag) list = list.filter(a => !a.region);
-    return json({ articles: list.slice(0, tag ? 40 : 60).map(a => (a.card ? { ...a, card: cardSrcAr(a.card) } : a)) }, 200, 60);
+    const out = await Promise.all(list.slice(0, tag ? 40 : 60).map(a => plArArticle(env, a.card ? { ...a, card: cardSrcAr(a.card) } : a)));
+    return json({ articles: out }, 200, 60);
   }
   if (request.method === 'GET' && url.pathname === '/articles-classify') {
     if (await KV.get('cls:done:v4')) return json({ skipped: true });
@@ -1261,7 +1265,8 @@ async function newsroom(request, url, env, ctx) {
   if (request.method === 'GET' && url.pathname === '/article') {
     const a = await KV.get('a:' + (url.searchParams.get('id') || ''));
     if (!a) return json({ error: 'غير موجود' }, 404);
-    const o = JSON.parse(a); if (o.desk) o.deskInfo = deskInfo(await desksCfg(KV), o.desk);
+    let o = JSON.parse(a); if (o.desk) o.deskInfo = deskInfo(await desksCfg(KV), o.desk);
+    o = await plArArticle(env, o);   // أسماء اللاعبين اللاتينية في الخبر ← القاموس المعرّب
     if (o.card) o.card = cardSrcAr(o.card);  // أسماء المصادر بالعربية في البطاقة
     return json(o, 200, 60);
   }
@@ -2261,7 +2266,7 @@ const SITE = 'https://azsport.net';
 async function playerNamesAr(env) {
   const base = await cached('pn', 'ar', 86400, async () => { const r = await fetch(SITE + '/assets/data/players-ar.json'); return r.ok ? { map: await r.json() } : { map: {} }; }, { waitUntil: () => {} });
   const wd = env && env.ARTICLES ? JSON.parse((await env.ARTICLES.get('pn:wd')) || '{}') : {};
-  return { map: { ...wd, ...base.map } };   // قاموسنا اليدوي له الأولوية
+  return { map: { ...(await plAiAr(env)), ...wd, ...base.map } };   // قاموسنا اليدوي أولاً، ثم ويكي داتا، ثم التعريب الآلي
 }
 function factsFromMatch(m, PN) {
   const H = m.home.name_ar || m.home.name, A = m.away.name_ar || m.away.name, n = p => (p && (PN[p.id] || p.name)) || '';
@@ -2807,6 +2812,64 @@ async function fetchNames() {
   return { generated: d.generated, credit: 'tifo.elyoxe.com', teams };
 }
 
+/* ---------- قاموس أسماء اللاعبين المعرّبة (قرار محمد 12 ديسمبر 2026) ----------
+   يدوي (players-ar.json) ← ويكي داتا (pn:wd) ← تعريب آلي يُحفظ للأبد (pn:ai = { رقم لاعب تيفو: [الاسم الإنجليزي، العربي] }).
+   يُملأ فوراً عند فتح صفحة مباراة أو فريق، ودفعة كل 10 دقائق من قوائم الدوريات، ويُستخدم في التشكيلة والأحداث والأرقام والأخبار */
+async function plAiRaw(env) { return env && env.ARTICLES ? JSON.parse((await env.ARTICLES.get('pn:ai')) || '{}') : {}; }
+async function plAiAr(env) { const a = await plAiRaw(env), o = {}; for (const k in a) if (a[k] && a[k][1]) o[k] = a[k][1]; return o; }
+async function plFill(env, list, max = 60) {
+  const KV = env && env.ARTICLES; if (!KV || !list || !list.length) return {};
+  const PN = (await playerNamesAr(env)).map || {}, tried = await plAiRaw(env), seen = new Set(), miss = {};
+  for (const p of list) { if (!p || p.id == null || !p.name || PN[p.id] || tried[p.id] || seen.has(p.id) || !/[A-Za-z\u00C0-\u024F]/.test(p.name)) continue; seen.add(p.id); miss[p.id] = String(p.name).slice(0, 60); if (seen.size >= max) break; }
+  if (!seen.size) return {};
+  // سقف مستقل (لا يمس سقف الأخبار ولا سقف ترجمة الفرق): 120 دفعة يومياً × 60 اسماً، وكل اسم يُعرّب مرة واحدة
+  const dk = 'plai:' + new Date().toISOString().slice(0, 10), used = +((await KV.get(dk)) || 0); if (used >= 120) return {};
+  await KV.put(dk, String(used + 1), { expirationTtl: 172800 });
+  const sys = 'Transliterate football players\' names into Arabic exactly as Arabic sports media write them. Players from Arab countries get their original Arabic name (Ahmed Sharahili → أحمد الشراحيلي, Marwan Al Sahafi → مروان الصحفي, Ziyad Al Johani → زياد الجهني). Others get the standard Arabic transliteration (Ivan Toney → إيفان توني, Kingsley Coman → كينغسلي كومان). Never translate the meaning of a name. Reply with a JSON object only, using the exact input keys, values in Arabic letters only.';
+  let raw = null;
+  try { const g = await gemini(env, KV, JSON.stringify(miss), { sys, json: true, temp: 0.1, cap: 400, capKey: 'pl:gem:' + new Date().toISOString().slice(0, 10) }); raw = g.text; }
+  catch (ge) { if (!env.AI) return {}; const r = await env.AI.run(AI_MODELS[0], { messages: [{ role: 'system', content: sys }, { role: 'user', content: JSON.stringify(miss) }], max_tokens: 4096, temperature: 0.1 }); raw = r.response != null ? r.response : (r.result != null ? r.result : ''); }
+  const txt = typeof raw === 'string' ? raw : JSON.stringify(raw), j = typeof raw === 'object' && raw ? raw : JSON.parse(txt.slice(txt.indexOf('{'), txt.lastIndexOf('}') + 1));
+  const add = {};
+  for (const [k, v] of Object.entries(j || {})) { const a = typeof v === 'string' ? namePolicy(faAr(v.trim())) : ''; if (miss[k] && okAr(a) && !/[A-Za-z]/.test(a) && a.length < 50) add[k] = [miss[k], a]; }
+  const mark = {}; for (const k in miss) mark[k] = add[k] || [miss[k], ''];   // ما لم يُعرَّب يُعلَّم «جُرِّب» فلا يُعاد طلبه في كل زيارة
+  { const cur = await KV.get('pn:ai'); await KV.put('pn:ai', JSON.stringify({ ...JSON.parse(cur || '{}'), ...mark })); PLEN_AT = 0; }
+  await KV.put('pl:last', JSON.stringify({ at: new Date().toISOString(), asked: seen.size, added: Object.keys(add).length }));
+  const out = {}; for (const k in add) out[k] = add[k][1]; return out;
+}
+// دفعة مجدولة: لاعبو قوائم الدوريات (فهرس البحث) الذين لا اسم عربياً لهم
+async function plFillBatch(env, ctx) {
+  const idx = await cached('sx', 'all', 86400, buildSearch, ctx); if (!idx || !idx.players) return;
+  const PN = (await playerNamesAr(env)).map || {};
+  const list = idx.players.filter(p => !PN[p[0]]).slice(0, 60).map(p => ({ id: p[0], name: p[1] }));
+  if (list.length) await plFill(env, list);
+}
+// تعريب الأسماء اللاتينية داخل نص عربي (عناوين الأخبار ونصوصها) من القاموس: الاسم الكامل أو آخر كلمتين، بلا تخمين لكلمة مفردة
+let PLEN = null, PLEN_AT = 0;
+const plKey = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+async function plEnMap(env) {
+  if (PLEN && Date.now() - PLEN_AT < 6e5) return PLEN;
+  const m = new Map(), PN = (await playerNamesAr(env)).map || {}, ai = await plAiRaw(env);
+  const put = (en, ar) => { const k = plKey(en); if (k.split(' ').length >= 2 && k.length >= 6 && ar && !m.has(k)) m.set(k, ar); };
+  for (const id in ai) if (ai[id] && PN[id]) put(ai[id][0], PN[id]);
+  const idx = await caches.default.match(new Request('https://az-sports-cache/sx/all')).then(r => r && r.json()).catch(() => null);
+  if (idx && idx.players) for (const p of idx.players) if (PN[p[0]]) put(p[1], PN[p[0]]);
+  PLEN = m; PLEN_AT = Date.now(); return m;
+}
+function plArText(txt, m) {
+  if (!txt || !m || !m.size || !/[A-Za-z]/.test(txt)) return txt;
+  return txt.replace(/[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'.-]*(?:\s+[A-Za-z\u00C0-\u024F][A-Za-z\u00C0-\u024F'.-]*)+/g, s => {
+    const k = plKey(s); if (m.has(k)) return m.get(k);
+    const w = k.split(' '); if (w.length > 2 && m.has(w.slice(-2).join(' '))) return m.get(w.slice(-2).join(' '));
+    return s;
+  });
+}
+async function plArArticle(env, a) {
+  if (!a || !/[A-Za-z]/.test((a.title || '') + (a.summary || '') + (a.body || ''))) return a;
+  const m = await plEnMap(env).catch(() => null); if (!m) return a;
+  return { ...a, title: plArText(a.title, m), summary: plArText(a.summary, m), body: a.body ? plArText(a.body, m) : a.body };
+}
+
 /* ---------- صفحة المباراة: ربط لاعبي API-Football بلاعبي تيفو ---------- */
 const plNorm = n => String(n || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/ß/g, 'ss').toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/\s+/).filter(Boolean);
 async function afTeamCands(afId, nameAr, nameEn, ctx) {
@@ -2820,7 +2883,7 @@ async function afTeamCands(afId, nameAr, nameEn, ctx) {
   return c.slice(0, 4).map(Number);
 }
 function squadPicker(t) {
-  const squad = [].concat(...(t.squad || []).map(g => g.players || [])).map(p => ({ id: p.id, n: p.number, w: plNorm(p.name) })).filter(p => p.w.length);
+  const squad = [].concat(...(t.squad || []).map(g => g.players || [])).map(p => ({ id: p.id, n: p.number, name: p.name, w: plNorm(p.name) })).filter(p => p.w.length);
   return (name, num) => {
     const w = plNorm(name); if (!w.length) return null;
     const last = w[w.length - 1], init = w[0][0];
@@ -2847,18 +2910,32 @@ async function linkAfPlayers(data, env, ctx) {
     }
     if (!best || tie || bestN < Math.max(3, Math.ceil(all.length * 0.3))) continue;   // تطابق ضعيف = فريق آخر يحمل الاسم نفسه
     const pick = best, known = [];
-    for (const p of all) { const q = pick(p.name, p.n); if (q) { p.tid = q.id; if (PN[q.id]) p.ar = PN[q.id]; known.push({ w: plNorm(p.name), q }); } }
+    for (const p of all) { const q = pick(p.name, p.n); if (q) { p.tid = q.id; p.full = q.name; if (PN[q.id]) p.ar = PN[q.id]; known.push({ w: plNorm(p.name), q }); } }
     byTeam[l.team] = name => { const w = plNorm(name), last = w[w.length - 1]; let c = known.filter(k => k.w[k.w.length - 1] === last);
       if (c.length !== 1) c = known.filter(k => k.w.length >= 2 && k.w.every(t => w.includes(t)));   // Matheus Gonçalves Martins ← Matheus Gonçalves
       return c.length === 1 ? c[0].q : pick(name, null); };
   }
-  for (const e of data.events || []) { const f = byTeam[e.team]; if (!f || !e.player) continue; const q = f(e.player); if (q) { e.pid = q.id; if (PN[q.id]) e.ar = PN[q.id]; } }
+  for (const e of data.events || []) { const f = byTeam[e.team]; if (!f || !e.player) continue; const q = f(e.player); if (q) { e.pid = q.id; e.pfull = q.name; if (PN[q.id]) e.ar = PN[q.id]; } }
+  // تعريب فوري لمن لا اسم عربياً له (بالاسم الكامل من تيفو)، بحد أقصى 8 ثوانٍ حتى لا تتأخر الصفحة
+  const all = [].concat(...data.lineups.map(l => (l.start || []).concat(l.subs || [])));
+  let pending = false;
+  const need = all.filter(p => p.tid && !p.ar).map(p => ({ id: p.tid, name: p.full || p.name })).concat((data.events || []).filter(e => e.pid && !e.ar).map(e => ({ id: e.pid, name: e.pfull || e.player })));
+  if (need.length) {
+    const fp = plFill(env, need).catch(() => ({})); ctx.waitUntil(fp);   // إن تجاوز 8 ثوانٍ يكتمل في الخلفية ويظهر في الزيارة التالية
+    const got = await Promise.race([fp, new Promise(z => setTimeout(() => z({}), 8000))]);
+    for (const p of all) if (p.tid && !p.ar && got[p.tid]) p.ar = got[p.tid];
+    for (const e of data.events || []) if (e.pid && !e.ar && got[e.pid]) e.ar = got[e.pid];
+    pending = !Object.keys(got).length;
+  }
+  for (const e of data.events || []) delete e.pfull;
+  for (const p of all) delete p.full;
+  return pending;
 }
 
 /* ---------- صفحة المباراة (API-Football) ---------- */
 async function matchDetails(id, env, ctx) {
   const cache = caches.default;
-  const key = new Request('https://az-sports-cache/m4/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
+  const key = new Request('https://az-sports-cache/m5/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
   const hit = await cache.match(key);
   if (hit) return cors(new Response(hit.body, hit));
   // آخر نسخة سليمة تُحفظ أسبوعاً لتُعرض إن رفض API-Football الطلب لحظياً (كان الرفض يُرجع 404 «غير موجودة» فتظهر صفحة المباراة فارغة)
@@ -2891,9 +2968,10 @@ async function matchDetails(id, env, ctx) {
     if (isAr(a.away.name)) data.away.name_ar = a.away.name;
   } catch (e) {}
   // لاعبو التشكيلة والأحداث ← لاعبو تيفو (الرقم + اسم العائلة) لاسم عربي ورابط ملف اللاعب — كانت الأسماء إنجليزية بلا روابط
-  try { await linkAfPlayers(data, env, ctx); } catch (e) {}
+  let plPending = false;
+  try { plPending = await linkAfPlayers(data, env, ctx); } catch (e) {}
   // المنتهية تُحفظ أسبوعاً، الجارية 10 دقائق، القادمة 6 ساعات — حتى لا تُستنزف الـ100 طلب
-  const ttl = status === 'FINISHED' || status === 'AWARDED' ? 604800 : status === 'IN_PLAY' || status === 'PAUSED' ? 600 : 21600;
+  const ttl = plPending ? 300 : status === 'FINISHED' || status === 'AWARDED' ? 604800 : status === 'IN_PLAY' || status === 'PAUSED' ? 600 : 21600;   // تعريب لم يكتمل: نسخة قصيرة حتى تظهر الأسماء العربية
   const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });
   ctx.waitUntil(cache.put(key, out.clone()));
   ctx.waitUntil(cache.put(lastKey, new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=604800' } })));
