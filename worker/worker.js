@@ -2267,7 +2267,7 @@ const SITE = 'https://azsport.net';
 
 async function playerNamesAr(env) {
   // القاموس اليدوي من ملفات الموقع مباشرة (ربط ASSETS): كان الجلب عبر الدومين يفشل فيُحفظ قاموس فارغ يوماً كاملاً فتتقدّم عليه أسماء ويكي داتا الخاطئة
-  const base = await cached('pn2', 'ar', 86400, async () => {
+  const base = await cached('pn3', 'ar', 3600, async () => {   // ساعة واحدة: تصحيحات القاموس اليدوي تظهر سريعاً
     const u = SITE + '/assets/data/players-ar.json', r = env && env.ASSETS ? await env.ASSETS.fetch(new Request(u)) : await fetch(u);
     const m = r.ok ? await r.json() : null; if (!m || !Object.keys(m).length) throw new Error('players-ar ' + r.status); return { map: m };
   }, { waitUntil: () => {} });
@@ -2956,7 +2956,7 @@ async function linkAfPlayers(data, env, ctx) {
 /* ---------- صفحة المباراة (API-Football) ---------- */
 async function matchDetails(id, env, ctx) {
   const cache = caches.default;
-  const key = new Request('https://az-sports-cache/m6/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
+  const key = new Request('https://az-sports-cache/m7/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
   const hit = await cache.match(key);
   if (hit) return cors(new Response(hit.body, hit));
   // آخر نسخة سليمة تُحفظ أسبوعاً لتُعرض إن رفض API-Football الطلب لحظياً (كان الرفض يُرجع 404 «غير موجودة» فتظهر صفحة المباراة فارغة)
