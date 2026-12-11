@@ -38,7 +38,11 @@ def grouped(L, key):  # الدوريات بالترتيب، وداخل كل دو
     return sorted(L, key=lambda m: (lrank(m), m.get('comp') or '', key(m)))
 
 def label(d): return f"{DAYS[d.weekday()]} {d.day} {MON[d.month-1]} {d.year}"
-def crest(u, cdir):
+def crest(u, cdir, name=None):
+    # قالب MATCHDAY (12 ديسمبر): الشعار عالي الدقة أولاً من crests_hd/<اسم الفريق كما في كووورة>.png
+    if name:
+        hd = HERE / 'crests_hd' / f'{name}.png'
+        if hd.exists(): return str(hd)
     if not u: return None
     f = os.path.join(cdir, u.split('?')[0].rsplit('/', 1)[1].rsplit('.', 1)[0] + '.png')
     return os.path.abspath(f) if os.path.exists(f) else None
@@ -60,7 +64,7 @@ def main():
     if kind == 'results':
         L = [m for m in rows if m.get('state') == 'RESULT' and m['tab'] in ('أمس', 'اليوم')]
         L.sort(key=gpr); L = grouped(L[:12], lambda m: m['k'])
-        ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': f"{m['sa']} - {m['sh']}", 'note': 'بالترجيح' if m.get('extra') else 'انتهت'} for m in L]
+        ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir, m['home'])}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir, m['away'])}, 'center': f"{m['sa']} - {m['sh']}", 'note': 'بالترجيح' if m.get('extra') else 'انتهت'} for m in L]
         day = mecca_today - dt.timedelta(days=1)
         seg = {'title': 'نتائج المباريات', 'sub': 'أبرز نتائج أمس · ' + label(day), 'voice': str(HERE / 'voice/results.wav')}
     else:
@@ -72,22 +76,24 @@ def main():
         hero = L[0] if L else None
         if hero: print('HERO', f"{hero['home']} × {hero['away']}", '|', hero['comp'], '|', hero['k'].strftime('%H:%M'))
         L = grouped(L, lambda m: m['k'])
-        ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir)}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir)}, 'center': m['k'].strftime('%H:%M'), 'note': '', 'hot': m is hero} for m in L]
+        ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir, m['home'])}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir, m['away'])}, 'center': m['k'].strftime('%H:%M'), 'note': '', 'hot': m is hero} for m in L]
         seg = {'title': 'مباريات الغد' if kind == 'tomorrow' else 'مباريات اليوم', 'sub': label(day) + ' · بتوقيت مكة المكرمة', 'voice': str(HERE / ('voice/tomorrow.wav' if kind == 'tomorrow' else 'voice/today.wav'))}
         # الخطاف المرئي (جولة 7 ديسمبر 18:40، اتفاق ChatGPT وGemini: 1.8 ث بلا كلمة «قمة»): أول 1.8 ث بطاقة المباراة الكبرى بدل مقدمة الشعار
-        if hero and crest(hero['hc'], cdir) and crest(hero['ac'], cdir):
-            seg['hero'] = {'home': {'n': hero['home'], 'img': crest(hero['hc'], cdir)}, 'away': {'n': hero['away'], 'img': crest(hero['ac'], cdir)},
+        if hero and crest(hero['hc'], cdir, hero['home']) and crest(hero['ac'], cdir, hero['away']):
+            seg['hero'] = {'home': {'n': hero['home'], 'img': crest(hero['hc'], cdir, hero['home'])}, 'away': {'n': hero['away'], 'img': crest(hero['ac'], cdir, hero['away'])},
                            'day': 'غداً' if kind == 'tomorrow' else 'اليوم', 'time': hero['k'].strftime('%H:%M'), 'comp': hero['comp']}
     if not ms: print('NO_MATCHES'); sys.exit(2)
     # قاعدة محمد: لا عمل منقوص — كل فريق لازم يكون له شعار حقيقي
     miss = [t['n'] for m in ms for t in (m['home'], m['away']) if not t['img']]
     if miss: print('MISSING_CRESTS', ' | '.join(miss)); sys.exit(3)
+    lo = sorted({t['n'] for m in ms for t in (m['home'], m['away']) if 'crests_hd' not in t['img']})
+    if lo: print('LOWRES_CRESTS', json.dumps(lo, ensure_ascii=False)); sys.exit(4)   # اجلبها عالية الدقة أولاً (PLAYBOOK: شعارات MATCHDAY)
     seg.update({'matches': ms, 'hold': 4.2})
     sj = out + '.seg.json'; json.dump(seg, open(sj, 'w'), ensure_ascii=False)
     full = out + '.full.mp4'
-    subprocess.run([sys.executable, str(HERE / 'render.py'), sj, full], check=True)
+    subprocess.run([sys.executable, str(HERE / 'render.py'), sj, full], check=True, env={**os.environ, 'SEG_HTML': os.environ.get('SEG_HTML', 'matchday.html')})
     # ≤3.8MB لأداة الرفع
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', full, '-c:v', 'libx264', '-preset', 'slow', '-b:v', '1300k', '-maxrate', '1500k', '-bufsize', '3000k', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', full, '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '5M', '-bufsize', '10M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out], check=True)
     print('OK', out, os.path.getsize(out), 'matches', len(ms), 'day', day.isoformat(), 'caption_date', label(day))
 
 if __name__ == '__main__': main()
