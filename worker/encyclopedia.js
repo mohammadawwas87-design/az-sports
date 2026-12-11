@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v31') { schemaReady = true; return true; }
+  if (ver === 'v32') { schemaReady = true; return true; }
+  if (ver === 'v31') { // دوري أبطال أوروبا: الصفحة ما زالت تعرض حراساً وجوائز في عمود الهدّاف (نافاس، ميندي، رودري، أردا غولر) واسماً خاماً «فكتور_سوكول_» — إصلاح v19 لم يُطبَّق لأن الاستيراد لم يكتمل، فيُعاد
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='uefa-champions-league'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v32'); schemaReady = true; return true; }
   if (ver === 'v30') { // كأس العالم: الصفحة ما زالت تعرض «المملكة المتحدة» بطلاً لـ1966 وهدّافين مختلطين بجوائز (إصلاح v18 لم يُطبَّق لأن الاستيراد لم يكتمل)، ووصيفا 2018 (كرواتيا) و2026 (الأرجنتين) ناقصان
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='fifa-world-cup'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v31'); schemaReady = true; return true; }

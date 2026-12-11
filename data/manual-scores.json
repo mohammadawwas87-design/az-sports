@@ -3090,5 +3090,57 @@
       "https://us.soccerway.com/game/district-17-29IlEq0k/gardnersville-ENOwpmY9/"
     ],
     "added": "2026-12-08T02:35:00Z"
+  },
+  "af1619365": {
+    "date": "2026-12-11",
+    "home": "القادسية للسيدات",
+    "away": "العلا للسيدات",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/saudi-arabia/premier-league-women/results/"
+    ],
+    "added": "2026-12-11T22:45:00Z"
+  },
+  "af1619366": {
+    "date": "2026-12-11",
+    "home": "أهلي جدة للسيدات",
+    "away": "الترجي للسيدات",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/saudi-arabia/premier-league-women/results/"
+    ],
+    "added": "2026-12-11T22:45:00Z"
+  },
+  "af1631020": {
+    "date": "2026-12-11",
+    "home": "أترام دي فيسر",
+    "away": "ترو ديموكراسي",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-11T22:45:00Z"
+  },
+  "af1631028": {
+    "date": "2026-12-11",
+    "home": "كاك سوكر",
+    "away": "بيكتيرو ساسانا",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-11T22:45:00Z"
   }
 }
