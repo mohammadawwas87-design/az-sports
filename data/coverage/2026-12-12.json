@@ -20,7 +20,29 @@
         "https://rsssf.org/tablesa/antig2027.html"
       ],
       "status": "pending",
-      "note": "رجال، الدرجة الممتازة؛ الجمعة 18:00 بالتوقيت المحلي على ملعب ARG بحسب Pointville. صفحة RSSSF لم تُحدَّث منذ 10 نوفمبر فقد تتأخر. | 02:30Z: لا نتيجة منشورة بعد (Footlive وSoccerway بلا نتيجة)."
+      "note": "رجال، الدرجة الممتازة؛ الجمعة 18:00 بالتوقيت المحلي على ملعب ARG بحسب Pointville. صفحة RSSSF لم تُحدَّث منذ 10 نوفمبر فقد تتأخر. | 02:30Z: لا نتيجة منشورة بعد (Footlive وSoccerway بلا نتيجة). | 04:30Z: لا نتيجة بعد"
+    },
+    {
+      "id": "af1650027",
+      "utc": "2026-12-12T00:00:00Z",
+      "comp": "دوري أنتيغوا وبربودا",
+      "home": "غرين سيتي",
+      "away": "غاردن ستارز",
+      "status": "pending",
+      "note": "04:30Z: لا نتيجة منشورة بعد",
+      "candidates": []
+    },
+    {
+      "id": "af1647143",
+      "utc": "2026-12-12T00:30:00Z",
+      "comp": "دوري أروبا",
+      "home": "لا فاما",
+      "away": "كاييكيتيو",
+      "status": "pending",
+      "note": "04:30Z: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7)",
+      "candidates": [
+        "https://www.betexplorer.com/football/aruba/division-di-honor/results/"
+      ]
     }
   ]
 }
