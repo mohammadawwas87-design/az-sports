@@ -213,6 +213,282 @@
       "candidates": [
         "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
       ]
+    },
+    {
+      "id": "af1619367",
+      "utc": "2026-12-12T15:20:00.000Z",
+      "comp": "دوري المملكة العربية السعودية الممتاز للسيدات",
+      "home": "الاتحاد للسيدات",
+      "away": "الهلال للسيدات",
+      "status": "added",
+      "note": "23:45 مكة: 1-0 من BetExplorer (Al Ittihad W 1:0 Al Hilal W، الجولة 8) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/saudi-arabia/premier-league-women/results/"
+      ]
+    },
+    {
+      "id": "af1633050",
+      "utc": "2026-12-12T12:00:00.000Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "كارباتي كوفاسنا",
+      "away": "آرو موسسيلول كامبولونغ",
+      "status": "added",
+      "note": "23:45 مكة: 1-8 من BetExplorer (Carpati Covasna 1:8 ARO Campulung، الجولة 17) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-2/results/"
+      ]
+    },
+    {
+      "id": "af1633051",
+      "utc": "2026-12-12T12:00:00.000Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "ساشيلي",
+      "away": "كورونا براشوف",
+      "status": "added",
+      "note": "23:45 مكة: 0-0 من BetExplorer (CSM Sacele 0:0 Corona Brasov، الجولة 17) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-2/results/"
+      ]
+    },
+    {
+      "id": "af1633055",
+      "utc": "2026-12-12T12:00:00.000Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "تريكولورول بريازا",
+      "away": "إيه سي إس ميدياش 2022",
+      "status": "added",
+      "note": "23:45 مكة: 1-5 من BetExplorer (Tricolorul Breaza 1:5 ACS Medias، الجولة 17) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-2/results/"
+      ]
+    },
+    {
+      "id": "af1633182",
+      "utc": "2026-12-12T12:00:00.000Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "بيركا",
+      "away": "بليجوي",
+      "status": "added",
+      "note": "23:45 مكة: 0-3 من BetExplorer (Berca 0:3 CS Blejoi، الجولة 17) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-3/results/"
+      ]
+    },
+    {
+      "id": "af1633184",
+      "utc": "2026-12-12T12:00:00.000Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "بلوبيني",
+      "away": "فوينتسا كريفيديا",
+      "status": "added",
+      "note": "23:45 مكة: 1-1 من BetExplorer (CSO Plopeni 1:1 Vointa Crevedia، الجولة 17) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-3/results/"
+      ]
+    },
+    {
+      "id": "af1633185",
+      "utc": "2026-12-12T12:00:00.000Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "باوليشتي",
+      "away": "فييتورول كوربيانكا",
+      "status": "added",
+      "note": "23:45 مكة: 3-1 من BetExplorer (Paulesti 3:1 Viitorul Corbeanca، الجولة 17) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-3/results/"
+      ]
+    },
+    {
+      "id": "af1633187",
+      "utc": "2026-12-12T12:00:00.000Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "توناري",
+      "away": "فلاكارا موريني",
+      "status": "added",
+      "note": "23:45 مكة: 1-0 من BetExplorer (Tunari 1:0 Moreni، الجولة 17) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-3/results/"
+      ]
+    },
+    {
+      "id": "af1633580",
+      "utc": "2026-12-12T12:00:00.000Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "مينيرول لوبين",
+      "away": "فولتوريل فاركاشيشتي",
+      "status": "added",
+      "note": "23:45 مكة: 2-1 من BetExplorer (Minerul Lupeni 2:1 Farcasesti، الجولة 17) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-6/results/"
+      ]
+    },
+    {
+      "id": "af1633581",
+      "utc": "2026-12-12T12:00:00.000Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "باوشيستي",
+      "away": "فيلياشي",
+      "status": "added",
+      "note": "23:45 مكة: 3-0 من BetExplorer (Pausesti-Otasau 3:0 CSO Filiasi، الجولة 17) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-6/results/"
+      ]
+    },
+    {
+      "id": "af1631043",
+      "utc": "2026-12-12T10:00:00.000Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "يابيي",
+      "away": "في سي واريورز",
+      "status": "added",
+      "note": "23:45 مكة: 1-0 من BetExplorer (Yapei 1:0 VC Warriors، المجموعة 1B) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631030",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "مايتي رويالز",
+      "away": "تيكيمان ليبرتي",
+      "status": "added",
+      "note": "23:45 مكة: 2-0 من BetExplorer (Mighty Royals 2:0 Techiman Liberty، المجموعة 1B) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631025",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "غولدن كيكس",
+      "away": "كوتوكو رويالز",
+      "status": "added",
+      "note": "23:45 مكة: 3-0 من BetExplorer (Golden Kick 3:0 Kotoku Royals، المجموعة 3) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631031",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "نانيا",
+      "away": "جريت أوليمبيكس",
+      "status": "added",
+      "note": "23:45 مكة: 2-2 من BetExplorer (Nania 2:2 Great Olympics، المجموعة 3) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631032",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "نايشونز",
+      "away": "إيبوسوا دوارفز",
+      "status": "added",
+      "note": "23:45 مكة: 1-0 من BetExplorer (Nations FC 1:0 Ebusua، المجموعة 2) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631036",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "باك أكاديمي",
+      "away": "سكاي",
+      "status": "added",
+      "note": "23:45 مكة: 1-1 من BetExplorer (Pac Academy 1:1 Skyy، المجموعة 2) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1631038",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "روسباك",
+      "away": "فيتييمان يونايتد",
+      "status": "added",
+      "note": "23:45 مكة: 1-0 من BetExplorer (Rospak 1:0 Fettehman United، المجموعة 2) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ]
+    },
+    {
+      "id": "af1620761",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري بنين",
+      "home": "أو أس كوتونو",
+      "away": "داميسّا",
+      "status": "added",
+      "note": "23:45 مكة: 0-2 من BetExplorer (AS Cotonou 0:2 Damissa، الجولة 12) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ]
+    },
+    {
+      "id": "af1620762",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري بنين",
+      "home": "أييما",
+      "away": "إسبوار سافالو",
+      "status": "added",
+      "note": "23:45 مكة: 1-1 من BetExplorer (Ayema 1:1 Espoir، الجولة 12) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ]
+    },
+    {
+      "id": "af1620763",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري بنين",
+      "home": "كوتون سبورت أويداه",
+      "away": "أو أس سوبيماب",
+      "status": "added",
+      "note": "23:45 مكة: 2-0 من BetExplorer (Coton FC 2:0 AS Sobemap، الجولة 12) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ]
+    },
+    {
+      "id": "af1620764",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري بنين",
+      "home": "لوتو بوبو",
+      "away": "أَسْفو",
+      "status": "added",
+      "note": "23:45 مكة: 1-1 من BetExplorer (FC Loto 1:1 ASVO، الجولة 12) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ]
+    },
+    {
+      "id": "af1546995",
+      "utc": "2026-12-12T15:00:00.000Z",
+      "comp": "دوري اسكتلندا",
+      "home": "فريزربورو",
+      "away": "بوكي ثيستل",
+      "status": "added",
+      "note": "23:45 مكة: 3-1 من BetExplorer (Fraserburgh 3:1 Buckie Thistle) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/scotland/highland-league/results/"
+      ]
+    },
+    {
+      "id": "af1565559",
+      "utc": "2026-12-12T16:00:00.000Z",
+      "comp": "دوري أوكرانيا الممتاز",
+      "home": "كودريفكا",
+      "away": "شاختار دونيتسك",
+      "status": "unavailable",
+      "note": "23:45 مكة: مؤجلة (POSTP.) بحسب BetExplorer — الجولة 16 من الدوري الأوكراني؛ لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/ukraine/premier-league/results/"
+      ]
     }
   ]
 }
