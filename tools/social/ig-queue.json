@@ -452,23 +452,6 @@
     "url": "/assets/channel/fp/2026-12-15-hull-tottenham-pre-v.mp4"
   },
   {
-    "id": "fp-2026-12-12-mancity-chelsea-pre-reel",
-    "manual": true,
-    "via": "phone",
-    "at": "2026-12-12T15:00:00Z",
-    "type": "reel",
-    "url": "/assets/channel/fp/2026-12-12-mancity-chelsea-pre-v.mp4",
-    "caption": "🔮 توقعات الجماهير | مانشستر سيتي × تشيلسي\n🏆 الدوري الإنجليزي\n🗓 السبت 12 ديسمبر · 9:30 م بتوقيت الإمارات\n\nنحو 6 آلاف صوت قالوا كلمتهم… مانشستر سيتي 50% · تعادل 9% · تشيلسي 41%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #مانشستر_سيتي #تشيلسي #الدوري_الإنجليزي #AZSPORT"
-  },
-  {
-    "id": "fp-2026-12-12-mancity-chelsea-pre-story",
-    "manual": true,
-    "via": "phone",
-    "at": "2026-12-12T15:00:00Z",
-    "type": "story",
-    "url": "/assets/channel/fp/2026-12-12-mancity-chelsea-pre-v.mp4"
-  },
-  {
     "id": "fp-2026-12-13-palace-manutd-pre-reel",
     "manual": true,
     "via": "phone",
@@ -1110,6 +1093,23 @@
     "at": "2026-12-12T14:30:00Z",
     "type": "story",
     "url": "/assets/channel/fp/2026-12-13-malaga-barcelona-pre-v.mp4",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "fp-2026-12-12-mancity-chelsea-pre-reel",
+    "at": "2026-12-12T15:00:00Z",
+    "type": "reel",
+    "url": "/assets/channel/fp/2026-12-12-mancity-chelsea-pre-v.mp4",
+    "caption": "🔮 توقعات الجماهير | مانشستر سيتي × تشيلسي\n🏆 الدوري الإنجليزي\n🗓 السبت 12 ديسمبر · 9:30 م بتوقيت الإمارات\n\nنحو 67 ألف صوت قالوا كلمتهم… مانشستر سيتي 65% · تعادل 13% · تشيلسي 22%\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى قبل انطلاقها\n\n#توقعات_الجماهير #مانشستر_سيتي #تشيلسي #الدوري_الإنجليزي #AZSPORT",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "fp-2026-12-12-mancity-chelsea-pre-story",
+    "at": "2026-12-12T15:00:00Z",
+    "type": "story",
+    "url": "/assets/channel/fp/2026-12-12-mancity-chelsea-pre-v.mp4",
     "manual": true,
     "via": "mbs"
   }
