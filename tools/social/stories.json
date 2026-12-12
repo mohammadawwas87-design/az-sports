@@ -224,5 +224,12 @@
   "status": "done",
   "added": "2026-12-12T07:28:00Z",
   "note": "نشرتها مهمة النتائج من Meta Business Suite ثم ضُمّت فوراً من الويب"
+ },
+ {
+  "id": "today-2026-12-12-story",
+  "highlight": "مباريات اليوم",
+  "status": "done",
+  "added": "2026-12-12T08:14:00Z",
+  "note": "نشرتها مهمة مباريات اليوم من Meta Business Suite ثم ضُمّت فوراً من الويب"
  }
 ]
