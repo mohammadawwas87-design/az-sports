@@ -72,7 +72,6 @@ export default {
       ctx.waitUntil(new Promise(z => setTimeout(z, 25e3)).then(() => snapSchedule(env)).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => logErr(env, 'afsync:err', ({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
-      if (mi % 30 === 3) ctx.waitUntil(autoScores(env, ctx).catch(e => logErr(env, 'as:err', { at: new Date().toISOString(), err: String(e && e.message || e).slice(0, 300) })));   // نتائج المباريات الناقصة بالبحث (الدقيقتان 03 و33 بعيداً عن غرف التحرير 46–58 وأسماء اللاعبين 07/09)
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
       const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null));
       if (mi % 10 === 9) ctx.waitUntil(plVerify(env).catch(e => logErr(env, 'pl:verr', String(e && e.message || e).slice(0, 300))));   // تحقق الأسماء المشكوك فيها
@@ -80,7 +79,9 @@ export default {
       if (mi % 10 === 3) ctx.waitUntil(koooraImport(env).catch(e => logErr(env, 'kooora:err', String(e && e.message || e).slice(0, 300)))); }
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
     else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env), stadiumFix(env).catch(() => null)]).catch(() => null));
-    else if (event.cron === '20 * * * *') ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
+    else if (event.cron === '20 * * * *') { ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
+      // نتائج المباريات الناقصة بالبحث: في التشغيل الساعي لأن بحث Gemini قد يتجاوز مهلة تشغيل «كل دقيقة» القصيرة (لم يكتمل تشغيل 20:03 في 12 ديسمبر)
+      ctx.waitUntil(autoScores(env, ctx).catch(e => logErr(env, 'as:err', { at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 300) }))); }
     else ctx.waitUntil(runAutopilot(env, ctx, false));
   },
 
@@ -166,8 +167,8 @@ export default {
     }
 
     if (url.pathname === '/autoscores' && env.ARTICLES) {   // حالة الجلب الآلي للنتائج الناقصة (قراءة فقط)
-      const [res, tried, last] = await Promise.all([env.ARTICLES.get('as:res', 'json'), env.ARTICLES.get('as:tried', 'json'), env.ARTICLES.get('as:last', 'json')]);
-      return json({ cap: AS_CAP, used: +((await env.ARTICLES.get('as:use:' + new Date().toISOString().slice(0, 10))) || 0), last, results: res || {}, tried: tried || {} }, 200, 60);
+      const [res, tried, last, err] = await Promise.all([env.ARTICLES.get('as:res', 'json'), env.ARTICLES.get('as:tried', 'json'), env.ARTICLES.get('as:last', 'json'), env.ARTICLES.get('as:err')]);
+      return json({ cap: AS_CAP, used: +((await env.ARTICLES.get('as:use:' + new Date().toISOString().slice(0, 10))) || 0), last, crash: err, results: res || {}, tried: tried || {} }, 200, 60);
     }
     if (url.pathname === '/coverage' && env.ARTICLES) {
       const date = url.searchParams.get('date') || today();
@@ -3291,7 +3292,7 @@ async function autoScores(env, ctx) {
   if (!cand.length) { await KV.put('as:last', JSON.stringify({ at: new Date().toISOString(), cand: 0 })); return; }
   cand.sort((a, b) => (AS_ARAB.test(b.m.competition && b.m.competition.country || '') - AS_ARAB.test(a.m.competition && a.m.competition.country || '')) || (Date.parse(a.m.utcDate) - Date.parse(b.m.utcDate)));   // الدوريات العربية أولاً
   const log = { at: new Date().toISOString(), cand: cand.length, asked: 0, added: [], rejected: [] };
-  for (let b = 0; b < 2 && cand.length; b++) {   // طلبان على الأكثر في كل تشغيل
+  for (let b = 0; b < 3 && cand.length; b++) {   // 3 طلبات على الأكثر في كل تشغيل ساعي (24 مباراة)
     if (+((await KV.get(uk)) || 0) >= AS_CAP) break;
     const batch = cand.splice(0, 8), q = batch.map(({ m }) => ({ key: m.id, date_utc: m.utcDate, competition: (m.competition && m.competition.name) || '', country: (m.competition && m.competition.country) || '', home: m.home.en || m.home.name, home_ar: m.home.name, away: m.away.en || m.away.name, away_ar: m.away.name }));
     const sys = 'You find FINAL scores of football matches by searching the web. For each match (kickoff time in UTC) search results sites, official league/federation/club sites and Arabic sports sites. Rules: the match must be the SAME date (allow the local date to differ by one day only because of timezone), the SAME two teams, the SAME category (men/women/youth/reserve as implied by the names and competition), and it must be FINISHED (not live, not postponed, not abandoned). home_score is ALWAYS the goals of the team given as "home" in the input, even if a source lists the teams reversed. Never guess. If you cannot find an explicit final score, set found=false. Reply with a JSON array only: [{"key":"<input key>","found":true|false,"finished":true|false,"postponed":true|false,"home_score":<int|null>,"away_score":<int|null>,"sources":["<full URL of each page that shows this final score>"]}]';
