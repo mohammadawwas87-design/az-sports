@@ -3160,34 +3160,36 @@ async function fetchTeam(name) {
 /* ---------- التجميع ---------- */
 async function matches(date, env, ctx) {
   const t = today();
-  // الترتيب: تيفو (أسماء عربية، بلا حدود) ← API-Football (احتياطي) ← football-data؛ ثم نتائج football-data كل دقيقة فوقها
+  // الترتيب (منذ 12 ديسمبر 2026): API-Football أساسي (+ مكمّل تيفو) ← تيفو للأيام التي لا نسخة API-Football لها (الأرشيف) ← football-data
   const [tf, fd] = await Promise.all([
     tfDayOrSnap(date, t, env, ctx),
     env.FOOTBALL_DATA_KEY ? cached('fd', date, ttlFD(date, t), () => fetchFD(date, env), ctx) : null
   ]);
-  let list, source, base, af = null, tifoDown = false, fill = null;
-  // تيفو متوقف (حالة محفوظة من المهمة المجدولة): نعتمد نسخة API-Football المحفوظة بأسماء عربية
+  // API-Football المصدر الأساسي للمباريات (قرار المالك 12 ديسمبر 2026 بعد توقف تيفو الطويل): نسخة KV التي تحدّثها المهمة المجدولة كل دقيقة لليوم
+  // وكل 15 دقيقة لأمس وغد، و14 يوماً قادمة كل 6 ساعات. تيفو مكمّل فقط حين يعمل: نضيف منه المباريات التي لا يقابلها شيء عند API-Football دون تغيير أرقام مباريات API-Football
   const down = env.ARTICLES ? await env.ARTICLES.get('tifo:down') : null;
-  const kday = down && env.ARTICLES ? await env.ARTICLES.get('afday:' + date, 'json') : null;
-  // يوم غير موجود عند تيفو (مثل الغد أثناء التوقف): نعرض نسخة API-Football المحفوظة، ونكتفي بالمباريات التي اكتملت ترجمة فريقيها
-  if (kday && kday.matches && kday.matches.length && !(tf && tf.matches && tf.matches.length)) {
+  const kday = env.ARTICLES ? await env.ARTICLES.get('afday:' + date, 'json') : null;
+  if (kday && kday.matches && kday.matches.length) {
     const tr = await teamTr(env), ar = n => /[\u0600-\u06FF]/.test(n || '');
-    // \u0645\u0644\u0641 \u062A\u064A\u0641\u0648 \u0627\u0644\u064A\u0648\u0645\u064A \u064A\u0628\u062F\u0623 \u0627\u0644\u0633\u0627\u0639\u0629 20:00 UTC \u0645\u0646 \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0633\u0627\u0628\u0642 (\u062A\u0648\u0642\u064A\u062A \u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062A): \u0625\u0646 \u0639\u064F\u0631\u0636 \u0627\u0644\u0623\u0645\u0633 \u0645\u0646 \u062A\u064A\u0641\u0648 \u0641\u0645\u0628\u0627\u0631\u064A\u0627\u062A \u0627\u0644\u0623\u0645\u0633 \u0628\u0639\u062F \u0622\u062E\u0631 \u0645\u0648\u0639\u062F \u0641\u064A\u0647 \u062A\u0633\u0642\u0637 \u0645\u0646 \u0627\u0644\u062C\u062F\u0648\u0644\u064A\u0646 \u2190 \u0646\u0636\u064A\u0641\u0647\u0627 \u0647\u0646\u0627 \u0645\u0646 \u0646\u0633\u062E\u0629 \u0627\u0644\u0623\u0645\u0633 \u0627\u0644\u0645\u062D\u0641\u0648\u0638\u0629
-    let km = kday.matches;
-    const prevTf = await tfDayOrSnap(shift(date, -1), t, env, ctx).catch(() => null);
-    if (prevTf && prevTf.matches && prevTf.matches.length) {
-      const last = Math.max(...prevTf.matches.map(m => Date.parse(m.utcDate) || 0)), pk = await env.ARTICLES.get('afday:' + shift(date, -1), 'json').catch(() => null);
-      const extra = ((pk && pk.matches) || []).filter(m => Date.parse(m.utcDate) > last && !km.some(x => x.id === m.id));
-      if (extra.length) km = extra.concat(km);
-    }
-    const L = km.map(m => afToAr(m, tr)).filter(m => ar(m.home.name) && ar(m.away.name) && ar(m.competition.name));
-    // المباشر (كل 30 ثانية) فوق نسخة اليوم: نسخة اليوم تُجلب مرة في الدقيقة وتتأخر عند أي رفض لحظي، فتجمّدت الدقائق والنتائج أثناء توقف تيفو (12 ديسمبر)
-    let at = kday.at, src = 'API-Football (احتياطي: تيفو متوقف)';
+    const L = kday.matches.map(m => afToAr(m, tr)).filter(m => ar(m.home.name) && ar(m.away.name) && ar(m.competition.name));
+    // المباشر (كل 30 ثانية) فوق نسخة اليوم حين يكون أحدث منها (هدف أو تغيّر حالة بعد آخر جلب لجدول اليوم)
+    let at = kday.at, src = 'API-Football';
     if (date === t && env.API_FOOTBALL_KEY) { const lv = await afLiveRead(env, ctx).catch(() => null);
       if (lv && lv.matches && lv.matches.length && Date.parse(lv.fetchedAt || 0) > Date.parse(kday.at || 0) && idOverlay(L, lv.matches)) { at = lv.fetchedAt; src += ' + مباشر'; } }
-    manualOverlay(L);   // النتائج اليدوية الموثّقة تظهر أيضاً أثناء توقف تيفو
+    if (tf && tf.matches && tf.matches.length && !tf.snapshot && !down) try {   // أي خطأ في التكملة لا يُسقط قائمة API-Football
+      let all = []; for (const dd of [shift(date, -1), date, shift(date, 1)]) { const k = dd === date ? kday : await env.ARTICLES.get('afday:' + dd, 'json').catch(() => null); if (k && k.matches) all = all.concat(k.matches); }
+      const probe = tf.matches.map(m => ({ ...m, status: 'SCHEDULED', score: null, home: { ...m.home }, away: { ...m.away } }));
+      fuzzyOverlay(probe, all.map(c => ({ ...c, status: 'FINISHED', score: { home: 0, away: 0 } })), false, tr);
+      const add = tf.matches.filter((m, i) => probe[i].status === 'SCHEDULED' && localDay(m.utcDate) === date && ar(m.home.name) && ar(m.away.name));
+      if (add.length) {
+        if (date === t) { const lv = await cached('tflive', 'now', 30, () => tifo('all/live.json'), ctx).catch(() => null); if (lv && lv.matches) liveOverlay(add, lv.matches); }
+        L.push(...add); L.sort((a, b) => String(a.utcDate).localeCompare(String(b.utcDate))); src += ' + تيفو (' + add.length + ' مباراة إضافية)';
+      }
+    } catch (e) {}
+    manualOverlay(L);   // النتائج اليدوية الموثّقة
     if (L.length) return json({ date, fetchedAt: at, source: src, matches: L, trCount: Object.keys(tr).length }, 200, date === t ? 15 : 600);
   }
+  let list, source, base, af = null, tifoDown = false, fill = null;
   if (tf && tf.matches && tf.matches.length) {
     base = tf; list = tf.matches; source = 'تيفو';
     if (date === t) {
@@ -3549,7 +3551,7 @@ async function afSync(env) {
   const t = today(), days = [t, shift(t, -1), shift(t, 1)];
   for (const d of days) {
     const k = await env.ARTICLES.get('afday:' + d, 'json');
-    if (k && Date.now() - Date.parse(k.at) < (d === t ? (isDown ? 55e3 : 29e4) : (isDown ? 9e5 : 18e5))) continue;
+    if (k && Date.now() - Date.parse(k.at) < (d === t ? 55e3 : 9e5)) continue;   // المصدر الأساسي: اليوم كل دقيقة، أمس وغداً كل 15 دقيقة (سواء عمل تيفو أم لا)
     const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) break;
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
     if (r.error || !r.matches) { await logErr(env, 'afsync:err', { at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) }); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(r.error || '') ? 75 : 1800) } })); break; }
@@ -3557,7 +3559,6 @@ async function afSync(env) {
     await trFill(env, r.matches, d);
   }
   // بعد الجلب: نكمل ترجمة الأسماء الناقصة من الأيام المحفوظة (دفعة واحدة في الدقيقة)
-  if (!isDown && new Date().getUTCMinutes() % 10) return;   // مع عمل تيفو: دفعة كل 10 دقائق تكفي
   const tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
   for (const d of days) { const k = await env.ARTICLES.get('afday:' + d, 'json'); if (k && k.matches.some(m => !okAr(tr[m.home.name]) || !okAr(tr[m.away.name]))) { await trFill(env, k.matches, d); return; } }
 }
