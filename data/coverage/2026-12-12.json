@@ -19,8 +19,8 @@
         "https://www.footlive.com/score/aston-villa-sj-vs-grenades-2026-12-11",
         "https://rsssf.org/tablesa/antig2027.html"
       ],
-      "status": "pending",
-      "note": "رجال، الدرجة الممتازة؛ الجمعة 18:00 بالتوقيت المحلي على ملعب ARG بحسب Pointville. صفحة RSSSF لم تُحدَّث منذ 10 نوفمبر فقد تتأخر. | 02:30Z: لا نتيجة منشورة بعد (Footlive وSoccerway بلا نتيجة). | 04:30Z: لا نتيجة بعد"
+      "status": "added",
+      "note": "رجال، الدرجة الممتازة؛ الجمعة 18:00 بالتوقيت المحلي على ملعب ARG بحسب Pointville. صفحة RSSSF لم تُحدَّث منذ 10 نوفمبر فقد تتأخر. | 02:30Z: لا نتيجة منشورة بعد (Footlive وSoccerway بلا نتيجة). | 04:30Z: لا نتيجة بعد | 08:30 مكة: غطّاها API-Football (0-1 لغريناديز)، لم تعد في missing"
     },
     {
       "id": "af1650027",
@@ -29,7 +29,7 @@
       "home": "غرين سيتي",
       "away": "غاردن ستارز",
       "status": "pending",
-      "note": "04:30Z: لا نتيجة منشورة بعد",
+      "note": "04:30Z: لا نتيجة منشورة بعد | 08:30 مكة: لا نتيجة منشورة بعد",
       "candidates": []
     },
     {
@@ -39,7 +39,7 @@
       "home": "لا فاما",
       "away": "كاييكيتيو",
       "status": "pending",
-      "note": "04:30Z: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7)",
+      "note": "04:30Z: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7) | 08:30 مكة: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7)",
       "candidates": [
         "https://www.betexplorer.com/football/aruba/division-di-honor/results/"
       ]
