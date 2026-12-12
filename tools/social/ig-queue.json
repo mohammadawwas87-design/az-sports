@@ -1013,5 +1013,30 @@
     "via": "mbs",
     "posted": "2026-12-11T22:32:00Z",
     "note": "نُشر من Meta Business Suite (IG+FB)"
+  },
+  {
+    "id": "digest-2026-12-12-am",
+    "at": "2026-12-12T05:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-12-am/01.jpg",
+      "/assets/social/digest/2026-12-12-am/02.jpg",
+      "/assets/social/digest/2026-12-12-am/03.jpg",
+      "/assets/social/digest/2026-12-12-am/04.jpg",
+      "/assets/social/digest/2026-12-12-am/05.jpg",
+      "/assets/social/digest/2026-12-12-am/06.jpg",
+      "/assets/social/digest/2026-12-12-am/07.jpg"
+    ],
+    "caption": "🗞️ موجز الصباح | السبت 12 ديسمبر 2026\n\n1️⃣ فلوريان فيرتز يتوج بجائزة لاعب الشهر في الدوري الإنجليزي\n2️⃣ هوجو لوريس يعلن اعتزاله كرة القدم بعد 3 مواسم مع لوس أنجلوس\n3️⃣ فيفا يؤجل حفل جوائزه الجديد في دبي إلى 2027 وجوائز ذا بيست رقمياً\n4️⃣ روبرت ليفاندوفسكي: ماكس إيبرل يستبعد عودته إلى بايرن ميونخ\n5️⃣ المغرب يواجه إنجلترا في مونديال السيدات 2027 والجزائر مع اليابان\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "digest-2026-12-12-am-story",
+    "at": "2026-12-12T05:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-12-am/01.jpg",
+    "manual": true,
+    "via": "mbs"
   }
 ]
