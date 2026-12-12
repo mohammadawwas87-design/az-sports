@@ -241,6 +241,8 @@
       });
       render(d);
     }).catch(function () {
+      // تعثّر عابر في التحديث الدوري: نُبقي آخر نتائج معروضة ونحاول بعد 15 ثانية بدل مسح الصفحة
+      if (box.querySelector('.mrow:not(.skel-row)')) return;
       box.innerHTML = '<p class="muted" style="padding:24px 18px;margin:0">تعذّر جلب المباريات الآن. حاول بعد قليل.</p>';
     });
   }

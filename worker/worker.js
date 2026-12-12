@@ -40,6 +40,9 @@ import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbL
  */
 
 const AF_BASE = 'https://v3.football.api-sports.io';
+// كل طلبات API-Football في الخادم تمر بطابور واحد متتالٍ (فاصل 300ms): رفض «Too many requests per minute» كان يأتي من تزامن طلب الجدول اليومي والمباشر والأرشيف في الدقيقة نفسها فيتجمّد المباشر (12 ديسمبر)
+let AFQ = Promise.resolve(), AFQ_LAST = 0;
+function afFetch(u, o) { const p = AFQ.then(async () => { const w = AFQ_LAST + 300 - Date.now(); if (w > 0) await new Promise(z => setTimeout(z, w)); AFQ_LAST = Date.now(); return fetch(u, o); }); AFQ = Promise.race([p, new Promise(z => setTimeout(z, 15e3))]).then(() => null, () => null); return p; }   // طلب معلّق لا يوقف الطابور أكثر من 15 ثانية
 const FD_BASE = 'https://api.football-data.org/v4';
 const TSDB_BASE = 'https://www.thesportsdb.com/api/v1/json/123';  // المفتاح العام المجاني
 const TIFO = 'https://tifo.elyoxe.com/v1';
@@ -153,8 +156,8 @@ export default {
       const lvk = await env.ARTICLES.get('aflive', 'json'), idm = await env.ARTICLES.get('idmap', 'json'); o.live = lvk ? { at: lvk.fetchedAt, n: (lvk.matches || []).length } : null; o.ids = idm ? Object.keys(idm).length : 0; o.snap = await env.ARTICLES.get('snap:meta', 'json'); return json(o);
     }
     if (url.pathname === '/afstatus' && env.API_FOOTBALL_KEY) { // حالة حصة API-Football (طلب /status لا يُحتسب من الحصة)
-      const r = await fetch(`${AF_BASE}/status`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => x.json()).catch(e => ({ error: String(e) }));
-      const h = await fetch(`${AF_BASE}/timezone`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => Object.fromEntries([...x.headers].filter(([k]) => /ratelimit|requests/i.test(k)))).catch(e => ({ e: String(e) }));
+      const r = await afFetch(`${AF_BASE}/status`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => x.json()).catch(e => ({ error: String(e) }));
+      const h = await afFetch(`${AF_BASE}/timezone`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }).then(x => Object.fromEntries([...x.headers].filter(([k]) => /ratelimit|requests/i.test(k)))).catch(e => ({ e: String(e) }));
       const q = r.response || {}; return json({ plan: q.subscription && q.subscription.plan, end: q.subscription && q.subscription.end, requests: q.requests, errors: r.errors, rate: h });
     }
     if (url.pathname === '/health') {
@@ -391,7 +394,7 @@ export default {
       const d = await cached('afg', c2, 2592000, async () => {
         const cache = caches.default, failKey = new Request('https://az-sports-cache/af-fail');
         if (await cache.match(failKey)) return { error: 'API-Football متوقف مؤقتاً' };
-        const r = await fetch(`${AF_BASE}/leagues?code=${c2}&type=league&current=true`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+        const r = await afFetch(`${AF_BASE}/leagues?code=${c2}&type=league&current=true`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
         const j = r.ok ? await r.json() : null;
         if (!j || (j.errors && Object.keys(j.errors).length)) { ctx.waitUntil(cache.put(failKey, new Response('af', { headers: { 'Cache-Control': 'public, max-age=1800' } }))); return { error: 'API-Football' }; }
         const L = (j.response || []).map(x => x.league).filter(l => !/women|youth|u-?\d\d|reserve|cup/i.test(l.name));
@@ -1187,7 +1190,7 @@ async function afTeam(name, env, ctx) {
   const cache = caches.default, failKey = new Request('https://az-sports-cache/af-fail');
   const get = async (tag, key, ttl, path) => cached(tag, key, ttl, async () => {
     if (await cache.match(failKey)) return { error: 'API-Football متوقف مؤقتاً' };
-    const r = await fetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+    const r = await afFetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
     const j = r.ok ? await r.json() : null;
     const errs = j && j.errors && (Array.isArray(j.errors) ? j.errors.length : Object.keys(j.errors).length);
     if (!r.ok || errs) { const e = 'API-Football ' + (r.ok ? JSON.stringify(j.errors).slice(0, 120) : r.status); ctx.waitUntil(cache.put(failKey, new Response(e, { headers: { 'Cache-Control': 'public, max-age=1800' } }))); return { error: e }; }
@@ -3118,7 +3121,7 @@ async function fetchStandings(code, env) {
 
 async function fetchAFStandings(league, env) {
   const now = new Date(), season = now.getUTCMonth() >= 6 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
-  const res = await fetch(`${AF_BASE}/standings?league=${league}&season=${season}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+  const res = await afFetch(`${AF_BASE}/standings?league=${league}&season=${season}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
   if (!res.ok) return { error: 'API-Football ' + res.status };
   const d = await res.json();
   const L = (d.response || [])[0]?.league;
@@ -3178,8 +3181,12 @@ async function matches(date, env, ctx) {
       if (extra.length) km = extra.concat(km);
     }
     const L = km.map(m => afToAr(m, tr)).filter(m => ar(m.home.name) && ar(m.away.name) && ar(m.competition.name));
+    // المباشر (كل 30 ثانية) فوق نسخة اليوم: نسخة اليوم تُجلب مرة في الدقيقة وتتأخر عند أي رفض لحظي، فتجمّدت الدقائق والنتائج أثناء توقف تيفو (12 ديسمبر)
+    let at = kday.at, src = 'API-Football (احتياطي: تيفو متوقف)';
+    if (date === t && env.API_FOOTBALL_KEY) { const lv = await afLiveRead(env, ctx).catch(() => null);
+      if (lv && lv.matches && lv.matches.length && Date.parse(lv.fetchedAt || 0) > Date.parse(kday.at || 0) && idOverlay(L, lv.matches)) { at = lv.fetchedAt; src += ' + مباشر'; } }
     manualOverlay(L);   // النتائج اليدوية الموثّقة تظهر أيضاً أثناء توقف تيفو
-    if (L.length) return json({ date, fetchedAt: kday.at, source: 'API-Football (احتياطي: تيفو متوقف)', matches: L, trCount: Object.keys(tr).length }, 200, date === t ? 30 : 600);
+    if (L.length) return json({ date, fetchedAt: at, source: src, matches: L, trCount: Object.keys(tr).length }, 200, date === t ? 15 : 600);
   }
   if (tf && tf.matches && tf.matches.length) {
     base = tf; list = tf.matches; source = 'تيفو';
@@ -3391,13 +3398,13 @@ const AF_STATUS = {
 
 async function fetchAF(date, env) {
   let res, data, errs;
-  for (let i = 0; i < 2; i++) {   // رفض لحظي (rateLimit): محاولة ثانية واحدة فقط بعد مهلة قصيرة
-    res = await fetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
-    if (res.status === 429 && i < 1) { await new Promise(z => setTimeout(z, 1500 * (i + 1))); continue; }   // 429 لحظي: نعيد المحاولة
+  for (let i = 0; i < 3; i++) {   // رفض لحظي (rateLimit): محاولتان إضافيتان بعد مهلة قصيرة
+    res = await afFetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+    if (res.status === 429 && i < 2) { await new Promise(z => setTimeout(z, 1500 * (i + 1))); continue; }   // 429 لحظي: نعيد المحاولة
     if (!res.ok) return { error: 'API-Football ' + res.status };
     data = await res.json();
     errs = data.errors && (Array.isArray(data.errors) ? data.errors.length : Object.keys(data.errors).length);
-    if (errs && /rateLimit/i.test(JSON.stringify(data.errors)) && i < 1) { await new Promise(z => setTimeout(z, 1200 * (i + 1))); continue; }
+    if (errs && /rateLimit/i.test(JSON.stringify(data.errors)) && i < 2) { await new Promise(z => setTimeout(z, 1200 * (i + 1))); continue; }
     break;
   }
   if (errs) return { error: 'API-Football: ' + JSON.stringify(data.errors).slice(0, 200) };
@@ -3536,7 +3543,7 @@ async function afSync(env) {
   const isDown = !lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 18e5;
   const downK = await env.ARTICLES.get('tifo:down');
   if (!isDown) { if (downK) await env.ARTICLES.delete('tifo:down'); }
-  else if (!downK) await env.ARTICLES.put('tifo:down', new Date().toISOString(), { expirationTtl: 3600 });   // مرة واحدة لا كل دقيقة
+  else if (!downK || new Date().getUTCMinutes() % 30 === 0) await env.ARTICLES.put('tifo:down', downK || new Date().toISOString(), { expirationTtl: 3600 });   // تجديد كل 30 دقيقة (لا كل دقيقة): انتهاء المفتاح كل ساعة كان يعيد الزوار دقيقة كاملة إلى نسخة تيفو المتجمّدة
   // نسخة API-Football في KV دائماً (حتى مع عمل تيفو) ليقرأ منها الزوار وتكملة النتائج بدل الطلب المباشر:
   // أثناء التوقف: اليوم كل دقيقة، أمس وغداً كل 15 دقيقة — مع عمل تيفو: اليوم كل 5 دقائق، أمس وغداً كل 30 دقيقة
   const t = today(), days = [t, shift(t, -1), shift(t, 1)];
@@ -3586,7 +3593,7 @@ async function trFill(env, list, d) {
 
 async function afGet(env, path, tries = 2) {
   for (let i = 0; ; i++) {
-    const r = await fetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }); if (!r.ok) throw new Error('API-Football ' + r.status);
+    const r = await afFetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }); if (!r.ok) throw new Error('API-Football ' + r.status);
     const d = await r.json(); const e = d.errors && Object.keys(d.errors).length ? JSON.stringify(d.errors) : '';
     if (e && /rateLimit/i.test(e) && i < tries - 1) { await new Promise(z => setTimeout(z, 1200 * (i + 1))); continue; }   // رفض لحظي: نعيد المحاولة
     if (e) throw new Error(e.slice(0, 120)); return d.response || [];
@@ -3613,8 +3620,8 @@ async function playerExtra(env, name, dob) {
 }
 
 async function fetchAFLive(env) {
-  let d; try { d = { response: await afGet(env, `/fixtures?live=all&timezone=${encodeURIComponent(TZ)}`) }; } catch (e) { return { error: String(e.message || e).slice(0, 200) }; }
-  return { matches: (d.response || []).map(x => ({ id: 'af' + x.fixture.id, utcDate: new Date(x.fixture.timestamp * 1000).toISOString(), status: AF_STATUS[x.fixture.status?.short] || 'IN_PLAY',
+  let d; try { d = { response: await afGet(env, `/fixtures?live=all&timezone=${encodeURIComponent(TZ)}`, 3) }; } catch (e) { return { error: String(e.message || e).slice(0, 200) }; }
+  return { fetchedAt: new Date().toISOString(), matches: (d.response || []).map(x => ({ id: 'af' + x.fixture.id, utcDate: new Date(x.fixture.timestamp * 1000).toISOString(), status: AF_STATUS[x.fixture.status?.short] || 'IN_PLAY',
     minute: x.fixture.status?.elapsed != null ? x.fixture.status.elapsed + (x.fixture.status.extra ? '+' + x.fixture.status.extra : '') : null,
     competition: { country: x.league.country }, home: { name: x.teams.home.name, id: x.teams.home.id }, away: { name: x.teams.away.name, id: x.teams.away.id }, score: { home: x.goals.home, away: x.goals.away } })) };
 }
