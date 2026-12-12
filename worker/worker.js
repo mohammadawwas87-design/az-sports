@@ -2277,6 +2277,8 @@ const ART_FIXES = {
   // فحص ساعي 12 ديسمبر 06:35 مكة: مايكل أوليسي مولود 12 ديسمبر 2001 فعمره 25 عاماً يوم نشر الخبر
   'k-8246e0538e5ab34f': { rep: [['يرتبط أوليسي (24 عاماً)', 'يرتبط أوليسي (25 عاماً)']] },
   // فحص ساعي 12 ديسمبر 07:20 مكة: عنوان يبدأ باسم المدرب، و«النقانق» ليس لقباً لبرشلونة
+  // فحص ساعي 12 ديسمبر 09:20 مكة: «Hansi Flick» بحروف لاتينية في العنوان والنص، وترتيب قديم (39 نقطة من 14) والصحيح 45 نقطة من 16 (15 فوزاً وخسارة) — جدول API-Football وكاتاداتا عن الجدول الرسمي، وبرشلونة هو الضيف في ملقا (af1570489)
+  'n8b7d27d505a4e5': { title: 'هانز فليك يتريث في ملف تجديد عقده مع برشلونة (دونغ تشيو دي)', rep: [['Hansi Flick', 'هانز فليك'], ['يحتل برشلونة المركز الأول في الدوري الإسباني برصيد 39 نقطة بعد 14 مباراة، حقق خلالها 13 فوزاً وخسر مباراة واحدة دون تحقيق أي تعادل.', 'يتصدر برشلونة الدوري الإسباني برصيد 45 نقطة بعد 16 مباراة، حقق خلالها 15 فوزاً وخسر مباراة واحدة دون أي تعادل.'], ['يلتقي ملقا ضد برشلونة يوم', 'يحل برشلونة ضيفاً على ملقا في الدوري الإسباني يوم']] },
   'n6bebf7ff62482c': { title: 'هانز فليك: تسريبات تحذر برشلونة من التسرع في تجديد عقده (تواصل)', rep: [['سجلت "النقانق" نتائج', 'سجل برشلونة نتائج'], ['سجلت «النقانق» نتائج', 'سجل برشلونة نتائج']] },
   // فحص ساعي 12 ديسمبر 07:20 مكة: أرقام النصيري من تيفو متأخرة (توقف المزوّد)؛ كووورة: 10 أهداف في الدوري ويتقاسم المركز الثاني
   'n3e8e8fb464cf70': { title: 'يوسف النصيري: مدرب الاتحاد ينس فيسينغ يوضح سبب غيابه (كووورة)', rep: [['كشف فيسينج', 'كشف المدرب ينس فيسينغ'], ['ذكر موقع كووورة أن فيسينج', 'ذكر موقع كووورة أن مدرب الاتحاد ينس فيسينغ'], ['حيث سجل 8 أهداف خلال 710 دقيقة لعب، دون تقديم أي تمريرة حاسمة، محققاً معدل تقييم بلغ 7.19.', 'وقد وصل إلى 10 أهداف في دوري روشن ليتقاسم المركز الثاني في ترتيب الهدافين بحسب كووورة.']] },
@@ -2572,7 +2574,8 @@ async function contextFacts(env, ents, PN) {
   ents.filter(x => x.kind === 'team' && !x.amb).slice(0, 2).forEach(x => teams.add(+x.id));
   for (const id of [...teams].slice(0, 2)) {
     const comp = M.team[id]; if (!comp) continue;
-    const st = await cached('ts', String(comp), 1800, () => fetchTifoStandings(comp), { waitUntil: () => {} }).catch(() => null);
+    // تيفو متوقف: جدول API-Football مباشرة (afMemo نصف ساعة) لا نسخة تيفو المجمّدة المحفوظة في 'ts' (خبر فليك 12 ديسمبر: «39 نقطة من 14» والصحيح 45 من 16)
+    const st = (TF2AF[comp] && env.API_FOOTBALL_KEY && await tfDownNow()) ? await fetchTifoStandings(comp).catch(() => null) : await cached('ts', String(comp), 1800, () => fetchTifoStandings(comp), { waitUntil: () => {} }).catch(() => null);
     const row = st && st.groups && st.groups.flatMap(g => g.rows || []).find(r => r.team && r.team.id === id);
     const lg = ((M.comp || []).find(x => x[0] == comp) || [])[1];  // اسم الدوري مع المركز: المقالات كانت تنسب ترتيب الدوري المحلي للمباراة القارية
     const fx = await fxCached(comp, { waitUntil: () => {} }).catch(() => null);
@@ -2608,8 +2611,11 @@ async function pressArticle(env, KV, PN, D) {
   L.push('الجهات المذكورة: ' + c.ents.map(e => (e.kind === 'player' ? 'اللاعب ' : '') + e.name).join('، '));
   if (s.kind === 'transfer' || c.cat === 'انتقالات') L.push('مرحلة الخبر: ' + ({ rumour: 'شائعة غير مؤكدة', talks: 'مفاوضات', agreed: 'اتفاق مبدئي', official: 'رسمي' }[s.stage] || 'غير مؤكد'));
   (await contextFacts(env, c.ents, PN).catch(() => [])).forEach(x => L.push(x));
+  L.push('ملاحظة للمحرر: اكتب كل الأسماء الأجنبية (لاعبين ومدربين وأندية ووسائل إعلام) بحروف عربية، ولا تترك أي كلمة بحروف لاتينية في العنوان أو الملخص أو النص.');
   const g = await generate(env, KV, L.join('\n'), 'press', D && D.gen);
   if (g.error) return { error: g.error, status: g.status };
+  // عنوان بحروف لاتينية («Hansi Flick يوضح موقفه…» 12 ديسمبر): لا يُنشر (القصة محجوزة في pub:press فلا تتكرر المحاولة عليها)
+  if (/[A-Za-z]{3,}/.test(g.title)) return { error: 'عنوان بحروف لاتينية من النموذج' };
   const team = c.ents.find(e => e.kind === 'team'), player = c.ents.find(e => e.kind === 'player');
   const now = new Date().toISOString(), id = 'n' + s.id;
   const card = { kind: 'press', label: c.cat, source: srcs.map(x => srcAr(x.name)).slice(0, 2).join(' · '), team: team ? { id: team.id, name: team.name } : null, player: player ? { id: player.id, name: player.name } : null };
