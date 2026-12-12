@@ -72,7 +72,7 @@ export default {
       ctx.waitUntil(new Promise(z => setTimeout(z, 25e3)).then(() => snapSchedule(env)).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => logErr(env, 'afsync:err', ({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
-      if (mi % 30 === 23) ctx.waitUntil(autoScores(env, ctx).catch(e => logErr(env, 'as:err', { at: new Date().toISOString(), err: String(e && e.message || e).slice(0, 300) })));   // نتائج المباريات الناقصة بالبحث (مرتين في الساعة)
+      if (mi % 30 === 3) ctx.waitUntil(autoScores(env, ctx).catch(e => logErr(env, 'as:err', { at: new Date().toISOString(), err: String(e && e.message || e).slice(0, 300) })));   // نتائج المباريات الناقصة بالبحث (الدقيقتان 03 و33 بعيداً عن غرف التحرير 46–58 وأسماء اللاعبين 07/09)
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
       const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null));
       if (mi % 10 === 9) ctx.waitUntil(plVerify(env).catch(e => logErr(env, 'pl:verr', String(e && e.message || e).slice(0, 300))));   // تحقق الأسماء المشكوك فيها
@@ -3286,7 +3286,7 @@ async function autoScores(env, ctx) {
     const j = await (await matches(d, env, ctx)).json().catch(() => null); if (!j || !j.matches) continue;
     for (const m of j.matches) { const ko = Date.parse(m.utcDate) || 0, tr = tried[m.id];
       if (m.status !== 'SCHEDULED' || ko > now - 108e5 || ko < now - 1296e5 || res[m.id] || MANUAL[m.id]) continue;   // من 3 ساعات حتى 36 ساعة بعد الموعد
-      if (tr && (tr.n >= 3 || now - Date.parse(tr.at) < 108e5)) continue;   // 3 محاولات على الأكثر، بينها 3 ساعات
+      if (tr && tr.why !== 'err' && (tr.n >= 3 || now - Date.parse(tr.at) < 108e5)) continue;   // 3 محاولات على الأكثر، بينها 3 ساعات
       cand.push({ m, d }); } }
   if (!cand.length) { await KV.put('as:last', JSON.stringify({ at: new Date().toISOString(), cand: 0 })); return; }
   cand.sort((a, b) => (AS_ARAB.test(b.m.competition && b.m.competition.country || '') - AS_ARAB.test(a.m.competition && a.m.competition.country || '')) || (Date.parse(a.m.utcDate) - Date.parse(b.m.utcDate)));   // الدوريات العربية أولاً
@@ -3297,7 +3297,7 @@ async function autoScores(env, ctx) {
     const sys = 'You find FINAL scores of football matches by searching the web. For each match (kickoff time in UTC) search results sites, official league/federation/club sites and Arabic sports sites. Rules: the match must be the SAME date (allow the local date to differ by one day only because of timezone), the SAME two teams, the SAME category (men/women/youth/reserve as implied by the names and competition), and it must be FINISHED (not live, not postponed, not abandoned). home_score is ALWAYS the goals of the team given as "home" in the input, even if a source lists the teams reversed. Never guess. If you cannot find an explicit final score, set found=false. Reply with a JSON array only: [{"key":"<input key>","found":true|false,"finished":true|false,"postponed":true|false,"home_score":<int|null>,"away_score":<int|null>,"sources":["<full URL of each page that shows this final score>"]}]';
     const used = +((await KV.get(uk)) || 0); await KV.put(uk, String(used + 1), { expirationTtl: 172800 });   // نحجز الطلب قبل إرساله: السقف لا يُتجاوز حتى مع الأخطاء
     let g; try { g = await gemini(env, KV, JSON.stringify(q), { sys, search: true, temp: 0, json: false, cap: AS_CAP * 3, capKey: 'as:gem:' + day }); }
-    catch (e) { log.err = String(e.message || e).slice(0, 200); for (const { m } of batch) tried[m.id] = { n: ((tried[m.id] || {}).n || 0) + 1, at: new Date().toISOString(), why: 'err' }; break; }
+    catch (e) { log.err = String(e.message || e).slice(0, 300); await KV.put(uk, String(used), { expirationTtl: 172800 }); break; }   // خطأ Gemini (مثل 429) لا يُحسب محاولة للمباراة: نعيد في التشغيل التالي
     log.asked += batch.length;
     const grounded = new Set((g.sources || []).map(x => String(x.title || '').toLowerCase().replace(/^www\./, '').trim()).filter(Boolean));
     let arr = []; try { const tx = g.text; arr = JSON.parse(tx.slice(tx.indexOf('['), tx.lastIndexOf(']') + 1)); } catch (e) { arr = []; }
@@ -3347,7 +3347,7 @@ async function cachedAF(date, t, env, ctx) {
   const failed = await cache.match(failKey);
   if (failed) return { error: (await failed.text()) + ' (إعادة المحاولة لاحقاً)' };
   const d = await cached('af', date, ttlAF(date, t), () => fetchAF(date, env), ctx);
-  if (d.error) ctx.waitUntil(cache.put(failKey, new Response(d.error, { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(d.error) ? 75 : 1800) } })));
+  if (d.error) ctx.waitUntil(cache.put(failKey, new Response(d.error, { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(d.error) ? 30 : 1800) } })));
   return d;
 }
 
@@ -3617,7 +3617,7 @@ async function afSync(env) {
     if (k && Date.now() - Date.parse(k.at) < (d === t ? 55e3 : 9e5)) continue;   // المصدر الأساسي: اليوم كل دقيقة، أمس وغداً كل 15 دقيقة (سواء عمل تيفو أم لا)
     const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) break;
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
-    if (r.error || !r.matches) { await logErr(env, 'afsync:err', { at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) }); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(r.error || '') ? 75 : 1800) } })); break; }
+    if (r.error || !r.matches) { await logErr(env, 'afsync:err', { at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) }); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(r.error || '') ? 30 : 1800) } })); break; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
     await trFill(env, r.matches, d);
   }
@@ -3694,14 +3694,14 @@ let AFL_P = null, AFL_AT = 0;
 function afLiveNow(env) {
   if (AFL_P && Date.now() - AFL_AT < 2e4) return AFL_P;
   AFL_AT = Date.now();
-  // حد كتابات KV في الخطة المجانية 1000 يومياً: نكتب فقط عند تغيّر النتائج/الحالات، أو نبضة كل 5 دقائق لتحديث الدقيقة
+  // حد كتابات KV في الخطة المجانية 1000 يومياً: نكتب فقط عند تغيّر النتائج/الحالات، أو نبضة كل دقيقة لتحديث الدقيقة
   AFL_P = fetchAFLive(env).then(async r => {
     if (r && r.matches && env.ARTICLES) {
       r.fetchedAt = new Date().toISOString();
       const sig = JSON.stringify(r.matches.map(m => [m.id, m.status, m.score && m.score.home, m.score && m.score.away]));
       const prev = await env.ARTICLES.get('aflive', { type: 'json', cacheTtl: 30 }).catch(() => null);
       const psig = prev && prev.matches ? JSON.stringify(prev.matches.map(m => [m.id, m.status, m.score && m.score.home, m.score && m.score.away])) : null;
-      if (sig !== psig || !prev || Date.now() - Date.parse(prev.fetchedAt) > 29e4) await env.ARTICLES.put('aflive', JSON.stringify(r), { expirationTtl: 3600 });
+      if (sig !== psig || !prev || Date.now() - Date.parse(prev.fetchedAt) > 55e3) await env.ARTICLES.put('aflive', JSON.stringify(r), { expirationTtl: 3600 });
     }
     return r; });
   return AFL_P;
@@ -4362,7 +4362,7 @@ async function gemini(env, KV, prompt, o = {}) {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body), signal: ctl.signal });
         clearTimeout(tm);
         const j = await r.json().catch(() => ({}));
-        if (r.status === 429 || r.status >= 500) { last = new Error('Gemini ' + r.status); errs.push(model + ' ' + r.status); if (r.status === 429 && i >= 1) break; await sleep(2500 * (i + 1) * (i + 1)); continue; }
+        if (r.status === 429 || r.status >= 500) { last = new Error('Gemini ' + r.status + (j.error && j.error.message ? ': ' + String(j.error.message).slice(0, 120) : '')); errs.push(model + ' ' + r.status); if (r.status === 429 && i >= 1) break; await sleep(2500 * (i + 1) * (i + 1)); continue; }
         if (!r.ok) { last = new Error('Gemini ' + r.status + ': ' + String((j.error && j.error.message) || '').slice(0, 140)); errs.push(model + ' ' + r.status); break; }
         await KV.put(uk, String(used + 1), { expirationTtl: 172800 });
         const c = (j.candidates || [])[0] || {}, text = ((c.content && c.content.parts) || []).filter(p => !p.thought).map(p => p.text || '').join('').trim();
