@@ -238,5 +238,13 @@
   "status": "done",
   "added": "2026-12-12T12:40:00Z",
   "via": "mbs"
+ },
+ {
+  "id": "tomorrow-2026-12-13-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-12T13:09:00Z",
+  "via": "mbs",
+  "note": "نشرتها مهمة مباريات الغد من Meta Business Suite ثم ضُمّت فوراً من الويب"
  }
 ]
