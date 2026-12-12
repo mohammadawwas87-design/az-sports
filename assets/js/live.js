@@ -268,6 +268,7 @@
       h += '<button type="button" role="tab" aria-selected="' + (x === d) + '" class="wd' + (x === d ? ' on' : '') + (x === t ? ' today' : '') + '" data-date="' + x + '"><small>' + lbl + '</small><b>' + dt.getDate() + '</b></button>';
     }
     el.innerHTML = h;
+    var on = el.querySelector('.wd.on'); if (on && el.scrollWidth > el.clientWidth) { var a = el.getBoundingClientRect(), b = on.getBoundingClientRect(); el.scrollLeft += (b.left + b.width / 2) - (a.left + a.width / 2); }
   }
 
   // القاموس المحلي أولاً، ثم أسماء تيفو العربية لتكميل ما ينقص (لا تطغى على قاموسنا)
