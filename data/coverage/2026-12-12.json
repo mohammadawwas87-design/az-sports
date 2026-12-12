@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-12",
+  "generated": "2026-12-12T01:45:00Z",
+  "tifo": false,
+  "uncovered": 0,
+  "note": "تيفو متوقف (tifo:false) والقائمة uncovered فارغة؛ أُدرجت المباراة الوحيدة في missing (بلا نتيجة عند API-Football).",
+  "matches": [
+    {
+      "id": "af1650026",
+      "utc": "2026-12-11T22:00:00Z",
+      "comp": "دوري أنتيغوا وبربودا",
+      "cc": "AG",
+      "home": "أستون فيلا",
+      "away": "غريناديز",
+      "homeEn": "Aston Villa",
+      "awayEn": "Grenades",
+      "sources": [
+        "https://pointville.ag/grenades-and-lions-to-clash-in-premier-division-league/",
+        "https://www.footlive.com/score/aston-villa-sj-vs-grenades-2026-12-11",
+        "https://rsssf.org/tablesa/antig2027.html"
+      ],
+      "status": "pending",
+      "note": "رجال، الدرجة الممتازة؛ الجمعة 18:00 بالتوقيت المحلي على ملعب ARG بحسب Pointville. صفحة RSSSF لم تُحدَّث منذ 10 نوفمبر فقد تتأخر."
+    }
+  ]
+}
