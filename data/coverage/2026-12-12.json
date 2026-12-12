@@ -28,9 +28,11 @@
       "comp": "دوري أنتيغوا وبربودا",
       "home": "غرين سيتي",
       "away": "غاردن ستارز",
-      "status": "pending",
-      "note": "04:30Z: لا نتيجة منشورة بعد | 08:30 مكة: لا نتيجة منشورة بعد | 09:20 مكة: لا نتيجة بعد (Footlive بلا نتيجة)",
-      "candidates": []
+      "status": "unavailable",
+      "note": "04:30Z: لا نتيجة منشورة بعد | 08:30 مكة: لا نتيجة منشورة بعد | 09:20 مكة: لا نتيجة بعد (Footlive بلا نتيجة) | 10:40 مكة: مؤجلة (Postp.) بحسب Footlive؛ لا نتيجة",
+      "candidates": [
+        "https://www.footlive.com/score/green-city-vs-garden-stars-2026-12-11"
+      ]
     },
     {
       "id": "af1647143",
@@ -38,8 +40,8 @@
       "comp": "دوري أروبا",
       "home": "لا فاما",
       "away": "كاييكيتيو",
-      "status": "pending",
-      "note": "04:30Z: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7) | 08:30 مكة: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7) | 09:20 مكة: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7)",
+      "status": "added",
+      "note": "04:30Z: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7) | 08:30 مكة: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7) | 09:20 مكة: لا نتيجة بعد في BetExplorer (آخر نتائج الجولة 7) | 10:40 مكة: 1-0 للا فاما من BetExplorer (La Fama 1:0 Caiquetio، الجولة 8) — مصدر واحد",
       "candidates": [
         "https://www.betexplorer.com/football/aruba/division-di-honor/results/"
       ]

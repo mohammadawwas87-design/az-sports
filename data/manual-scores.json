@@ -3558,5 +3558,18 @@
       "https://www.betexplorer.com/football/romania/liga-3-seria-8/results/"
     ],
     "added": "2026-12-12T03:35:00Z"
+  },
+  "af1647143": {
+    "date": "2026-12-12",
+    "home": "لا فاما",
+    "away": "كاييكيتيو",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/aruba/division-di-honor/results/"
+    ],
+    "added": "2026-12-12T07:40:00Z"
   }
 }
