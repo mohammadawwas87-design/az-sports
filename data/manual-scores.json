@@ -3571,5 +3571,148 @@
       "https://www.betexplorer.com/football/aruba/division-di-honor/results/"
     ],
     "added": "2026-12-12T07:40:00Z"
+  },
+  "af1632920": {
+    "date": "2026-12-12",
+    "home": "برادول بوتنا",
+    "away": "تارغو سيكويسك",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/romania/liga-3-seria-1/results/"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1633315": {
+    "date": "2026-12-12",
+    "home": "أكسيوبوليس",
+    "away": "اونيريا برانيشتيا",
+    "score": {
+      "home": 1,
+      "away": 5
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/romania/liga-3-seria-4/results/"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1633319": {
+    "date": "2026-12-12",
+    "home": "بروغريسول فوندوليا",
+    "away": "ريكولتا جورجي دوجا",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/romania/liga-3-seria-4/results/"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1633449": {
+    "date": "2026-12-12",
+    "home": "دورينا 2020 جورجيو",
+    "away": "أوميغا سبورت",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/romania/liga-3-seria-5/results/"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1633845": {
+    "date": "2026-12-12",
+    "home": "إس سي إم زالاو",
+    "away": "سيغيتو مارماتسي",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/romania/liga-3-seria-8/results/"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1578827": {
+    "date": "2026-12-12",
+    "home": "بونيس يونايتد",
+    "away": "بيرويك رينجرز",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1578828": {
+    "date": "2026-12-12",
+    "home": "بونيرايغ روز أثلتيك",
+    "away": "لينليثغو روز",
+    "score": {
+      "home": 4,
+      "away": 1
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1578829": {
+    "date": "2026-12-12",
+    "home": "بريتشين سيتي",
+    "away": "تراننت جونيورز",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1578835": {
+    "date": "2026-12-12",
+    "home": "دونيبيس",
+    "away": "كاودينبيث",
+    "score": {
+      "home": 1,
+      "away": 4
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1578836": {
+    "date": "2026-12-12",
+    "home": "إيست ستيرلينغشاير",
+    "away": "غالا فيريدين روفرز",
+    "score": {
+      "home": 0,
+      "away": 2
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+    ],
+    "added": "2026-12-12T18:40:00Z"
+  },
+  "af1578841": {
+    "date": "2026-12-12",
+    "home": "جامعة ستيرلينغ",
+    "away": "موسيلبرغ أثلتيك",
+    "score": {
+      "home": 4,
+      "away": 2
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+    ],
+    "added": "2026-12-12T18:40:00Z"
   }
 }

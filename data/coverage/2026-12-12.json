@@ -45,6 +45,174 @@
       "candidates": [
         "https://www.betexplorer.com/football/aruba/division-di-honor/results/"
       ]
+    },
+    {
+      "id": "af1632920",
+      "utc": "2026-12-12T12:00:00Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "برادول بوتنا",
+      "away": "تارغو سيكويسك",
+      "sources": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-1/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-1 من BetExplorer (Bradul Putna 1:1 Targu Secuiesc، الجولة 17، المجموعة 1) — مصدر واحد"
+    },
+    {
+      "id": "af1633315",
+      "utc": "2026-12-12T12:00:00Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "أكسيوبوليس",
+      "away": "اونيريا برانيشتيا",
+      "sources": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-4/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-5 من BetExplorer (Axiopolis Cernavoda 1:5 Unirea Branistea، الجولة 17، المجموعة 4) — مصدر واحد"
+    },
+    {
+      "id": "af1633319",
+      "utc": "2026-12-12T12:00:00Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "بروغريسول فوندوليا",
+      "away": "ريكولتا جورجي دوجا",
+      "sources": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-4/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 3-0 من BetExplorer (Progresul Fundulea 3:0 Recolta Gh. Doja، الجولة 17، المجموعة 4) — مصدر واحد"
+    },
+    {
+      "id": "af1633449",
+      "utc": "2026-12-12T12:00:00Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "دورينا 2020 جورجيو",
+      "away": "أوميغا سبورت",
+      "sources": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-5/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 0-1 من BetExplorer (Dunarea Giurgiu 0:1 Omega Sport، الجولة 17، المجموعة 5) — مصدر واحد"
+    },
+    {
+      "id": "af1633845",
+      "utc": "2026-12-12T12:00:00Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "إس سي إم زالاو",
+      "away": "سيغيتو مارماتسي",
+      "sources": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-8/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 3-0 من BetExplorer (SCM Zalau 3:0 Sighetu Marmatiei، الجولة 17، المجموعة 8) — مصدر واحد"
+    },
+    {
+      "id": "af1578827",
+      "utc": "2026-12-12T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "بونيس يونايتد",
+      "away": "بيرويك رينجرز",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-3 من Football Web Pages (Bo'ness United 1-3 Berwick Rangers، دوري لولاند الشرقي، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1578828",
+      "utc": "2026-12-12T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "بونيرايغ روز أثلتيك",
+      "away": "لينليثغو روز",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 4-1 من Football Web Pages (Bonnyrigg Rose 4-1 Linlithgow Rose، دوري لولاند الشرقي، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1578829",
+      "utc": "2026-12-12T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "بريتشين سيتي",
+      "away": "تراننت جونيورز",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-2 من Football Web Pages (Brechin City 1-2 Tranent، دوري لولاند الشرقي، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1578835",
+      "utc": "2026-12-12T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "دونيبيس",
+      "away": "كاودينبيث",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-4 من Football Web Pages (Dunipace 1-4 Cowdenbeath، دوري لولاند الشرقي، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1578836",
+      "utc": "2026-12-12T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "إيست ستيرلينغشاير",
+      "away": "غالا فيريدين روفرز",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 0-2 من Football Web Pages (East Stirlingshire 0-2 Gala Fairydean Rovers، دوري لولاند الشرقي، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1578841",
+      "utc": "2026-12-12T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "جامعة ستيرلينغ",
+      "away": "موسيلبرغ أثلتيك",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 4-2 من Football Web Pages (University of Stirling 4-2 Musselburgh Athletic، دوري لولاند الشرقي، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1633314",
+      "utc": "2026-12-12T12:00:00Z",
+      "comp": "دوري رومانيا الدرجة الثالثة",
+      "home": "أدريكولا بورسيا",
+      "away": "غلوريا بانياسا",
+      "status": "unavailable",
+      "note": "21:40 مكة: مؤجلة (POSTP.) بحسب BetExplorer — الجولة 17، المجموعة 4؛ لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-4/results/"
+      ]
+    },
+    {
+      "id": "af1634151",
+      "utc": "2026-12-12T14:00:00Z",
+      "comp": "دوري بوتسوانا الممتاز",
+      "home": "بريسونز إيليفن",
+      "away": "جالاكسي",
+      "status": "unavailable",
+      "note": "21:40 مكة: مؤجلة (POSTP.) بحسب BetExplorer — الجولة 14؛ لا نتيجة",
+      "candidates": [
+        "https://www.betexplorer.com/football/botswana/premier-league/results/"
+      ]
+    },
+    {
+      "id": "af1578832",
+      "utc": "2026-12-12T15:00:00Z",
+      "comp": "دوري اسكتلندا",
+      "home": "سيفيل سيرفيس سترولرز",
+      "away": "لوتشي يونايتد",
+      "status": "unavailable",
+      "note": "21:40 مكة: مؤجلة (P - P) بحسب Football Web Pages — دوري لولاند الشرقي؛ لا نتيجة",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-east/20261212"
+      ]
     }
   ]
 }
