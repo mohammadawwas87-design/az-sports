@@ -9,9 +9,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سي إس إم أديود",
       "away": "إف سي باكاو 2",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-0 من BetExplorer (Adjud 1:0 FC Bacau 2، الجولة 17، المجموعة 1) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-1/results/"
+      ]
     },
     {
       "id": "af1632919",
@@ -32,9 +34,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سي إس إم فاسلوي",
       "away": "فييتورول أونيسشتي",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 2-0 من BetExplorer (CSM Vaslui 2:0 V. Onesti، الجولة 17، المجموعة 1) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-1/results/"
+      ]
     },
     {
       "id": "af1632922",
@@ -42,9 +46,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "أودورهيو سيكويسيك",
       "away": "باشكاني",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 2-1 من BetExplorer (Odorheiu 2:1 CSM Pascani، الجولة 17، المجموعة 1) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-1/results/"
+      ]
     },
     {
       "id": "af1632923",
@@ -52,9 +58,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "غيورغيني",
       "away": "يو إس في ياش",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 2-1 من BetExplorer (VSK Gyergyo 2:1 USV Iasi، الجولة 17، المجموعة 1) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-1/results/"
+      ]
     },
     {
       "id": "af1633053",
@@ -62,9 +70,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "كيدز تامبا براشوف",
       "away": "فالينيتي دي مونتي",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 4-4 من BetExplorer (Kids Tampa Brasov 4:4 Valenii de Munte، الجولة 17، المجموعة 2) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-2/results/"
+      ]
     },
     {
       "id": "af1633054",
@@ -72,9 +82,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سيبسي 2",
       "away": "بايكوي",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 5-0 من BetExplorer (Sepsi Sf. Gheorghe 2 5:0 Baicoi، الجولة 17، المجموعة 2) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-2/results/"
+      ]
     },
     {
       "id": "af1633183",
@@ -82,9 +94,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "رومنيكو سارات",
       "away": "بوتشواسا",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-7 من BetExplorer (CSM Ramnicu Sarat 1:7 FC Pucioasa، الجولة 17، المجموعة 3) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-3/results/"
+      ]
     },
     {
       "id": "af1633186",
@@ -92,9 +106,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "أوربان تيتو",
       "away": "بروغريسول دراغانيستي",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 2-1 من BetExplorer (Titu 2:1 Progresul Draganesti، الجولة 17، المجموعة 3) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-3/results/"
+      ]
     },
     {
       "id": "af1633316",
@@ -102,9 +118,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "دوناريا كالاراشي",
       "away": "بورتول كونستانتسا",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 3-1 من BetExplorer (Calarasi 3:1 Portul Constanta، الجولة 17، المجموعة 4) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-4/results/"
+      ]
     },
     {
       "id": "af1633317",
@@ -112,9 +130,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "إينانتي موديلو",
       "away": "أجيجيا",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 4-2 من BetExplorer (Inainte Modelu 4:2 Agigea، الجولة 17، المجموعة 4) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-4/results/"
+      ]
     },
     {
       "id": "af1633318",
@@ -122,9 +142,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "أوتسيلول غالاتسي 2",
       "away": "سبورتينغ ليستي",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 0-6 من BetExplorer (Otelul 2 0:6 Sporting Liesti، الجولة 17، المجموعة 4) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-4/results/"
+      ]
     },
     {
       "id": "af1633446",
@@ -132,9 +154,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "أكسي أدوناتسي-كوباسيني",
       "away": "ألكساندريا",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-2 من BetExplorer (Adunatii-Copaceni 1:2 Alexandria، الجولة 17، المجموعة 5) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-5/results/"
+      ]
     },
     {
       "id": "af1633447",
@@ -142,9 +166,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سيتاتيا",
       "away": "بروجريسول موغوشوايا",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 2-0 من BetExplorer (Cetatea 2:0 Mogosoaia، الجولة 17، المجموعة 5) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-5/results/"
+      ]
     },
     {
       "id": "af1633448",
@@ -152,9 +178,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "دينامو بوخارست الثاني",
       "away": "إل بي إس إتش دي كلينشيني",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 2-1 من BetExplorer (Din. Bucuresti 2 2:1 Inter Ilfov (المنافس الوحيد لدينامو 2 في الجولة؛ اسم المضيف لدى API-Football كلينشيني)، الجولة 17، المجموعة 5) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-5/results/"
+      ]
     },
     {
       "id": "af1633450",
@@ -162,9 +190,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "إف سي إس بي 2",
       "away": "بوغريصول سبارتاك",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 4-0 من BetExplorer (FCSB 2 4:0 Progresul Spartac، الجولة 17، المجموعة 5) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-5/results/"
+      ]
     },
     {
       "id": "af1633451",
@@ -172,9 +202,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "فولونتاري الثاني",
       "away": "أوكسيجين بوخارست",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-3 من BetExplorer (Voluntari 2 1:3 Oxigen Bucuresti، الجولة 17، المجموعة 5) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-5/results/"
+      ]
     },
     {
       "id": "af1633578",
@@ -182,9 +214,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "أكاديميكا بالش",
       "away": "سي إس إم تارجو جيو",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-2 من BetExplorer (Academica Bals 1:2 CSM Targu Jiu، الجولة 17، المجموعة 6) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-6/results/"
+      ]
     },
     {
       "id": "af1633579",
@@ -192,9 +226,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سي إس دروبيتا تورنو سيفيرين",
       "away": "أولتو كورتيشوارا",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 3-1 من BetExplorer (CS Drobeta-Turnu Severin 3:1 Curtisoara، الجولة 17، المجموعة 6) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-6/results/"
+      ]
     },
     {
       "id": "af1633582",
@@ -202,9 +238,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "بترولول هارتيستي",
       "away": "جيول بيتروشاني",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 0-9 من BetExplorer (Petrolul Hartiesti 0:9 Jiul Petrosani، الجولة 17، المجموعة 6) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-6/results/"
+      ]
     },
     {
       "id": "af1633583",
@@ -212,9 +250,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "اونيريا باسكوف",
       "away": "سي إس يو كرايوفا 2",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 4-2 من BetExplorer (Unirea Bascov 4:2 CS U Craiova 2، الجولة 17، المجموعة 6) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-6/results/"
+      ]
     },
     {
       "id": "af1633710",
@@ -222,9 +262,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "تشيتاتي ديفا",
       "away": "سيل بلاج",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-0 من BetExplorer (CSM Deva 1:0 Blaj، الجولة 17، المجموعة 7) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-7/results/"
+      ]
     },
     {
       "id": "af1633711",
@@ -232,9 +274,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "نيرا بوغودينتسي",
       "away": "اونيريا ألبا يوليا",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 0-5 من BetExplorer (Nera Bogodinti 0:5 Unirea Alba-Iulia، الجولة 17، المجموعة 7) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-7/results/"
+      ]
     },
     {
       "id": "af1633712",
@@ -242,9 +286,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "بولي تيميشوارا 2",
       "away": "غيرودا شي جيارماتا فيي",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 0-2 من BetExplorer (Politehnica Timisoara II 0:2 Ghiroda & Giarmata Vii، الجولة 17، المجموعة 7) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-7/results/"
+      ]
     },
     {
       "id": "af1633713",
@@ -252,9 +298,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "بروغروسول بيشيكا",
       "away": "اونيريا سانتانا",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-1 من BetExplorer (Progresul Pecica 1:1 Santana، الجولة 17، المجموعة 7) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-7/results/"
+      ]
     },
     {
       "id": "af1633714",
@@ -262,9 +310,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "جامعة ألبا يوليا",
       "away": "تيميشول شاغ",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 2-2 من BetExplorer (Univ. Alba Iulia 2:2 Timisul Sag، الجولة 17، المجموعة 7) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-7/results/"
+      ]
     },
     {
       "id": "af1633715",
@@ -272,9 +322,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "فيتورول أراد",
       "away": "ميتالورغيستول كوجير",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 3-1 من BetExplorer (Viitorul Arad 3:1 Metalurgistul Cugir، الجولة 17، المجموعة 7) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-7/results/"
+      ]
     },
     {
       "id": "af1633842",
@@ -282,9 +334,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "أكاديميكا ريتشيا",
       "away": "اونيريا تاشناد",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 2-1 من BetExplorer (Academica Recea 2:1 Unirea Tasnad، الجولة 17، المجموعة 8) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-8/results/"
+      ]
     },
     {
       "id": "af1633843",
@@ -292,9 +346,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "سان مارتين",
       "away": "ساناتاتيا كلوج",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-2 من BetExplorer (Baile Felix 1:2 Sanatatea Cluj (سانمارتين، المنافس الوحيد لساناتاتيا في الجولة)، الجولة 17، المجموعة 8) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-8/results/"
+      ]
     },
     {
       "id": "af1633844",
@@ -302,9 +358,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "بيهورول بييوش",
       "away": "كريشول سانتاندري",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-1 من BetExplorer (Bihorul Beius 1:1 Santandrei، الجولة 17، المجموعة 8) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-8/results/"
+      ]
     },
     {
       "id": "af1633846",
@@ -312,9 +370,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "اونيريا ديج",
       "away": "أكاديمية ترانزيلفانيا الرياضية",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-4 من BetExplorer (Unirea Dej 1:4 Transilvania Sport Academy، الجولة 17، المجموعة 8) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-8/results/"
+      ]
     },
     {
       "id": "af1633847",
@@ -322,9 +382,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "فيتورول كلوج",
       "away": "ميناور بايا ماري",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد؛ مباراة آيروستار-تشياهلول من الجولة 17 نفسها مؤجلة بحسب BetExplorer فقد تكون الجولة كلها مؤجلة (لم يُتحقق لكل مباراة)",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 1-2 من BetExplorer (Viitorul Cluj 1:2 Baia Mare، الجولة 17، المجموعة 8) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-8/results/"
+      ]
     },
     {
       "id": "af1644964",
@@ -410,9 +472,11 @@
       "comp": "دوري رومانيا الدرجة الثالثة",
       "home": "إنتر سيبيو",
       "away": "أوليمبيك زارنيشتي",
-      "status": "pending",
-      "note": "22:45Z: لا نتيجة بعد",
-      "candidates": []
+      "status": "added",
+      "note": "03:35Z: 4-3 من BetExplorer (Inter Sibiu 4:3 Olimpic Zarnesti، الجولة 17، المجموعة 2) — مصدر واحد",
+      "candidates": [
+        "https://www.betexplorer.com/football/romania/liga-3-seria-2/results/"
+      ]
     },
     {
       "id": "af1654589",
