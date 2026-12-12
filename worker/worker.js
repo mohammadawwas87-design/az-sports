@@ -72,6 +72,7 @@ export default {
       ctx.waitUntil(new Promise(z => setTimeout(z, 25e3)).then(() => snapSchedule(env)).catch(() => null)); ctx.waitUntil(afSync(env).catch(e => logErr(env, 'afsync:err', ({ at: new Date().toISOString(), err: String(e && e.stack || e).slice(0, 500) }))));
       const mi = new Date(event.scheduledTime).getUTCMinutes();
       if (mi % 30 === 10) ctx.waitUntil(leagueBackfill(env).catch(() => null));
+      if (mi % 30 === 23) ctx.waitUntil(autoScores(env, ctx).catch(e => logErr(env, 'as:err', { at: new Date().toISOString(), err: String(e && e.message || e).slice(0, 300) })));   // نتائج المباريات الناقصة بالبحث (مرتين في الساعة)
       // غرف التحرير: غرفة واحدة في كل تشغيل (دقائق DESK_MIN) حتى لا تتجاوز حد الطلبات
       const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null));
       if (mi % 10 === 9) ctx.waitUntil(plVerify(env).catch(e => logErr(env, 'pl:verr', String(e && e.message || e).slice(0, 300))));   // تحقق الأسماء المشكوك فيها
@@ -164,6 +165,10 @@ export default {
       return json({ ok: true, apiFootballKey: Boolean(env.API_FOOTBALL_KEY), footballDataKey: Boolean(env.FOOTBALL_DATA_KEY), writer: Boolean(gemKey(env)) });
     }
 
+    if (url.pathname === '/autoscores' && env.ARTICLES) {   // حالة الجلب الآلي للنتائج الناقصة (قراءة فقط)
+      const [res, tried, last] = await Promise.all([env.ARTICLES.get('as:res', 'json'), env.ARTICLES.get('as:tried', 'json'), env.ARTICLES.get('as:last', 'json')]);
+      return json({ cap: AS_CAP, used: +((await env.ARTICLES.get('as:use:' + new Date().toISOString().slice(0, 10))) || 0), last, results: res || {}, tried: tried || {} }, 200, 60);
+    }
     if (url.pathname === '/coverage' && env.ARTICLES) {
       const date = url.searchParams.get('date') || today();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: 'صيغة التاريخ غير صحيحة' }, 400);
@@ -3187,6 +3192,7 @@ async function matches(date, env, ctx) {
       }
     } catch (e) {}
     manualOverlay(L);   // النتائج اليدوية الموثّقة
+    await autoOverlay(L, env);   // نتائج البحث الآلي الموثّقة بمصادرها
     if (L.length) return json({ date, fetchedAt: at, source: src, matches: L, trCount: Object.keys(tr).length }, 200, date === t ? 15 : 600);
   }
   let list, source, base, af = null, tifoDown = false, fill = null;
@@ -3233,6 +3239,7 @@ async function matches(date, env, ctx) {
     if (lvAF && lvAF.matches && lvAF.matches.length) { const n = base === tf ? fuzzyOverlay(list, lvAF.matches, true, env.ARTICLES ? await teamTr(env) : null) : idOverlay(list, lvAF.matches); if (n) source += ' + مباشر'; }
   }
   manualOverlay(list);
+  await autoOverlay(list, env);
   const out = { date, fetchedAt: base.fetchedAt, source, matches: list };
   if (tf && tf.error) out.tifoError = tf.error;
   if (fill) out.fill = fill;
@@ -3254,6 +3261,62 @@ function liveOverlay(list, live) {
 function manualOverlay(list) {
   for (const m of list) { const mn = MANUAL[m.id]; if (!mn || !mn.score || (m.status === 'FINISHED' && m.score && m.score.home != null)) continue;
     m.score = { home: mn.score.home, away: mn.score.away }; m.status = 'FINISHED'; m.manual = { sources: mn.sources || [] }; }
+}
+/* ---------- نتائج المباريات الناقصة آلياً (قرار المالك 12 ديسمبر 2026): بحث Google عبر Gemini بسقف يومي ----------
+   لكل مباراة منتهية بلا نتيجة عند أي مزوّد (بعد 3 ساعات من موعدها، أمس واليوم): نسأل Gemini مع بحث Google، ولا نقبل النتيجة إلا إذا
+   (1) قال إن المباراة انتهت ونفس التاريخ والفريقين والفئة، (2) وظهرت في مصدرين بنطاقين مختلفين أو في مصدر موثوق واحد من القائمة،
+   والنطاقات يجب أن تكون ضمن مصادر البحث الفعلية (groundingMetadata) لا مجرد ادعاء النموذج. النتائج في KV ‎as:res‎ وتُعرض فوق القوائم. */
+const AS_CAP = 40;   // سقف طلبات البحث اليومية (8 مباريات في الطلب)
+const AS_TRUST = /(^|\.)(kooora\.com|filgoal\.com|yallakora\.com|aljazeera\.net|alarabiya\.net|bbc\.(com|co\.uk)|flashscore\.[a-z.]+|soccerway\.com|betexplorer\.com|fotmob\.com|sofascore\.com|footballwebpages\.co\.uk|espn\.[a-z.]+|lnfa\.dz|lfp\.dz|saff\.com\.sa|spl\.com\.sa|efa\.com\.eg|jfa\.jo|uaefa\.ae|qfa\.qa|frmf\.ma|ftf\.org\.tn|sudanfa\.[a-z.]+|syrian-fa\.[a-z.]+|lff\.ly)$/i;
+const AS_ARAB = /Saudi|Egypt|Jordan|Emirates|UAE|Qatar|Kuwait|Bahrain|Oman|Iraq|Syria|Lebanon|Palestine|Morocco|Algeria|Tunisia|Libya|Sudan|Yemen|Mauritania/i;
+const asHost = u => { try { return new URL(u).hostname.replace(/^www\./, '').toLowerCase(); } catch (e) { return ''; } };
+async function autoOverlay(list, env) {
+  if (!env.ARTICLES) return;
+  const res = await env.ARTICLES.get('as:res', { type: 'json', cacheTtl: 60 }).catch(() => null); if (!res) return;
+  for (const m of list) { const a = res[m.id]; if (!a || MANUAL[m.id] || (m.status === 'FINISHED' && m.score && m.score.home != null)) continue;
+    m.score = { home: a.score.home, away: a.score.away }; m.status = 'FINISHED'; m.manual = { sources: a.sources || [], auto: true, single: !!a.single }; }
+}
+async function autoScores(env, ctx) {
+  const KV = env.ARTICLES; if (!KV || !gemKey(env)) return;
+  const day = new Date().toISOString().slice(0, 10), uk = 'as:use:' + day;
+  if (+((await KV.get(uk)) || 0) >= AS_CAP) return;
+  const res = (await KV.get('as:res', 'json')) || {}, tried = (await KV.get('as:tried', 'json')) || {}, now = Date.now(), t = today();
+  let cand = [];
+  for (const d of [shift(t, -1), t]) {
+    const j = await (await matches(d, env, ctx)).json().catch(() => null); if (!j || !j.matches) continue;
+    for (const m of j.matches) { const ko = Date.parse(m.utcDate) || 0, tr = tried[m.id];
+      if (m.status !== 'SCHEDULED' || ko > now - 108e5 || ko < now - 1296e5 || res[m.id] || MANUAL[m.id]) continue;   // من 3 ساعات حتى 36 ساعة بعد الموعد
+      if (tr && (tr.n >= 3 || now - Date.parse(tr.at) < 108e5)) continue;   // 3 محاولات على الأكثر، بينها 3 ساعات
+      cand.push({ m, d }); } }
+  if (!cand.length) { await KV.put('as:last', JSON.stringify({ at: new Date().toISOString(), cand: 0 })); return; }
+  cand.sort((a, b) => (AS_ARAB.test(b.m.competition && b.m.competition.country || '') - AS_ARAB.test(a.m.competition && a.m.competition.country || '')) || (Date.parse(a.m.utcDate) - Date.parse(b.m.utcDate)));   // الدوريات العربية أولاً
+  const log = { at: new Date().toISOString(), cand: cand.length, asked: 0, added: [], rejected: [] };
+  for (let b = 0; b < 2 && cand.length; b++) {   // طلبان على الأكثر في كل تشغيل
+    if (+((await KV.get(uk)) || 0) >= AS_CAP) break;
+    const batch = cand.splice(0, 8), q = batch.map(({ m }) => ({ key: m.id, date_utc: m.utcDate, competition: (m.competition && m.competition.name) || '', country: (m.competition && m.competition.country) || '', home: m.home.en || m.home.name, home_ar: m.home.name, away: m.away.en || m.away.name, away_ar: m.away.name }));
+    const sys = 'You find FINAL scores of football matches by searching the web. For each match (kickoff time in UTC) search results sites, official league/federation/club sites and Arabic sports sites. Rules: the match must be the SAME date (allow the local date to differ by one day only because of timezone), the SAME two teams, the SAME category (men/women/youth/reserve as implied by the names and competition), and it must be FINISHED (not live, not postponed, not abandoned). home_score is ALWAYS the goals of the team given as "home" in the input, even if a source lists the teams reversed. Never guess. If you cannot find an explicit final score, set found=false. Reply with a JSON array only: [{"key":"<input key>","found":true|false,"finished":true|false,"postponed":true|false,"home_score":<int|null>,"away_score":<int|null>,"sources":["<full URL of each page that shows this final score>"]}]';
+    const used = +((await KV.get(uk)) || 0); await KV.put(uk, String(used + 1), { expirationTtl: 172800 });   // نحجز الطلب قبل إرساله: السقف لا يُتجاوز حتى مع الأخطاء
+    let g; try { g = await gemini(env, KV, JSON.stringify(q), { sys, search: true, temp: 0, json: false, cap: AS_CAP * 3, capKey: 'as:gem:' + day }); }
+    catch (e) { log.err = String(e.message || e).slice(0, 200); for (const { m } of batch) tried[m.id] = { n: ((tried[m.id] || {}).n || 0) + 1, at: new Date().toISOString(), why: 'err' }; break; }
+    log.asked += batch.length;
+    const grounded = new Set((g.sources || []).map(x => String(x.title || '').toLowerCase().replace(/^www\./, '').trim()).filter(Boolean));
+    let arr = []; try { const tx = g.text; arr = JSON.parse(tx.slice(tx.indexOf('['), tx.lastIndexOf(']') + 1)); } catch (e) { arr = []; }
+    for (const { m, d } of batch) {
+      const r = (Array.isArray(arr) ? arr : []).find(x => x && x.key === m.id), tr = { n: ((tried[m.id] || {}).n || 0) + 1, at: new Date().toISOString() };
+      const hs = r && r.home_score, as = r && r.away_score;
+      const urls = [...new Set(((r && r.sources) || []).filter(u => /^https:\/\//.test(u)))].filter(u => { const h = asHost(u); return h && [...grounded].some(gd => h === gd || h.endsWith('.' + gd) || gd.endsWith('.' + h)); });
+      const hosts = [...new Set(urls.map(u => asHost(u).split('.').slice(-2).join('.')))];
+      const single = hosts.length === 1 && AS_TRUST.test(asHost(urls[0]));
+      if (r && r.found && r.finished && !r.postponed && Number.isInteger(hs) && Number.isInteger(as) && hs >= 0 && as >= 0 && hs < 30 && as < 30 && (hosts.length >= 2 || single)) {
+        res[m.id] = { date: d, home: m.home.name, away: m.away.name, score: { home: hs, away: as }, sources: urls.slice(0, 4), single: hosts.length < 2, added: new Date().toISOString() };
+        log.added.push(m.id + ' ' + m.home.name + ' ' + hs + '-' + as + ' ' + m.away.name + (hosts.length < 2 ? ' (مصدر واحد)' : ''));
+        delete tried[m.id];
+      } else { tr.why = !r ? 'no-answer' : r.postponed ? 'postponed' : !r.found ? 'not-found' : !(hosts.length) ? 'unverified-sources' : 'one-source'; tried[m.id] = tr; log.rejected.push(m.id + ':' + tr.why); }
+    }
+  }
+  // تنظيف: نحتفظ بآخر 10 أيام فقط
+  const lim = shift(t, -10); for (const k in res) if (res[k].date < lim) delete res[k]; for (const k in tried) if (now - Date.parse(tried[k].at) > 3 * 864e5) delete tried[k];
+  await KV.put('as:res', JSON.stringify(res)); await KV.put('as:tried', JSON.stringify(tried)); await KV.put('as:last', JSON.stringify(log));
 }
 // تغطية يوم: مباريات تيفو التي لا يقابلها شيء عند API-Football (KV فقط) + المنتهية بلا نتيجة — يقرؤها الفحص الفجري والساعي
 async function coverage(date, env, ctx) {
