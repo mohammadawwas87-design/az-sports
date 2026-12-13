@@ -12,9 +12,12 @@ ins = ['-i', IN]; fc = []; last = '0:v'
 for k, p in enumerate(P):
     a, b = 1 + 2 * k, 2 + 2 * k
     ins += ['-i', p['raw'], '-i', p['sync']]
-    fc.append(f"[{a}:v]setpts=PTS-STARTPTS+{p['start']:.3f}/TB[r{k}]")
-    fc.append(f"[{b}:v]setpts=PTS-STARTPTS+{p['start']:.3f}/TB[s{k}]")
-    fc.append(f"[{last}][r{k}]overlay=eof_action=pass:enable='between(t,{p['start']:.3f},{p['end'] + 0.08:.3f})'[x{k}]")
+    # pre: تثبيت أول إطار (فم مغلق) لمدة pre ثانية قبل start، حتى يبدأ الـMCU عند القطع الحقيقي بلا وميض لقطة واسعة
+    pre = p.get('pre', 0.0); s0 = p['start'] - pre
+    tp = f"tpad=start_mode=clone:start_duration={pre:.3f}," if pre else ''
+    fc.append(f"[{a}:v]{tp}setpts=PTS-STARTPTS+{s0:.3f}/TB[r{k}]")
+    fc.append(f"[{b}:v]{tp}setpts=PTS-STARTPTS+{s0:.3f}/TB[s{k}]")
+    fc.append(f"[{last}][r{k}]overlay=eof_action=pass:enable='between(t,{s0:.3f},{p['end'] + 0.08:.3f})'[x{k}]")
     fc.append(f"[x{k}][s{k}]overlay=eof_action=pass:enable='between(t,{p['switch']:.3f},{p['end'] + 0.08:.3f})'[o{k}]")
     last = f'o{k}'
 # الحذف: نحتفظ بالمقاطع [0,end1] [resume1,end2] ... [resumeN, نهاية]

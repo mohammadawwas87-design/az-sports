@@ -1,0 +1,90 @@
+[
+ {
+  "id": "O01",
+  "start": 131.72,
+  "switch": 133.31,
+  "end": 135.09,
+  "resume": 135.43,
+  "clip": "Oa",
+  "raw_from": 0.16,
+  "pad": 0.42,
+  "dur": 3.9
+ },
+ {
+  "id": "O04",
+  "start": 90.76,
+  "switch": 91.16,
+  "end": 93.64,
+  "resume": 93.96,
+  "clip": "Oa",
+  "raw_from": 4.55,
+  "pad": 0.03,
+  "dur": 3.18
+ },
+ {
+  "id": "O05",
+  "start": 298.91,
+  "switch": 299.88,
+  "end": 301.36,
+  "resume": 302.23,
+  "clip": "Ob",
+  "raw_from": 0.78,
+  "pad": 0.55,
+  "dur": 2.75
+ },
+ {
+  "id": "O06",
+  "start": 209.34,
+  "switch": 210.95,
+  "end": 212.13,
+  "resume": 213.05,
+  "clip": "Oc",
+  "raw_from": 0.54,
+  "pad": 0.34,
+  "dur": 3.25
+ },
+ {
+  "id": "O07",
+  "start": 323.64,
+  "switch": 323.64,
+  "end": 327.97,
+  "resume": 328.76,
+  "clip": "Og",
+  "raw_from": 1.75,
+  "pad": 0.03,
+  "dur": 4.55
+ },
+ {
+  "id": "O03",
+  "start": 370.85,
+  "switch": 372.09,
+  "end": 374.32,
+  "resume": 375.45,
+  "clip": "Oe",
+  "raw_from": 0.56,
+  "pad": 0.47,
+  "dur": 3.9
+ },
+ {
+  "id": "O09",
+  "start": 148.88,
+  "switch": 149.43,
+  "end": 151.81,
+  "resume": 152.08,
+  "clip": "Oe",
+  "raw_from": 6.05,
+  "pad": 0.03,
+  "dur": 3.23
+ },
+ {
+  "id": "O08",
+  "start": 408.32,
+  "switch": 408.52,
+  "end": 411.05,
+  "resume": 411.47,
+  "clip": "Og",
+  "raw_from": 6.8,
+  "pad": 0.03,
+  "dur": 3.24
+ }
+]
