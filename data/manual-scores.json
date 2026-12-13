@@ -4000,5 +4000,371 @@
       "https://www.betexplorer.com/football/scotland/highland-league/results/"
     ],
     "added": "2026-12-12T20:45:00Z"
+  },
+  "af1607893": {
+    "date": "2026-12-12",
+    "home": "تفينتي / هيراكليس تحت 21",
+    "away": "غرونينغن تحت 21",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/fc-twente-heracles/jy4dtVRg/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1607894": {
+    "date": "2026-12-12",
+    "home": "دي غرافشاب تحت 21",
+    "away": "بي إي سي زفوله تحت 21",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://www.sportytrader.com/resultat-direct/de-graafschap-pec-zwolle-8771927/",
+      "https://www.betexplorer.com/football/team/de-graafschap/xnNb6CtD/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1607895": {
+    "date": "2026-12-12",
+    "home": "فيلم تو تحت 21",
+    "away": "كامبور تحت 21",
+    "score": {
+      "home": 4,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/willem-ii/QaV0xZ5N/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1607896": {
+    "date": "2026-12-12",
+    "home": "غو أهيد إيغلز تحت 21",
+    "away": "فاينورد تحت 21",
+    "score": {
+      "home": 0,
+      "away": 3
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/g-a-eagles/EoH17Jro/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1578826": {
+    "date": "2026-12-12",
+    "home": "أوشينليك تالبوت",
+    "away": "كلايدبانك",
+    "score": {
+      "home": 0,
+      "away": 2
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1578830": {
+    "date": "2026-12-12",
+    "home": "كاليدونيان بريفز",
+    "away": "تروون",
+    "score": {
+      "home": 4,
+      "away": 3
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1578831": {
+    "date": "2026-12-12",
+    "home": "سلتيك ب",
+    "away": "لارغز ثيستل",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1578833": {
+    "date": "2026-12-12",
+    "home": "كامنوك جونيورز",
+    "away": "بولوك",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1578837": {
+    "date": "2026-12-12",
+    "home": "غريتنا 2008",
+    "away": "ألبيون روفرز",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1578839": {
+    "date": "2026-12-12",
+    "home": "كيلوينينغ رينجرز",
+    "away": "جونستون بيرغ",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1578840": {
+    "date": "2026-12-12",
+    "home": "نيوتن ستيوارت",
+    "away": "بيث",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1650444": {
+    "date": "2026-12-12",
+    "home": "نوتينغهام فورست للسيدات",
+    "away": "سندرلاند للسيدات",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Elise Hughes",
+        "minute": "26",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Leticia McKenna",
+        "minute": "",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Chantelle Boye-Hlorkah",
+        "minute": "48",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Tuva Espås",
+        "minute": "66",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Katy Watson",
+        "minute": "",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.thefa.com/news/2026/dec/12/20261212---womensfacupthirdroundforestvsunderland",
+      "https://www.sportytrader.com/resultat-direct/nottingham-forest-lfc-sunderland-afc-ladies-9014745/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1626888": {
+    "date": "2026-12-12",
+    "home": "ريلتسي",
+    "away": "أقساكوفو",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1626933": {
+    "date": "2026-12-12",
+    "home": "ديفنيا 2005",
+    "away": "بوتيف نوفي بازار",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1654590": {
+    "date": "2026-12-12",
+    "home": "مادلينيا",
+    "away": "ريد راينوز",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/eswatini/swazi-mtn-premier-league/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1620765": {
+    "date": "2026-12-12",
+    "home": "بانثيرز",
+    "away": "كراكي",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1631026": {
+    "date": "2026-12-12",
+    "home": "جولدن واريورز",
+    "away": "نادي حقل",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1631033": {
+    "date": "2026-12-12",
+    "home": "نورثرن سيتي",
+    "away": "ريال تامالي",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1631037": {
+    "date": "2026-12-12",
+    "home": "أكاديمية برو سبورتس",
+    "away": "إيبييمو",
+    "score": {
+      "home": 4,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1651877": {
+    "date": "2026-12-12",
+    "home": "الجيش الملكي للسيدات",
+    "away": "نايغوهيانغ للسيدات",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Pak Ye-gyong",
+        "minute": "90+4",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.espn.com/soccer/match/_/gameId/401931776/naegohyang-as-far",
+      "https://en.le360.ma/sports/as-far-knocked-out-of-fifa-womens-champions-cup-by-naegohyang_4GX4HLLJDNEI7J2HMWKOGN6P74/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1655909": {
+    "date": "2026-12-12",
+    "home": "أسا",
+    "away": "فالكون",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Garcia Valência",
+        "minute": "15",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Wendell Júnior",
+        "minute": "78",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Gabriel Mancha",
+        "minute": "86",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Foguinho",
+        "minute": "89",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.tribunadosertao.com.br/esportes/2026/12/12/1043476-asa-vence-falcon-por-3-a-1-no-primeiro-amistoso-da-pre-temporada-em-arapiraca",
+      "https://futebolsergipano.com.br/falcon-perde-jogo-treino-para-o-asa-em-preparacao-para-a-temporada-2027/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
+  },
+  "af1647144": {
+    "date": "2026-12-13",
+    "home": "ريفر بليت",
+    "away": "سبورتينغ",
+    "score": {
+      "home": 2,
+      "away": 5
+    },
+    "sources": [
+      "https://www.footlive.com/competition/aruba/division-di-honor/"
+    ],
+    "added": "2026-12-13T02:45:00Z"
   }
 }

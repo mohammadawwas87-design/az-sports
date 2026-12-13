@@ -489,6 +489,248 @@
       "candidates": [
         "https://www.betexplorer.com/football/ukraine/premier-league/results/"
       ]
+    },
+    {
+      "id": "af1607893",
+      "home": "تفينتي / هيراكليس تحت 21",
+      "away": "غرونينغن تحت 21",
+      "sources": [
+        "https://www.betexplorer.com/football/team/fc-twente-heracles/jy4dtVRg/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 1-0 من BetExplorer — مصدر واحد"
+    },
+    {
+      "id": "af1607894",
+      "home": "دي غرافشاب تحت 21",
+      "away": "بي إي سي زفوله تحت 21",
+      "sources": [
+        "https://www.sportytrader.com/resultat-direct/de-graafschap-pec-zwolle-8771927/",
+        "https://www.betexplorer.com/football/team/de-graafschap/xnNb6CtD/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 2-1 من SportyTrader وBetExplorer — مصدران"
+    },
+    {
+      "id": "af1607895",
+      "home": "فيلم تو تحت 21",
+      "away": "كامبور تحت 21",
+      "sources": [
+        "https://www.betexplorer.com/football/team/willem-ii/QaV0xZ5N/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 4-2 من BetExplorer — مصدر واحد"
+    },
+    {
+      "id": "af1607896",
+      "home": "غو أهيد إيغلز تحت 21",
+      "away": "فاينورد تحت 21",
+      "sources": [
+        "https://www.betexplorer.com/football/team/g-a-eagles/EoH17Jro/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 0-3 من BetExplorer — مصدر واحد"
+    },
+    {
+      "id": "af1578826",
+      "home": "أوشينليك تالبوت",
+      "away": "كلايدبانك",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 0-2 من Football Web Pages (لولاند الغربي) — مصدر واحد"
+    },
+    {
+      "id": "af1578830",
+      "home": "كاليدونيان بريفز",
+      "away": "تروون",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 4-3 من Football Web Pages — مصدر واحد"
+    },
+    {
+      "id": "af1578831",
+      "home": "سلتيك ب",
+      "away": "لارغز ثيستل",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 1-0 من Football Web Pages — مصدر واحد"
+    },
+    {
+      "id": "af1578833",
+      "home": "كامنوك جونيورز",
+      "away": "بولوك",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 1-3 من Football Web Pages — مصدر واحد"
+    },
+    {
+      "id": "af1578837",
+      "home": "غريتنا 2008",
+      "away": "ألبيون روفرز",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 1-1 من Football Web Pages — مصدر واحد"
+    },
+    {
+      "id": "af1578839",
+      "home": "كيلوينينغ رينجرز",
+      "away": "جونستون بيرغ",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 3-0 من Football Web Pages — مصدر واحد"
+    },
+    {
+      "id": "af1578840",
+      "home": "نيوتن ستيوارت",
+      "away": "بيث",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 3-1 من Football Web Pages — مصدر واحد"
+    },
+    {
+      "id": "af1650444",
+      "home": "نوتينغهام فورست للسيدات",
+      "away": "سندرلاند للسيدات",
+      "sources": [
+        "https://www.thefa.com/news/2026/dec/12/20261212---womensfacupthirdroundforestvsunderland",
+        "https://www.sportytrader.com/resultat-direct/nottingham-forest-lfc-sunderland-afc-ladies-9014745/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 3-2 من الاتحاد الإنجليزي (رسمي) وSportyTrader — الدور الثالث"
+    },
+    {
+      "id": "af1626888",
+      "home": "ريلتسي",
+      "away": "أقساكوفو",
+      "sources": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 1-3 من BetExplorer — مصدر واحد"
+    },
+    {
+      "id": "af1626933",
+      "home": "ديفنيا 2005",
+      "away": "بوتيف نوفي بازار",
+      "sources": [
+        "https://www.betexplorer.com/football/bulgaria/third-league-north-east/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 1-2 من BetExplorer — مصدر واحد"
+    },
+    {
+      "id": "af1654590",
+      "home": "مادلينيا",
+      "away": "ريد راينوز",
+      "sources": [
+        "https://www.betexplorer.com/football/eswatini/swazi-mtn-premier-league/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 1-0 من BetExplorer — مصدر واحد"
+    },
+    {
+      "id": "af1620765",
+      "home": "بانثيرز",
+      "away": "كراكي",
+      "sources": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 0-1 من BetExplorer — مصدر واحد"
+    },
+    {
+      "id": "af1631026",
+      "home": "جولدن واريورز",
+      "away": "نادي حقل",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 2-0 من BetExplorer (Hakla SC) — مصدر واحد"
+    },
+    {
+      "id": "af1631033",
+      "home": "نورثرن سيتي",
+      "away": "ريال تامالي",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 1-2 من BetExplorer — مصدر واحد"
+    },
+    {
+      "id": "af1631037",
+      "home": "أكاديمية برو سبورتس",
+      "away": "إيبييمو",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 4-1 من BetExplorer — مصدر واحد"
+    },
+    {
+      "id": "af1651877",
+      "home": "الجيش الملكي للسيدات",
+      "away": "نايغوهيانغ للسيدات",
+      "sources": [
+        "https://www.espn.com/soccer/match/_/gameId/401931776/naegohyang-as-far",
+        "https://en.le360.ma/sports/as-far-knocked-out-of-fifa-womens-champions-cup-by-naegohyang_4GX4HLLJDNEI7J2HMWKOGN6P74/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 0-1 من ESPN وLe360 — مصدران؛ الدور الثاني في الرباط"
+    },
+    {
+      "id": "af1655909",
+      "home": "أسا",
+      "away": "فالكون",
+      "sources": [
+        "https://www.tribunadosertao.com.br/esportes/2026/12/12/1043476-asa-vence-falcon-por-3-a-1-no-primeiro-amistoso-da-pre-temporada-em-arapiraca",
+        "https://futebolsergipano.com.br/falcon-perde-jogo-treino-para-o-asa-em-preparacao-para-a-temporada-2027/"
+      ],
+      "status": "added",
+      "note": "05:45 مكة: 3-1 من Tribuna do Sertão وFutebol Sergipano — مصدران"
+    },
+    {
+      "id": "af1599551",
+      "home": "إبينال",
+      "away": "باستيا بورغو",
+      "status": "pending",
+      "note": "05:45 مكة: المباراة لُعبت فعلاً الجمعة 11 ديسمبر (2-2 بحسب Foot Mercato وLivefoot) لا 12 ديسمبر كما في جدولنا؛ لم تُضف لاختلاف التاريخ",
+      "candidates": [
+        "https://www.footmercato.net/live/6549517774742011017-epinal-vs-borgo"
+      ]
+    },
+    {
+      "id": "af1578834",
+      "home": "دالبيتي ستار",
+      "away": "رينفرو",
+      "status": "pending",
+      "note": "05:45 مكة: ليست ضمن نتائج لولاند الغربي في Football Web Pages ليوم 12 ديسمبر؛ يُرجّح أنها لم تُلعب",
+      "candidates": [
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+      ]
+    },
+    {
+      "id": "af1656692",
+      "home": "ريمو تحت 20",
+      "away": "بايساندو تحت 20",
+      "status": "pending",
+      "note": "05:45 مكة: لا نتيجة منشورة (نهائي بارانسي تحت 20)؛ ربما أُجّلت",
+      "candidates": []
     }
   ]
 }
