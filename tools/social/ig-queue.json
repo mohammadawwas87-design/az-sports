@@ -1370,5 +1370,30 @@
     "via": "mbs",
     "posted": "2026-12-13T16:35:00Z",
     "note": "نُشر من Meta Business Suite (IG+FB)"
+  },
+  {
+    "id": "digest-2026-12-13-pm",
+    "at": "2026-12-13T17:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-13-pm/01.jpg",
+      "/assets/social/digest/2026-12-13-pm/02.jpg",
+      "/assets/social/digest/2026-12-13-pm/03.jpg",
+      "/assets/social/digest/2026-12-13-pm/04.jpg",
+      "/assets/social/digest/2026-12-13-pm/05.jpg",
+      "/assets/social/digest/2026-12-13-pm/06.jpg",
+      "/assets/social/digest/2026-12-13-pm/07.jpg"
+    ],
+    "caption": "🌙 موجز المساء | الأحد 13 ديسمبر 2026\n\n1️⃣ آرسنال 4-1 بورنموث: ثنائية أوديجارد توسّع صدارة البريميرليج\n2️⃣ إنتر 3-3 تورينو: لاوتارو مارتينيز ينقذ التعادل في الدقيقة 89\n3️⃣ إصابة محمد صلاح: طرابزون سبور يجهز خطتين لمواجهة فنربخشة\n4️⃣ أتلتيكو مدريد ضد فالنسيا: إصابة تُبعد ألفاريز عن لقاء الليجا\n5️⃣ هاري كين يكشف أسرار لياقته خلال تأهيل إصابة الكاحل مع بايرن ميونخ\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "digest-2026-12-13-pm-story",
+    "at": "2026-12-13T17:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-13-pm/01.jpg",
+    "manual": true,
+    "via": "mbs"
   }
 ]
