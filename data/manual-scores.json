@@ -4553,5 +4553,767 @@
       "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
     ],
     "added": "2026-12-13T16:30:00Z"
+  },
+  "af1650440": {
+    "date": "2026-12-13",
+    "home": "إيبسويتش تاون للسيدات",
+    "away": "ساوثهامبتون للسيدات",
+    "score": {
+      "home": 2,
+      "away": 3
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "P. Ademiluyi",
+        "minute": "48",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "P. Ademiluyi",
+        "minute": "75",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "M. Edwards",
+        "minute": "90+2",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "M. Edwards",
+        "minute": "90+8",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "E. Brazil",
+        "minute": "114",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934697"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650433": {
+    "date": "2026-12-13",
+    "home": "إيه إف سي ويمبلدون للسيدات",
+    "away": "لويس للسيدات",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "O. Johnson",
+        "minute": "84",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934700"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650434": {
+    "date": "2026-12-13",
+    "home": "برينتفورد للسيدات",
+    "away": "ليستر سيتي للسيدات",
+    "score": {
+      "home": 0,
+      "away": 5
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "P. Pritchard",
+        "minute": "28",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "M. Goodwin",
+        "minute": "34",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "P. Nystrom",
+        "minute": "49",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "A. Lehmann",
+        "minute": "58",
+        "pen": true,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "A. Lehmann",
+        "minute": "90+5",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934682"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650437": {
+    "date": "2026-12-13",
+    "home": "دولويتش هاملت للسيدات",
+    "away": "موني فيلدز للسيدات",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "O. Venditto",
+        "minute": "38",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "S. Roberts",
+        "minute": "73",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "S. Chisanga",
+        "minute": "118",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934674"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650439": {
+    "date": "2026-12-13",
+    "home": "فولهام للسيدات",
+    "away": "واتفورد للسيدات",
+    "score": {
+      "home": 1,
+      "away": 5
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "V. Jones",
+        "minute": "15",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "M. Perry",
+        "minute": "40",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "A. Clancy",
+        "minute": "42",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "F. Fyfe",
+        "minute": "85",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "B. Stormer",
+        "minute": "90+3",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "S. Noonan",
+        "minute": "90+6",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934699"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650441": {
+    "date": "2026-12-13",
+    "home": "مانكونيان يونيتي للسيدات",
+    "away": "نيوكاسل يونايتد للسيدات",
+    "score": {
+      "home": 0,
+      "away": 13
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "K. Bradley",
+        "minute": "13",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "K. McGovern",
+        "minute": "16",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "H. Antonsdóttir",
+        "minute": "25",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "L. Kiernan",
+        "minute": "37",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "K. McGovern",
+        "minute": "40",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "K. McGovern",
+        "minute": "52",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "K. McGovern",
+        "minute": "54",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "L. Kiernan",
+        "minute": "60",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "E. Larsson",
+        "minute": "67",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "M. Thomas",
+        "minute": "71",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "G. Plant",
+        "minute": "79",
+        "pen": false,
+        "og": true
+      },
+      {
+        "team": "away",
+        "name": "M. Thomas",
+        "minute": "82",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "J. Nobbs",
+        "minute": "84",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934666"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650442": {
+    "date": "2026-12-13",
+    "home": "ميدلزبره للسيدات",
+    "away": "كرو ألكساندرا للسيدات",
+    "score": {
+      "home": 5,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "A. Maxwell",
+        "minute": "37",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "A. Holmes",
+        "minute": "45+3",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "B. Ferguson",
+        "minute": "56",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "L. Robson",
+        "minute": "77",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "B. Ferguson",
+        "minute": "88",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934680"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650445": {
+    "date": "2026-12-13",
+    "home": "أكسفورد يونايتد للسيدات",
+    "away": "كينشام تاون للسيدات",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "H. Manders",
+        "minute": "28",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "S. Provan",
+        "minute": "31",
+        "pen": true,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "H. Manders",
+        "minute": "61",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934696"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650446": {
+    "date": "2026-12-13",
+    "home": "بورتسموث للسيدات",
+    "away": "ميلتون كينز دونز للسيدات",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Z. Barratt",
+        "minute": "49",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "K. Beattie",
+        "minute": "64",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934698"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650448": {
+    "date": "2026-12-13",
+    "home": "ستوكبورت كاونتي للسيدات",
+    "away": "لوفبورو لايتنينغ للسيدات",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "E. West",
+        "minute": "15",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "G. Spillman",
+        "minute": "19",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "K. Anderson",
+        "minute": "31",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "I. Porteous-Williams",
+        "minute": "55",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "J. Lightfoot",
+        "minute": "118",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934667"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1650449": {
+    "date": "2026-12-13",
+    "home": "ولفرهامبتون للسيدات",
+    "away": "كامبريدج يونايتد للسيدات",
+    "score": {
+      "home": 4,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "M. Filis",
+        "minute": "14",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Y. Daniels",
+        "minute": "45+1",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "C. Greengrass",
+        "minute": "56",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "T. George",
+        "minute": "90+1",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934673"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1653513": {
+    "date": "2026-12-13",
+    "home": "ليفيلد أثليتيك للسيدات",
+    "away": "راغبي بورو للسيدات",
+    "score": {
+      "home": 1,
+      "away": 6
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "L. Greenslade",
+        "minute": "3",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "H. Crackle",
+        "minute": "13",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "L. Shepherd",
+        "minute": "45",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "L. Shepherd",
+        "minute": "49",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "L. Greenslade",
+        "minute": "65",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "J. Camwell",
+        "minute": "89",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Y. Mosby",
+        "minute": "90+1",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/soccer/match/_/gameId/401934681"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1626306": {
+    "date": "2026-12-13",
+    "home": "فولينيو كالتشيو",
+    "away": "سانتيجيدييزي",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/italy/serie-d-group-f/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1620766": {
+    "date": "2026-12-13",
+    "home": "أسباك",
+    "away": "بوفليس",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1620767": {
+    "date": "2026-12-13",
+    "home": "دجيفا",
+    "away": "دراغونز",
+    "score": {
+      "home": 5,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1620768": {
+    "date": "2026-12-13",
+    "home": "دينامو أبومي",
+    "away": "باني غانسيه",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1620769": {
+    "date": "2026-12-13",
+    "home": "هوديو",
+    "away": "كافالييرز",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/benin/ligue-1/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1631021": {
+    "date": "2026-12-13",
+    "home": "بريكوم سيتي",
+    "away": "ستيدفاست",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1631023": {
+    "date": "2026-12-13",
+    "home": "إلمينا شاركس",
+    "away": "كينغ فيصل",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1631034": {
+    "date": "2026-12-13",
+    "home": "نوكونو",
+    "away": "سيفينث ويف",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1631035": {
+    "date": "2026-12-13",
+    "home": "أوكواوو",
+    "away": "أكرا لايونز",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1631039": {
+    "date": "2026-12-13",
+    "home": "سيفوي أور ستارز",
+    "away": "نادي إبوني",
+    "score": {
+      "home": 2,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1631041": {
+    "date": "2026-12-13",
+    "home": "سوكر إنتيليكتشوالز",
+    "away": "نسوبون فيديليتي",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1613135": {
+    "date": "2026-12-13",
+    "home": "أفيليس ستاديوم",
+    "away": "أنديس",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/spain/tercera-rfef-group-2/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
+  },
+  "af1654592": {
+    "date": "2026-12-13",
+    "home": "مبابان سوالوز",
+    "away": "رينجرز",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/eswatini/swazi-mtn-premier-league/results/"
+    ],
+    "added": "2026-12-13T18:45:00Z"
   }
 }

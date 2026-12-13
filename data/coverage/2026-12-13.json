@@ -36,9 +36,11 @@
       "comp": "دوري إسبانيا الدرجة الخامسة",
       "home": "أفيليس ستاديوم",
       "away": "أنديس",
-      "sources": [],
-      "status": "pending",
-      "note": "17:30 مكة: لا نتيجة منشورة في البحث بعد | 19:30 مكة: لا نتيجة بعد"
+      "sources": [
+        "https://www.betexplorer.com/football/spain/tercera-rfef-group-2/results/"
+      ],
+      "status": "added",
+      "note": "17:30 مكة: لا نتيجة منشورة في البحث بعد | 19:30 مكة: لا نتيجة بعد | 21:40 مكة: 1-0 من BetExplorer (Aviles Stadium 1:0 Andes) — مصدر واحد"
     },
     {
       "id": "af1650443",
@@ -130,9 +132,312 @@
       "comp": "دوري إسواتيني الممتاز",
       "home": "مبابان سوالوز",
       "away": "رينجرز",
-      "sources": [],
-      "status": "pending",
-      "note": "19:30 مكة: لا نتيجة منشورة في البحث بعد (RSSSF آخر تحديث 14 نوفمبر)"
+      "sources": [
+        "https://www.betexplorer.com/football/eswatini/swazi-mtn-premier-league/results/"
+      ],
+      "status": "added",
+      "note": "19:30 مكة: لا نتيجة منشورة في البحث بعد (RSSSF آخر تحديث 14 نوفمبر) | 21:40 مكة: 1-0 من BetExplorer (Mbabane Swallows 1:0 Rangers FC) — مصدر واحد"
+    },
+    {
+      "id": "af1650440",
+      "utc": "2026-12-13T13:30:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "إيبسويتش تاون للسيدات",
+      "away": "ساوثهامبتون للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934697"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 2-3 من ESPN — سيدات، الدور الثالث، FT، بعد التمديد — مصدر واحد"
+    },
+    {
+      "id": "af1650433",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "إيه إف سي ويمبلدون للسيدات",
+      "away": "لويس للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934700"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 0-1 من ESPN — سيدات، الدور الثالث، FT — مصدر واحد"
+    },
+    {
+      "id": "af1650434",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "برينتفورد للسيدات",
+      "away": "ليستر سيتي للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934682"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 0-5 من ESPN — سيدات، الدور الثالث، FT — مصدر واحد"
+    },
+    {
+      "id": "af1650437",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "دولويتش هاملت للسيدات",
+      "away": "موني فيلدز للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934674"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 2-1 من ESPN — سيدات، الدور الثالث، FT، بعد التمديد — مصدر واحد"
+    },
+    {
+      "id": "af1650439",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "فولهام للسيدات",
+      "away": "واتفورد للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934699"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-5 من ESPN — سيدات، الدور الثالث، FT — مصدر واحد"
+    },
+    {
+      "id": "af1650441",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "مانكونيان يونيتي للسيدات",
+      "away": "نيوكاسل يونايتد للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934666"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 0-13 من ESPN — سيدات، الدور الثالث، FT — مصدر واحد"
+    },
+    {
+      "id": "af1650442",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "ميدلزبره للسيدات",
+      "away": "كرو ألكساندرا للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934680"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 5-0 من ESPN — سيدات، الدور الثالث، FT — مصدر واحد"
+    },
+    {
+      "id": "af1650445",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "أكسفورد يونايتد للسيدات",
+      "away": "كينشام تاون للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934696"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 3-0 من ESPN — سيدات، الدور الثالث، FT — مصدر واحد"
+    },
+    {
+      "id": "af1650446",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "بورتسموث للسيدات",
+      "away": "ميلتون كينز دونز للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934698"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 2-0 من ESPN — سيدات، الدور الثالث، FT — مصدر واحد"
+    },
+    {
+      "id": "af1650448",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "ستوكبورت كاونتي للسيدات",
+      "away": "لوفبورو لايتنينغ للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934667"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 3-2 من ESPN — سيدات، الدور الثالث، FT، بعد التمديد — مصدر واحد"
+    },
+    {
+      "id": "af1650449",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "ولفرهامبتون للسيدات",
+      "away": "كامبريدج يونايتد للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934673"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 4-0 من ESPN — سيدات، الدور الثالث، FT — مصدر واحد"
+    },
+    {
+      "id": "af1653513",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "ليفيلد أثليتيك للسيدات",
+      "away": "راغبي بورو للسيدات",
+      "sources": [
+        "https://global.espn.com/soccer/match/_/gameId/401934681"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-6 من ESPN — سيدات، الدور الثالث، FT — مصدر واحد"
+    },
+    {
+      "id": "af1626306",
+      "utc": "2026-12-13T13:30:00Z",
+      "comp": "دوري إيطاليا الدرجة الرابعة",
+      "home": "فولينيو كالتشيو",
+      "away": "سانتيجيدييزي",
+      "sources": [
+        "https://www.betexplorer.com/football/italy/serie-d-group-f/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-1 من BetExplorer (Foligno 1:1 Santegidiese) — مصدر واحد"
+    },
+    {
+      "id": "af1620766",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري بنين",
+      "home": "أسباك",
+      "away": "بوفليس",
+      "sources": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 3-1 من BetExplorer (ASPAC 3:1 Buffles du Borgou) — مصدر واحد"
+    },
+    {
+      "id": "af1620767",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري بنين",
+      "home": "دجيفا",
+      "away": "دراغونز",
+      "sources": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 5-0 من BetExplorer (Djeffa 5:0 Dragons) — مصدر واحد"
+    },
+    {
+      "id": "af1620768",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري بنين",
+      "home": "دينامو أبومي",
+      "away": "باني غانسيه",
+      "sources": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 0-0 من BetExplorer (Dynamo Abomey 0:0 Bani Ganse) — مصدر واحد"
+    },
+    {
+      "id": "af1620769",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري بنين",
+      "home": "هوديو",
+      "away": "كافالييرز",
+      "sources": [
+        "https://www.betexplorer.com/football/benin/ligue-1/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-2 من BetExplorer (Hodio 1:2 Cavaliers) — مصدر واحد"
+    },
+    {
+      "id": "af1631021",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "بريكوم سيتي",
+      "away": "ستيدفاست",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-3 من BetExplorer (Berekum City 1:3 Steadfast) — مصدر واحد"
+    },
+    {
+      "id": "af1631023",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "إلمينا شاركس",
+      "away": "كينغ فيصل",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 3-1 من BetExplorer (Elmina Sharks 3:1 King Faisal) — مصدر واحد"
+    },
+    {
+      "id": "af1631034",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "نوكونو",
+      "away": "سيفينث ويف",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-1 من BetExplorer (Nukunu 1:1 7th Wave) — مصدر واحد"
+    },
+    {
+      "id": "af1631035",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "أوكواوو",
+      "away": "أكرا لايونز",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-3 من BetExplorer (Okwawu 1:3 Accra Lions) — مصدر واحد"
+    },
+    {
+      "id": "af1631039",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "سيفوي أور ستارز",
+      "away": "نادي إبوني",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 2-2 من BetExplorer (Sefwi All Stars 2:2 Ebony FC) — مصدر واحد"
+    },
+    {
+      "id": "af1631041",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "سوكر إنتيليكتشوالز",
+      "away": "نسوبون فيديليتي",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "21:40 مكة: 1-1 من BetExplorer (Soccer Intellectuals 1:1 Nsuopun Fidelity) — مصدر واحد"
+    },
+    {
+      "id": "af1556730",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري اسكتلندا الممتاز",
+      "home": "سلتيك",
+      "away": "أبردين",
+      "sources": [
+        "https://www.espn.co.uk/football/scoreboard/_/league/sco.1/date/20261213",
+        "https://www.espn.co.uk/football/team/fixtures/_/id/256/celtic"
+      ],
+      "status": "unavailable",
+      "note": "21:40 مكة: لم تُلعب اليوم — ESPN لا يدرجها في مباريات 13 ديسمبر (المباراة الوحيدة هارتس-مذرويل)، ويعرض لقاء الفريقين التالي في 20 ديسمبر؛ لا نتيجة"
+    },
+    {
+      "id": "af1592598",
+      "utc": "2026-12-13T14:00:00Z",
+      "comp": "دوري ألمانيا الدرجة الخامسة",
+      "home": "بي دبليو دينغدين",
+      "away": "أوردينغن 05",
+      "sources": [
+        "https://www.betexplorer.com/football/germany/oberliga-niederrhein/results/"
+      ],
+      "status": "unavailable",
+      "note": "21:40 مكة: مؤجلة (POSTP.) بحسب BetExplorer؛ لا نتيجة"
     }
   ]
 }
