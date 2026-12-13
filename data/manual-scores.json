@@ -5315,5 +5315,31 @@
       "https://www.betexplorer.com/football/eswatini/swazi-mtn-premier-league/results/"
     ],
     "added": "2026-12-13T18:45:00Z"
+  },
+  "af1631024": {
+    "date": "2026-12-13",
+    "home": "فيوتشر ستارز",
+    "away": "نيو إدوبياسي",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T20:40:00Z"
+  },
+  "af1631022": {
+    "date": "2026-12-13",
+    "home": "إسيفن ووندرز",
+    "away": "دورما",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+    ],
+    "added": "2026-12-13T20:40:00Z"
   }
 }

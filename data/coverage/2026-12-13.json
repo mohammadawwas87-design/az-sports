@@ -438,6 +438,98 @@
       ],
       "status": "unavailable",
       "note": "21:40 مكة: مؤجلة (POSTP.) بحسب BetExplorer؛ لا نتيجة"
+    },
+    {
+      "id": "af1631024",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "فيوتشر ستارز",
+      "away": "نيو إدوبياسي",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "23:40 مكة: 3-2 من BetExplorer (Future Stars 3:2 New Edubiase) — مصدر واحد"
+    },
+    {
+      "id": "af1631022",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "إسيفن ووندرز",
+      "away": "دورما",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "added",
+      "note": "23:40 مكة: 1-2 من BetExplorer (Eleven Wonders 1:2 Dormaa، المجموعة 1B) — مصدر واحد"
+    },
+    {
+      "id": "af1631029",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "نادي كاليبي",
+      "away": "وا باور",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "pending",
+      "note": "23:40 مكة: BetExplorer يعرض Kalibi SC 0:1 Wa Power بتاريخ 12 ديسمبر لا 13؛ لم تُضف لاختلاف التاريخ"
+    },
+    {
+      "id": "af1631040",
+      "utc": "2026-12-13T15:00:00Z",
+      "comp": "دوري غانا الدرجة الأولى",
+      "home": "كوفوريدوا",
+      "away": "هوم ستارز",
+      "sources": [
+        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+      ],
+      "status": "pending",
+      "note": "23:40 مكة: BetExplorer يعرض Semper 5:2 Home Stars اليوم، ولم يتأكد أن Semper هو الفريق نفسه؛ لم تُضف"
+    },
+    {
+      "id": "af1648553",
+      "utc": "2026-12-13T15:30:00Z",
+      "comp": "دوري بوركينا فاسو",
+      "home": "فيتيس",
+      "away": "راهيمو",
+      "sources": [
+        "https://www.betexplorer.com/football/burkina-faso/premier-league/results/"
+      ],
+      "status": "pending",
+      "note": "23:40 مكة: BetExplorer يعرض Vitesse 0:1 Rahimo بتاريخ 12 ديسمبر لا 13؛ لم تُضف لاختلاف التاريخ"
+    },
+    {
+      "id": "af1552257",
+      "utc": "2026-12-13T16:00:00Z",
+      "comp": "دوري هولندا الممتاز",
+      "home": "تفينتي أنشيدة",
+      "away": "سبارتا روتردام",
+      "sources": [
+        "https://www.fcupdate.nl/voetbalcompetities/nederland/eredivisie"
+      ],
+      "status": "unavailable",
+      "note": "23:40 مكة: لم تُلعب — FCUpdate يعرض موعدها الجديد 6 فبراير 2027 (أعيدت جدولتها)؛ لا نتيجة"
+    },
+    {
+      "id": "af1565555",
+      "utc": "2026-12-13T16:00:00Z",
+      "comp": "دوري أوكرانيا الممتاز",
+      "home": "ليفي بيريه",
+      "away": "دينامو كييف",
+      "sources": [],
+      "status": "pending",
+      "note": "23:40 مكة: لم يُعثر على نتيجة؛ FotMob يعرض لقاء LNZ ودينامو في 20 مارس 2027 (ربما أُجّلت)"
+    },
+    {
+      "id": "af1657009",
+      "utc": "2026-12-13T16:00:00Z",
+      "comp": "دوري ليبيريا الدرجة الأولى",
+      "home": "ليسكر",
+      "away": "إن بي إيه أنكورز",
+      "sources": [],
+      "status": "pending",
+      "note": "23:40 مكة: لا نتيجة منشورة في البحث بعد"
     }
   ]
 }
