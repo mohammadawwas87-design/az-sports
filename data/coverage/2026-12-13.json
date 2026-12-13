@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-13",
+  "generated": "2026-12-13T01:45:00Z",
+  "tifo": false,
+  "uncovered": 0,
+  "note": "تيفو متوقف (tifo:false) والقائمة uncovered فارغة (إجمالي 825 مباراة)؛ أُدرجت المباراة الوحيدة في missing (بلا نتيجة عند API-Football).",
+  "matches": [
+    {
+      "id": "af1647144",
+      "utc": "2026-12-12T22:30:00Z",
+      "comp": "دوري أروبا",
+      "cc": "AW",
+      "home": "ريفر بليت",
+      "away": "سبورتينغ",
+      "homeEn": "SV River Plate Aruba",
+      "awayEn": "SV Sporting",
+      "sources": [
+        "https://www.betexplorer.com/football/team/river-plate/rgKoAHtH/",
+        "https://footballpredictions.ai/football-predictions/river-plate-vs-sporting-predictions-tips-12-dec-2026/"
+      ],
+      "status": "pending",
+      "note": "رجال، Division di Honor الجولة 8، السبت 12 ديسمبر 22:30 UTC. عند 01:45Z لا نتيجة منشورة بعد (BetExplorer بلا نتيجة)."
+    }
+  ]
+}
