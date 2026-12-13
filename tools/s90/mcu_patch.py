@@ -1,5 +1,5 @@
 """«90 ثانية» — تركيب لقطات المتسابقين المتوسطة القريبة (MCU) بقواعد محمد الثابتة (13 ديسمبر):
-  1) الفم ساكن ومغلق قبل أول كلمة: إطارات Grok الخام (فم مغلق) حتى onset-0.08، ثم إطارات LatentSync.
+  1) الفم ساكن ومغلق قبل أول كلمة: إطارات Grok الخام (فم مغلق) حتى onset-0.08، ثم إطارات LatentSync (الخام تبقى تحتها حتى end فلا يظهر إطار من اللقطة الواسعة عند التبديل).
   2) لا حركة فم صامتة بعد آخر كلمة: القطع عند end (آخر كلمة + 0.05) ويُحذف ما بين end و resume من الحلقة (صوتاً وصورة).
 python3 mcu_patch.py IN.mp4 patches.json OUT.mp4
 patches.json: [{"id":"Y01","start":74.81,"switch":75.85,"end":78.40,"resume":79.15,
@@ -14,7 +14,7 @@ for k, p in enumerate(P):
     ins += ['-i', p['raw'], '-i', p['sync']]
     fc.append(f"[{a}:v]setpts=PTS-STARTPTS+{p['start']:.3f}/TB[r{k}]")
     fc.append(f"[{b}:v]setpts=PTS-STARTPTS+{p['start']:.3f}/TB[s{k}]")
-    fc.append(f"[{last}][r{k}]overlay=eof_action=pass:enable='between(t,{p['start']:.3f},{p['switch'] - 0.001:.3f})'[x{k}]")
+    fc.append(f"[{last}][r{k}]overlay=eof_action=pass:enable='between(t,{p['start']:.3f},{p['end']:.3f})'[x{k}]")
     fc.append(f"[x{k}][s{k}]overlay=eof_action=pass:enable='between(t,{p['switch']:.3f},{p['end']:.3f})'[o{k}]")
     last = f'o{k}'
 # الحذف: نحتفظ بالمقاطع [0,end1] [resume1,end2] ... [resumeN, نهاية]
