@@ -1,0 +1,143 @@
+[
+ {
+  "id": "K01",
+  "start": 105.45,
+  "switch": 107.04,
+  "end": 107.82,
+  "resume": 108.33,
+  "pre": 0.04,
+  "clip": "K1",
+  "raw_from": 0.33,
+  "dur": 2.62,
+  "pad": 0.87
+ },
+ {
+  "id": "K04",
+  "start": 182.6,
+  "switch": 182.7,
+  "end": 186.18,
+  "resume": 186.44,
+  "pre": 0,
+  "clip": "K1",
+  "raw_from": 6.12,
+  "dur": 3.9,
+  "pad": 0.03
+ },
+ {
+  "id": "K05",
+  "start": 200.67,
+  "switch": 202.32,
+  "end": 203.25,
+  "resume": 203.88,
+  "pre": 0.2,
+  "clip": "K2",
+  "raw_from": 0.27,
+  "dur": 3.26,
+  "pad": 0.63,
+  "cover_to": 203.99
+ },
+ {
+  "id": "K09",
+  "start": 414.73,
+  "switch": 414.79,
+  "end": 417.42,
+  "resume": 417.93,
+  "pre": 0,
+  "clip": "K2",
+  "raw_from": 6.36,
+  "dur": 3.26,
+  "pad": -0.21
+ },
+ {
+  "id": "K06",
+  "start": 46.15,
+  "switch": 47.82,
+  "end": 48.7,
+  "resume": 49.61,
+  "pre": 0.1,
+  "clip": "K3",
+  "raw_from": 0.25,
+  "dur": 2.62,
+  "pad": 0.85
+ },
+ {
+  "id": "K02",
+  "start": 61.76,
+  "switch": 62.31,
+  "end": 64.34,
+  "resume": 64.96,
+  "pre": 0.04,
+  "clip": "K3",
+  "raw_from": 5.87,
+  "dur": 3.26,
+  "pad": 0.03
+ },
+ {
+  "id": "K08",
+  "start": 271.69,
+  "switch": 273.16,
+  "end": 275.14,
+  "resume": 275.85,
+  "pre": 0.04,
+  "clip": "K4",
+  "raw_from": 0.45,
+  "dur": 3.9,
+  "pad": 0.75
+ },
+ {
+  "id": "K12",
+  "start": 312.65,
+  "switch": 313.83,
+  "end": 315.01,
+  "resume": 315.97,
+  "pre": 0.2,
+  "clip": "K4",
+  "raw_from": 5.24,
+  "dur": 2.62,
+  "pad": 0.51
+ },
+ {
+  "id": "K07",
+  "start": 358.95,
+  "switch": 360.18,
+  "end": 360.81,
+  "resume": 361.76,
+  "pre": 0,
+  "clip": "K5",
+  "raw_from": 0.69,
+  "dur": 1.98,
+  "pad": 0.71,
+  "cover_to": 361.83
+ },
+ {
+  "id": "K03",
+  "start": 26.92,
+  "switch": 27.52,
+  "end": 28.86,
+  "resume": 28.86,
+  "pre": 0,
+  "clip": "K5",
+  "raw_from": 5.82,
+  "dur": 2.62,
+  "pad": 0.03,
+  "gfx": [
+   [
+    "/tmp/claude-0/-home-claude-az-sports/b3cb2292-2b76-587c-991f-7461e0d5c66e/scratchpad/s90/cu/name_kareem_left.png",
+    26.92,
+    28.86
+   ]
+  ]
+ },
+ {
+  "id": "K10",
+  "start": 4.48,
+  "switch": 5.08,
+  "end": 6.16,
+  "resume": 6.4,
+  "pre": 0,
+  "clip": "K6",
+  "raw_from": 1.32,
+  "dur": 1.98,
+  "pad": 0.03
+ }
+]

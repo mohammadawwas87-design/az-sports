@@ -18,7 +18,7 @@
    9.1
   ],
   "note": "v2: مصدر يتكلم فعلاً (رفض محمد الابتسامة الثابتة)",
-  "pre": 0.28
+  "pre": 0.32
  },
  {
   "id": "Y04",
@@ -137,7 +137,7 @@
   "latentsync": "x9kbeqztp9rmr0d2e3masxw2vw",
   "g": 1.8,
   "pad": 0.34,
-  "pre": 0.24
+  "pre": 0.28
  },
  {
   "id": "O07",
@@ -166,7 +166,8 @@
   "raw_from": 0.56,
   "latentsync": "2vfersdxe5rmt0d2e3mvmx7h6g",
   "g": 1.8,
-  "pad": 0.47
+  "pad": 0.47,
+  "pre": 0.04
  },
  {
   "id": "O09",
@@ -196,5 +197,109 @@
   "latentsync": "5kvdqa1aydrmy0d2e3ysntnwk0",
   "g": 1.8,
   "pad": 0.03
+ },
+ {
+  "id": "K01",
+  "start": 105.45,
+  "switch": 107.04,
+  "end": 107.82,
+  "resume": 108.33,
+  "raw": "cu/km/K01r_1080.mp4",
+  "sync": "cu/km/K01s_1080.mp4",
+  "grok": "2fb9a351-fb94-4792-abaf-2a377c94e86b",
+  "raw_from": 0.33,
+  "latentsync": "je53vyj8enrmy0d2e49sq70rc4",
+  "g": 1.8,
+  "pad": 0.87,
+  "pre": 0.04
+ },
+ {
+  "id": "K04",
+  "start": 182.6,
+  "switch": 182.7,
+  "end": 186.07,
+  "resume": 186.44,
+  "raw": "cu/km/K04r_1080.mp4",
+  "sync": "cu/km/K04s_1080.mp4",
+  "grok": "2fb9a351-fb94-4792-abaf-2a377c94e86b",
+  "raw_from": 6.12,
+  "latentsync": "mgp1wh55nnrmr0d2e4a8422dqr",
+  "g": 1.8,
+  "pad": 0.03
+ },
+ {
+  "id": "K05",
+  "start": 200.67,
+  "switch": 202.32,
+  "end": 203.25,
+  "resume": 203.88,
+  "raw": "cu/km/K05r_1080.mp4",
+  "sync": "cu/km/K05s_1080.mp4",
+  "grok": "4661fd72-197d-4d47-9ae6-850ace019211",
+  "raw_from": 0.27,
+  "latentsync": "bmq41441xhrmt0d2e4asewdj7r",
+  "g": 1.8,
+  "pad": 0.63,
+  "pre": 0.2,
+  "cover_to": 203.99
+ },
+ {
+  "id": "K09",
+  "start": 414.73,
+  "switch": 414.79,
+  "end": 417.42,
+  "resume": 417.93,
+  "raw": "cu/km/K09r_1080.mp4",
+  "sync": "cu/km/K09s_1080.mp4",
+  "grok": "4661fd72-197d-4d47-9ae6-850ace019211",
+  "raw_from": 6.36,
+  "latentsync": "xk7bne2k09rmw0d2e4b81rhmdm",
+  "g": 1.8,
+  "pad": -0.21
+ },
+ {
+  "id": "K06",
+  "start": 46.15,
+  "switch": 47.82,
+  "end": 48.7,
+  "resume": 49.61,
+  "raw": "cu/km/K06r_1080.mp4",
+  "sync": "cu/km/K06s_1080.mp4",
+  "grok": "3f9da28a-0e96-4c85-8198-072a934e448b",
+  "raw_from": 0.25,
+  "latentsync": "f6rdv22811rmt0d2e4btwvychm",
+  "g": 1.8,
+  "pad": 0.85,
+  "pre": 0.1
+ },
+ {
+  "id": "K02",
+  "start": 61.76,
+  "switch": 62.31,
+  "end": 64.34,
+  "resume": 64.96,
+  "raw": "cu/km/K02r_1080.mp4",
+  "sync": "cu/km/K02s_1080.mp4",
+  "grok": "3f9da28a-0e96-4c85-8198-072a934e448b",
+  "raw_from": 5.87,
+  "latentsync": "bv3qsbjdn1rmr0d2e4caybvfz4",
+  "g": 1.8,
+  "pad": 0.03,
+  "pre": 0.04
+ },
+ {
+  "id": "K08",
+  "start": 271.69,
+  "switch": 273.16,
+  "end": 275.06,
+  "resume": 275.85,
+  "raw": "cu/km/K08r_1080.mp4",
+  "sync": "cu/km/K08s_1080.mp4",
+  "grok": "211c3c0c-d51d-4cc1-8865-9c8b250ec41b",
+  "raw_from": 0.45,
+  "latentsync": "cwxz2htbqsrmt0d2e4ctbvpe78",
+  "g": 1.8,
+  "pad": 0.75,
+  "pre": 0.04
  }
 ]
