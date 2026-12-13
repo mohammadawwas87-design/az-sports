@@ -36,6 +36,54 @@
    ]
   },
   {
+   "id": "2026-12-13-malaga-barcelona-post",
+   "date": "2026-12-13",
+   "publish": "2026-12-13T10:00:00+04:00",
+   "kind": "بعد المباراة",
+   "title": "هل صدقت الجماهير؟ مالقا × برشلونة",
+   "match": "الدوري الإسباني · النتيجة النهائية",
+   "file": "assets/channel/fp/2026-12-13-malaga-barcelona-post.mp4",
+   "poster": "assets/channel/fp/2026-12-13-malaga-barcelona-post.jpg",
+   "duration": "19 ثانية",
+   "items": [
+    "89% توقعوا فوز برشلونة",
+    "النتيجة: فوز برشلونة 6–0",
+    "الجماهير جابوها صح"
+   ]
+  },
+  {
+   "id": "2026-12-12-mancity-chelsea-post",
+   "date": "2026-12-12",
+   "publish": "2026-12-13T09:30:00+04:00",
+   "kind": "بعد المباراة",
+   "title": "هل صدقت الجماهير؟ مانشستر سيتي × تشيلسي",
+   "match": "الدوري الإنجليزي · النتيجة النهائية",
+   "file": "assets/channel/fp/2026-12-12-mancity-chelsea-post.mp4",
+   "poster": "assets/channel/fp/2026-12-12-mancity-chelsea-post.jpg",
+   "duration": "19 ثانية",
+   "items": [
+    "65% توقعوا فوز مانشستر سيتي",
+    "النتيجة: تعادل 3–3",
+    "الجماهير أخطأوا التوقع"
+   ]
+  },
+  {
+   "id": "2026-12-12-liverpool-leeds-post",
+   "date": "2026-12-12",
+   "publish": "2026-12-13T09:00:00+04:00",
+   "kind": "بعد المباراة",
+   "title": "هل صدقت الجماهير؟ ليفربول × ليدز يونايتد",
+   "match": "الدوري الإنجليزي · النتيجة النهائية",
+   "file": "assets/channel/fp/2026-12-12-liverpool-leeds-post.mp4",
+   "poster": "assets/channel/fp/2026-12-12-liverpool-leeds-post.jpg",
+   "duration": "19 ثانية",
+   "items": [
+    "76% توقعوا فوز ليفربول",
+    "النتيجة: تعادل 0–0",
+    "الجماهير أخطأوا التوقع"
+   ]
+  },
+  {
    "id": "2026-12-12-mancity-chelsea-pre",
    "date": "2026-12-12",
    "publish": "2026-12-12T18:00:00+04:00",
