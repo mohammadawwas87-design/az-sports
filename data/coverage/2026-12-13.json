@@ -38,7 +38,101 @@
       "away": "أنديس",
       "sources": [],
       "status": "pending",
-      "note": "17:30 مكة: لا نتيجة منشورة في البحث بعد"
+      "note": "17:30 مكة: لا نتيجة منشورة في البحث بعد | 19:30 مكة: لا نتيجة بعد"
+    },
+    {
+      "id": "af1650443",
+      "utc": "2026-12-13T12:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "نورويتش سيتي للسيدات",
+      "away": "بريستول سيتي للسيدات",
+      "sources": [
+        "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+      ],
+      "status": "added",
+      "note": "19:30 مكة: 1-2 من ESPN (سيدات، الدور الثالث، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1650435",
+      "utc": "2026-12-13T13:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "تشيستر لي ستريت تاون للسيدات",
+      "away": "هاليفاكس للسيدات",
+      "sources": [
+        "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+      ],
+      "status": "added",
+      "note": "19:30 مكة: 1-3 من ESPN (سيدات، الدور الثالث، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1650436",
+      "utc": "2026-12-13T13:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "ديربي كاونتي للسيدات",
+      "away": "ليدز للسيدات",
+      "sources": [
+        "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+      ],
+      "status": "added",
+      "note": "19:30 مكة: 4-1 من ESPN (سيدات، الدور الثالث، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1650438",
+      "utc": "2026-12-13T13:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "دورهام للسيدات",
+      "away": "ستوك سيتي للسيدات",
+      "sources": [
+        "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+      ],
+      "status": "added",
+      "note": "19:30 مكة: 2-1 من ESPN (سيدات، الدور الثالث، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1650447",
+      "utc": "2026-12-13T13:00:00Z",
+      "comp": "كأس إنجلترا للسيدات",
+      "home": "شيفيلد يونايتد للسيدات",
+      "away": "بيرنلي للسيدات",
+      "sources": [
+        "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+      ],
+      "status": "added",
+      "note": "19:30 مكة: 0-1 من ESPN (سيدات، الدور الثالث، FT) — مصدر واحد"
+    },
+    {
+      "id": "af1556735",
+      "utc": "2026-12-13T12:00:00Z",
+      "comp": "دوري اسكتلندا الممتاز",
+      "home": "سانت جونستون",
+      "away": "رينجرز",
+      "sources": [
+        "https://www.tntsports.co.uk/football/scottish-premiership/2026-2027/st-johnstone-rangers_mtc21882024/live.shtml"
+      ],
+      "status": "unavailable",
+      "note": "19:30 مكة: لم تُلعب اليوم — TNT Sports يعرض موعدها 13/01/2027 (أعيدت جدولتها)؛ لا نتيجة"
+    },
+    {
+      "id": "af1607064",
+      "utc": "2026-12-13T13:00:00Z",
+      "comp": "دوري ألمانيا الممتاز للسيدات",
+      "home": "فيكتوريا برلين للسيدات",
+      "away": "هوفنهايم 2 للسيدات",
+      "sources": [
+        "https://www.hessenschau.de/sport/ergebnisse-tabellen/fussball-184~team_id-10224.html"
+      ],
+      "status": "pending",
+      "note": "19:30 مكة: الدرجة الثانية للسيدات، الجولة 14؛ موعدها 18:00 بتوقيت ألمانيا (17:00 UTC) بحسب hessenschau، لم تبدأ بعد"
+    },
+    {
+      "id": "af1654592",
+      "utc": "2026-12-13T13:00:00Z",
+      "comp": "دوري إسواتيني الممتاز",
+      "home": "مبابان سوالوز",
+      "away": "رينجرز",
+      "sources": [],
+      "status": "pending",
+      "note": "19:30 مكة: لا نتيجة منشورة في البحث بعد (RSSSF آخر تحديث 14 نوفمبر)"
     }
   ]
 }

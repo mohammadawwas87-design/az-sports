@@ -4366,5 +4366,192 @@
       "https://www.footlive.com/competition/aruba/division-di-honor/"
     ],
     "added": "2026-12-13T02:45:00Z"
+  },
+  "af1650443": {
+    "date": "2026-12-13",
+    "home": "نورويتش سيتي للسيدات",
+    "away": "بريستول سيتي للسيدات",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "I. Moore",
+        "minute": "28",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "L. Lindström",
+        "minute": "74",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "L. Lindström",
+        "minute": "87",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+    ],
+    "added": "2026-12-13T16:30:00Z"
+  },
+  "af1650435": {
+    "date": "2026-12-13",
+    "home": "تشيستر لي ستريت تاون للسيدات",
+    "away": "هاليفاكس للسيدات",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "N. Renwick",
+        "minute": "7",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "M. Munyanduki",
+        "minute": "14",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "L. Greenwood",
+        "minute": "53",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "F. Crompton",
+        "minute": "69",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+    ],
+    "added": "2026-12-13T16:30:00Z"
+  },
+  "af1650436": {
+    "date": "2026-12-13",
+    "home": "ديربي كاونتي للسيدات",
+    "away": "ليدز للسيدات",
+    "score": {
+      "home": 4,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "R. May",
+        "minute": "57",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "E. Ashton",
+        "minute": "68",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "E. Ashton",
+        "minute": "69",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "M. Wilson",
+        "minute": "73",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "A. Woodruff",
+        "minute": "90+2",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+    ],
+    "added": "2026-12-13T16:30:00Z"
+  },
+  "af1650438": {
+    "date": "2026-12-13",
+    "home": "دورهام للسيدات",
+    "away": "ستوك سيتي للسيدات",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "J. Pennock",
+        "minute": "41",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "G. Collinson",
+        "minute": "43",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "S. Stamps",
+        "minute": "68",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+    ],
+    "added": "2026-12-13T16:30:00Z"
+  },
+  "af1650447": {
+    "date": "2026-12-13",
+    "home": "شيفيلد يونايتد للسيدات",
+    "away": "بيرنلي للسيدات",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "C. Murray",
+        "minute": "32",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://global.espn.com/football/scoreboard/_/league/ENG.W.FA/date/20261213"
+    ],
+    "added": "2026-12-13T16:30:00Z"
   }
 }
