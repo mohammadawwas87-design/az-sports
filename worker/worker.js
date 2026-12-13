@@ -246,8 +246,10 @@ export default {
     if (url.pathname === '/player') {
       const id = url.searchParams.get('id');
       if (!/^\d+$/.test(id || '')) return json({ error: 'رقم اللاعب غير صحيح' }, 400);
-      const d = await cached('py2', id, 21600, async () => afPlayerFill(env, ctx, await fetchPlayer(id)), ctx);   // ما ينقص من تيفو يُكمَّل من API-Football
-      return d.error ? json(d, 502) : json(d, 200, 1800);
+      const d0 = await cached('py', id, 21600, () => fetchPlayer(id), ctx);
+      // ما ينقص من تيفو يُكمَّل من API-Football في كل طلب (طلباته محفوظة بـ afMemo أياماً)، فلا يبقى ملف ناقص 6 ساعات إن تعذّر الإكمال مرة
+      const d = d0.error ? d0 : await afPlayerFill(env, ctx, d0);
+      return d.error ? json(d, 502) : json(d, 200, d.afMiss ? 300 : 1800);
     }
 
     if (url.pathname === '/tmatch' || url.pathname === '/tteam' || url.pathname === '/tstandings') {
@@ -530,31 +532,32 @@ function afSquadPick(name, list) {
 async function afPlayerFill(env, ctx, p) {
   if (!p || p.error || !env || !env.API_FOOTBALL_KEY || p.team == null || (p.position && p.number && p.dob)) return p;
   try {
-    if (await caches.default.match(new Request('https://az-sports-cache/af-fail'))) return p;
+    const miss = r => Object.assign({}, p, { afMiss: r });
+    if (await caches.default.match(new Request('https://az-sports-cache/af-fail'))) return miss('af-fail');
     let tid = null;
     if (env.ARTICLES) { await teamTr(env); tid = ID_MEM[p.team] || null; }
     if (!tid) {
       const t = await cached('tt', String(p.team), 21600, () => fetchTifoTeam(p.team), ctx).catch(() => null);
-      const q = t && !t.error && nmK(t.name).replace(/\./g, '').trim(); if (!q || q.length < 3) return p;
+      const q = t && !t.error && nmK(t.name).replace(/\./g, '').trim(); if (!q || q.length < 3) return miss('team-name');
       const s = await afMemo('afts/' + encodeURIComponent(q), 2592000, () => afGet(env, '/teams?search=' + encodeURIComponent(q)));
       const L = (s || []).filter(x => x.team && !x.team.national), m = L.filter(x => nmK(x.team.name).replace(/\./g, '') === q);
-      const hit = m.length === 1 ? m[0] : (L.length === 1 ? L[0] : null); if (!hit) return p; tid = hit.team.id;
+      const hit = m.length === 1 ? m[0] : (L.length === 1 ? L[0] : null); if (!hit) return miss('team-search'); tid = hit.team.id;
     }
     const sq = await afMemo('afsq/' + tid, 604800, async () => ((await afGet(env, '/players/squads?team=' + tid))[0] || {}).players || []);
-    const pick = afSquadPick(p.name, sq); if (!pick) return p;
+    const pick = afSquadPick(p.name, sq); if (!pick) return miss('squad:' + sq.length);
     const d = await afMemo('afpd/' + pick.id, 2592000, async () => { const r = (await afGet(env, '/players?id=' + pick.id + '&season=' + afSeason()))[0], pl = (r && r.player) || {};
       return { dob: (pl.birth && pl.birth.date) || null, height: parseInt(pl.height) || null, weight: parseInt(pl.weight) || null }; });
     // تحقق إضافي: العمر في التشكيلة يجب أن يطابق تاريخ الميلاد (وتاريخ تيفو إن وُجد)، وإلا نترك الملف كما هو حتى لا ننسب بيانات لاعب آخر
     const age = d.dob ? Math.floor((Date.now() - Date.parse(d.dob)) / 31557600000) : null;
-    if (d.dob && pick.age && Math.abs(age - pick.age) > 1) return p;
-    if (p.dob && d.dob && p.dob !== d.dob) return p;
+    if (d.dob && pick.age && Math.abs(age - pick.age) > 1) return miss('age');
+    if (p.dob && d.dob && p.dob !== d.dob) return miss('dob');
     const out = Object.assign({}, p), add = [];
     if (!out.position && AF_POS[pick.position]) { out.position = AF_POS[pick.position]; add.push('position'); }
     if (!out.number && pick.number) { out.number = pick.number; add.push('number'); }
     if (!out.dob && d.dob) { out.dob = d.dob; add.push('dob'); }
     out.af = { id: pick.id, height: d.height, weight: d.weight, fields: add };
     return out;
-  } catch (e) { return p; }
+  } catch (e) { return Object.assign({}, p, { afMiss: 'err: ' + String(e.message || e).slice(0, 80) }); }
 }
 
 /* ---------- تيفو: المباراة كاملة ---------- */
