@@ -14,8 +14,8 @@ for k, p in enumerate(P):
     ins += ['-i', p['raw'], '-i', p['sync']]
     fc.append(f"[{a}:v]setpts=PTS-STARTPTS+{p['start']:.3f}/TB[r{k}]")
     fc.append(f"[{b}:v]setpts=PTS-STARTPTS+{p['start']:.3f}/TB[s{k}]")
-    fc.append(f"[{last}][r{k}]overlay=eof_action=pass:enable='between(t,{p['start']:.3f},{p['end']:.3f})'[x{k}]")
-    fc.append(f"[x{k}][s{k}]overlay=eof_action=pass:enable='between(t,{p['switch']:.3f},{p['end']:.3f})'[o{k}]")
+    fc.append(f"[{last}][r{k}]overlay=eof_action=pass:enable='between(t,{p['start']:.3f},{p['end'] + 0.08:.3f})'[x{k}]")
+    fc.append(f"[x{k}][s{k}]overlay=eof_action=pass:enable='between(t,{p['switch']:.3f},{p['end'] + 0.08:.3f})'[o{k}]")
     last = f'o{k}'
 # الحذف: نحتفظ بالمقاطع [0,end1] [resume1,end2] ... [resumeN, نهاية]
 keep = []; t0 = 0.0

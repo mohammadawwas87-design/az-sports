@@ -1,10 +1,81 @@
 [
- {"id": "Y01", "start": 74.81, "switch": 75.85, "end": 78.40, "resume": 79.15, "raw": "cu/r2_1080.mp4", "sync": "cu/s2_1080.mp4",
-  "grok": "2033607e-2751-439e-a878-641ca5ab993d", "raw_from": 1.0, "latentsync": "gbta4mzt9nrmy0d2dxas0ev828", "g": 1.7, "pad": 0.56, "gemini": [9.1, 9.1, 9.1]},
- {"id": "Y04", "start": 170.10, "switch": 170.98, "end": 172.33, "resume": 173.00, "raw": "cu/y4r_1080.mp4", "sync": "cu/y4s_1080.mp4",
-  "grok": "9fc7fcb4-56d3-4e76-b37e-03d577b85183", "raw_from": 1.4, "latentsync": "kfxdnnrvvdrmt0d2dy58vyy2g4", "g": 2.2, "pad": 0.96, "gemini": [9.1, 9.1, 9.1]},
- {"id": "Y03", "start": 239.90, "switch": 240.95, "end": 243.66, "resume": 244.84, "raw": "cu/y3r_1080.mp4", "sync": "cu/y3s_1080.mp4",
-  "grok": "9e8f11be-e1bf-4232-b09c-a7d44eb040db", "raw_from": 0.8, "latentsync": "0gbpzss24srmt0d2dxn8rknznw", "g": 1.7, "pad": 1.13, "gemini": [9.1, 9.1, 9.1]},
- {"id": "Y05", "start": 411.47, "switch": 411.83, "end": 414.39, "resume": 414.74, "raw": "cu/y5r_1080.mp4", "sync": "cu/y5s_1080.mp4",
-  "grok": "1ddaef41-726e-4135-a301-f5b10fa05ade", "raw_from": 1.0, "latentsync": "ncbskdv07nrmr0d2dy7v8se7jm", "g": 2.0, "pad": 0.44, "gemini": [9.1, 9.1, 9.1]}
+ {
+  "id": "Y01",
+  "start": 74.81,
+  "switch": 75.85,
+  "end": 78.4,
+  "resume": 79.24,
+  "raw": "cu/y1r_1080.mp4",
+  "sync": "cu/y1s_1080.mp4",
+  "grok": "8ff8efad-9f74-4cc0-aa73-33d2b23b9dd3",
+  "raw_from": 0.5,
+  "latentsync": "y3et9qt2d5rmt0d2e2ybxk7v10",
+  "g": 2.0,
+  "pad": 0.56,
+  "gemini": [
+   9.1,
+   9.1,
+   9.1
+  ],
+  "note": "v2: مصدر يتكلم فعلاً (رفض محمد الابتسامة الثابتة)"
+ },
+ {
+  "id": "Y04",
+  "start": 170.1,
+  "switch": 170.98,
+  "end": 172.33,
+  "resume": 173.0,
+  "raw": "cu/y4r_1080.mp4",
+  "sync": "cu/y4s_1080.mp4",
+  "grok": "263c58ee-5c39-4356-b6e4-412e80a8777b",
+  "raw_from": 0.12,
+  "latentsync": "5e5wr6nhx9rmt0d2e30v3r92v4",
+  "g": 1.5,
+  "pad": 0.96,
+  "gemini": [
+   9.1,
+   9.1,
+   9.1
+  ],
+  "seed": 7,
+  "note": "v2: مصدر يتكلم فعلاً؛ seed 7 أزال اللسان البارز"
+ },
+ {
+  "id": "Y03",
+  "start": 239.9,
+  "switch": 240.95,
+  "end": 243.66,
+  "resume": 244.92,
+  "raw": "cu/y3r_1080.mp4",
+  "sync": "cu/y3s_1080.mp4",
+  "grok": "9e8f11be-e1bf-4232-b09c-a7d44eb040db",
+  "raw_from": 0.8,
+  "latentsync": "0gbpzss24srmt0d2dxn8rknznw",
+  "g": 1.7,
+  "pad": 1.13,
+  "gemini": [
+   9.1,
+   9.1,
+   9.1
+  ]
+ },
+ {
+  "id": "Y05",
+  "start": 411.47,
+  "switch": 411.83,
+  "end": 414.39,
+  "resume": 414.74,
+  "raw": "cu/y5r_1080.mp4",
+  "sync": "cu/y5s_1080.mp4",
+  "grok": "1ddaef41-726e-4135-a301-f5b10fa05ade",
+  "raw_from": 1.0,
+  "latentsync": "ncbskdv07nrmr0d2dy7v8se7jm",
+  "g": 2.0,
+  "pad": 0.44,
+  "gemini": [
+   9.1,
+   9.1,
+   9.1
+  ]
+ }
 ]
