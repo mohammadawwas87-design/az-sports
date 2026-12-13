@@ -13,7 +13,7 @@ assert len(items)>=3,'NOT_ENOUGH_NEWS'
 title='موجز الصباح' if kind=='am' else 'موجز المساء'
 q='التفاصيل الكاملة لكل خبر' # قانون التفاعل 6 ديسمبر: لا سؤال قبل 100 متابع على إنستغرام
 os.makedirs(out,exist_ok=True)
-base={'title':title,'date':date_txt,'items':items,'q':q}
+base={'title':title,'date':date_txt,'items':items,'q':q,'hook':os.environ.get('HOOK')=='1'} # HOOK=1: نسخة يوتيوب — الغلاف يفتح بأقوى خبر (قرار 13 ديسمبر 09:40)
 slides=[dict(base,slide='cover')]+[dict(base,slide='item',i=i) for i in range(len(items))]+[dict(base,slide='end')]
 async def main():
   async with async_playwright() as p:
