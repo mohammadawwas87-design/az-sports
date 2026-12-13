@@ -246,7 +246,7 @@ export default {
     if (url.pathname === '/player') {
       const id = url.searchParams.get('id');
       if (!/^\d+$/.test(id || '')) return json({ error: 'رقم اللاعب غير صحيح' }, 400);
-      const d = await cached('py', id, 21600, () => fetchPlayer(id), ctx);
+      const d = await cached('py2', id, 21600, async () => afPlayerFill(env, ctx, await fetchPlayer(id)), ctx);   // ما ينقص من تيفو يُكمَّل من API-Football
       return d.error ? json(d, 502) : json(d, 200, 1800);
     }
 
@@ -515,6 +515,46 @@ async function fetchPlayer(id) {
   const matches = (log && log.matches || []).slice(0, 15).map(m => Object.fromEntries(f.filter(k => k !== 'stats').map((k, i) => [k, m[f.indexOf(k)]])));
   return { id: p.id, name: p.name, team: p.team, position: p.position, number: p.number, dob: p.dob, season: p.season,
     minutes: p.minutes, rating: p.rating, goals: p.goals, assists: p.assists, shots: p.shots != null ? Math.round(+p.shots) : null, chances: p.chances_created != null ? Math.round(+p.chances_created) : null, matches, credit: 'tifo.elyoxe.com' };
+}
+
+// ملف اللاعب (قرار محمد 13 ديسمبر 2026): المركز والرقم وتاريخ الميلاد والطول والوزن من API-Football حين لا يرسلها تيفو.
+// المطابقة: فريق API-Football من idmap (أو بحث باسم الفريق) ← اللاعب في تشكيلته بالاسم (مرشح وحيد فقط) ← تحقق العمر. كل طلب عبر afMemo وafGet (الطابور afFetch) ويحترم af-fail.
+const AF_POS = { Goalkeeper: 'GK', Defender: 'DF', Midfielder: 'MF', Attacker: 'FW' };
+const nmK = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z\s.]/g, ' ').replace(/\s+/g, ' ').trim();
+function afSquadPick(name, list) {
+  const n = nmK(name), w = n.split(' '), last = w[w.length - 1];
+  let c = list.filter(x => nmK(x.name) === n); if (c.length === 1) return c[0];
+  c = list.filter(x => { const a = nmK(x.name).split(' '), al = a[a.length - 1]; if (!al || al !== last) return false; if (a.length === 1 || w.length === 1) return a.length === w.length; const f = a[0].replace(/\./g, ''); return !!f && w[0].startsWith(f); });
+  return c.length === 1 ? c[0] : null;
+}
+async function afPlayerFill(env, ctx, p) {
+  if (!p || p.error || !env || !env.API_FOOTBALL_KEY || p.team == null || (p.position && p.number && p.dob)) return p;
+  try {
+    if (await caches.default.match(new Request('https://az-sports-cache/af-fail'))) return p;
+    let tid = null;
+    if (env.ARTICLES) { await teamTr(env); tid = ID_MEM[p.team] || null; }
+    if (!tid) {
+      const t = await cached('tt', String(p.team), 21600, () => fetchTifoTeam(p.team), ctx).catch(() => null);
+      const q = t && !t.error && nmK(t.name).replace(/\./g, '').trim(); if (!q || q.length < 3) return p;
+      const s = await afMemo('afts/' + encodeURIComponent(q), 2592000, () => afGet(env, '/teams?search=' + encodeURIComponent(q)));
+      const L = (s || []).filter(x => x.team && !x.team.national), m = L.filter(x => nmK(x.team.name).replace(/\./g, '') === q);
+      const hit = m.length === 1 ? m[0] : (L.length === 1 ? L[0] : null); if (!hit) return p; tid = hit.team.id;
+    }
+    const sq = await afMemo('afsq/' + tid, 604800, async () => ((await afGet(env, '/players/squads?team=' + tid))[0] || {}).players || []);
+    const pick = afSquadPick(p.name, sq); if (!pick) return p;
+    const d = await afMemo('afpd/' + pick.id, 2592000, async () => { const r = (await afGet(env, '/players?id=' + pick.id + '&season=' + afSeason()))[0], pl = (r && r.player) || {};
+      return { dob: (pl.birth && pl.birth.date) || null, height: parseInt(pl.height) || null, weight: parseInt(pl.weight) || null }; });
+    // تحقق إضافي: العمر في التشكيلة يجب أن يطابق تاريخ الميلاد (وتاريخ تيفو إن وُجد)، وإلا نترك الملف كما هو حتى لا ننسب بيانات لاعب آخر
+    const age = d.dob ? Math.floor((Date.now() - Date.parse(d.dob)) / 31557600000) : null;
+    if (d.dob && pick.age && Math.abs(age - pick.age) > 1) return p;
+    if (p.dob && d.dob && p.dob !== d.dob) return p;
+    const out = Object.assign({}, p), add = [];
+    if (!out.position && AF_POS[pick.position]) { out.position = AF_POS[pick.position]; add.push('position'); }
+    if (!out.number && pick.number) { out.number = pick.number; add.push('number'); }
+    if (!out.dob && d.dob) { out.dob = d.dob; add.push('dob'); }
+    out.af = { id: pick.id, height: d.height, weight: d.weight, fields: add };
+    return out;
+  } catch (e) { return p; }
 }
 
 /* ---------- تيفو: المباراة كاملة ---------- */

@@ -914,7 +914,7 @@
   var TIFO_COMPS = [[47, 'الدوري الإنجليزي'], [87, 'الدوري الإسباني'], [55, 'الدوري الإيطالي'], [54, 'الدوري الألماني'], [53, 'الدوري الفرنسي'],
     [42, 'دوري أبطال أوروبا'], [536, 'دوري روشن السعودي'], [519, 'الدوري المصري'], [538, 'الدوري الإماراتي'], [535, 'الدوري القطري'],
     [530, 'الدوري المغربي'], [544, 'الدوري التونسي'], [516, 'الدوري الجزائري'], [524, 'دوري نجوم العراق'], [529, 'الدوري الكويتي'], [268, 'الدوري البرازيلي'], [112, 'الدوري الأرجنتيني'], [130, 'الدوري الأمريكي'], [45, 'كأس ليبرتادوريس'], [526, 'دوري أبطال أفريقيا'], [525, 'دوري أبطال آسيا للنخبة']];
-  var POS = { CDM: 'وسط دفاعي', CAM: 'وسط هجومي', GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم' };
+  var POS = { CDM: 'وسط دفاعي', CAM: 'وسط هجومي', GK: 'حارس مرمى', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', LWB: 'ظهير جناح أيسر', RWB: 'ظهير جناح أيمن', DM: 'وسط دفاعي', CM: 'وسط', AM: 'وسط هجومي', LM: 'وسط أيسر', RM: 'وسط أيمن', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم', CF: 'مهاجم', DF: 'مدافع', MF: 'لاعب وسط', FW: 'مهاجم' };
   // قاموس أسماء اللاعبين العربية (برقم اللاعب عند تيفو)، والإنجليزي يبقى للمطابقة
   var PNAMES = null;
   var PNP = null;
@@ -1025,11 +1025,14 @@
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' + (tOk ? '<a class="chip" style="gap:6px" href="team?tid=' + p.team + '&name=' + encodeURIComponent(t.name || '') + '">' + img(t.logo, 18) + esc(t.ar) + '</a>' : '') +
         (p.position ? '<span class="chip">' + p.position.split(',').map(function (x) { return POS[x.trim()] || esc(x.trim()); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' / ') + '</span>' : '') + (p.number ? '<span class="chip">رقم ' + p.number + '</span>' : '') +
         (age ? '<span class="chip">العمر ' + age + '</span>' : '') + '</div><div id="pInfo" style="display:flex;gap:8px;flex-wrap:wrap"></div></div></div>';
+      // ما لا يرسله تيفو يكمّله الخادم من API-Football (p.af): الطول والوزن وتاريخ الميلاد إن لم تجدها ويكي داتا
+      var afFb = function (i) { i = i || {}; if (p.af) { if (!i.height && p.af.height) i.height = p.af.height; if (!i.weight && p.af.weight) i.weight = p.af.weight; } if (!i.born && p.dob) i.born = p.dob; return i; };
+      var afNote = p.af && (p.af.fields.length || p.af.height || p.af.weight) ? '<small class="muted" style="width:100%">' + (p.af.fields.length ? 'المركز والرقم وتاريخ الميلاد' : 'الطول والوزن') + ': API-Football</small>' : '';
       get('/pinfo?name=' + encodeURIComponent(p.name) + (p.dob ? '&dob=' + p.dob : '')).then(function (i) {
         if (i.image) { var av = $('pHead').querySelector('.avatar'); if (av) av.outerHTML = photo(i.image, arName || p.name, 96); }
-        $('pInfo').innerHTML = infoChips(i, true) + (!tOk && i.club_ar ? '<span class="chip">النادي: ' + esc(i.club_ar) + '</span>' : '');
+        $('pInfo').innerHTML = infoChips(afFb(i), true) + (!tOk && i.club_ar ? '<span class="chip">النادي: ' + esc(i.club_ar) + '</span>' : '') + afNote;
         var pc = $('pCareer'); if (pc) pc.innerHTML = careerBoxes(i);
-      }).catch(function () {});
+      }).catch(function () { $('pInfo').innerHTML = infoChips(afFb({}), true) + afNote; });
       var kpi = function (l, v) { return '<div class="kpi"><small>' + l + '</small><b>' + (v == null ? '—' : v) + '</b></div>'; };
       // ملخص الموسم من المزود قد يتأخر عن سجل المباريات؛ نعرض الأحدث (مجموع سجل المباريات) إن كان أكبر
       var L = p.matches || [], sum = function (k) { return L.reduce(function (a, m) { return a + (+m[k] || 0); }, 0); };
