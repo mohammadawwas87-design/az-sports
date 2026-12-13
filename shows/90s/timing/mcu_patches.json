@@ -1,0 +1,10 @@
+[
+ {"id": "Y01", "start": 74.81, "switch": 75.85, "end": 78.40, "resume": 79.15,
+  "raw": "cu/r2_1080.mp4", "sync": "cu/s2_1080.mp4",
+  "grok": "2033607e-2751-439e-a878-641ca5ab993d", "raw_from": 1.0, "latentsync": "gbta4mzt9nrmy0d2dxas0ev828", "g": 1.7, "pad": 0.56,
+  "gemini": [9.1, 9.1, 9.1]},
+ {"id": "Y03", "start": 239.90, "switch": 240.95, "end": 243.66, "resume": 244.84,
+  "raw": "cu/y3r_1080.mp4", "sync": "cu/y3s_1080.mp4",
+  "grok": "9e8f11be-e1bf-4232-b09c-a7d44eb040db", "raw_from": 0.8, "latentsync": "0gbpzss24srmt0d2dxn8rknznw", "g": 1.7, "pad": 1.13,
+  "gemini": [9.1, 9.1, 9.1]}
+]

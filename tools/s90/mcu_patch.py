@@ -1,0 +1,40 @@
+"""«90 ثانية» — تركيب لقطات المتسابقين المتوسطة القريبة (MCU) بقواعد محمد الثابتة (13 ديسمبر):
+  1) الفم ساكن ومغلق قبل أول كلمة: إطارات Grok الخام (فم مغلق) حتى onset-0.08، ثم إطارات LatentSync.
+  2) لا حركة فم صامتة بعد آخر كلمة: القطع عند end (آخر كلمة + 0.05) ويُحذف ما بين end و resume من الحلقة (صوتاً وصورة).
+python3 mcu_patch.py IN.mp4 patches.json OUT.mp4
+patches.json: [{"id":"Y01","start":74.81,"switch":75.85,"end":78.40,"resume":79.15,
+                "raw":"r2_1080.mp4","sync":"s2_1080.mp4"}]   (raw/sync 1920x1080@25 تبدأ عند start)
+"""
+import json, subprocess as sp, sys
+IN, PJ, OUT = sys.argv[1:4]
+P = sorted(json.load(open(PJ)), key=lambda p: p['start'])
+ins = ['-i', IN]; fc = []; last = '0:v'
+for k, p in enumerate(P):
+    a, b = 1 + 2 * k, 2 + 2 * k
+    ins += ['-i', p['raw'], '-i', p['sync']]
+    fc.append(f"[{a}:v]setpts=PTS-STARTPTS+{p['start']:.3f}/TB[r{k}]")
+    fc.append(f"[{b}:v]setpts=PTS-STARTPTS+{p['start']:.3f}/TB[s{k}]")
+    fc.append(f"[{last}][r{k}]overlay=eof_action=pass:enable='between(t,{p['start']:.3f},{p['switch'] - 0.001:.3f})'[x{k}]")
+    fc.append(f"[x{k}][s{k}]overlay=eof_action=pass:enable='between(t,{p['switch']:.3f},{p['end']:.3f})'[o{k}]")
+    last = f'o{k}'
+# الحذف: نحتفظ بالمقاطع [0,end1] [resume1,end2] ... [resumeN, نهاية]
+keep = []; t0 = 0.0
+for p in P:
+    keep.append((t0, p['end'])); t0 = p['resume']
+keep.append((t0, None))
+n = len(keep)
+fc.append(f"[{last}]split={n}" + ''.join(f'[v{i}]' for i in range(n)))
+fc.append(f"[0:a]asplit={n}" + ''.join(f'[a{i}]' for i in range(n)))
+for i, (s, e) in enumerate(keep):
+    tv = f"trim=start={s:.3f}" + (f":end={e:.3f}" if e else '')
+    ta = f"atrim=start={max(0, s - 0.02):.3f}" + (f":end={e + 0.02:.3f}" if e else '')
+    fc.append(f"[v{i}]{tv},setpts=PTS-STARTPTS[V{i}]")
+    fc.append(f"[a{i}]{ta},asetpts=PTS-STARTPTS[A{i}]")
+# وصل الصوت بتلاشٍ متقاطع 40ms
+fc.append(''.join(f'[V{i}]' for i in range(n)) + f"concat=n={n}:v=1:a=0[V]")
+cur = 'A0'
+for i in range(1, n):
+    fc.append(f"[{cur}][A{i}]acrossfade=d=0.04[C{i}]"); cur = f'C{i}'
+sp.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', ';'.join(fc), '-map', '[V]', '-map', f'[{cur}]',
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', '-c:a', 'aac', '-b:a', '256k', '-movflags', '+faststart', OUT], check=True)
+print('ok', OUT, len(P), 'removed %.2fs' % sum(p['resume'] - p['end'] for p in P))
