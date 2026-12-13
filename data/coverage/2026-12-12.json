@@ -719,9 +719,10 @@
       "home": "دالبيتي ستار",
       "away": "رينفرو",
       "status": "pending",
-      "note": "05:45 مكة: ليست ضمن نتائج لولاند الغربي في Football Web Pages ليوم 12 ديسمبر؛ يُرجّح أنها لم تُلعب",
+      "note": "05:45 مكة: ليست ضمن نتائج لولاند الغربي في Football Web Pages ليوم 12 ديسمبر؛ يُرجّح أنها لم تُلعب | 08:20 مكة: صفحة دالبيتي ستار في Football Web Pages لا تذكر مباراة 12 ديسمبر أمام رينفرو إطلاقاً (آخر مباراة 9 ديسمبر والتالية 26 ديسمبر)؛ لم تُلعب",
       "candidates": [
-        "https://www.footballwebpages.co.uk/lowland-league-west/20261212"
+        "https://www.footballwebpages.co.uk/lowland-league-west/20261212",
+        "https://www.footballwebpages.co.uk/dalbeattie-star/fixtures-results"
       ]
     },
     {
@@ -729,7 +730,7 @@
       "home": "ريمو تحت 20",
       "away": "بايساندو تحت 20",
       "status": "pending",
-      "note": "05:45 مكة: لا نتيجة منشورة (نهائي بارانسي تحت 20)؛ ربما أُجّلت",
+      "note": "05:45 مكة: لا نتيجة منشورة (نهائي بارانسي تحت 20)؛ ربما أُجّلت | 08:20 مكة: آخر ما نُشر (DOL 8 ديسمبر) أن الاتحاد لم يحدد موعد النهائي بعد؛ لا نتيجة",
       "candidates": []
     }
   ]
