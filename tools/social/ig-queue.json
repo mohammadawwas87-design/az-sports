@@ -1518,5 +1518,30 @@
   "url": "/assets/channel/fp/2026-12-15-hull-tottenham-pre-v.mp4",
   "manual": true,
   "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-14-pm",
+  "at": "2026-12-14T17:00:00Z",
+  "type": "carousel",
+  "urls": [
+   "/assets/social/digest/2026-12-14-pm/01.jpg",
+   "/assets/social/digest/2026-12-14-pm/02.jpg",
+   "/assets/social/digest/2026-12-14-pm/03.jpg",
+   "/assets/social/digest/2026-12-14-pm/04.jpg",
+   "/assets/social/digest/2026-12-14-pm/05.jpg",
+   "/assets/social/digest/2026-12-14-pm/06.jpg",
+   "/assets/social/digest/2026-12-14-pm/07.jpg"
+  ],
+  "caption": "🌙 موجز المساء | الاثنين 14 ديسمبر 2026\n\n1️⃣ أدريانو جالياني رئيساً جديداً للاتحاد الإيطالي لكرة القدم\n2️⃣ هاري كين يفوز بجائزة شخصية العام الرياضية من بي بي سي 2026\n3️⃣ بيدري وتشافي إسبارت خارج حسابات برشلونة أمام سرقسطة في كأس الملك\n4️⃣ بابي ثياو يكشف حواره مع وليد الركراكي في نهائي أمم أفريقيا 2025\n5️⃣ برشلونة ينكس أعلامه حداداً على باسكوال ماراجال قبل كأس الملك\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+  "manual": true,
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-14-pm-story",
+  "at": "2026-12-14T17:00:00Z",
+  "type": "story",
+  "url": "/assets/social/digest/2026-12-14-pm/01.jpg",
+  "manual": true,
+  "via": "mbs"
  }
 ]
