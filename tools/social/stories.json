@@ -372,5 +372,19 @@
   "status": "done",
   "added": "2026-12-14T13:10:00Z",
   "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-14-am-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-14T17:00:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-14-pm-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-14T17:00:00Z",
+  "via": "mbs"
  }
 ]
