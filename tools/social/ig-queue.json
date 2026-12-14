@@ -1436,7 +1436,8 @@
   "url": "/assets/channel/fp/2026-12-13-palace-manutd-post-v.mp4",
   "caption": "✅ هل صدقت الجماهير؟ | كريستال بالاس × مانشستر يونايتد\n🏆 الدوري الإنجليزي\n\nقبل الصافرة: 60% توقعوا فوز مانشستر يونايتد\nالنتيجة النهائية: فوز كريستال بالاس 2–1\n❌ الجماهير أخطأوا التوقع\n\n🔜 التوقع القادم: هال سيتي × توتنهام\n🔗 azsport.net\n\n🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى وحكمها\n\n#توقعات_الجماهير #كريستال_بالاس #مانشستر_يونايتد #الدوري_الإنجليزي #AZSPORT",
   "manual": true,
-  "via": "mbs"
+  "via": "mbs",
+  "note": "جلسة الحلقة 06:0x UTC: ريل MBS فشل مرتين (Reel post couldn't be published) — لم يُنشر؛ للمهمة الساعية"
  },
  {
   "id": "fp-2026-12-13-palace-manutd-post-story",
@@ -1444,6 +1445,7 @@
   "type": "story",
   "url": "/assets/channel/fp/2026-12-13-palace-manutd-post-v.mp4",
   "manual": true,
-  "via": "mbs"
+  "via": "mbs",
+  "note": "جلسة الحلقة 06:0x UTC: ريل MBS فشل مرتين (Reel post couldn't be published) — لم يُنشر؛ للمهمة الساعية"
  }
 ]
