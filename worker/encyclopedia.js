@@ -97,7 +97,7 @@ export const ENC_COMPS = [
 ];
 const TYPE_AR = { league: 'دوري محلي', cup: 'كأس محلية', continental_club: 'بطولة قارية للأندية', continental_nt: 'بطولة قارية للمنتخبات', world_nt: 'بطولة عالمية للمنتخبات', world_club: 'بطولة عالمية للأندية', regional_nt: 'بطولة إقليمية للمنتخبات' };
 const KIND_AR = { champion: 'البطل', runner_up: 'الوصيف', third: 'المركز الثالث', top_scorer: 'الهدّاف' };
-const ST_AR = { complete: 'مكتمل وفق المصادر المتاحة', partial: 'بيانات جزئية', in_progress: 'جارٍ', conflict: 'متعارض — قيد المراجعة', unverified: 'متعذر التحقق', cancelled: 'أُلغيت هذه النسخة' };
+const ST_AR = { complete: 'مكتمل وفق المصادر المتاحة', partial: 'بيانات جزئية', in_progress: 'جارٍ', conflict: 'متعارض — قيد المراجعة', unverified: 'متعذر التحقق', cancelled: 'أُلغيت هذه النسخة', revoked: 'اللقب سُحب ولم يُمنح' };
 const TRUST_AR = { confirmed: 'مؤكد', reliable: 'موثوق', review: 'بحاجة إلى مراجعة', conflict: 'متعارض', unverified: 'غير موثق' };
 const NT_TYPES = new Set(['Q6979593', 'Q1194951', 'Q2736']); // منتخب وطني لكرة القدم
 const CLUB_TYPES = new Set(['Q476028', 'Q103229495', 'Q15944511', 'Q847017', 'Q4498974', 'Q28140340', 'Q1478437']);
@@ -128,7 +128,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v32') { schemaReady = true; return true; }
+  if (ver === 'v33') { schemaReady = true; return true; }
+  if (ver === 'v32') { // الدوري الإيطالي: لقبا 1926/27 (تورينو) و2004/05 (يوفنتوس) سُحبا رسمياً ولم يُمنحا لأحد، فصار يوفنتوس 37 لقباً والرسمي 36 (CURATED revoked)
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='serie-a'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v33'); schemaReady = true; return true; }
   if (ver === 'v31') { // دوري أبطال أوروبا: الصفحة ما زالت تعرض حراساً وجوائز في عمود الهدّاف (نافاس، ميندي، رودري، أردا غولر) واسماً خاماً «فكتور_سوكول_» — إصلاح v19 لم يُطبَّق لأن الاستيراد لم يكتمل، فيُعاد
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='uefa-champions-league'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v32'); schemaReady = true; return true; }
@@ -433,6 +436,10 @@ const CURATED = {
     drop: ['Q106542969'],
     goals: { Q833562: { Q223176: 23 } }
   },
+  'serie-a': {   // لقبان سحبهما الاتحاد الإيطالي ولم يمنحهما لأي نادٍ: 1926/27 (تورينو — قضية رشوة) و2004/05 (يوفنتوس — كالتشيوبولي)؛ Wikidata ما زالت تنسبهما
+    page: 'List of Italian football champions', champions: {},
+    revoked: [1926, 2004]
+  },
   'gulf-cup': {   // Wikidata تضع النسخة 23 (Q16120998) في 2016، والصحيح أنها أقيمت في الكويت 22 ديسمبر 2017 – 5 يناير 2018 (بطلها عُمان)
     page: 'Arabian Gulf Cup', champions: {},
     years: { Q16120998: 2017 }
@@ -560,6 +567,8 @@ export async function importCompetition(env, c, jobId) {
   }
   if (CURATED[c.key] && CURATED[c.key].editions) { const ed = new Set(CURATED[c.key].editions); for (let i = seasons.length - 1; i >= 0; i--) if (!ed.has(seasons[i].y1)) seasons.splice(i, 1); }
   const wpUsed = await wpFill(c, seasons).catch(() => { counts.errors++; return 0; }) + await curatedFill(c, seasons).catch(() => { counts.errors++; return 0; });
+  const KR = (CURATED[c.key] || {}).revoked || [];   // ألقاب مسحوبة رسمياً: لا بطل لتلك النسخة
+  for (const s of seasons) if (KR.includes(s.y1)) s.winners = s.winners.filter(x => !(x.rk == null || x.rk === 1));
   counts.received = seasons.length;
 
   // أنواع الفائزين (نادٍ/منتخب) — نرفض اللاعبين والجوائز الفردية
@@ -614,7 +623,7 @@ export async function importCompetition(env, c, jobId) {
     const recent = c.type === 'league' && (s.y2 || s.y1) > yr - 2;
     const runner = recent ? [] : [...new Set(teams.filter(x => x.rk === 2).map(x => x.w))], third = recent ? [] : [...new Set(teams.filter(x => x.rk === 3).map(x => x.w))];
     const label = s.y2 && s.y2 !== s.y1 ? s.y1 + '/' + s.y2 : String(s.y1);
-    const status = ((CURATED[c.key] || {}).cancelled || []).includes(s.y1) ? 'cancelled' : conflict ? 'conflict' : champ ? (runner.length === 1 ? 'complete' : 'partial') : (s.y2 >= yr ? 'in_progress' : 'unverified');
+    const status = ((CURATED[c.key] || {}).cancelled || []).includes(s.y1) ? 'cancelled' : KR.includes(s.y1) ? 'revoked' : conflict ? 'conflict' : champ ? (runner.length === 1 ? 'complete' : 'partial') : (s.y2 >= yr ? 'in_progress' : 'unverified');
     let slug = sOwn[s.wd] || c.key + '-' + (s.y2 && s.y2 !== s.y1 ? s.y1 + '-' + s.y2 : s.y1);
     if (!sOwn[s.wd] && usedSlug.has(slug)) { slug += '-' + s.wd.toLowerCase(); counts.review++; stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('season-dup', s.wd, JSON.stringify({ slug, label: s.label }), now())); }
     usedSlug.add(slug);
