@@ -5405,5 +5405,20 @@
       "https://bolavip.com/en/soccer/chivas-vs-cruz-azul-live-liga-mx-2026-apertura-second-leg-final"
     ],
     "added": "2026-12-14T05:45:00Z"
+  },
+  "af1648553": {
+    "date": "2026-12-12",
+    "home": "فيتيس",
+    "away": "راهيمو",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "note": "الجولة 13 من الدوري البوركيني؛ لُعبت 12 ديسمبر حسب المصدرين (API-Football يدرجها 13 ديسمبر)",
+    "sources": [
+      "https://www.betexplorer.com/football/burkina-faso/premier-league/results/",
+      "https://africatopsports.com/football/ligue-1-fasofoot-neuf-buts-inscrits-lors-des-cinq-matchs-de-la-13e-journee/"
+    ],
+    "added": "2026-12-14T14:35:00Z"
   }
 }

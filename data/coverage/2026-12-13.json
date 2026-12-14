@@ -494,10 +494,11 @@
       "home": "فيتيس",
       "away": "راهيمو",
       "sources": [
-        "https://www.betexplorer.com/football/burkina-faso/premier-league/results/"
+        "https://www.betexplorer.com/football/burkina-faso/premier-league/results/",
+        "https://africatopsports.com/football/ligue-1-fasofoot-neuf-buts-inscrits-lors-des-cinq-matchs-de-la-13e-journee/"
       ],
-      "status": "pending",
-      "note": "23:40 مكة: BetExplorer يعرض Vitesse 0:1 Rahimo بتاريخ 12 ديسمبر لا 13؛ لم تُضف لاختلاف التاريخ"
+      "status": "added",
+      "note": "0-1 لراهيمو — مصدران (betexplorer.com وafricatopsports.com)؛ لُعبت 12 ديسمبر"
     },
     {
       "id": "af1552257",
