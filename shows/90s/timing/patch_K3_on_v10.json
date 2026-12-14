@@ -1,0 +1,33 @@
+[
+ {
+  "id": "K03",
+  "start": 26.92,
+  "switch": 27.56,
+  "end": 28.84,
+  "resume": 28.84,
+  "raw": "k5b1080/K03_in.mp4",
+  "sync": "k5b1080/K03_out.mp4",
+  "g": 1.8,
+  "pre": 0.04
+ },
+ {
+  "id": "K07",
+  "start": 349.56,
+  "switch": 350.08,
+  "end": 350.73,
+  "resume": 351.81,
+  "raw": "k5b1080/K07_in.mp4",
+  "sync": "k5b1080/K07_out.mp4",
+  "g": 1.8
+ },
+ {
+  "id": "K12",
+  "start": 304.01,
+  "switch": 304.53,
+  "end": 305.69,
+  "resume": 306.73,
+  "raw": "k5b1080/K12_in.mp4",
+  "sync": "k5b1080/K12_out.mp4",
+  "g": 1.8
+ }
+]
