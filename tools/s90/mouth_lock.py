@@ -1,4 +1,4 @@
-"""قفل الفم: يثبّت منطقة الفم والفك على إطار مرجعي (فم مغلق) مع بقاء الرأس والعينين حيّين.
+"""قفل الفم (blend=clone افتراضياً: دمج Poisson يحافظ على حدّة اللحية والفك؛ blend=mix الطريقة القديمة): يثبّت منطقة الفم والفك على إطار مرجعي (فم مغلق) مع بقاء الرأس والعينين حيّين.
 يُستخدم في الصمت قبل الكلام/بعده حين يتحرك الفم بلا صوت.
 python3 mouth_lock.py VIDEO windows.json OUTDIR   ؛ windows: [{"id":..,"a":t,"b":t,"ref":t}] ← OUTDIR/<id>.mp4 يبدأ عند a"""
 import sys,json,subprocess as sp,numpy as np,cv2,dlib,face_recognition_models as frm
@@ -36,8 +36,23 @@ for w in json.load(open(WJ)):
         if not ok: out.append(f.copy()); print('  skip frame (face mismatch)'); continue
         P,_=lm(f,rect)
         M,_=cv2.estimateAffinePartial2D(PR[STABLE],P[STABLE])
-        Rw=cv2.warpAffine(R,M,(1920,1080),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        Rw=cv2.warpAffine(R,M,(1920,1080),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
         PRw=cv2.transform(PR[None],M)[0]
+        if w.get('blend','lips')=='lips':
+            # الشفاه فقط: الفك واللحية يبقيان من الإطار الحقيقي (لا تشوه فك)، والشفتان من المرجع المغلق
+            hp=np.vstack([PRw[48:60],P[48:60]]).astype(np.int32)
+            m=np.zeros((1080,1920),np.uint8); cv2.fillConvexPoly(m,cv2.convexHull(hp),255)
+            io=np.linalg.norm(P[36:42].mean(0)-P[42:48].mean(0)); k=int(io*0.18)|1
+            m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k)))
+            m=cv2.GaussianBlur(m,(2*k+1,2*k+1),0).astype(np.float32)[...,None]/255
+            out.append((Rw*m+f*(1-m)).astype(np.uint8)); continue
+        if w.get('blend')=='clone':
+            # دمج بمجال التدرّج (Poisson): نسيج المرجع داخل القناع كاملاً بلا خلط طبقتين ← لحية/فك حادّان بلا ظل
+            hp=np.vstack([PRw[list(range(5,12))+list(range(48,60))],P[list(range(48,60))],PRw[[31,33,35]]]).astype(np.int32)
+            m=np.zeros((1080,1920),np.uint8); cv2.fillConvexPoly(m,cv2.convexHull(hp),255)
+            m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(21,21)))
+            x,y,ww,hh=cv2.boundingRect(m); c=(x+ww//2,y+hh//2)
+            out.append(cv2.seamlessClone(Rw,f,m,c,cv2.NORMAL_CLONE)); continue
         pts=np.vstack([PRw[list(range(4,13))+list(range(48,60))],P[list(range(4,13))+list(range(48,60))],PRw[[31,33,35]]]).astype(np.int32)
         m=np.zeros((1080,1920),np.uint8); cv2.fillConvexPoly(m,cv2.convexHull(pts),255)
         m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))
