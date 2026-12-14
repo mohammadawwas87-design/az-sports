@@ -323,7 +323,7 @@ export default {
       }
       if (url.searchParams.get('doubt') != null) { const ai = await plAiRaw(env); return json({ doubt: Object.keys(ai).filter(k => ai[k] && ai[k][1] && (ai[k][2] === 1 || ai[k].length === 2 || url.searchParams.get('doubt') === 'all')).slice(0, 400).map(k => [+k, ai[k][0], ai[k][1]]) }); }   // للمراجعة اليدوية
       if (url.searchParams.get('status') != null) { const ai = await plAiRaw(env), v0 = Object.values(ai); return json({ ai: v0.filter(x => x && x[1]).length, tried: v0.filter(x => x && !x[1]).length, doubt: v0.filter(x => x && x[1] && (x[2] === 1 || x.length === 2)).length, verified: Object.keys(await plOk(env)).length, last: JSON.parse((await KV.get('pl:last')) || 'null'), verify: JSON.parse((await KV.get('pl:verify:last')) || 'null'), verifyErr: await KV.get('pl:verr'), fillErr: await KV.get('pl:err') }); }
-      const v = JSON.stringify({ ...(await plAiAr(env)), ...JSON.parse((await KV.get('pn:wd')) || '{}') });   // ويكي داتا أولاً ثم قاموس التعريب
+      const v = JSON.stringify({ ...(await plAiAr(env)), ...JSON.parse((await KV.get('pn:wd')) || '{}') }).replace(/_/g, ' ');   // تسميات ويكي داتا قد تحمل «_» بدل المسافة   // ويكي داتا أولاً ثم قاموس التعريب
       return cors(new Response(v || '{}', { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } }));
     }
     // (27) تعريب الملاعب والمدربين
@@ -1138,7 +1138,7 @@ async function buildNamesBatch(KV, b, ctx) {
   const best = {};
   for (const r of rows) { const n = r.name.value, sl = +r.sl.value; if (!best[n] || sl > best[n].sl) best[n] = { ar: r.ar.value, sl }; }
   const cur = JSON.parse((await KV.get('pn:wd')) || '{}'); let added = 0;
-  for (const n of Object.keys(best)) if (/[\u0600-\u06FF]/.test(best[n].ar) && best[n].sl >= 3) for (const id of byName[n]) { if (!cur[id]) added++; cur[id] = best[n].ar.replace(/\s*\(.*\)$/, ''); }
+  for (const n of Object.keys(best)) if (/[\u0600-\u06FF]/.test(best[n].ar) && best[n].sl >= 3) for (const id of byName[n]) { if (!cur[id]) added++; cur[id] = best[n].ar.replace(/\s*\(.*\)$/, '').replace(/_/g, ' '); }
   await KV.put('pn:wd', JSON.stringify(cur));
   return { batch: b, players: list.length, found: Object.keys(best).length, added, total: Object.keys(cur).length, more: (b + 1) * SIZE < idx.players.length };
 }
@@ -1511,6 +1511,10 @@ const ART_FIXES_MORE = [
   ['n9a90c991653896', { rep: [['بعد مواجهة الدرعية في الدوري السعودي.', 'بعد مواجهة الدرعية.'], ['يحتل المركز 1 برصيد 33 نقطة بعد 12 مباراة (فاز 11 وتعادل 0 وخسر 1)', 'يحتل المركز الأول برصيد 33 نقطة بعد 12 مباراة (11 فوزاً وخسارة واحدة)']] }],
 ];
 const ART_FIXES = {
+  // فحص ساعي 14 ديسمبر 09:00 مكة: هدف إسبي في الدقيقة 87 (af1570490) بعد دخوله في 79، لا 88
+  'k-77291a6f0656604c': { rep: [['ليضع الكرة في الشباك عند الدقيقة 88', 'ليضع الكرة في الشباك عند الدقيقة 87'], ['واحتاج تسع دقائق فقط', 'واحتاج ثماني دقائق فقط']] },
+  // فحص ساعي 14 ديسمبر 09:00 مكة: عنوان عام ومعلومات غير واردة في المصري اليوم (4437408): اللاعبان الونش ومصطفى محمد (كونيا سبور حالياً)، وتصريح شوقي ليس شائعة
+  'n8deb16fda4e5ed': { title: 'نادر شوقي يكشف رفض الونش ومصطفى محمد الانتقال إلى الأهلي', rep: [['كشفت مصادر إعلامية عن اهتمام نادي الأهلي بضم لاعبين من الزمالك، إلا أن نادر شوقي أفاد بأن اللاعبين رفضوا العرض.', 'كشف وكيل اللاعبين نادر شوقي كواليس محاولاته لنقل محمود حمدي الونش مدافع الزمالك، ومصطفى محمد مهاجم الزمالك السابق وكونيا سبور التركي الحالي، إلى الأهلي، وأكد أن اللاعبين رفضا الانتقال.'], ['ذكرت صحيفة "المصري اليوم" أن نادر شوقي صرح بأن ثنائي من لاعبي نادي الزمالك رفض عرض انتقال للنادي الأهلي. وتم تصنيف هذه المعلومة كشائعة غير مؤكدة.', 'ذكرت صحيفة "المصري اليوم" أن وكيل اللاعبين نادر شوقي كشف رفض محمود حمدي الونش مدافع الزمالك، ومصطفى محمد مهاجم الزمالك السابق وكونيا سبور التركي الحالي، الانتقال إلى الأهلي.'], ['ينتظر المشجعون التأكد من مصداقية هذه الشائعات قبل أي تصريحات رسمية من الأندية.', 'تبقى تصريحات شوقي شهادة عن محاولات انتقال لم تكتمل، ولم يعلّق الناديان عليها رسمياً.']] },
   // فحص ساعي 14 ديسمبر 00:40 الإمارات: صلاح لاعب طرابزون سبور واستُبدل أمام فنربخشة (k-d57bcbac75b00c3d)، لا «أمام طرابزون سبور»؛ و«في الجول» موقع لا صحيفة
   'nf22284ac20821d': { title: 'محمد صلاح: توماس ريس يكشف سبب استبداله أمام فنربخشة', rep: [['سبب خروج محمد صلاح أمام طرابزون سبور بالدوري', 'سبب خروج محمد صلاح أمام فنربخشة بالدوري'], ['نقلت صحيفة "في الجول"', 'نقل موقع "في الجول"']] },
   // فحص ساعي 14 ديسمبر 00:40 الإمارات: أخطاء لغوية (تذكير برشلونة، «في السبت»)
@@ -2448,7 +2452,7 @@ async function playerNamesAr(env) {
     const u = SITE + '/assets/data/players-ar.json', r = env && env.ASSETS ? await env.ASSETS.fetch(new Request(u)) : await fetch(u);
     const m = r.ok ? await r.json() : null; if (!m || !Object.keys(m).length) throw new Error('players-ar ' + r.status); return { map: m };
   }, { waitUntil: () => {} });
-  const wd = env && env.ARTICLES ? JSON.parse((await env.ARTICLES.get('pn:wd')) || '{}') : {};
+  const wd = env && env.ARTICLES ? JSON.parse(((await env.ARTICLES.get('pn:wd')) || '{}').replace(/_/g, ' ')) : {};
   return { map: { ...(await plAiAr(env)), ...wd, ...((base && base.map) || {}) } };   // قاموسنا اليدوي أولاً، ثم ويكي داتا، ثم التعريب الآلي
 }
 function factsFromMatch(m, PN) {

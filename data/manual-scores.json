@@ -5367,5 +5367,43 @@
       "https://www.betexplorer.com/football/team/home-stars/UXV7SSn3/results/"
     ],
     "added": "2026-12-14T02:30:00Z"
+  },
+  "af1654581": {
+    "date": "2026-12-14",
+    "home": "غوادالاخارا",
+    "away": "كروز أزول",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "note": "إياب نهائي أبرتورا 2026 بعد التمديد (1-0 في الوقت الأصلي)؛ كروز أزول بطلاً بركلات الترجيح 5-4 (مجموع المباراتين 3-3)",
+    "scorers": [
+      {
+        "team": "home",
+        "name": "José Castillo",
+        "minute": "50",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "José Paradela",
+        "minute": "93",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Roberto Alvarado",
+        "minute": "108",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://abcnoticias.mx/deportes/2026/12/13/minuto-a-minuto-chivas-recibe-a-cruz-azul-en-la-gran-final-del-apertura-2026-298420.html",
+      "https://bolavip.com/en/soccer/chivas-vs-cruz-azul-live-liga-mx-2026-apertura-second-leg-final"
+    ],
+    "added": "2026-12-14T05:45:00Z"
   }
 }

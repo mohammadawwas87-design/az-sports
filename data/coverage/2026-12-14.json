@@ -4,5 +4,19 @@
   "tifo": false,
   "uncovered": 0,
   "note": "تيفو متوقف (tifo:false) والقائمتان uncovered و missing فارغتان (إجمالي 140 مباراة كلها من API-Football)؛ لا مباريات تحتاج مصادر خارجية.",
-  "matches": []
+  "matches": [
+    {
+      "id": "af1654581",
+      "utc": "2026-12-14T02:07:00Z",
+      "comp": "دوري المكسيك",
+      "home": "غوادالاخارا",
+      "away": "كروز أزول",
+      "sources": [
+        "https://abcnoticias.mx/deportes/2026/12/13/minuto-a-minuto-chivas-recibe-a-cruz-azul-en-la-gran-final-del-apertura-2026-298420.html",
+        "https://bolavip.com/en/soccer/chivas-vs-cruz-azul-live-liga-mx-2026-apertura-second-leg-final"
+      ],
+      "status": "added",
+      "note": "08:45 مكة: 2-1 بعد التمديد (ركلات الترجيح 4-5 لكروز أزول) من مصدرين: abcnoticias.mx وbolavip.com"
+    }
+  ]
 }
