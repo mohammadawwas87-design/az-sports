@@ -77,10 +77,11 @@
       "home": "إنتر ألايز",
       "away": "وافا",
       "sources": [
-        "https://www.ghanafa.org/"
+        "https://www.soccerway.com/match/international-allies-8W51a99F/wafa-4M0xaPo6/",
+        "https://www.flashscore.com/match/football/international-allies-8W51a99F/wafa-4M0xaPo6/"
       ],
-      "status": "pending",
-      "note": "23:20 مكة: لا نتيجة منشورة بعد في مصدر موثوق (بحث ghanafa.org وmyjoyonline)؛ تُعاد المحاولة في الجولة التالية، وتصبح unavailable بعد 18:00 مكة 15 ديسمبر إن لم يظهر مصدر."
+      "status": "added",
+      "note": "23:40 مكة: 1-1، مصدر واحد (soccerway.com وflashscore.com من الشركة نفسها Livesport) بعد أكثر من 5 ساعات على الانطلاق"
     },
     {
       "id": "af1631042",
@@ -89,10 +90,11 @@
       "home": "تامالي سيتي",
       "away": "سانكارا ناشيونالز",
       "sources": [
-        "https://www.ghanafa.org/"
+        "https://www.netscores.com/football/tamale-city-sankara-nationals-fc-live-258558",
+        "https://www.soccerway.com/match/sankara-nationals-fc-8G45creM/tamale-city-b9u0hYHG/"
       ],
-      "status": "pending",
-      "note": "23:20 مكة: لا نتيجة منشورة بعد في مصدر موثوق (بحث ghanafa.org وmyjoyonline)؛ تُعاد المحاولة في الجولة التالية، وتصبح unavailable بعد 18:00 مكة 15 ديسمبر إن لم يظهر مصدر."
+      "status": "added",
+      "note": "23:40 مكة: 1-2 لسانكارا ناشيونالز من مصدرين: netscores.com (نهاية المباراة) وsoccerway.com"
     }
   ]
 }

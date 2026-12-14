@@ -5420,5 +5420,33 @@
       "https://africatopsports.com/football/ligue-1-fasofoot-neuf-buts-inscrits-lors-des-cinq-matchs-de-la-13e-journee/"
     ],
     "added": "2026-12-14T14:35:00Z"
+  },
+  "af1631042": {
+    "date": "2026-12-14",
+    "home": "تامالي سيتي",
+    "away": "سانكارا ناشيونالز",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.netscores.com/football/tamale-city-sankara-nationals-fc-live-258558",
+      "https://www.soccerway.com/match/sankara-nationals-fc-8G45creM/tamale-city-b9u0hYHG/"
+    ],
+    "added": "2026-12-14T21:32:03Z"
+  },
+  "af1631027": {
+    "date": "2026-12-14",
+    "home": "إنتر ألايز",
+    "away": "وافا",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.soccerway.com/match/international-allies-8W51a99F/wafa-4M0xaPo6/",
+      "https://www.flashscore.com/match/football/international-allies-8W51a99F/wafa-4M0xaPo6/"
+    ],
+    "added": "2026-12-14T21:32:03Z"
   }
 }
