@@ -10,7 +10,9 @@ def grab(t0,n):
 def lm(f,rect=None):
     g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY)
     if rect is None:
-        d=det(cv2.resize(g,(960,540)),0); r=max(d,key=lambda r:r.area()); rect=dlib.rectangle(r.left()*2,r.top()*2,r.right()*2,r.bottom()*2)
+        d=det(cv2.resize(g,(960,540)),0)
+        if d: r=max(d,key=lambda r:r.area()); rect=dlib.rectangle(r.left()*2,r.top()*2,r.right()*2,r.bottom()*2)
+        else: rect=max(det(g,1),key=lambda r:r.area())   # وجه صغير (لقطة متوسطة/واسعة)
     s=pred(g,rect); return np.array([(s.part(k).x,s.part(k).y) for k in range(68)],np.float32),rect
 STABLE=[27,28,29,30,31,32,33,34,35,36,39,42,45]
 for w in json.load(open(WJ)):
@@ -22,6 +24,16 @@ for w in json.load(open(WJ)):
     for j in range(1,len(F)):
         if np.abs(sm[j]-sm[j-1]).mean()>18: F=F[:j]; print('  cut at frame',j); break
     for f in F:
+        # حماية: لا لصق إن لم يكن الوجه نفسه (حجم/موضع مختلف = لقطة أخرى)
+        small=rect.width()<160
+        gg=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY)
+        d=det(gg,1) if small else det(cv2.resize(gg,(960,540)),0); k=1 if small else 2
+        ok=False
+        for r in d:
+            cx,cy,w0=(r.left()+r.right())*k/2,(r.top()+r.bottom())*k/2,r.width()*k
+            rc,rcy,rw=(rect.left()+rect.right())/2,(rect.top()+rect.bottom())/2,rect.width()
+            if abs(cx-rc)<0.25*rw and abs(cy-rcy)<0.25*rw and 0.75<w0/rw<1.33: ok=True
+        if not ok: out.append(f.copy()); print('  skip frame (face mismatch)'); continue
         P,_=lm(f,rect)
         M,_=cv2.estimateAffinePartial2D(PR[STABLE],P[STABLE])
         Rw=cv2.warpAffine(R,M,(1920,1080),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)

@@ -30,10 +30,11 @@ for L in json.load(open(LJ)):
     segs=[(cuts[k],cuts[k+1]) for k in range(len(cuts)-1)]
     S0,S1=max(segs,key=lambda ab:(sm[ab[0]:ab[1]].sum(),ab[1]-ab[0]))
     inshot=np.zeros(n,bool); inshot[S0:S1]=True
+    if os.environ.get('ALLSEG'): inshot[:]=True; S0,S1=0,n
     for i,f in enumerate(F):
         if not inshot[i]: continue
         g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY); small=cv2.resize(g,(960,540))
-        if rect is None or i%10==0:
+        if rect is None or i%10==0 or i in cuts:
             d=det(small,0)
             if len(d): r=max(d,key=lambda r:r.area()); rect=dlib.rectangle(r.left()*2,r.top()*2,r.right()*2,r.bottom()*2)
         if i==S0 and rect is None: pass
