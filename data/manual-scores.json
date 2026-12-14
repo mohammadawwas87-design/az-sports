@@ -5341,5 +5341,31 @@
       "https://www.betexplorer.com/football/ghana/division-one-league/results/"
     ],
     "added": "2026-12-13T20:40:00Z"
+  },
+  "af1657009": {
+    "date": "2026-12-13",
+    "home": "ليسكر",
+    "away": "إن بي إيه أنكورز",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/npa-anchors/joctzZkj/results/"
+    ],
+    "added": "2026-12-14T02:30:00Z"
+  },
+  "af1631040": {
+    "date": "2026-12-13",
+    "home": "كوفوريدوا",
+    "away": "هوم ستارز",
+    "score": {
+      "home": 5,
+      "away": 2
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/home-stars/UXV7SSn3/results/"
+    ],
+    "added": "2026-12-14T02:30:00Z"
   }
 }

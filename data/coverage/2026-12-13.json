@@ -482,10 +482,10 @@
       "home": "كوفوريدوا",
       "away": "هوم ستارز",
       "sources": [
-        "https://www.betexplorer.com/football/ghana/division-one-league/results/"
+        "https://www.betexplorer.com/football/team/home-stars/UXV7SSn3/results/"
       ],
-      "status": "pending",
-      "note": "23:40 مكة: BetExplorer يعرض Semper 5:2 Home Stars اليوم، ولم يتأكد أن Semper هو الفريق نفسه؛ لم تُضف"
+      "status": "added",
+      "note": "23:40 مكة: BetExplorer يعرض Semper 5:2 Home Stars اليوم، ولم يتأكد أن Semper هو الفريق نفسه؛ لم تُضف | 05:30 مكة: 5-2 من BetExplorer — صفحة Home Stars تعرض مباراتها الوحيدة يوم 13.12.2026: Semper (Koforidua Semper Fi، المضيف) 5:2 Home Stars، المجموعة 3 الجولة 11 — مصدر واحد"
     },
     {
       "id": "af1648553",
@@ -519,7 +519,7 @@
       "away": "دينامو كييف",
       "sources": [],
       "status": "pending",
-      "note": "23:40 مكة: لم يُعثر على نتيجة؛ FotMob يعرض لقاء LNZ ودينامو في 20 مارس 2027 (ربما أُجّلت)"
+      "note": "23:40 مكة: لم يُعثر على نتيجة؛ FotMob يعرض لقاء LNZ ودينامو في 20 مارس 2027 (ربما أُجّلت) | 05:30 مكة: لا نتيجة؛ voetbalkrant يعرض موعد الجولة 16 بين ليفي بيريه ودينامو في 20/12/2026 (أعيدت جدولتها على الأرجح)، وSporx يعرض نتيجة متعارضة بتاريخ 12 ديسمبر؛ لم تُضف للشك"
     },
     {
       "id": "af1657009",
@@ -527,9 +527,11 @@
       "comp": "دوري ليبيريا الدرجة الأولى",
       "home": "ليسكر",
       "away": "إن بي إيه أنكورز",
-      "sources": [],
-      "status": "pending",
-      "note": "23:40 مكة: لا نتيجة منشورة في البحث بعد"
+      "sources": [
+        "https://www.betexplorer.com/football/team/npa-anchors/joctzZkj/results/"
+      ],
+      "status": "added",
+      "note": "23:40 مكة: لا نتيجة منشورة في البحث بعد | 05:30 مكة: 2-1 من BetExplorer (LISCR FC 2:1 NPA Anchors، الجولة 16، 13.12.2026) — مصدر واحد"
     }
   ]
 }
