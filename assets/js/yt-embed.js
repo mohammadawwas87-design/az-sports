@@ -24,7 +24,8 @@
     var start = Math.max(0, parseInt(t || 0, 10) || 0);
     var f = el.querySelector('iframe');
     if (!f) beacon(id);
-    var url = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1' + (start ? '&start=' + start : '');
+    var list = el.getAttribute('data-list'); /* قرار 15 ديسمبر 03:40: تكمل الحلقة التالية في قائمة «ذاكرة الكرة» */
+    var url = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1' + (start ? '&start=' + start : '') + (list ? '&list=' + encodeURIComponent(list) : '');
     if (f) { f.src = url; return; }
     el.innerHTML = '';
     f = document.createElement('iframe');
