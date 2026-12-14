@@ -45,7 +45,7 @@
   <section class="box mem-hero"><span class="chip">برنامج AZ SPORT</span><div><h1 style="font-size:28px;margin:0">ذاكرة الكرة</h1><p class="muted" style="margin:2px 0 0">حكايات صنعت تاريخ كرة القدم، من أرشيف موسوعة AZ SPORT.</p></div></section>
 
   <section>
-    <div class="mem-player"><video id="memVideo" controls playsinline preload="metadata" poster="assets/channel/memory/ep02c.jpg" src="assets/channel/memory/ep02c.mp4"></video></div>
+    <div class="yt-embed" id="memVideo" data-yt="gj4UhnaTm-A" data-title="ذاكرة الكرة ح2: ليلة لوسيل — كيف توقفت سلسلة الأرجنتين؟"></div>
     <nav class="mem-chapters" aria-label="فصول الحلقة" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px"><a class="chip" href="#t=0" data-t="0" style="text-decoration:none"><b dir="ltr">0:00</b> حكاية ليلة لوسيل</a><a class="chip" href="#t=43" data-t="43" style="text-decoration:none"><b dir="ltr">0:43</b> ملعب لوسيل 2022</a><a class="chip" href="#t=60" data-t="60" style="text-decoration:none"><b dir="ltr">1:00</b> سلسلة الـ36 مباراة</a><a class="chip" href="#t=75" data-t="75" style="text-decoration:none"><b dir="ltr">1:15</b> ركلة ميسي ومصيدة التسلل</a><a class="chip" href="#t=112" data-t="112" style="text-decoration:none"><b dir="ltr">1:52</b> خمس دقائق حاسمة</a><a class="chip" href="#t=148" data-t="148" style="text-decoration:none"><b dir="ltr">2:28</b> اختبار حتى 90+14</a><a class="chip" href="#t=160" data-t="160" style="text-decoration:none"><b dir="ltr">2:40</b> ما بعد الصافرة</a><a class="chip" href="#t=180" data-t="180" style="text-decoration:none"><b dir="ltr">3:00</b> هل تعلم؟</a><a class="chip" href="#t=199" data-t="199" style="text-decoration:none"><b dir="ltr">3:19</b> الختام</a></nav>
     <div class="mem-next" style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px"><a class="btn" href="/encyclopedia/competition/fifa-world-cup" data-cta="enc">اكتشف القصة في موسوعة كأس العالم</a><a class="btn ghost" href="memory.html" data-cta="ep1">شاهد الحلقة الأولى</a></div>
     <h2 class="mem-title">الحلقة 2: ليلة لوسيل — كيف توقفت سلسلة الأرجنتين؟</h2>
@@ -65,6 +65,7 @@
 </main>
 <script src="assets/js/config.js?v=202612010925"></script><script src="assets/js/app.js?v=202612120310"></script><script src="assets/js/search.js?v=202612080600"></script><script src="assets/js/live.js?v=202612130310"></script><script src="assets/js/pages.js?v=202612141730"></script>
 <script>AZ.mount('videos');</script>
-<script>(function(){var v=document.getElementById('memVideo');function go(){var m=/[#&]t=(\d+)/.exec(location.hash);if(m&&v){var t=+m[1];var f=function(){v.currentTime=t;};if(v.readyState>0)f();else v.addEventListener('loadedmetadata',f,{once:true});}}window.addEventListener('hashchange',function(){go();if(v)v.play().catch(function(){});});go();})();</script>
+<script src="assets/js/yt-embed.js?v=202612142200"></script>
+<script>(function(){var v=document.getElementById('memVideo');document.querySelectorAll('.mem-chapters a[data-t]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();if(window.AZYT&&v){AZYT.play(v,a.dataset.t);v.scrollIntoView({behavior:'smooth',block:'center'});}});});})();</script>
 </body>
 </html>
