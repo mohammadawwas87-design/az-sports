@@ -1,0 +1,8 @@
+{
+  "date": "2026-12-14",
+  "generated": "2026-12-14T01:40:00Z",
+  "tifo": false,
+  "uncovered": 0,
+  "note": "تيفو متوقف (tifo:false) والقائمتان uncovered و missing فارغتان (إجمالي 140 مباراة كلها من API-Football)؛ لا مباريات تحتاج مصادر خارجية.",
+  "matches": []
+}
