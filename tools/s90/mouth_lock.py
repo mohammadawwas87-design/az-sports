@@ -1,0 +1,36 @@
+"""قفل الفم: يثبّت منطقة الفم والفك على إطار مرجعي (فم مغلق) مع بقاء الرأس والعينين حيّين.
+يُستخدم في الصمت قبل الكلام/بعده حين يتحرك الفم بلا صوت.
+python3 mouth_lock.py VIDEO windows.json OUTDIR   ؛ windows: [{"id":..,"a":t,"b":t,"ref":t}] ← OUTDIR/<id>.mp4 يبدأ عند a"""
+import sys,json,subprocess as sp,numpy as np,cv2,dlib,face_recognition_models as frm
+V,WJ,OUT=sys.argv[1:4]
+det=dlib.get_frontal_face_detector(); pred=dlib.shape_predictor(frm.pose_predictor_model_location())
+def grab(t0,n):
+    o=sp.run(['ffmpeg','-v','error','-ss',f'{t0:.3f}','-i',V,'-frames:v',str(n),'-f','rawvideo','-pix_fmt','bgr24','-'],capture_output=True).stdout
+    return np.frombuffer(o,np.uint8).reshape(-1,1080,1920,3).copy()
+def lm(f,rect=None):
+    g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY)
+    if rect is None:
+        d=det(cv2.resize(g,(960,540)),0); r=max(d,key=lambda r:r.area()); rect=dlib.rectangle(r.left()*2,r.top()*2,r.right()*2,r.bottom()*2)
+    s=pred(g,rect); return np.array([(s.part(k).x,s.part(k).y) for k in range(68)],np.float32),rect
+STABLE=[27,28,29,30,31,32,33,34,35,36,39,42,45]
+for w in json.load(open(WJ)):
+    if w.get('mode')=='cover': continue
+    n=int(round((w['b']-w['a'])*25)); F=grab(w['a'],n); R=grab(w['ref'],1)[0]
+    PR,rect=lm(R); out=[]
+    # قطع اللقطة: توقف عند أول قفزة كبيرة بين إطارين (لا لصق فم على لقطة أخرى)
+    sm=[cv2.resize(f,(96,54)).astype(np.float32) for f in F]
+    for j in range(1,len(F)):
+        if np.abs(sm[j]-sm[j-1]).mean()>18: F=F[:j]; print('  cut at frame',j); break
+    for f in F:
+        P,_=lm(f,rect)
+        M,_=cv2.estimateAffinePartial2D(PR[STABLE],P[STABLE])
+        Rw=cv2.warpAffine(R,M,(1920,1080),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+        PRw=cv2.transform(PR[None],M)[0]
+        pts=np.vstack([PRw[list(range(4,13))+list(range(48,60))],P[list(range(4,13))+list(range(48,60))],PRw[[31,33,35]]]).astype(np.int32)
+        m=np.zeros((1080,1920),np.uint8); cv2.fillConvexPoly(m,cv2.convexHull(pts),255)
+        m=cv2.dilate(m,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(41,41)))
+        m=cv2.GaussianBlur(m,(45,45),0).astype(np.float32)[...,None]/255
+        out.append((Rw*m+f*(1-m)).astype(np.uint8))
+    p=sp.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1920x1080','-r','25','-i','-','-c:v','libx264','-crf','15','-preset','veryfast','-pix_fmt','yuv420p',f"{OUT}/{w['id']}.mp4"],stdin=sp.PIPE)
+    for f in out: p.stdin.write(f.tobytes())
+    p.stdin.close(); p.wait(); print(w['id'],n,'frames')

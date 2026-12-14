@@ -3,7 +3,7 @@
 python3 lipqa.py VIDEO lines.json OUTDIR
 lines.json: [{"id":"Y03","t0":233.5,"t1":237.3,"wav":"...","wav_at":233.9}]  (t0..t1 نافذة الفحص بخط الفيديو، wav يبدأ عند wav_at)"""
 import sys,json,subprocess as sp,numpy as np,cv2,dlib,face_recognition_models as frm
-V,LJ,OUT=sys.argv[1:4]
+V,LJ,OUT=sys.argv[1:4]; import os; os.makedirs(OUT,exist_ok=True)
 det=dlib.get_frontal_face_detector(); pred=dlib.shape_predictor(frm.pose_predictor_model_location())
 FPS=25
 def frames(t0,t1):
@@ -24,11 +24,19 @@ for L in json.load(open(LJ)):
     F=frames(L['t0'],L['t1']); n=len(F)
     sm=speech_mask(L['wav'],L['wav_at'],L['t0'],n)
     op=np.full(n,np.nan); pk=np.zeros(n); pts=[None]*n; rect=None
+    # حصر الفحص في لقطة MCU: قطع = فرق كبير بين إطارين؛ نأخذ المقطع الذي يحوي أكثر كلام
+    smF=[cv2.resize(f,(96,54)).astype(np.float32) for f in F]
+    cuts=[0]+[j for j in range(1,n) if np.abs(smF[j]-smF[j-1]).mean()>18]+[n]
+    segs=[(cuts[k],cuts[k+1]) for k in range(len(cuts)-1)]
+    S0,S1=max(segs,key=lambda ab:(sm[ab[0]:ab[1]].sum(),ab[1]-ab[0]))
+    inshot=np.zeros(n,bool); inshot[S0:S1]=True
     for i,f in enumerate(F):
+        if not inshot[i]: continue
         g=cv2.cvtColor(f,cv2.COLOR_BGR2GRAY); small=cv2.resize(g,(960,540))
         if rect is None or i%10==0:
             d=det(small,0)
             if len(d): r=max(d,key=lambda r:r.area()); rect=dlib.rectangle(r.left()*2,r.top()*2,r.right()*2,r.bottom()*2)
+        if i==S0 and rect is None: pass
         if rect is None: continue
         s=pred(g,rect); P=np.array([(s.part(k).x,s.part(k).y) for k in range(68)],float); pts[i]=P
         io=np.linalg.norm(P[36:42].mean(0)-P[42:48].mean(0))
@@ -75,6 +83,6 @@ for L in json.load(open(LJ)):
         tiles.append(c)
     while len(tiles)%12: tiles.append(np.zeros_like(tiles[0]))
     cv2.imwrite(f"{OUT}/{L['id']}.jpg",np.vstack([np.hstack(tiles[r:r+12]) for r in range(0,len(tiles),12)]),[cv2.IMWRITE_JPEG_QUALITY,85])
-    res[L['id']]=dict(n=n,issues=issues,open=[None if np.isnan(x) else round(float(x),3) for x in op],speech=sm.astype(int).tolist(),pink=pk.round(2).tolist())
+    res[L['id']]=dict(n=n,shot=[S0,S1],issues=issues,open=[None if np.isnan(x) else round(float(x),3) for x in op],speech=sm.astype(int).tolist(),pink=pk.round(2).tolist())
     print(L['id'],n,'issues',len(issues),[x[2]+'@'+str(x[1]) for x in issues][:12])
 json.dump(res,open(f'{OUT}/lipqa.json','w'),ensure_ascii=False,indent=1,default=lambda o: o.item() if hasattr(o,'item') else str(o))
