@@ -17,6 +17,58 @@
       ],
       "status": "added",
       "note": "08:45 مكة: 2-1 بعد التمديد (ركلات الترجيح 4-5 لكروز أزول) من مصدرين: abcnoticias.mx وbolavip.com"
+    },
+    {
+      "id": "af1634485",
+      "utc": "2026-12-14T12:25:00Z",
+      "comp": "دوري الدرجة الثانية السعودي",
+      "home": "عفيف",
+      "away": "الوجه",
+      "sources": [
+        "https://www.saff.com.sa/championship.php?id=417",
+        "https://al-kas.com/"
+      ],
+      "status": "pending",
+      "note": "19:30 مكة: لا نتيجة منشورة بعد في مصدر موثوق (بحث winwin وsaff وal-kas)؛ تُعاد المحاولة في الجولة التالية، ويجربها autoScores آلياً."
+    },
+    {
+      "id": "af1634486",
+      "utc": "2026-12-14T12:25:00Z",
+      "comp": "دوري الدرجة الثانية السعودي",
+      "home": "القارة",
+      "away": "القوطة",
+      "sources": [
+        "https://www.saff.com.sa/championship.php?id=417",
+        "https://al-kas.com/"
+      ],
+      "status": "pending",
+      "note": "19:30 مكة: لا نتيجة منشورة بعد في مصدر موثوق (بحث winwin وsaff وal-kas)؛ تُعاد المحاولة في الجولة التالية، ويجربها autoScores آلياً."
+    },
+    {
+      "id": "af1634487",
+      "utc": "2026-12-14T12:25:00Z",
+      "comp": "دوري الدرجة الثانية السعودي",
+      "home": "الريان",
+      "away": "القوارة",
+      "sources": [
+        "https://www.saff.com.sa/championship.php?id=417",
+        "https://al-kas.com/"
+      ],
+      "status": "pending",
+      "note": "19:30 مكة: لا نتيجة منشورة بعد في مصدر موثوق (بحث winwin وsaff وal-kas)؛ تُعاد المحاولة في الجولة التالية، ويجربها autoScores آلياً."
+    },
+    {
+      "id": "af1634489",
+      "utc": "2026-12-14T12:35:00Z",
+      "comp": "دوري الدرجة الثانية السعودي",
+      "home": "بيش",
+      "away": "النيرية",
+      "sources": [
+        "https://www.saff.com.sa/championship.php?id=417",
+        "https://al-kas.com/"
+      ],
+      "status": "pending",
+      "note": "19:30 مكة: لا نتيجة منشورة بعد في مصدر موثوق (بحث winwin وsaff وal-kas)؛ تُعاد المحاولة في الجولة التالية، ويجربها autoScores آلياً."
     }
   ]
 }
