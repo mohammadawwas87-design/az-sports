@@ -15,7 +15,7 @@ scene.background = new THREE.Color(0x0b1410);
 scene.fog = new THREE.Fog(0x16201b, 60, 175);
 export const camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 400);
 // إضاءة ملء ناعمة من جهة الكاميرا: تمنع الوجوه المعتمة عكس الشمس (تؤثر على القريب فقط)
-export const fill = new THREE.PointLight(0xfff0e2, 14, 16, 1.3); fill.position.set(0.4, 0.6, 0); camera.add(fill); scene.add(camera);
+export const fill = new THREE.PointLight(0xfff0e2, 26, 16, 1.3); fill.position.set(0.5, 1.1, 0.2); camera.add(fill); scene.add(camera);
 
 // ---------- light: Lusail, 13:00 local, high sun ----------
 const hemi = new THREE.HemisphereLight(0xdfe9ff, 0x2a4a22, 0.32); scene.add(hemi);
@@ -82,7 +82,7 @@ function lineLayer() {
     g.stroke();
   }
   const t = new THREE.CanvasTexture(c); t.anisotropy = 16; t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 78), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(120, 78), new THREE.MeshStandardMaterial({ map: t, color: 0xd6dbd2, transparent: true, opacity: 0.92, roughness: 0.95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   m.rotation.x = -Math.PI / 2; m.position.y = 0.003; m.receiveShadow = true; scene.add(m);
 }
 lineLayer();
@@ -350,12 +350,12 @@ export function mirrorClip(clip, name) {
 // v6: physically-based player materials so IBL / AO / specular read correctly (FBX gives Phong)
 function toStd(src, name) {
   if (!src.isMeshPhongMaterial && !src.isMeshLambertMaterial) return src.clone();
-  if (/Hair|Eyelash|Body|Head/i.test(name)) return src.clone();   // skin/hair stay on the tuned Phong path (hair layering depends on it)
+  if (/Hair|Eyelash/i.test(name) || (!window.__stdBody && /Body|Head/i.test(name))) return src.clone();   // skin/hair stay on the tuned Phong path (hair layering depends on it)
   const isSkin = /Body|Head/i.test(name), isHair = /Hair|Eyelash/i.test(name), isEye = /Eye(?!lash)/i.test(name);
   const m = new THREE.MeshPhysicalMaterial({ map: src.map || null, normalMap: src.normalMap || null, color: src.color.clone(),
     transparent: src.transparent, opacity: src.opacity, alphaTest: src.alphaTest, side: src.side,
     roughness: isEye ? 0.08 : isSkin ? 0.52 : isHair ? 0.6 : 0.82, metalness: 0,
-    sheen: isSkin ? 0.22 : (isHair ? 0 : 0.12), sheenRoughness: 0.7, sheenColor: isSkin ? new THREE.Color(0.85, 0.45, 0.35) : new THREE.Color(1, 1, 1),
+    sheen: isSkin ? 0.22 : 0, sheenRoughness: 0.7, envMapIntensity: isSkin ? 1.0 : 0.45, sheenColor: isSkin ? new THREE.Color(0.85, 0.45, 0.35) : new THREE.Color(1, 1, 1),
     clearcoat: isEye ? 1 : (isSkin ? 0.08 : 0), clearcoatRoughness: 0.35 });
   if (src.normalMap) m.normalScale = src.normalScale.clone();
   for (const k of ['alphaMap', 'visible', 'colorWrite', 'depthWrite', 'depthTest', 'blending', 'vertexColors', 'aoMap', 'lightMap', 'emissiveMap', 'userData']) if (src[k] !== undefined) m[k] = src[k];
@@ -616,6 +616,22 @@ export function makePlayer(kit, pl) {
               float fm = (1.0 - smoothstep(0.62, 1.0, ex * ex + ey * ey)) * smoothstep(1.5, 5.0, vObj.z);
               if (fm > 0.0 && fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) { vec3 fc = texture2D(uFace, fuv).rgb; diffuseColor.rgb = mix(diffuseColor.rgb, fc, fm); } }` : ''}
             ${pl.faceDebug ? `if (vObj.y > 148.0 && vObj.z > 0.0) { float gy = step(0.85, fract(vObj.y)); float gx = step(0.85, fract(vObj.x)); if (mod(floor(vObj.y),5.0) < 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0,0.0,0.0), gy); else diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0,1.0,0.0), gy*0.6); if (mod(floor(vObj.x),5.0) < 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.0,0.6,1.0), gx); }` : ''}`);
+        };
+      }
+      { // v7 skin: soft subsurface-like lift in shadows (no dead-black jaw), tighter skin specular, micro pore normals
+        const prev = mat.onBeforeCompile; const key0 = mat.customProgramCacheKey ? mat.customProgramCacheKey() : 'b';
+        mat.customProgramCacheKey = () => key0 + '_skin7';
+        mat.shininess = 26; mat.specular = new THREE.Color(0.11, 0.095, 0.09);
+        mat.onBeforeCompile = (sh, r) => { if (prev) prev(sh, r);
+          sh.fragmentShader = sh.fragmentShader
+            .replace('#include <common>', `#include <common>
+              float skH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
+            .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+              #ifdef USE_MAP
+              { vec2 pp = vMapUv * 900.0; normal = normalize(normal + vec3(skH(floor(pp)) - 0.5, skH(floor(pp) + 17.0) - 0.5, 0.0) * 0.07); }
+              #endif`)
+            .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+              totalEmissiveRadiance += diffuseColor.rgb * vec3(0.17, 0.105, 0.085);`);
         };
       }
     }
