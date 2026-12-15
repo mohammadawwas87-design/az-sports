@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body><script type="module">
+import * as THREE from 'three';import * as E from './engine.js';
+await E.loadAssets({strike:'strike foward jog.fbx',receive:'receive soccerball.fbx',kick:'kick soccerball.fbx'});
+const P=E.makePlayer({shirt:[240,240,240],shorts:[240,240,240],socks:[20,110,60]},{no:10});E.place(P,0,0,0);
+const out={};
+for(const c of ['strike','receive','kick']){const rows=[];const d=E.CLIPS[c].duration;
+ for(let t=0;t<=d;t+=1/60){E.pose(P,[{clip:c,w:1,t}]);P.o.updateMatrixWorld(true);const r=E.boneWorld(P,/RightToeBase$/),l=E.boneWorld(P,/LeftToeBase$/),h=E.boneWorld(P,/Hips$/);rows.push([+t.toFixed(3),+r.x.toFixed(3),+r.y.toFixed(3),+r.z.toFixed(3),+l.y.toFixed(3),+h.z.toFixed(3)]);}
+ out[c]=rows;}
+window.R=out;</script></body></html>

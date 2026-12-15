@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body style="margin:0;background:#222">
+<script type="module">
+import * as THREE from 'three';
+import { FBXLoader } from './lib/jsm/loaders/FBXLoader.js';
+import {loadGLB} from './glbmini.js';
+const log=(...a)=>{(window.__log=window.__log||[]).push(a.join(' '));console.log(a.join(' '))};log('start');
+const fbx=await new FBXLoader().loadAsync('chars/bryce.fbx');
+fbx.updateMatrixWorld(true);log('fbx loaded');
+const skinned=[];fbx.traverse(c=>{if(c.isSkinnedMesh)skinned.push(c)});
+const skel=skinned.reduce((a,m)=>m.skeleton.bones.length>a.bones.length?m.skeleton:a,skinned[0].skeleton);log('bones',skel.bones.length,skel.bones.slice(0,12).map(b=>b.name).join(','));const B=n=>skel.bones.find(b=>b.name.replace(/^mixamorig\d*:?/,'')===n);
+const box=new THREE.Box3().setFromObject(fbx);const H=box.max.y-box.min.y;log('bryceH',H.toFixed(1),'meshes',skinned.map(m=>m.name).join(','));
+const anchor=await loadGLB('library/anchor/az_anchor_hunyuan_v2.glb');
+const g=anchor.geometry;g.computeBoundingBox();const ab=g.boundingBox;const s=H/(ab.max.y-ab.min.y);
+g.translate(-(ab.max.x+ab.min.x)/2,-ab.min.y,-(ab.max.z+ab.min.z)/2);g.scale(s,s,s);g.translate(0,box.min.y,0);
+// target wrist positions (from Mixamo marker placement): x=±0.153H, y=0.474H from floor
+const tgt={Left:new THREE.Vector3(0.153*H,box.min.y+0.474*H,0),Right:new THREE.Vector3(-0.153*H,box.min.y+0.474*H,0)};
+const wp=new THREE.Vector3();
+for(const side of ['Left','Right']){
+  let arm=B(side+'Arm');const hand=B(side+'Hand');{let h=hand;while(h&&!(h.name===arm.name&&h.children.length))h=h.parent;if(h)arm=h;}const q0=arm.quaternion.clone();let best=[1e9,null,0];log('dbg',arm.name,arm.matrixAutoUpdate,arm.parent&&arm.parent.name,hand.parent&&hand.parent.name,arm.children.map(c=>c.name).join('/'));arm.rotateZ(1.2);arm.updateMatrixWorld(true);hand.getWorldPosition(wp);log('after',wp.x.toFixed(1),wp.y.toFixed(1));arm.quaternion.copy(q0);arm.updateMatrixWorld(true);
+  hand.getWorldPosition(wp);log(side,'tpose hand',wp.x.toFixed(1),wp.y.toFixed(1),wp.z.toFixed(1),'target',tgt[side].x.toFixed(1),tgt[side].y.toFixed(1));
+  for(const ax of ['X','Y','Z'])for(const sg of [1,-1])for(let a=0;a<=95;a+=1){arm.quaternion.copy(q0);arm['rotate'+ax](sg*a*Math.PI/180);fbx.updateMatrixWorld(true);hand.getWorldPosition(wp);
+    const d=Math.hypot(wp.x-tgt[side].x,wp.y-tgt[side].y,wp.z-tgt[side].z);if(d<best[0])best=[d,ax,sg*a]}
+  arm.quaternion.copy(q0);arm['rotate'+best[1]](best[2]*Math.PI/180);fbx.updateMatrixWorld(true);log(side,'axis',best[1],'ang',best[2],'err',best[0].toFixed(1));
+}
+fbx.updateMatrixWorld(true);
+// posed source points
+const P=[],SI=[],SW=[];const v=new THREE.Vector3();
+for(const m of skinned){const pa=m.geometry.attributes.position,si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight;
+  const map=m.skeleton.bones.map(b=>skel.bones.indexOf(skel.bones.find(x=>x.name===b.name)));
+  for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i);m.applyBoneTransform(i,v);v.applyMatrix4(m.matrixWorld);P.push(v.x,v.y,v.z);
+    for(let k=0;k<4;k++){SI.push(map[si.getComponent(i,k)]);SW.push(sw.getComponent(i,k))}}}
+const N=P.length/3;log('src pts',N);
+const C=3.0;const grid=new Map();const key=(x,y,z)=>x+','+y+','+z;
+for(let i=0;i<N;i++){const k=key(Math.floor(P[3*i]/C),Math.floor(P[3*i+1]/C),Math.floor(P[3*i+2]/C));let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i)}
+const pa=g.attributes.position,M=pa.count;const oI=new Uint16Array(M*4),oW=new Float32Array(M*4);
+for(let i=0;i<M;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);const cx=Math.floor(x/C),cy=Math.floor(y/C),cz=Math.floor(z/C);
+  let cand=[];for(let r=1;r<=6&&cand.length<6;r++){cand=[];for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)for(let dz=-r;dz<=r;dz++){const a=grid.get(key(cx+dx,cy+dy,cz+dz));if(a)for(const j of a)cand.push(j)}}
+  cand.sort((a,b)=>((P[3*a]-x)**2+(P[3*a+1]-y)**2+(P[3*a+2]-z)**2)-((P[3*b]-x)**2+(P[3*b+1]-y)**2+(P[3*b+2]-z)**2));
+  const acc=new Map();const kk=Math.min(6,cand.length);
+  for(let n=0;n<kk;n++){const j=cand[n];const d=Math.sqrt((P[3*j]-x)**2+(P[3*j+1]-y)**2+(P[3*j+2]-z)**2)+0.3;const w0=1/d;
+    for(let k=0;k<4;k++){const b=SI[4*j+k],w=SW[4*j+k]*w0;if(w>0)acc.set(b,(acc.get(b)||0)+w)}}
+  const top=[...acc.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4);const tot=top.reduce((s,e)=>s+e[1],0)||1;
+  top.forEach((e,k)=>{oI[4*i+k]=e[0];oW[4*i+k]=e[1]/tot})}
+log('weights done',M);
+window.__rig={oI,oW,H,s,minY:box.min.y};
+// export binary
+const pose={};for(const b of skel.bones){pose[b.name]=[b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w]}
+window.__rigOut=JSON.stringify({scale:s,minY:box.min.y,H,center:[(ab.max.x+ab.min.x)/2,ab.min.y,(ab.max.z+ab.min.z)/2],pose});
+const b64=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)};
+window.__bin=b64(new Uint8Array(oI.buffer))+'|'+b64(new Uint8Array(oW.buffer));
+window.ready=true;
+</script></body></html>

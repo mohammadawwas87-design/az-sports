@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body style="margin:0;background:transparent">
+<script type="module">
+import * as THREE from 'three';
+import { FBXLoader } from './lib/jsm/loaders/FBXLoader.js';
+import {loadGLB} from './glbmini.js';
+const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1920),H=+(Q.get('h')||1080);
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setClearColor(0x000000,0);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();
+s.add(new THREE.HemisphereLight(0xcfe0ff,0x1a1410,0.9));
+const key=new THREE.DirectionalLight(0xfff1e0,3.2);key.position.set(80,260,260);s.add(key);
+const rim=new THREE.DirectionalLight(0x3fd8ff,1.8);rim.position.set(-220,200,-180);s.add(rim);
+const rim2=new THREE.DirectionalLight(0xffc070,1.0);rim2.position.set(240,160,-160);s.add(rim2);
+const fill=new THREE.DirectionalLight(0x9fb8ff,0.6);fill.position.set(-200,120,200);s.add(fill);
+const fbx=await new FBXLoader().loadAsync('chars/bryce.fbx');s.add(fbx);fbx.updateMatrixWorld(true);
+const skinned=[];fbx.traverse(c=>{if(c.isSkinnedMesh)skinned.push(c)});skinned.forEach(m=>m.visible=false);
+const skel=skinned.reduce((a,m)=>m.skeleton.bones.length>a.bones.length?m.skeleton:a,skinned[0].skeleton);
+const box=new THREE.Box3();skinned.forEach(m=>box.expandByObject(m));const BH=box.max.y-box.min.y;
+const node=n=>{let found=null;fbx.traverse(o=>{if(o.name==='mixamorig'+n&&o.children.length&&!found)found=o});return found};
+for(const side of ['Left','Right']){const a=node(side+'Arm');a.rotateX(81*Math.PI/180)}
+fbx.updateMatrixWorld(true);skel.calculateInverses();
+const restQ={};fbx.traverse(o=>{if(/mixamorig(Neck|Head)$/.test(o.name))restQ[o.uuid]=[o,o.quaternion.clone()]});window.faceFront=0.8;
+const anchor=await loadGLB('library/anchor/az_anchor_hunyuan_v2.glb');const g=anchor.geometry;g.computeBoundingBox();const ab=g.boundingBox;const sc=BH/(ab.max.y-ab.min.y);
+g.translate(-(ab.max.x+ab.min.x)/2,-ab.min.y,-(ab.max.z+ab.min.z)/2);g.scale(sc,sc,sc);g.translate(0,box.min.y,0);
+const si=new Uint16Array(await (await fetch('library/anchor/skinIndex.bin')).arrayBuffer());const sw=new Float32Array(await (await fetch('library/anchor/skinWeight.bin')).arrayBuffer());
+{const nb=skel.bones.length;let bad=0;for(let i=0;i<si.length;i+=4){let t=0;for(let k=0;k<4;k++){if(si[i+k]>=nb){si[i+k]=0;sw[i+k]=0;bad++}t+=sw[i+k]}if(t>0)for(let k=0;k<4;k++)sw[i+k]/=t;else{si[i]=skel.bones.findIndex(b=>/Hips/.test(b.name));sw[i]=1}}console.log('bad',bad)}
+g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
+anchor.material.roughness=1;anchor.material.metalness=1;
+const U={uOpen:{value:0}};window.U=U;
+anchor.material.onBeforeCompile=sh=>{sh.uniforms.uOpen=U.uOpen;
+ sh.vertexShader='uniform float uOpen;varying vec3 vRest;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  vRest=position;
+  float jx=1.0-smoothstep(4.0,6.8,abs(position.x));
+  float jy=smoothstep(158.75,157.95,position.y)*smoothstep(149.5,153.0,position.y);
+  float jz=smoothstep(2.0,6.0,position.z);
+  float jw=jx*jy*jz;
+  transformed.y-=uOpen*1.25*jw; transformed.z-=uOpen*0.35*jw;`);
+ sh.fragmentShader='uniform float uOpen;varying vec3 vRest;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  float mx=1.0-smoothstep(1.8,2.7,abs(vRest.x));
+  float my=smoothstep(158.05,158.4,vRest.y)*(1.0-smoothstep(158.6,158.95,vRest.y));
+  float mz=smoothstep(8.0,9.5,vRest.z);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.07,0.015,0.015),clamp(uOpen*1.3,0.0,1.0)*mx*my*mz);
+  if(vRest.z>5.0){float fy=fract(vRest.y);float fx=fract(vRest.x+100.0);if(fy<0.06)diffuseColor.rgb=(mod(floor(vRest.y),5.0)<0.5)?vec3(1,1,0):vec3(1,0,0);if(fx<0.06)diffuseColor.rgb=(mod(floor(vRest.x+100.0),5.0)<0.5)?vec3(0,1,1):vec3(0,1,0);}`);};
+const sm=new THREE.SkinnedMesh(g,anchor.material);sm.frustumCulled=false;s.add(sm);sm.updateMatrixWorld(true);sm.bind(skel,sm.matrixWorld);
+// animation
+const mixer=new THREE.AnimationMixer(fbx);window.clips={};
+for(const n of (Q.get('anims')||'sitting_talking').split(',')){const a=await new FBXLoader().loadAsync('library/anims/'+n+'.fbx');const c=a.animations[0];
+  c.tracks=c.tracks.filter(t=>!/position/.test(t.name)||/Hips/.test(t.name));clips[n]=mixer.clipAction(c);}
+const cam=new THREE.PerspectiveCamera(30,W/H,1,5000);
+window.setup=(o)=>{cam.fov=o.fov||30;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(...o.pos);cam.lookAt(...o.look);};
+window.pose=(name,t)=>{mixer.stopAllAction();const a=clips[name];a.reset().play();mixer.setTime(t);for(const k in restQ){const [o,q]=restQ[k];o.quaternion.slerp(q,window.faceFront)}fbx.updateMatrixWorld(true)};
+window.headBone=()=>{let h=null;fbx.traverse(o=>{if(o.name==='mixamorigHead'&&!h)h=o});const v=new THREE.Vector3();h.getWorldPosition(v);return v.toArray()};
+window.cam=cam;window.durs=()=>Object.fromEntries(Object.entries(clips).map(([k,a])=>[k,a.getClip().duration]));
+window.view=(z,cx,cy)=>{if(z<=1.0001){cam.clearViewOffset();return}const w=W/z,h=H/z;cam.setViewOffset(W,H,cx-w/2,cy-h/2,w,h)};
+window.blend=(list)=>{mixer.stopAllAction();for(const [n,t,w] of list){const a=clips[n];a.reset();a.play();a.setEffectiveWeight(w);a.time=t%a.getClip().duration}mixer.update(0);for(const k in restQ){const [o,q]=restQ[k];o.quaternion.slerp(q,window.faceFront)}fbx.updateMatrixWorld(true)};
+window.setOpen=v=>{U.uOpen.value=v};window.render=()=>{r.render(s,cam);return true};
+window.ready=true;
+</script></body></html>

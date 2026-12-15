@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="module">
+import * as E from './engine.js';
+const F={strike:'strike foward jog.fbx',kick:'kick soccerball.fbx',receive:'receive soccerball.fbx',dive:'goalkeeper diving save.fbx',tackle:'soccer tackle.fbx',header:'header soccerball.fbx',gkidle:'goalkeeper idle.fbx',tackle2:'soccer tackle (2).fbx',tackle3:'soccer tackle (3).fbx'};
+await E.loadAssets(F);
+const P=E.makePlayer({shirt:[238,238,232],shorts:[238,238,232],socks:[18,110,62]},{no:10});
+E.place(P,0,0,Math.PI/2); E.ball.visible=false;
+window.dur=Object.fromEntries(Object.entries(E.CLIPS).map(([k,c])=>[k,c.duration]));
+window.snap=(clip,t)=>{E.pose(P,[{clip,w:1,t}]);E.camera.position.set(0,1.4,-6.5);E.camera.lookAt(0,0.9,0);E.renderer.render(E.scene,E.camera);return 1};
+window.ready=true;
+</script></body></html>

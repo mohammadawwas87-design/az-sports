@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body><script type="module">
+import {FBXLoader} from './lib/jsm/loaders/FBXLoader.js';
+const o=await new FBXLoader().loadAsync('mixamo/Ch38_nonPBR.fbx');const r={};
+o.traverse(m=>{if(m.isMesh){m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;r[m.name]=[b.min.toArray().map(v=>+v.toFixed(1)),b.max.toArray().map(v=>+v.toFixed(1))];
+ if(m.name.includes('Shirt')){const p=m.geometry.attributes.position.array;let h={};for(let i=0;i<p.length;i+=3){if(Math.abs(p[i])<20){const y=Math.round(p[i+1]/5)*5;h[y]=h[y]||[1e9,-1e9];h[y][0]=Math.min(h[y][0],p[i+2]);h[y][1]=Math.max(h[y][1],p[i+2])}};r.torsoZ=h;
+ let xs={};for(let i=0;i<p.length;i+=3){const y=Math.round(p[i+1]/10)*10;xs[y]=xs[y]||[1e9,-1e9];if(p[i+2]<0){xs[y][0]=Math.min(xs[y][0],p[i]);xs[y][1]=Math.max(xs[y][1],p[i])}};r.backX=xs}}});
+window.R=r;</script></body></html>

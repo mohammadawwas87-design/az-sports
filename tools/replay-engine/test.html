@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}@font-face{font-family:Cairo;src:url(/fonts/Cairo.ttf)}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="module">
+import * as E from './engine.js';
+await document.fonts.load('900 200px Cairo');
+await E.loadAssets({jog:'jog forward.fbx', kick:'kick soccerball.fbx', dive:'goalkeeper diving save.fbx', idle:'offensive idle.fbx'});
+const KSA={shirt:[16,110,64],shorts:[242,242,238],socks:[16,110,64],numcol:[246,246,242],collar:[246,246,242]};   // green home kit worn vs ARG (verified from match footage)
+const ARG={shirt:[246,246,246],stripe:[117,170,219],shorts:[22,22,24],socks:[246,246,246],numcol:[18,18,20],collar:[18,18,20]};
+const d=E.makePlayer(KSA,{no:10,name:'SALEM',skin:[176,124,92],skinTint:[200,160,135],hairTint:[60,50,45]});
+const a=E.makePlayer(ARG,{no:7,name:'DE PAUL',skin:[222,184,152],skinTint:[255,240,230],hairTint:[120,95,80]});
+E.place(d,42,-4,Math.PI/2); E.place(a,43.5,-2.6,Math.PI/2+0.4);
+E.pose(d,[{clip:'jog',w:1,t:0.3,loop:true}]); E.pose(a,[{clip:'idle',w:1,t:0.5,loop:true}]);
+E.ball.position.set(42.6,0.11,-3.8);
+window.shot=(px,py,pz,lx,ly,lz)=>{E.camera.position.set(px,py,pz);E.camera.lookAt(lx,ly,lz);E.renderer.render(E.scene,E.camera);return 1};
+window.ready=true;
+</script></body></html>

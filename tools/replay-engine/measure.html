@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body><script type="module">
+import * as THREE from 'three';import {FBXLoader} from './lib/jsm/loaders/FBXLoader.js';
+window.measure=async(url)=>{const o=await new FBXLoader().loadAsync(url);const r={};
+o.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position;const b=new THREE.Box3().setFromBufferAttribute(p);
+ // shirt profile: for y slices, max |x| and z range; for back
+ const prof={};for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const k=Math.round(y/2)*2;const q=prof[k]||(prof[k]={ax:0,zmin:1e9,zmax:-1e9,torsoAx:0});q.ax=Math.max(q.ax,Math.abs(x));if(Math.abs(x)<12){q.zmin=Math.min(q.zmin,z);q.zmax=Math.max(q.zmax,z)}}
+ r[m.name]={min:b.min.toArray().map(v=>+v.toFixed(1)),max:b.max.toArray().map(v=>+v.toFixed(1)),prof:Object.fromEntries(Object.entries(prof).sort((a,b)=>a[0]-b[0]).map(([k,q])=>[k,[+q.ax.toFixed(1),+q.zmin.toFixed(1),+q.zmax.toFixed(1)]]))}});return r};window.ok=1;
+</script></body></html>

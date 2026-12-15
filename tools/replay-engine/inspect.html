@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import {FBXLoader} from './lib/jsm/loaders/FBXLoader.js';
+window.inspect=async(url)=>{const L=new FBXLoader();const o=await L.loadAsync(url);const mats=new Set(),meshes=[];
+ o.traverse(c=>{if(c.isMesh){meshes.push(c.name+':'+(Array.isArray(c.material)?c.material.map(m=>m.name).join('/'):c.material.name)+':'+(c.material.map?'tex':'notex'))}});
+ const b=new THREE.Box3().setFromObject(o);const bones=[];o.traverse(c=>{if(c.isBone)bones.push(c.name)});
+ return {meshes,anims:o.animations.map(a=>a.name+' '+a.duration.toFixed(2)),size:[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z].map(v=>v.toFixed(1)),bones:bones.length,b0:bones.slice(0,6)}};
+window.ok=true;
+</script></body></html>

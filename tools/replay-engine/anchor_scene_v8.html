@@ -1,0 +1,78 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body style="margin:0;background:transparent">
+<script type="module">
+import * as THREE from 'three';
+import { FBXLoader } from './lib/jsm/loaders/FBXLoader.js';
+import {loadGLB} from './glbmini.js';
+const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1920),H=+(Q.get('h')||1080);
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setClearColor(0x000000,0);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();
+s.add(new THREE.HemisphereLight(0xcfe0ff,0x1a1410,0.9));
+const key=new THREE.DirectionalLight(0xfff1e0,3.2);key.position.set(80,260,260);s.add(key);
+const rim=new THREE.DirectionalLight(0x3fd8ff,1.8);rim.position.set(-220,200,-180);s.add(rim);
+const rim2=new THREE.DirectionalLight(0xffc070,1.0);rim2.position.set(240,160,-160);s.add(rim2);
+const fill=new THREE.DirectionalLight(0x9fb8ff,0.6);fill.position.set(-200,120,200);s.add(fill);
+const fbx=await new FBXLoader().loadAsync('chars/bryce.fbx');s.add(fbx);fbx.updateMatrixWorld(true);
+const skinned=[];fbx.traverse(c=>{if(c.isSkinnedMesh)skinned.push(c)});skinned.forEach(m=>m.visible=false);
+const skel=skinned.reduce((a,m)=>m.skeleton.bones.length>a.bones.length?m.skeleton:a,skinned[0].skeleton);
+const box=new THREE.Box3();skinned.forEach(m=>box.expandByObject(m));const BH=box.max.y-box.min.y;
+const node=n=>{let found=null;fbx.traverse(o=>{if(o.name==='mixamorig'+n&&o.children.length&&!found)found=o});return found};
+for(const side of ['Left','Right']){const a=node(side+'Arm');a.rotateX(81*Math.PI/180)}
+fbx.updateMatrixWorld(true);skel.calculateInverses();
+const restQ={};fbx.traverse(o=>{if(/mixamorig(Neck|Head)$/.test(o.name))restQ[o.uuid]=[o,o.quaternion.clone()]});window.faceFront=0.8;
+const bindQ=[];fbx.traverse(o=>{if(/mixamorig(Left|Right)Hand(Thumb|Index|Middle|Ring|Pinky)?\d?$/.test(o.name)&&o.children.length)bindQ.push([o,o.quaternion.clone(),/Hand$/.test(o.name)])});window.fingerFix=0;window.wristFix=0;window.curl=0;
+const anchor=await loadGLB('library/anchor/az_anchor_hunyuan_v2.glb');const g=anchor.geometry;g.computeBoundingBox();const ab=g.boundingBox;const sc=BH/(ab.max.y-ab.min.y);
+g.translate(-(ab.max.x+ab.min.x)/2,-ab.min.y,-(ab.max.z+ab.min.z)/2);g.scale(sc,sc,sc);g.translate(0,box.min.y,0);
+const si=new Uint16Array(await (await fetch('library/anchor/skinIndex.bin')).arrayBuffer());const sw=new Float32Array(await (await fetch('library/anchor/skinWeight.bin')).arrayBuffer());
+{const nb=skel.bones.length;let bad=0;for(let i=0;i<si.length;i+=4){let t=0;for(let k=0;k<4;k++){if(si[i+k]>=nb){si[i+k]=0;sw[i+k]=0;bad++}t+=sw[i+k]}if(t>0)for(let k=0;k<4;k++)sw[i+k]/=t;else{si[i]=skel.bones.findIndex(b=>/Hips/.test(b.name));sw[i]=1}}console.log('bad',bad)}
+g.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));g.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
+anchor.material.roughness=1;anchor.material.metalness=1;
+const U={uOpen:{value:0},uBlink:{value:0},uBrow:{value:0},uSmile:{value:0}};window.U=U;
+anchor.material.onBeforeCompile=sh=>{sh.uniforms.uOpen=U.uOpen;sh.uniforms.uBlink=U.uBlink;sh.uniforms.uBrow=U.uBrow;sh.uniforms.uSmile=U.uSmile;
+ sh.vertexShader='uniform float uOpen;uniform float uBlink;uniform float uBrow;uniform float uSmile;varying vec3 vRest;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  vRest=position;
+  float jx=1.0-smoothstep(4.0,6.8,abs(position.x));
+  float jy=smoothstep(158.75,157.95,position.y)*smoothstep(149.5,153.0,position.y);
+  float jz=smoothstep(2.0,6.0,position.z);
+  float jw=jx*jy*jz;
+  transformed.y-=uOpen*1.25*jw; transformed.z-=uOpen*0.35*jw;
+  { float ex=(abs(position.x)-3.25)/2.1; float bm=(1.0-smoothstep(0.75,1.0,abs(ex)))*smoothstep(5.0,6.5,position.z);
+    float bot=165.05; float s=(1.0-smoothstep(166.1,166.62,position.y))*step(bot,position.y);
+    transformed.y-=uBlink*bm*s*max(0.0,position.y-bot)*0.97; transformed.z+=uBlink*bm*s*0.12; }
+  { float bx=(1.0-smoothstep(4.6,5.6,abs(position.x)))*smoothstep(0.6,1.4,abs(position.x));
+    float by=smoothstep(166.3,166.8,position.y)*(1.0-smoothstep(167.9,168.9,position.y));
+    float bz=smoothstep(5.0,6.5,position.z);
+    transformed.y+=uBrow*0.42*bx*by*bz; }
+  { float sx=smoothstep(1.2,2.6,abs(position.x))*(1.0-smoothstep(3.4,4.6,abs(position.x)));
+    float sy=smoothstep(156.4,157.6,position.y)*(1.0-smoothstep(159.0,160.2,position.y));
+    float sz=smoothstep(4.0,6.0,position.z);
+    float w=sx*sy*sz; transformed.y+=uSmile*0.45*w*smoothstep(1.2,3.0,abs(position.x)); transformed.x+=sign(position.x)*uSmile*0.25*w; }`);
+ sh.fragmentShader='uniform float uOpen;uniform float uBlink;varying vec3 vRest;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  float mx=1.0-smoothstep(1.8,2.7,abs(vRest.x));
+  float my=smoothstep(158.05,158.4,vRest.y)*(1.0-smoothstep(158.6,158.95,vRest.y));
+  float mz=smoothstep(8.0,9.5,vRest.z);
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.07,0.015,0.015),clamp(uOpen*1.3,0.0,1.0)*mx*my*mz);
+`);};
+const sm=new THREE.SkinnedMesh(g,anchor.material);sm.frustumCulled=false;s.add(sm);sm.updateMatrixWorld(true);sm.bind(skel,sm.matrixWorld);
+// animation
+const mixer=new THREE.AnimationMixer(fbx);window.clips={};
+for(const n of (Q.get('anims')||'sitting_talking').split(',')){const a=await new FBXLoader().loadAsync('library/anims/'+n+'.fbx');const c=a.animations[0];
+  c.tracks=c.tracks.filter(t=>!/position/.test(t.name)||/Hips/.test(t.name));clips[n]=mixer.clipAction(c);}
+const cam=new THREE.PerspectiveCamera(30,W/H,1,5000);
+window.setup=(o)=>{cam.fov=o.fov||30;cam.aspect=W/H;cam.updateProjectionMatrix();cam.position.set(...o.pos);cam.lookAt(...o.look);};
+window.pose=(name,t)=>{mixer.stopAllAction();const a=clips[name];a.reset().play();mixer.setTime(t);for(const k in restQ){const [o,q]=restQ[k];o.quaternion.slerp(q,window.faceFront)}fbx.updateMatrixWorld(true)};
+window.headBone=()=>{let h=null;fbx.traverse(o=>{if(o.name==='mixamorigHead'&&!h)h=o});const v=new THREE.Vector3();h.getWorldPosition(v);return v.toArray()};
+window.cam=cam;window.durs=()=>Object.fromEntries(Object.entries(clips).map(([k,a])=>[k,a.getClip().duration]));
+window.view=(z,cx,cy)=>{if(z<=1.0001){cam.clearViewOffset();return}const w=W/z,h=H/z;cam.setViewOffset(W,H,cx-w/2,cy-h/2,w,h)};
+window.armOff={};window.boneByName={};fbx.traverse(o=>{if(o.name.startsWith('mixamorig')&&o.children.length&&!boneByName[o.name])boneByName[o.name]=o});
+window.applyOff=()=>{for(const n in armOff){const b=boneByName['mixamorig'+n];if(!b)continue;const [x,y,z]=armOff[n];b.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(x*Math.PI/180,y*Math.PI/180,z*Math.PI/180)))}};
+window.split=(body,arm,name)=>{const R=/(Shoulder|Arm|Hand)/;const b=clips[body].getClip(),a=clips[arm].getClip();const D=a.duration,N=Math.ceil(b.duration/D);const tile=t=>{const n=t.times.length,vs=t.values.length/n;const T=new Float32Array(n*N),V=new Float32Array(t.values.length*N);for(let k=0;k<N;k++){for(let i=0;i<n;i++)T[k*n+i]=t.times[i]+k*D+(i==0&&k>0?1e-4:0);V.set(t.values,k*t.values.length)}return new t.constructor(t.name,T,V)};
+const tr=[...b.tracks.filter(t=>!R.test(t.name)),...a.tracks.filter(t=>R.test(t.name)).map(tile)];const c=new THREE.AnimationClip(name,b.duration,tr);clips[name]=mixer.clipAction(c);return tr.length};
+window.handY=()=>['Left','Right'].map(sd=>{const v=new THREE.Vector3();boneByName['mixamorig'+sd+'Hand'].getWorldPosition(v);return v.y});
+window.capY=null;window.applyCap=()=>{if(window.capY==null)return;for(const sd of ['Left','Right']){const arm=boneByName['mixamorig'+sd+'Arm'],h=boneByName['mixamorig'+sd+'Hand'];const v=new THREE.Vector3();for(let i=0;i<10;i++){fbx.updateMatrixWorld(true);h.getWorldPosition(v);if(v.y<=window.capY)break;arm.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(6*Math.PI/180,0,0)))}}};
+window.blend2=(rest,tr,offR,gest,tg,offG,w)=>{const R=/mixamorig(Left|Right)(Shoulder|Arm|ForeArm|Hand)/;
+ armOff=offR;blend([[rest,tr,1]]);const A=[];for(const n in boneByName){if(R.test(n))A.push([boneByName[n],boneByName[n].quaternion.clone()])}
+ armOff=offG;blend([[gest,tg,1]]);for(const [b,q] of A){b.quaternion.slerp(q,1-w)}fbx.updateMatrixWorld(true)};
+window.blend=(list)=>{mixer.stopAllAction();for(const [n,t,w] of list){const a=clips[n];a.reset();a.play();a.setEffectiveWeight(w);a.time=t%a.getClip().duration}mixer.update(0);for(const k in restQ){const [o,q]=restQ[k];o.quaternion.slerp(q,window.faceFront)}for(const [o,q,isW] of bindQ){o.quaternion.slerp(q,isW?window.wristFix:window.fingerFix);if(!isW&&window.curl&&!/Thumb/.test(o.name))o.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,(/Left/.test(o.name)?1:-1)*window.curl*Math.PI/180)))}window.applyOff&&window.applyOff();window.applyCap&&window.applyCap();fbx.updateMatrixWorld(true)};
+window.setOpen=v=>{U.uOpen.value=v};window.setBlink=v=>{U.uBlink.value=v};window.setBrow=v=>{U.uBrow.value=v};window.setSmile=v=>{U.uSmile.value=v};window.render=()=>{r.render(s,cam);return true};
+window.ready=true;
+</script></body></html>

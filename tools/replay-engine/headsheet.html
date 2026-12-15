@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#222}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';import {FBXLoader} from './lib/jsm/loaders/FBXLoader.js';
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(300,300);R.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x666a70);S.add(new THREE.HemisphereLight(0xffffff,0x444444,1.6));const L=new THREE.DirectionalLight(0xffffff,1.6);L.position.set(1,2,3);S.add(L);
+const C=new THREE.PerspectiveCamera(30,1,1,5000);
+window.shoot=async(url,mode)=>{const o=await new FBXLoader().loadAsync(url);S.add(o);let head=null,meshes=[];o.traverse(c=>{if(c.isBone&&/Head$/.test(c.name)&&!head)head=c;if(c.isMesh)meshes.push(c.name)});o.updateMatrixWorld(true);await new Promise(r=>setTimeout(r,6000));
+ const b=new THREE.Box3().setFromObject(o);const h=b.max.y-b.min.y;let p=new THREE.Vector3();if(head)head.getWorldPosition(p);else p.set(0,b.max.y*0.93,0);
+ if(mode==='body'){C.position.set(0,h*0.55,h*2.4);C.lookAt(0,h*0.5,0);}else{p.y+=h*0.04;C.position.set(p.x,p.y,p.z+h*0.32);C.lookAt(p);}
+ R.render(S,C);const d=R.domElement.toDataURL('image/jpeg',0.85);S.remove(o);return {d,h:h.toFixed(1),meshes};};
+window.ok=1;
+</script></body></html>

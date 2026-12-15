@@ -1,0 +1,453 @@
+{
+ "source": "sortitoutsi FM27 Standard Kits Megapack 2027.01",
+ "tournament": "WC2026",
+ "nations": {
+  "mexico": {
+   "nation": "Mexico",
+   "nation_ar": "المكسيك",
+   "fm_id": 379,
+   "kits": {
+    "home": "mexico_home.png",
+    "away": "mexico_away.png",
+    "third": "mexico_third.png"
+   }
+  },
+  "netherlands": {
+   "nation": "Netherlands",
+   "nation_ar": "هولندا",
+   "fm_id": 784,
+   "kits": {
+    "home": "netherlands_home.png",
+    "away": "netherlands_away.png"
+   }
+  },
+  "croatia": {
+   "nation": "Croatia",
+   "nation_ar": "كرواتيا",
+   "fm_id": 761,
+   "kits": {
+    "home": "croatia_home.png",
+    "away": "croatia_away.png"
+   }
+  },
+  "australia": {
+   "nation": "Australia",
+   "nation_ar": "أستراليا",
+   "fm_id": 1435,
+   "kits": {
+    "home": "australia_home.png",
+    "away": "australia_away.png"
+   }
+  },
+  "brazil": {
+   "nation": "Brazil",
+   "nation_ar": "البرازيل",
+   "fm_id": 1651,
+   "kits": {
+    "home": "brazil_home.png",
+    "away": "brazil_away.png"
+   }
+  },
+  "colombia": {
+   "nation": "Colombia",
+   "nation_ar": "كولومبيا",
+   "fm_id": 1653,
+   "kits": {
+    "home": "colombia_home.png",
+    "away": "colombia_away.png"
+   }
+  },
+  "spain": {
+   "nation": "Spain",
+   "nation_ar": "إسبانيا",
+   "fm_id": 796,
+   "kits": {
+    "home": "spain_home.png",
+    "away": "spain_away.png"
+   }
+  },
+  "jordan": {
+   "nation": "Jordan",
+   "nation_ar": "الأردن",
+   "fm_id": 117,
+   "kits": {
+    "home": "jordan_home.png",
+    "away": "jordan_away.png"
+   }
+  },
+  "morocco": {
+   "nation": "Morocco",
+   "nation_ar": "المغرب",
+   "fm_id": 34,
+   "kits": {
+    "home": "morocco_home.png",
+    "away": "morocco_away.png"
+   }
+  },
+  "senegal": {
+   "nation": "Senegal",
+   "nation_ar": "السنغال",
+   "fm_id": 41,
+   "kits": {
+    "home": "senegal_home.png",
+    "away": "senegal_away.png"
+   }
+  },
+  "argentina": {
+   "nation": "Argentina",
+   "nation_ar": "الأرجنتين",
+   "fm_id": 1649,
+   "kits": {
+    "home": "argentina_home.png",
+    "away": "argentina_away.png"
+   }
+  },
+  "paraguay": {
+   "nation": "Paraguay",
+   "nation_ar": "باراغواي",
+   "fm_id": 1655,
+   "kits": {
+    "home": "paraguay_home.png",
+    "away": "paraguay_away.png"
+   }
+  },
+  "czechia": {
+   "nation": "Czechia",
+   "nation_ar": "التشيك",
+   "fm_id": 763,
+   "kits": {
+    "home": "czechia_home.png",
+    "away": "czechia_away.png"
+   }
+  },
+  "germany": {
+   "nation": "Germany",
+   "nation_ar": "ألمانيا",
+   "fm_id": 771,
+   "kits": {
+    "home": "germany_home.png",
+    "away": "germany_away.png",
+    "third": "germany_third.png"
+   }
+  },
+  "south_africa": {
+   "nation": "South Africa",
+   "nation_ar": "جنوب أفريقيا",
+   "fm_id": 45,
+   "kits": {
+    "home": "south_africa_home.png",
+    "away": "south_africa_away.png"
+   }
+  },
+  "england": {
+   "nation": "England",
+   "nation_ar": "إنجلترا",
+   "fm_id": 765,
+   "kits": {
+    "home": "england_home.png",
+    "away": "england_away.png"
+   }
+  },
+  "panama": {
+   "nation": "Panama",
+   "nation_ar": "بنما",
+   "fm_id": 382,
+   "kits": {
+    "home": "panama_home.png",
+    "away": "panama_away.png",
+    "third": "panama_third.png"
+   }
+  },
+  "ecuador": {
+   "nation": "Ecuador",
+   "nation_ar": "الإكوادور",
+   "fm_id": 1654,
+   "kits": {
+    "home": "ecuador_home.png",
+    "away": "ecuador_away.png",
+    "third": "ecuador_third.png"
+   }
+  },
+  "france": {
+   "nation": "France",
+   "nation_ar": "فرنسا",
+   "fm_id": 769,
+   "kits": {
+    "home": "france_home.png",
+    "away": "france_away.png"
+   }
+  },
+  "haiti": {
+   "nation": "Haiti",
+   "nation_ar": "هايتي",
+   "fm_id": 375,
+   "kits": {
+    "home": "haiti_home.png",
+    "away": "haiti_away.png",
+    "third": "haiti_third.png"
+   }
+  },
+  "iraq": {
+   "nation": "Iraq",
+   "nation_ar": "العراق",
+   "fm_id": 115,
+   "kits": {
+    "home": "iraq_home.png",
+    "away": "iraq_away.png",
+    "third": "iraq_third.png"
+   }
+  },
+  "iran": {
+   "nation": "Iran",
+   "nation_ar": "إيران",
+   "fm_id": 114,
+   "kits": {
+    "home": "iran_home.png",
+    "away": "iran_away.png"
+   }
+  },
+  "algeria": {
+   "nation": "Algeria",
+   "nation_ar": "الجزائر",
+   "fm_id": 5,
+   "kits": {
+    "home": "algeria_home.png",
+    "away": "algeria_away.png"
+   }
+  },
+  "tunisia": {
+   "nation": "Tunisia",
+   "nation_ar": "تونس",
+   "fm_id": 51,
+   "kits": {
+    "home": "tunisia_home.png",
+    "away": "tunisia_away.png",
+    "third": "tunisia_third.png"
+   }
+  },
+  "bosnia_and_herzegovina": {
+   "nation": "Bosnia and Herzegovina",
+   "nation_ar": "البوسنة والهرسك",
+   "fm_id": 759,
+   "kits": {
+    "home": "bosnia_and_herzegovina_home.png",
+    "away": "bosnia_and_herzegovina_away.png"
+   }
+  },
+  "usa": {
+   "nation": "USA",
+   "nation_ar": "الولايات المتحدة",
+   "fm_id": 390,
+   "kits": {
+    "home": "usa_home.png",
+    "away": "usa_away.png"
+   }
+  },
+  "portugal": {
+   "nation": "Portugal",
+   "nation_ar": "البرتغال",
+   "fm_id": 788,
+   "kits": {
+    "home": "portugal_home.png",
+    "away": "portugal_away.png"
+   }
+  },
+  "qatar": {
+   "nation": "Qatar",
+   "nation_ar": "قطر",
+   "fm_id": 132,
+   "kits": {
+    "home": "qatar_home.png",
+    "away": "qatar_away.png"
+   }
+  },
+  "cape_verde": {
+   "nation": "Cape Verde",
+   "nation_ar": "الرأس الأخضر",
+   "fm_id": 12,
+   "kits": {
+    "home": "cape_verde_home.png",
+    "away": "cape_verde_away.png",
+    "third": "cape_verde_third.png"
+   }
+  },
+  "norway": {
+   "nation": "Norway",
+   "nation_ar": "النرويج",
+   "fm_id": 786,
+   "kits": {
+    "home": "norway_home.png",
+    "away": "norway_away.png",
+    "third": "norway_third.png"
+   }
+  },
+  "south_korea": {
+   "nation": "South Korea",
+   "nation_ar": "كوريا الجنوبية",
+   "fm_id": 135,
+   "kits": {
+    "home": "south_korea_home.png",
+    "away": "south_korea_away.png"
+   }
+  },
+  "scotland": {
+   "nation": "Scotland",
+   "nation_ar": "اسكتلندا",
+   "fm_id": 793,
+   "kits": {
+    "home": "scotland_home.png",
+    "away": "scotland_away.png"
+   }
+  },
+  "turkey": {
+   "nation": "Turkey",
+   "nation_ar": "تركيا",
+   "fm_id": 799,
+   "kits": {
+    "home": "turkey_home.png",
+    "away": "turkey_away.png"
+   }
+  },
+  "ghana": {
+   "nation": "Ghana",
+   "nation_ar": "غانا",
+   "fm_id": 21,
+   "kits": {
+    "home": "ghana_home.png",
+    "away": "ghana_away.png"
+   }
+  },
+  "canada": {
+   "nation": "Canada",
+   "nation_ar": "كندا",
+   "fm_id": 364,
+   "kits": {
+    "home": "canada_home.png",
+    "away": "canada_away.png"
+   }
+  },
+  "switzerland": {
+   "nation": "Switzerland",
+   "nation_ar": "سويسرا",
+   "fm_id": 798,
+   "kits": {
+    "home": "switzerland_home.png",
+    "away": "switzerland_away.png"
+   }
+  },
+  "ivory_coast": {
+   "nation": "Ivory Coast",
+   "nation_ar": "ساحل العاج",
+   "fm_id": 24,
+   "kits": {
+    "home": "ivory_coast_home.png",
+    "away": "ivory_coast_away.png"
+   }
+  },
+  "austria": {
+   "nation": "Austria",
+   "nation_ar": "النمسا",
+   "fm_id": 755,
+   "kits": {
+    "home": "austria_home.png",
+    "away": "austria_away.png"
+   }
+  },
+  "uzbekistan": {
+   "nation": "Uzbekistan",
+   "nation_ar": "أوزبكستان",
+   "fm_id": 144,
+   "kits": {
+    "home": "uzbekistan_home.png",
+    "away": "uzbekistan_away.png"
+   }
+  },
+  "dr_congo": {
+   "nation": "DR Congo",
+   "nation_ar": "الكونغو الديمقراطية",
+   "fm_id": 53,
+   "kits": {
+    "home": "dr_congo_home.png",
+    "away": "dr_congo_away.png",
+    "third": "dr_congo_third.png"
+   }
+  },
+  "uruguay": {
+   "nation": "Uruguay",
+   "nation_ar": "الأوروغواي",
+   "fm_id": 1657,
+   "kits": {
+    "home": "uruguay_home.png",
+    "away": "uruguay_away.png"
+   }
+  },
+  "curacao": {
+   "nation": "Curacao",
+   "nation_ar": "كوراساو",
+   "fm_id": 380,
+   "kits": {
+    "home": "curacao_home.png",
+    "away": "curacao_away.png"
+   }
+  },
+  "egypt": {
+   "nation": "Egypt",
+   "nation_ar": "مصر",
+   "fm_id": 16,
+   "kits": {
+    "home": "egypt_home.png",
+    "away": "egypt_away.png"
+   }
+  },
+  "japan": {
+   "nation": "Japan",
+   "nation_ar": "اليابان",
+   "fm_id": 116,
+   "kits": {
+    "home": "japan_home.png",
+    "away": "japan_away.png"
+   }
+  },
+  "sweden": {
+   "nation": "Sweden",
+   "nation_ar": "السويد",
+   "fm_id": 797,
+   "kits": {
+    "home": "sweden_home.png",
+    "away": "sweden_away.png"
+   }
+  },
+  "belgium": {
+   "nation": "Belgium",
+   "nation_ar": "بلجيكا",
+   "fm_id": 757,
+   "kits": {
+    "home": "belgium_home.png",
+    "away": "belgium_away.png"
+   }
+  },
+  "saudi_arabia": {
+   "nation": "Saudi Arabia",
+   "nation_ar": "السعودية",
+   "fm_id": 133,
+   "kits": {
+    "home": "saudi_arabia_home.png",
+    "away": "saudi_arabia_away.png"
+   }
+  },
+  "new_zealand": {
+   "nation": "New Zealand",
+   "nation_ar": "نيوزيلندا",
+   "fm_id": 1438,
+   "kits": {
+    "home": "new_zealand_home.png",
+    "away": "new_zealand_away.png"
+   }
+  }
+ },
+ "logos_policy": "keep manufacturer logos as-is (owner Mohammad states he has permission, 2026-12-03)",
+ "era_variants": {
+  "argentina_home_2022.png": "2026 kit edited to 2022: two stars, no FIFA champions badge",
+  "saudi_arabia_away_2022.png": "2026 green edited toward 2022 Nike away: no purple, Nike swoosh instead of adidas"
+ }
+}

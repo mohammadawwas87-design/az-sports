@@ -1,0 +1,22 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}@font-face{font-family:Cairo;src:url(/fonts/Cairo.ttf)}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import * as E from './engine.js';
+await document.fonts.load('900 200px Cairo');
+const DON=(new URLSearchParams(location.search).get('donors')||'').split(',').filter(Boolean);
+await E.loadAssets({idle:'offensive idle.fbx'}, ['bryce'], DON);
+const DB=await fetch('players.json').then(r=>r.json());const PL=DB.players||DB;
+const KSA={shirt:[16,110,64],shorts:[242,242,238],socks:[16,110,64],numcol:[246,246,242],collar:[246,246,242]};   // green home kit worn vs ARG (verified from match footage)
+const ARG={shirt:[246,246,246],stripe:[117,170,219],shorts:[22,22,24],socks:[246,246,246],numcol:[18,18,20],collar:[18,18,20]};
+const GK ={shirt:[214,52,44],shorts:[200,44,40],socks:[214,52,44],numcol:[30,20,20],collar:[30,20,20]};   // Martinez wore red/orange (match footage)
+const BASE_SKIN=[255,205,178];const tint=s=>s.map((v,i)=>Math.min(255,Math.round(v/BASE_SKIN[i]*255)));
+const L=new THREE.DirectionalLight(0xfff4e8,1.6);E.scene.add(L);E.scene.add(L.target);
+let cur=null;
+window.build=(key,kitName,name)=>{ if(cur){E.scene.remove(cur.o);} const r=PL[key];const kit={KSA,ARG,GK}[kitName];
+  cur=E.makePlayer(kit,{base:'bryce',no:r.no,name,skin:r.skin,skinTint:tint(r.skin),hairTint:[150,140,135].map((v,i)=>Math.round(v*(r.hair.color[i]+20)/60)),hairColor:r.hair.color,hairStyle:r.hair.style,beard:r.beard===true?'short_full':r.beard,tattoos:r.tattoos||null,badge:true,face:r.face,head:r.head,badgeCol:kitName==='ARG'?[30,60,120]:null,badgeTex:kitName==='KSA'?'assets/badge_ksa.png':kitName==='ARG'?'assets/badge_arg.png':null});
+  E.place(cur,42,-4,Math.PI);E.pose(cur,[{clip:'idle',w:1,t:0.5,loop:true}]);L.position.set(42,3,-12);L.target.position.set(42,1.4,-4);
+  const v=E.headPos(cur);return [v.x,v.y,v.z]};
+window.shot=(px,py,pz,lx,ly,lz,fov)=>{E.camera.fov=fov;E.camera.updateProjectionMatrix();E.camera.position.set(px,py,pz);E.camera.lookAt(lx,ly,lz);E.renderer.render(E.scene,E.camera);return 1};
+window.ready=true;
+</script></body></html>

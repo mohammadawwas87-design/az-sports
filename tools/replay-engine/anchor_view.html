@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#111}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';import {loadGLB} from './glbmini.js';
+const W=900,H=1200,r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.appendChild(r.domElement);
+const s=new THREE.Scene();s.background=new THREE.Color(0x1a1f2b);
+s.add(new THREE.HemisphereLight(0xdde8ff,0x202020,1.6));const k=new THREE.DirectionalLight(0xffffff,2.2);k.position.set(1,2,2);s.add(k);const f=new THREE.DirectionalLight(0x66ccff,0.8);f.position.set(-2,1,-1);s.add(f);
+const cam=new THREE.PerspectiveCamera(30,W/H,0.01,20);
+const m=await loadGLB('library/anchor/'+(new URLSearchParams(location.search).get('m')||'az_anchor_hunyuan.glb')+'');s.add(m);
+window.shot=(az,y,dist,ty)=>{cam.position.set(Math.sin(az)*dist,y,Math.cos(az)*dist);cam.lookAt(0,ty,0);r.render(s,cam);return true};
+window.ready=true;
+</script></body></html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<!-- AZ SPORT — reusable 3D chance/goal template. Load with ?spec=plays/<name>.json -->
+<style>html,body{margin:0;background:#000;overflow:hidden}@font-face{font-family:Cairo;src:url(/fonts/Cairo.ttf)}
+canvas{position:absolute;left:0;top:0}#hud{pointer-events:none}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<canvas id="hud" width="1920" height="1080"></canvas>
+<script type="module">
+import * as THREE from 'three';
+import * as E from './engine.js';
+const Q=new URLSearchParams(location.search);const SPEC=await fetch(Q.get('spec')).then(r=>r.json());
+await document.fonts.load('900 200px Cairo'); await document.fonts.load('800 40px Cairo');
+await E.loadAssets({jog:'jog forward.fbx', strike:'strike foward jog.fbx', receive:'receive soccerball.fbx', dive:'goalkeeper diving save.fbx',
+  slide:'soccer tackle (2).fbx', header:'header soccerball.fbx', gkidle:'goalkeeper idle.fbx', idle:'offensive idle.fbx', kick:'kick soccerball.fbx', jogback:'jog backward.fbx'}, ['bryce'], ['josh','joe','leonard']);
+const H=document.getElementById('hud'),X=H.getContext('2d');document.body.appendChild(H);
+const DB=await fetch('players.json').then(r=>r.json());const PL=DB.players||DB;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<0?0:t>1?1:t*t*(3-2*t), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const BASE_SKIN=[255,205,178]; const tint=s=>s.map((v,i)=>Math.min(255,Math.round(v/BASE_SKIN[i]*255)));
+// ---------- players ----------
+const P={};const ROLE={};
+for(const s of SPEC.players){
+  const kit=SPEC.kits[s.team];const r=PL[s.key]||{no:s.no||0,skin:[190,150,120],hair:{color:[20,16,14],style:'short'},beard:false};
+  P[s.id]=E.makePlayer(kit,{base:'bryce',no:s.no||r.no,name:s.shirtName||null,skin:r.skin,skinTint:tint(r.skin),
+    hairTint:[150,140,135].map((v,i)=>Math.round(v*(r.hair.color[i]+20)/60)),hairColor:r.hair.color,hairStyle:r.hair.style,beard:r.beard===true?'short_full':r.beard,
+    tattoos:r.tattoos||null,badge:true,face:r.face,head:r.head,badgeTex:kit.badge||null});
+  ROLE[s.id]=s;
+}
+const BIND=new Map();
+// ---------- paths ----------
+function path(K,t){if(t<=K[0][0])return[K[0][1],K[0][2]];for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<=b[0]){const u=ease((t-a[0])/(b[0]-a[0]));return[lerp(a[1],b[1],u),lerp(a[2],b[2],u)]}}const l=K[K.length-1];return[l[1],l[2]]}
+function vel(K,t){const a=path(K,t-0.05),b=path(K,t+0.05);return[(b[0]-a[0])/0.1,(b[1]-a[1])/0.1]}
+const head=(dx,dz)=>Math.atan2(dx,dz);
+const toe=(id)=>E.boneWorld(P[id],/RightToeBase$/);
+const CLIPLEN={receive:0.9,strike:1.1,kick:0.9,header:1.4,slide:1.6,dive:1.6};
+// ---------- ball ----------
+let ballLast=V(0,0.11,0);
+function footAt(id,t){players(t);P[id].o.updateMatrixWorld(true);const p=toe(id);p.y=0.11;return p;}
+const RES={};   // resolve endpoints once (after players exist)
+function endpoint(e,key,t){if(!e)return null;if(Array.isArray(e))return V(e[0],e.length>2?e[1]:0.11,e.length>2?e[2]:e[1]);
+  const id=String(e).replace(':foot','');const k=key+id+t;if(!RES[k])RES[k]=footAt(id,t);return RES[k].clone();}
+function ballAt(t){
+  const B=SPEC.ball;let seg=B[0];for(const s of B){if(t>=s.t0)seg=s;}
+  const u=clamp((t-seg.t0)/Math.max(0.01,seg.t1-seg.t0),0,1);
+  if(seg.type==='carry'){const R=ROLE[seg.who];const [x,z]=path(R.path,t),[vx,vz]=vel(R.path,t),s=Math.hypot(vx,vz)||1;return V(x+vx/s*(seg.ahead||0.55),0.11,z+vz/s*(seg.ahead||0.55));}
+  const a=endpoint(seg.from,'f',seg.t0),b=endpoint(seg.to,'t',seg.t1);
+  if(seg.type==='rest')return a;
+  const uu=seg.type==='shot'?u:ease(u*0.5+0.25)*1.0; const w=seg.type==='shot'?u:u;
+  const p=a.clone().lerp(b,w);
+  if(seg.curve){p.x+=Math.sin(w*Math.PI)*seg.curve[0];p.z+=Math.sin(w*Math.PI)*seg.curve[1];}
+  p.y=lerp(a.y,b.y,w)+Math.sin(w*Math.PI)*(seg.arc||0);
+  if(t>seg.t1&&seg.after==='net'){const d=t-seg.t1;p.x+=Math.min(d,0.25)*4*(SPEC.dir||1);p.y=Math.max(0.11,b.y-d*2.6-d*d*4);}
+  return p;
+}
+function players(t){
+  for(const s of SPEC.players){const Pl=P[s.id];const [x,z]=path(s.path,t),[vx,vz]=vel(s.path,t);const sp=Math.hypot(vx,vz);
+    let h; if(Array.isArray(s.face))h=head(s.face[0]-x,s.face[1]-z);else if(s.face==='ball'&&ballCache){h=head(ballCache.x-x,ballCache.z-z);}
+    else h=sp>0.3?head(vx,vz):(s.h0!=null?s.h0:head(SPEC.dir||1,0));
+    E.place(Pl,x,z,h);
+    let base=s.team==='GK'?{clip:'gkidle',w:1,t:t+1,loop:true}:sp>0.6?{clip:sp<0?'jogback':'jog',w:1,t:t*clamp(sp/5,0.8,1.3),loop:true}:{clip:'idle',w:1,t:t,loop:true};
+    let list=[base];
+    for(const [t0,clip,rate,start] of (s.acts||[])){const L=CLIPLEN[clip]||1.2,r=rate||1,st=start||0;const d=t-t0;
+      if(d>-0.15&&d<L/r+0.25){const w=d<0?ease((d+0.15)/0.15):d>L/r?1-ease((d-L/r)/0.25):1;list=[{...base,w:1-w},{clip,w,t:st+clamp(d,0,L/r)*r}];}}
+    E.pose(Pl,list);
+    if(s.flip)Pl.o.scale.set(-0.01,0.01,0.01);
+  }
+}
+let ballCache=null;
+// ---------- trajectory ribbon for the replay/analysis shot ----------
+const shotSeg=SPEC.ball.find(b=>b.type==='shot');let traj=null;
+function buildTraj(){if(!shotSeg)return;const pts=[];for(let i=0;i<=60;i++){const t=lerp(shotSeg.t0,shotSeg.t1,i/60);pts.push(ballAt(t));}
+  traj=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,0.06,10,false),new THREE.MeshBasicMaterial({color:0xf2cf6b,transparent:true,opacity:0.95}));traj.visible=false;E.scene.add(traj);}
+buildTraj();
+// ---------- camera presets ----------
+function cam(S,t,u){
+  const b=ballAt(t),D=SPEC.dir||1;const who=S.who&&ROLE[S.who];const wp=who?path(who.path,t):[b.x,b.z];
+  switch(S.cam){
+    case 'wide': return {p:V(b.x-D*14,9+u*0.8,b.z-22),l:V(b.x+D*4,1.2,b.z*0.6),f:lerp(36,33,u)};
+    case 'behind': {const [vx,vz]=who?vel(who.path,t):[D,0];const s=Math.hypot(vx,vz)||1;return {p:V(wp[0]-vx/s*4.5-D*0.5,1.7,wp[1]-vz/s*4.5-1.2),l:V(wp[0]+D*4,1.0,wp[1]+0.6),f:42};}
+    case 'side': return {p:V(wp[0]+u*0.6,1.25,wp[1]-6.0),l:V(wp[0]+D*0.8,0.9,wp[1]),f:lerp(40,34,u)};
+    case 'goalcam': {const g=V(D*52.5,0,0);const l=V(D*47,1.2,b.z*0.5).lerp(b,0.6);return {p:V(D*59.5,2.6,lerp(-1,0.6,u)),l,f:lerp(34,30,u)};}
+    case 'aerial': return {p:V(D*30,lerp(17,17.5,u),-20),l:V(D*45,0.5,-1),f:38};
+    case 'follow': {const [vx,vz]=who?vel(who.path,t):[0,1];const s=Math.hypot(vx,vz)||1;return {p:V(wp[0]+vx/s*5.2+1.4,1.25,wp[1]+vz/s*5.2-0.8),l:V(wp[0],1.35,wp[1]),f:lerp(34,30,u)};}
+    default: return {p:V(...S.p),l:V(...S.l),f:S.f||38};
+  }
+}
+const SH=SPEC.shots;const OUT=SH.reduce((a,s)=>a+s.d,0);window.OUT=OUT;
+// ---------- HUD ----------
+function tag(p3,num,name,a,col,dy=0){if(a<=0)return;const s=E.project(p3);if(!s.vis)return;X.save();X.globalAlpha=a;X.font='800 30px Cairo';
+  const w=X.measureText(name).width+86,x=s.x-w/2,y=s.y-92-dy;X.fillStyle='rgba(8,14,12,.84)';X.beginPath();X.roundRect(x,y,w,50,25);X.fill();X.strokeStyle=col;X.lineWidth=2.5;X.stroke();
+  X.fillStyle=col;X.beginPath();X.arc(x+27,y+25,18,0,7);X.fill();X.fillStyle='#0b1410';X.font='900 21px Cairo';X.textAlign='center';X.textBaseline='middle';X.fillText(num,x+27,y+26);
+  X.fillStyle='#fff';X.font='800 28px Cairo';X.direction='rtl';X.textAlign='right';X.fillText(name,x+w-18,y+27);X.strokeStyle=col;X.lineWidth=2;X.beginPath();X.moveTo(s.x,y+50);X.lineTo(s.x,s.y-14);X.stroke();X.restore()}
+function step(n,title,a){if(a<=0)return;X.save();X.globalAlpha=a;X.font='900 40px Cairo';X.direction='rtl';X.textAlign='right';const w=X.measureText(title).width;
+  X.fillStyle='rgba(6,12,10,.82)';X.beginPath();X.roundRect(1840-w-110,64,w+130,70,12);X.fill();X.fillStyle='#d8b45a';X.fillRect(1840,64,8,70);X.beginPath();X.arc(1790,99,24,0,7);X.fill();
+  X.fillStyle='#0b1410';X.font='900 28px Cairo';X.textAlign='center';X.fillText(n,1790,109);X.fillStyle='#fff';X.font='900 40px Cairo';X.textAlign='right';X.fillText(title,1750,113);X.restore()}
+const Hd=(id)=>E.headPos(P[id]).add(V(0,0.25,0));
+const AR='٠١٢٣٤٥٦٧٨٩';const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+window.render=function(T){
+  let acc=0,si=0;for(;si<SH.length-1&&T>=acc+SH[si].d;si++)acc+=SH[si].d;
+  const S=SH[si],u=clamp((T-acc)/S.d,0,1);let uu=u;if(S.slow)uu=u<0.55?u*0.65/0.55:0.65+(u-0.55)*0.35/0.45;
+  const t=lerp(S.s0,S.s1,uu);
+  ballCache=ballAt(t);players(t);const b=ballAt(t);ballCache=b;E.ball.position.copy(b);E.ball.rotation.set(t*9,t*13,0);
+  const net=E.nets[(SPEC.dir||1)>0?0:1]||E.nets[0];
+  if(SPEC.goal_t!=null&&t>=SPEC.goal_t&&shotSeg){const tg=endpoint(shotSeg.to,'t',shotSeg.t1);const loc=net.userData.goal.worldToLocal(tg.clone());E.netImpact(net,loc,0.75,t-SPEC.goal_t);}else E.netImpact(net,V(0,0,0),0,0);
+  if(traj){traj.visible=S.cam==='aerial';if(traj.visible)traj.geometry.setDrawRange(0,Math.floor(traj.geometry.index.count*ease(u*1.6)));}
+  const c=cam(S,t,u);E.camera.position.copy(c.p);E.camera.lookAt(c.l);E.camera.fov=c.f;E.camera.updateProjectionMatrix();
+  E.renderer.render(E.scene,E.camera);
+  X.clearRect(0,0,1920,1080);
+  for(const g of (SPEC.tags||[]))if(g[0]===si){const R=ROLE[g[1]];tag(Hd(g[1]),String(R.no||''),R.name_ar,ease((u-(g[3]||0))*5)*(1-ease((u-(g[4]||0.8))*5)),g[2]||'#d8b45a',g[5]||0);}
+  (SPEC.steps||[]).forEach((st,i)=>{const on=st[0].includes(si);step(ar(i+1),st[1],on?(st[0][0]===si?ease(u*4):1):0);});
+  if(S.slow){X.font='800 26px Cairo';X.fillStyle='rgba(255,255,255,.85)';X.textAlign='left';X.direction='ltr';X.fillText('● SLOW MOTION',70,96);}
+  if(S.cam==='goalcam'&&SPEC.goal_t!=null&&t>=SPEC.goal_t&&t<SPEC.goal_t+0.08){X.fillStyle=`rgba(255,255,255,${0.32*(1-(t-SPEC.goal_t)/0.08)})`;X.fillRect(0,0,1920,1080);}
+  const fin=si===SH.length-1&&SPEC.finale;
+  if(fin){const ta=ease((u-0.3)*3.5);if(ta>0){X.save();X.globalAlpha=ta;X.textAlign='center';X.direction='rtl';X.shadowColor='rgba(216,180,90,.85)';X.shadowColor='rgba(0,0,0,.9)';X.shadowBlur=30;X.font='900 150px Cairo';X.lineWidth=10;X.strokeStyle='rgba(10,16,13,.9)';X.strokeText(SPEC.finale.text,960,870);X.shadowColor='rgba(216,180,90,.9)';X.shadowBlur=45;X.fillStyle='#f6d57c';X.fillText(SPEC.finale.text,960,870);X.shadowBlur=0;X.font='800 42px Cairo';X.fillStyle='#fff';X.fillText(SPEC.finale.sub,960,955);X.restore();}}
+  X.save();const gr=X.createLinearGradient(0,880,0,1080);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.78)');X.fillStyle=gr;X.fillRect(0,860,1920,220);
+  if(!fin){X.direction='rtl';X.textAlign='right';X.font='900 46px Cairo';X.fillStyle='#fff';X.fillText(SPEC.title,1840,1008);
+    X.font='700 28px Cairo';X.fillStyle='#d8b45a';X.fillText(SPEC.subtitle,1840,1050);X.fillRect(1846,958,6,94);}
+  const vg=X.createRadialGradient(960,540,560,960,540,1150);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');X.fillStyle=vg;X.fillRect(0,0,1920,1080);X.restore();
+  return si;
+};
+window.ready=true;
+</script></body></html>

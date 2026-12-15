@@ -1,0 +1,876 @@
+{
+ "_note": "ملفات اللاعبين لمشاهد التكتيك. المظهر وصف عام من الخلف/فوق فقط (بشرة، شعر، لحية) بدون وجوه. confirmed=false يعني ينتظر تأكيد محمد.",
+ "kits": {
+  "KSA_2022": {
+   "shirt": [
+    238,
+    238,
+    232
+   ],
+   "shorts": [
+    238,
+    238,
+    232
+   ],
+   "socks": [
+    18,
+    110,
+    62
+   ],
+   "numcol": [
+    16,
+    112,
+    62
+   ],
+   "confirmed": "partial",
+   "note": "قميص أبيض + شورت أبيض + جوارب خضراء (حسب محمد؛ المصادر تقول طقم مختلط)"
+  },
+  "ARG_2022": {
+   "shirt": [
+    245,
+    245,
+    245
+   ],
+   "stripe": [
+    110,
+    175,
+    225
+   ],
+   "shorts": [
+    26,
+    36,
+    66
+   ],
+   "socks": [
+    245,
+    245,
+    245
+   ],
+   "numcol": [
+    20,
+    20,
+    30
+   ],
+   "confirmed": true
+  },
+  "ARG_GK_2022": {
+   "shirt": [
+    60,
+    143,
+    106
+   ],
+   "shorts": [
+    29,
+    43,
+    37
+   ],
+   "socks": [
+    60,
+    143,
+    106
+   ],
+   "numcol": [
+    15,
+    15,
+    15
+   ],
+   "confirmed": false
+  }
+ },
+ "players": {
+  "dawsari": {
+   "ar": "سالم الدوسري",
+   "team": "KSA",
+   "no": 10,
+   "skin": [
+    210,
+    146,
+    111
+   ],
+   "hair": {
+    "color": [
+     16,
+     13,
+     12
+    ],
+    "style": "short_top_volume_faded_sides"
+   },
+   "beard": "goatee_moustache",
+   "confirmed": true,
+   "ref": "user_photo_2026-12-03",
+   "refs": [
+    "refs/dawsari/photo_1.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "notes_ar": "سكسوكة وشارب، خدود نظيفة، شعر مرفوع من فوق ومخفف عالجنب (موافقة محمد 2026-12-03)",
+   "face": {
+    "jaw": -0.05,
+    "chin": 0.5,
+    "nose": 0.3,
+    "cheek": 0.2,
+    "long": 0.6
+   },
+   "wc2026_card": "23168001",
+   "skin_photo": [
+    217,
+    151,
+    115
+   ],
+   "photo_wip": {
+    "src": "library/faces/wc2026_portraits/23168001.jpg",
+    "cx": 165.0,
+    "chinPx": 422.35,
+    "scale": 15.5,
+    "w": 320,
+    "h": 440
+   }
+  },
+  "shehri": {
+   "ar": "صالح الشهري",
+   "team": "KSA",
+   "no": 11,
+   "skin": [
+    221,
+    163,
+    131
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "confirmed": true,
+   "ref": "user_photo_2026-12-03",
+   "refs": [
+    "refs/shehri/photo_1.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.02,
+    "nose": 0.6,
+    "chin": 0.3,
+    "cheek": 0.3,
+    "long": 0.3
+   },
+   "wc2026_card": "23248105",
+   "skin_photo": [
+    228,
+    169,
+    136
+   ],
+   "photo_wip": {
+    "src": "library/faces/wc2026_portraits/23248105.jpg",
+    "cx": 165.0,
+    "chinPx": 422.35,
+    "scale": 15.5,
+    "w": 320,
+    "h": 440
+   }
+  },
+  "buraikan": {
+   "ar": "فراس البريكان",
+   "team": "KSA",
+   "no": 9,
+   "skin": [
+    121,
+    78,
+    54
+   ],
+   "hair": {
+    "color": [
+     14,
+     12,
+     11
+    ],
+    "style": "short_curly_top_faded"
+   },
+   "beard": "full_thick",
+   "confirmed": true,
+   "ref": "user_photo_2026-12-03",
+   "refs": [
+    "refs/buraikan/photo_1.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.08,
+    "nose": 0.4,
+    "noseW": 0.1,
+    "brow": 0.6,
+    "long": 0.5
+   },
+   "wc2026_card": "23414228",
+   "skin_photo": [
+    125,
+    81,
+    56
+   ],
+   "photo_wip": {
+    "src": "library/faces/wc2026_portraits/23414228.jpg",
+    "cx": 165.0,
+    "chinPx": 422.35,
+    "scale": 15.5,
+    "w": 320,
+    "h": 440
+   }
+  },
+  "abed": {
+   "ar": "نواف العابد",
+   "team": "KSA",
+   "no": 18,
+   "skin": [
+    120,
+    80,
+    58
+   ],
+   "hair": {
+    "color": [
+     14,
+     12,
+     11
+    ],
+    "style": "short_curly_top"
+   },
+   "beard": "full_short",
+   "confirmed": true,
+   "ref": "user_photo_2026-12-03",
+   "refs": [
+    "refs/abed/photo_1.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.06,
+    "nose": 0.2,
+    "noseW": 0.18,
+    "brow": 0.4,
+    "cheek": 0.4
+   }
+  },
+  "romero": {
+   "ar": "كريستيان روميرو",
+   "team": "ARG",
+   "no": 13,
+   "skin": [
+    203,
+    148,
+    124
+   ],
+   "hair": {
+    "color": [
+     22,
+     18,
+     15
+    ],
+    "style": "short_top_faded"
+   },
+   "beard": "full_short",
+   "confirmed": false,
+   "ref": "alarabiya_instagram_post",
+   "refs": [
+    "refs/romero/source_page.json"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.12,
+    "brow": 0.8,
+    "chin": 0.5,
+    "nose": 0.2
+   },
+   "wc2026_card": "14130029",
+   "skin_photo": [
+    210,
+    153,
+    128
+   ],
+   "photo_wip": {
+    "src": "library/faces/wc2026_portraits/14130029.jpg",
+    "cx": 165.0,
+    "chinPx": 422.35,
+    "scale": 15.5,
+    "w": 320,
+    "h": 440
+   }
+  },
+  "depaul": {
+   "ar": "رودريغو دي بول",
+   "team": "ARG",
+   "no": 7,
+   "skin": [
+    241,
+    193,
+    180
+   ],
+   "hair": {
+    "color": [
+     40,
+     28,
+     20
+    ],
+    "style": "long_bun"
+   },
+   "beard": "full_short",
+   "confirmed": false,
+   "ref": "bundesliga_profile_page",
+   "refs": [
+    "refs/depaul/source_page.json"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "tattoos": "arms",
+   "face": {
+    "jaw": 0.1,
+    "nose": 0.8,
+    "brow": 0.5,
+    "chin": 0.2
+   },
+   "head": "josh",
+   "wc2026_card": "14048343",
+   "skin_photo": [
+    249,
+    199,
+    186
+   ],
+   "photo_wip": {
+    "src": "library/faces/wc2026_portraits/14048343.jpg",
+    "cx": 165.0,
+    "chinPx": 422.35,
+    "scale": 15.5,
+    "w": 320,
+    "h": 440
+   }
+  },
+  "paredes": {
+   "ar": "لياندرو باريديس",
+   "team": "ARG",
+   "no": 5,
+   "skin": [
+    219,
+    167,
+    147
+   ],
+   "hair": {
+    "color": [
+     38,
+     27,
+     20
+    ],
+    "style": "short_slicked"
+   },
+   "beard": "stubble",
+   "confirmed": false,
+   "ref": "wikimedia_2018",
+   "refs": [
+    "refs/paredes/source_page.json"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.04,
+    "nose": 0.3,
+    "noseW": 0.05,
+    "cheek": -0.2,
+    "long": 0.4
+   },
+   "head": "joe",
+   "wc2026_card": "14024702",
+   "skin_photo": [
+    226,
+    173,
+    152
+   ],
+   "photo_wip": {
+    "src": "library/faces/wc2026_portraits/14024702.jpg",
+    "cx": 165.0,
+    "chinPx": 422.35,
+    "scale": 15.5,
+    "w": 320,
+    "h": 440
+   }
+  },
+  "otamendi": {
+   "ar": "نيكولاس أوتاميندي",
+   "team": "ARG",
+   "no": 19,
+   "skin": [
+    182,
+    139,
+    125
+   ],
+   "hair": {
+    "color": [
+     30,
+     24,
+     20
+    ],
+    "style": "slicked_back_faded_sides"
+   },
+   "beard": "full_thick_brown",
+   "confirmed": false,
+   "tattoos": "both_forearms",
+   "ref": "user_photo_2026-12-03",
+   "refs": [
+    "refs/otamendi/photo_1.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.15,
+    "nose": 0.6,
+    "noseW": 0.1,
+    "brow": 0.7,
+    "cheek": 0.4
+   },
+   "wc2026_card": "14004589",
+   "skin_photo": [
+    188,
+    144,
+    129
+   ],
+   "photo_wip": {
+    "src": "library/faces/wc2026_portraits/14004589.jpg",
+    "cx": 165.0,
+    "chinPx": 422.35,
+    "scale": 15.5,
+    "w": 320,
+    "h": 440
+   }
+  },
+  "emi": {
+   "ar": "إيميليانو مارتينيز",
+   "team": "ARG_GK",
+   "no": 23,
+   "skin": [
+    188,
+    141,
+    126
+   ],
+   "hair": {
+    "color": [
+     40,
+     28,
+     20
+    ],
+    "style": "short_slick_side"
+   },
+   "beard": "none",
+   "confirmed": false,
+   "ref": "foot_africa_article",
+   "refs": [
+    "refs/emi/source_page.json"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": -0.02,
+    "nose": 0.4,
+    "noseW": -0.05,
+    "chin": 0.6,
+    "long": 0.8
+   },
+   "head": "leonard",
+   "wc2026_card": "14020367",
+   "skin_photo": [
+    179,
+    134,
+    120
+   ]
+  },
+  "messi": {
+   "ar": "ليونيل ميسي",
+   "team": "ARG",
+   "no": 10,
+   "skin": [
+    210,
+    152,
+    138
+   ],
+   "hair": {
+    "color": [
+     58,
+     40,
+     28
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "confirmed": false,
+   "ref": "wc2026_card_user_pack",
+   "refs": [
+    "library/faces/wc2026_portraits/7458500.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.05,
+    "nose": 0.35,
+    "chin": 0.35,
+    "cheek": 0.1,
+    "long": 0.3
+   },
+   "wc2026_card": "7458500",
+   "skin_photo": [
+    217,
+    157,
+    143
+   ],
+   "photo_wip": {
+    "src": "library/faces/wc2026_portraits/7458500.jpg",
+    "cx": 165.0,
+    "chinPx": 422.35,
+    "scale": 15.5,
+    "w": 320,
+    "h": 440
+   }
+  },
+  "owais": {
+   "ar": "محمد العويس",
+   "team": "KSA_GK",
+   "no": 21,
+   "skin": [
+    204,
+    142,
+    100
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "confirmed": false,
+   "ref": "wc2026_card_user_pack",
+   "refs": [
+    "library/faces/wc2026_portraits/23208529.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.15,
+    "nose": 0.5,
+    "chin": 0.4,
+    "cheek": 0.2,
+    "long": 0.4
+   },
+   "wc2026_card": "23208529",
+   "skin_photo": [
+    211,
+    147,
+    104
+   ],
+   "photo_wip": {
+    "src": "library/faces/wc2026_portraits/23208529.jpg",
+    "cx": 165.0,
+    "chinPx": 422.35,
+    "scale": 15.5,
+    "w": 320,
+    "h": 440
+   }
+  },
+  "messi_joe": {
+   "ar": "ليونيل ميسي",
+   "team": "ARG",
+   "no": 10,
+   "skin": [
+    226,
+    186,
+    156
+   ],
+   "hair": {
+    "color": [
+     70,
+     48,
+     32
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "confirmed": false,
+   "ref": "wc2026_card_user_pack",
+   "refs": [
+    "library/faces/wc2026_portraits/7458500.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.05,
+    "nose": 0.35,
+    "chin": 0.35,
+    "cheek": 0.1,
+    "long": 0.3
+   },
+   "wc2026_card": "7458500",
+   "head": "joe"
+  },
+  "messi_josh": {
+   "ar": "ليونيل ميسي",
+   "team": "ARG",
+   "no": 10,
+   "skin": [
+    226,
+    186,
+    156
+   ],
+   "hair": {
+    "color": [
+     70,
+     48,
+     32
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "confirmed": false,
+   "ref": "wc2026_card_user_pack",
+   "refs": [
+    "library/faces/wc2026_portraits/7458500.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.05,
+    "nose": 0.35,
+    "chin": 0.35,
+    "cheek": 0.1,
+    "long": 0.3
+   },
+   "wc2026_card": "7458500",
+   "head": "josh"
+  },
+  "messi_leonard": {
+   "ar": "ليونيل ميسي",
+   "team": "ARG",
+   "no": 10,
+   "skin": [
+    226,
+    186,
+    156
+   ],
+   "hair": {
+    "color": [
+     70,
+     48,
+     32
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "confirmed": false,
+   "ref": "wc2026_card_user_pack",
+   "refs": [
+    "library/faces/wc2026_portraits/7458500.jpg"
+   ],
+   "refs_policy": "reference_only_never_publish",
+   "face": {
+    "jaw": 0.05,
+    "nose": 0.35,
+    "chin": 0.35,
+    "cheek": 0.1,
+    "long": 0.3
+   },
+   "wc2026_card": "7458500",
+   "head": "leonard"
+  },
+  "hakimi": {
+   "skin": [
+    150,
+    104,
+    80
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_curly_top_faded"
+   },
+   "beard": "full_short",
+   "team": "MAR",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  },
+  "bounou": {
+   "skin": [
+    196,
+    140,
+    108
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "team": "MAR_GK",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  },
+  "sarabia": {
+   "skin": [
+    224,
+    176,
+    146
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_slicked"
+   },
+   "beard": "stubble",
+   "team": "ESP",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  },
+  "soler": {
+   "skin": [
+    228,
+    180,
+    150
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_top_faded"
+   },
+   "beard": "stubble",
+   "team": "ESP",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  },
+  "busquets": {
+   "skin": [
+    222,
+    172,
+    142
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_slick_side"
+   },
+   "beard": "full_short",
+   "team": "ESP",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  },
+  "simon": {
+   "skin": [
+    226,
+    182,
+    152
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_textured"
+   },
+   "beard": "stubble",
+   "team": "ESP_GK",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  },
+  "ziyech": {
+   "skin": [
+    206,
+    150,
+    118
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_top_faded"
+   },
+   "beard": "full_short",
+   "team": "MAR",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  },
+  "sabiri": {
+   "skin": [
+    200,
+    145,
+    112
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_textured"
+   },
+   "beard": "stubble",
+   "team": "MAR",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  },
+  "benoun": {
+   "skin": [
+    150,
+    104,
+    80
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_curly_top"
+   },
+   "beard": "full_short",
+   "team": "MAR",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  }
+ },
+ "scenes": {
+  "ep02_goal48_shehri": {
+   "desc": "48′ — فراس البريكان يحوّل الكرة من الوسط لصالح الشهري، الشهري يتجاوز روميرو ويسدد بيساره أرضية من الجهة اليسرى للمنطقة، من بين قدمي روميرو، للزاوية اليمنى السفلى بعيداً عن مارتينيز",
+   "cast": [
+    "buraikan",
+    "shehri",
+    "romero",
+    "emi"
+   ],
+   "sources": [
+    "ESPN commentary 633794",
+    "The National ratings",
+    "AP via ESPN report"
+   ]
+  },
+  "ep02_goal53_dawsari": {
+   "desc": "53′ — تسديدة نواف العابد يبعدها روميرو برأسه، الكرة تنزل للدوسري على يسار المنطقة، يسيطر عليها من الهواء، يستدير للداخل متجاوزاً مدافعَين ويبعد الكرة عن دي بول، ثم يلفّها بيمينه للزاوية العليا البعيدة متجاوزاً باريديس الطائر، ومارتينيز يلمسها بأطراف أصابعه",
+   "cast": [
+    "abed",
+    "romero",
+    "dawsari",
+    "depaul",
+    "paredes",
+    "emi"
+   ],
+   "sources": [
+    "Dawn 1722516",
+    "Eurosport",
+    "TNT Sports",
+    "Guardian via Yahoo"
+   ]
+  }
+ }
+}

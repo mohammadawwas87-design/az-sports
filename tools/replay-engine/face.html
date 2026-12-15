@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}@font-face{font-family:Cairo;src:url(/fonts/Cairo.ttf)}</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script></head><body>
+<script type="module">
+import * as E from './engine.js';
+await document.fonts.load('900 200px Cairo');
+await E.loadAssets({idle:'offensive idle.fbx', jog:'jog forward.fbx'}, ['shannon','bryce']);
+const KSA={shirt:[240,240,236],shorts:[240,240,236],socks:[18,110,62],numcol:[14,104,58],collar:[14,104,58]};
+const P=new URLSearchParams(location.search);
+const tint=(s,b)=>s.map((v,i)=>Math.min(255,v/b[i]*255));
+window.mk=(skin,base,beard,hair,dbg)=>{
+  const pl={faceDebug:dbg,badge:true,hairStyle:'short_top_volume_faded_sides',no:10,name:'SALEM',skin, base, beard, hairColor:hair, skinTint:tint(skin, base==='bryce'?window.BRY:[232,194,168]), hairTint:[40,34,30]};
+  const d=E.makePlayer(KSA,pl); return d};
+window.BRY=(P.get('bry')||'210,170,140').split(',').map(Number);
+const a=mk([150,100,74],'bryce',(P.get('beard')||''),[16,13,12],P.get('dbg')==='1'); E.place(a,42,-4,Math.PI); E.pose(a,[{clip:'idle',w:1,t:0.5,loop:true}]);
+const b=mk([150,100,74],'shannon',false,[16,13,12]); E.place(b,60,-40,Math.PI); E.pose(b,[{clip:'idle',w:1,t:0.5,loop:true}]);
+window.A=a; import('three').then(T=>{const L=new T.DirectionalLight(0xfff4e8,1.6);L.position.set(42,3,-12);L.target.position.set(42,1.4,-4);E.scene.add(L);E.scene.add(L.target);window.lit=1;});
+window.shot=(px,py,pz,lx,ly,lz,fov)=>{E.camera.fov=fov||38;E.camera.updateProjectionMatrix();E.camera.position.set(px,py,pz);E.camera.lookAt(lx,ly,lz);E.renderer.render(E.scene,E.camera);return 1};
+window.head=(P)=>{const v=E.headPos(P);return [v.x,v.y,v.z]};
+const wait=()=>new Promise(r=>{const f=()=>window.lit?r():setTimeout(f,50);f()});await wait();window.ready=true;
+</script></body></html>
