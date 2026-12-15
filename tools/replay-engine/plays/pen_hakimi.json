@@ -379,8 +379,9 @@
    ],
    "t0": 1.97,
    "t1": 3.05,
-   "arc": 0,
-   "after": "net"
+   "arc": 0.9,
+   "after": "net",
+   "backspin": 22
   }
  ],
  "goal_t": 3.15,

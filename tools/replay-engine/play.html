@@ -162,7 +162,8 @@ const LIMBPREV={},touches=[],COLL=[];window.TOUCHES=touches;window.COLL=COLL;
     let k=si;for(let j=0;j<SEGS.length;j++)if(t>=SEGS[j].t0)k=j;
     if(k!==si){si=k;const g=SEGS[si];
       if(g.type==='pass'||g.type==='shot'){const b=endpoint(g.to,'t',g.t1,si);if(g.type==='shot'||g.after==='net')b.y=Math.max(b.y,BR);
-        const curl=g.curve?g.curve[1]*(SPEC.dir||1)*45:0;const r=solveKick(p.clone(),b,g.t1-g.t0,g.arc||0,curl);v.copy(r.v);w.set(0,r.w.y,0);inNet=g.after==='net';}
+        const curl=g.curve?g.curve[1]*(SPEC.dir||1)*45:0;const r=solveKick(p.clone(),b,g.t1-g.t0,g.arc||0,curl);v.copy(r.v);w.set(0,r.w.y,0);inNet=g.after==='net';
+          {const hx=v.x,hz=v.z,hl=Math.hypot(hx,hz);if(hl>0.1){const s=(g.arc||0)>0.05?-(g.backspin||24):Math.min(30,hl*0.9);w.x+=hz/hl*s;w.z+=-hx/hl*s;}}}
       if(g.type==='rest'){v.set(0,0,0);}
       if(g.type==='carry'){WP=(PLAN[si]||[]).slice();const nx2=SEGS[si+1];
         if(nx2&&(nx2.type==='pass'||nx2.type==='shot'))WP.push([nx2.t0,endpoint(nx2.from,'f',nx2.t0,si+1)]);
