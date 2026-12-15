@@ -4,7 +4,7 @@ import KOOORA from '../data/kooora-news.json';   // أخبار كووورة ال
 import RPMANUAL from '../data/manual-reports.json';   // تقارير مكتوبة يدوياً من بيانات المباريات حين يتوقف التوليد الآلي (قرار محمد 15 ديسمبر 2026): تُنشر مرة واحدة عبر manualReportsImport
 import { igCron, igPublic } from './instagram.js';
 import { breakingApi, digestApi } from './breaking.js';   // شريط العاجل   // نشر انستغرام عبر الواجهة الرسمية
-import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
+import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock, playerCron } from './encyclopedia.js';
 /**
  * AZ SPORTS — الخزنة الوسيطة (Cloudflare Worker)
  *
@@ -77,6 +77,7 @@ export default {
       const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null));
       if (mi % 10 === 9) ctx.waitUntil(plVerify(env).catch(e => logErr(env, 'pl:verr', String(e && e.message || e).slice(0, 300))));   // تحقق الأسماء المشكوك فيها
       if (mi % 10 === 7) ctx.waitUntil(plFillBatch(env, ctx).catch(e => logErr(env, 'pl:err', String(e && e.message || e).slice(0, 300))));   // قاموس الأسماء المعرّبة
+      if (mi % 10 === 1) ctx.waitUntil(playerCron(env).catch(e => logErr(env, 'encpl:err', String(e && e.message || e).slice(0, 300))));   // الموسوعة: استيراد اللاعبين البارزين وإثراء ملفاتهم (6 مرات في الساعة)
       if (mi % 10 === 3) ctx.waitUntil(koooraImport(env).catch(e => logErr(env, 'kooora:err', String(e && e.message || e).slice(0, 300))));
       if (mi % 10 === 5) ctx.waitUntil(manualReportsImport(env).catch(e => logErr(env, 'rpman:err', String(e && e.message || e).slice(0, 300)))); }
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل

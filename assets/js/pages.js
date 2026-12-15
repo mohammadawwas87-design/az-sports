@@ -1032,6 +1032,8 @@
         if (i.image) { var av = $('pHead').querySelector('.avatar'); if (av) av.outerHTML = photo(i.image, arName || p.name, 96); }
         $('pInfo').innerHTML = infoChips(afFb(i), true) + (!tOk && i.club_ar ? '<span class="chip">النادي: ' + esc(i.club_ar) + '</span>' : '') + afNote;
         var pc = $('pCareer'); if (pc) pc.innerHTML = careerBoxes(i);
+        // ملفه الكامل في موسوعة AZ SPORT (المسيرة والجوائز) إن وُجد
+        if (/^Q\d+$/.test(i.qid || '')) get('/enc/pl?wd=' + i.qid).then(function (r) { if (r && r.url && /^\/encyclopedia\/player\//.test(r.url)) $('pInfo').insertAdjacentHTML('beforeend', '<a class="chip" href="' + esc(r.url) + '">ملفه في موسوعة AZ SPORT</a>'); }).catch(function () {});
       }).catch(function () { $('pInfo').innerHTML = infoChips(afFb({}), true) + afNote; });
       var kpi = function (l, v) { return '<div class="kpi"><small>' + l + '</small><b>' + (v == null ? '—' : v) + '</b></div>'; };
       // ملخص الموسم من المزود قد يتأخر عن سجل المباريات؛ نعرض الأحدث (مجموع سجل المباريات) إن كان أكبر

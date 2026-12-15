@@ -93,7 +93,122 @@ export const ENC_COMPS = [
   { key: 'russian-premier-league', en: 'Russian Premier League', ar: 'الدوري الروسي الممتاز', qid: 'Q182165', type: 'league', scope: 'روسيا', org: 'RFU', pr: 5 },
   { key: 'russian-cup', en: 'Russian Cup', ar: 'كأس روسيا', qid: 'Q326160', type: 'cup', scope: 'روسيا', org: 'RFU', pr: 5 },
   { key: 'ukrainian-premier-league', en: 'Ukrainian Premier League', ar: 'الدوري الأوكراني الممتاز', qid: 'Q206073', type: 'league', scope: 'أوكرانيا', org: 'UAF', pr: 5 },
-  { key: 'ukrainian-cup', en: 'Ukrainian Cup', ar: 'كأس أوكرانيا', qid: 'Q952396', type: 'cup', scope: 'أوكرانيا', org: 'UAF', pr: 5 }
+  { key: 'ukrainian-cup', en: 'Ukrainian Cup', ar: 'كأس أوكرانيا', qid: 'Q952396', type: 'cup', scope: 'أوكرانيا', org: 'UAF', pr: 5 },
+  // التوسعة الكبرى (قرار المالك 16 ديسمبر 2026): 114 بطولة — كل المعرّفات تحقق منها استعلام Wikidata (اسم إنجليزي مطابق + رياضة كرة القدم + أكثر عدد نسخ)
+  { key: 'uefa-conference-league', en: 'UEFA Conference League', ar: 'دوري المؤتمر الأوروبي', qid: 'Q59365764', type: 'continental_club', scope: 'أوروبا', org: 'الاتحاد الأوروبي لكرة القدم (يويفا)', pr: 5 },
+  { key: 'uefa-super-cup', en: 'UEFA Super Cup', ar: 'كأس السوبر الأوروبي', qid: 'Q484028', type: 'continental_club', scope: 'أوروبا', org: 'الاتحاد الأوروبي لكرة القدم (يويفا)', pr: 5 },
+  { key: 'uefa-cup-winners-cup', en: 'UEFA Cup Winners\' Cup', ar: 'كأس الكؤوس الأوروبية', qid: 'Q40241', type: 'continental_club', scope: 'أوروبا', org: 'الاتحاد الأوروبي لكرة القدم (يويفا)', pr: 6 },
+  { key: 'inter-cities-fairs-cup', en: 'Inter-Cities Fairs Cup', ar: 'كأس المعارض الأوروبية', qid: 'Q245375', type: 'continental_club', scope: 'أوروبا', org: 'لجنة كأس المعارض', pr: 6 },
+  { key: 'uefa-nations-league', en: 'UEFA Nations League', ar: 'دوري الأمم الأوروبية', qid: 'Q15980635', type: 'continental_nt', scope: 'أوروبا', org: 'الاتحاد الأوروبي لكرة القدم (يويفا)', pr: 6 },
+  { key: 'caf-confederation-cup', en: 'CAF Confederation Cup', ar: 'كأس الكونفدرالية الأفريقية', qid: 'Q909863', type: 'continental_club', scope: 'أفريقيا', org: 'الاتحاد الأفريقي لكرة القدم', pr: 5 },
+  { key: 'caf-super-cup', en: 'CAF Super Cup', ar: 'كأس السوبر الأفريقي', qid: 'Q937649', type: 'continental_club', scope: 'أفريقيا', org: 'الاتحاد الأفريقي لكرة القدم', pr: 5 },
+  { key: 'african-cup-winners-cup', en: 'African Cup Winners\' Cup', ar: 'كأس الكؤوس الأفريقية', qid: 'Q384042', type: 'continental_club', scope: 'أفريقيا', org: 'الاتحاد الأفريقي لكرة القدم', pr: 5 },
+  { key: 'african-nations-championship', en: 'African Nations Championship', ar: 'بطولة أمم أفريقيا للمحليين', qid: 'Q386362', type: 'continental_nt', scope: 'أفريقيا', org: 'الاتحاد الأفريقي لكرة القدم', pr: 6 },
+  { key: 'afc-cup', en: 'AFC Cup', ar: 'كأس الاتحاد الآسيوي', qid: 'Q291808', type: 'continental_club', scope: 'آسيا', org: 'الاتحاد الآسيوي لكرة القدم', pr: 5 },
+  { key: 'asian-cup-winners-cup', en: 'Asian Cup Winners\' Cup', ar: 'كأس الكؤوس الآسيوية', qid: 'Q312249', type: 'continental_club', scope: 'آسيا', org: 'الاتحاد الآسيوي لكرة القدم', pr: 5 },
+  { key: 'arab-club-champions-cup', en: 'Arab Club Champions Cup', ar: 'كأس العرب للأندية الأبطال', qid: 'Q134145', type: 'continental_club', scope: 'الوطن العربي', org: 'الاتحاد العربي لكرة القدم', pr: 5 },
+  { key: 'gcc-champions-league', en: 'GCC Champions League', ar: 'دوري أبطال الخليج للأندية', qid: 'Q1484921', type: 'continental_club', scope: 'الخليج العربي', org: 'اتحاد كأس الخليج العربي لكرة القدم', pr: 5 },
+  { key: 'waff-championship', en: 'WAFF Championship', ar: 'بطولة غرب آسيا', qid: 'Q510242', type: 'regional_nt', scope: 'غرب آسيا', org: 'اتحاد غرب آسيا لكرة القدم', pr: 5 },
+  { key: 'copa-sudamericana', en: 'Copa Sudamericana', ar: 'كوبا سودأمريكانا', qid: 'Q60585', type: 'continental_club', scope: 'أمريكا الجنوبية', org: 'اتحاد أمريكا الجنوبية لكرة القدم (كونميبول)', pr: 5 },
+  { key: 'recopa-sudamericana', en: 'Recopa Sudamericana', ar: 'ريكوبا سودأمريكانا', qid: 'Q734296', type: 'continental_club', scope: 'أمريكا الجنوبية', org: 'اتحاد أمريكا الجنوبية لكرة القدم (كونميبول)', pr: 6 },
+  { key: 'concacaf-champions-cup', en: 'CONCACAF Champions Cup', ar: 'كأس أبطال الكونكاكاف', qid: 'Q83335', type: 'continental_club', scope: 'أمريكا الشمالية والوسطى', org: 'اتحاد أمريكا الشمالية والوسطى والكاريبي (كونكاكاف)', pr: 6 },
+  { key: 'concacaf-gold-cup', en: 'CONCACAF Gold Cup', ar: 'الكأس الذهبية', qid: 'Q189327', type: 'continental_nt', scope: 'أمريكا الشمالية والوسطى', org: 'اتحاد أمريكا الشمالية والوسطى والكاريبي (كونكاكاف)', pr: 6 },
+  { key: 'ofc-nations-cup', en: 'OFC Nations Cup', ar: 'كأس أمم أوقيانوسيا', qid: 'Q213070', type: 'continental_nt', scope: 'أوقيانوسيا', org: 'اتحاد أوقيانوسيا لكرة القدم', pr: 6 },
+  { key: 'fifa-confederations-cup', en: 'FIFA Confederations Cup', ar: 'كأس القارات', qid: 'Q171789', type: 'world_nt', scope: 'العالم', org: 'الاتحاد الدولي لكرة القدم (فيفا)', pr: 6 },
+  { key: 'intercontinental-cup', en: 'Intercontinental Cup', ar: 'كأس الإنتركونتيننتال', qid: 'Q182473', type: 'world_club', scope: 'العالم', org: 'يويفا وكونميبول', pr: 6 },
+  { key: 'aff-championship', en: 'ASEAN Championship', ar: 'بطولة آسيان', qid: 'Q862567', type: 'regional_nt', scope: 'جنوب شرق آسيا', org: 'اتحاد آسيان لكرة القدم', pr: 6 },
+  { key: 'saff-championship', en: 'SAFF Championship', ar: 'بطولة جنوب آسيا', qid: 'Q1190880', type: 'regional_nt', scope: 'جنوب آسيا', org: 'اتحاد جنوب آسيا لكرة القدم', pr: 6 },
+  { key: 'efl-championship', en: 'EFL Championship', ar: 'دوري البطولة الإنجليزية', qid: 'Q19510', type: 'league', scope: 'إنجلترا', org: 'رابطة الدوري الإنجليزي', pr: 5 },
+  { key: 'efl-cup', en: 'EFL Cup', ar: 'كأس رابطة الأندية الإنجليزية', qid: 'Q11152', type: 'cup', scope: 'إنجلترا', org: 'رابطة الدوري الإنجليزي', pr: 5 },
+  { key: 'segunda-division', en: 'Segunda División', ar: 'الدوري الإسباني الدرجة الثانية', qid: 'Q35615', type: 'league', scope: 'إسبانيا', org: 'رابطة الدوري الإسباني', pr: 6 },
+  { key: '2-bundesliga', en: '2. Bundesliga', ar: 'الدوري الألماني الدرجة الثانية', qid: 'Q152665', type: 'league', scope: 'ألمانيا', org: 'رابطة الدوري الألماني', pr: 6 },
+  { key: 'serie-b', en: 'Serie B', ar: 'الدوري الإيطالي الدرجة الثانية', qid: 'Q194052', type: 'league', scope: 'إيطاليا', org: 'رابطة دوري الدرجة الثانية الإيطالي', pr: 6 },
+  { key: 'ligue-2', en: 'Ligue 2', ar: 'الدوري الفرنسي الدرجة الثانية', qid: 'Q217374', type: 'league', scope: 'فرنسا', org: 'رابطة كرة القدم المحترفة الفرنسية', pr: 6 },
+  { key: 'coupe-de-la-ligue', en: 'Coupe de la Ligue', ar: 'كأس رابطة الأندية الفرنسية', qid: 'Q476539', type: 'cup', scope: 'فرنسا', org: 'رابطة كرة القدم المحترفة الفرنسية', pr: 6 },
+  { key: 'eerste-divisie', en: 'Eerste Divisie', ar: 'الدوري الهولندي الدرجة الأولى', qid: 'Q610823', type: 'league', scope: 'هولندا', org: 'الاتحاد الهولندي لكرة القدم', pr: 6 },
+  { key: 'liga-portugal-2', en: 'Liga Portugal 2', ar: 'الدوري البرتغالي الدرجة الثانية', qid: 'Q754488', type: 'league', scope: 'البرتغال', org: 'رابطة الدوري البرتغالي', pr: 6 },
+  { key: 'taca-da-liga', en: 'Taça da Liga', ar: 'كأس رابطة الأندية البرتغالية', qid: 'Q966559', type: 'cup', scope: 'البرتغال', org: 'رابطة الدوري البرتغالي', pr: 6 },
+  { key: 'supertaca-portugal', en: 'Supertaça Cândido de Oliveira', ar: 'كأس السوبر البرتغالي', qid: 'Q1127062', type: 'cup', scope: 'البرتغال', org: 'الاتحاد البرتغالي لكرة القدم', pr: 6 },
+  { key: 'scottish-league-cup', en: 'Scottish League Cup', ar: 'كأس الرابطة الاسكتلندية', qid: 'Q864672', type: 'cup', scope: 'اسكتلندا', org: 'رابطة الدوري الاسكتلندي المحترف', pr: 6 },
+  { key: 'turkish-super-cup', en: 'Turkish Super Cup', ar: 'كأس السوبر التركي', qid: 'Q718298', type: 'cup', scope: 'تركيا', org: 'الاتحاد التركي لكرة القدم', pr: 6 },
+  { key: 'belgian-super-cup', en: 'Belgian Super Cup', ar: 'كأس السوبر البلجيكي', qid: 'Q815539', type: 'cup', scope: 'بلجيكا', org: 'الاتحاد البلجيكي لكرة القدم', pr: 6 },
+  { key: 'russian-super-cup', en: 'Russian Super Cup', ar: 'كأس السوبر الروسي', qid: 'Q290424', type: 'cup', scope: 'روسيا', org: 'الاتحاد الروسي لكرة القدم', pr: 6 },
+  { key: 'austrian-bundesliga', en: 'Austrian Football Bundesliga', ar: 'الدوري النمساوي', qid: 'Q219592', type: 'league', scope: 'النمسا', org: 'رابطة الدوري النمساوي', pr: 6 },
+  { key: 'austrian-cup', en: 'Austrian Cup', ar: 'كأس النمسا', qid: 'Q293790', type: 'cup', scope: 'النمسا', org: 'الاتحاد النمساوي لكرة القدم', pr: 6 },
+  { key: 'swiss-super-league', en: 'Swiss Super League', ar: 'الدوري السويسري الممتاز', qid: 'Q202699', type: 'league', scope: 'سويسرا', org: 'رابطة الدوري السويسري', pr: 6 },
+  { key: 'swiss-cup', en: 'Swiss Cup', ar: 'كأس سويسرا', qid: 'Q658806', type: 'cup', scope: 'سويسرا', org: 'الاتحاد السويسري لكرة القدم', pr: 6 },
+  { key: 'danish-superliga', en: 'Danish Superliga', ar: 'الدوري الدنماركي الممتاز', qid: 'Q204752', type: 'league', scope: 'الدنمارك', org: 'الاتحاد الدنماركي لكرة القدم', pr: 6 },
+  { key: 'danish-cup', en: 'Danish Cup', ar: 'كأس الدنمارك', qid: 'Q750605', type: 'cup', scope: 'الدنمارك', org: 'الاتحاد الدنماركي لكرة القدم', pr: 6 },
+  { key: 'allsvenskan', en: 'Allsvenskan', ar: 'الدوري السويدي الممتاز', qid: 'Q202243', type: 'league', scope: 'السويد', org: 'الاتحاد السويدي لكرة القدم', pr: 6 },
+  { key: 'svenska-cupen', en: 'Svenska Cupen', ar: 'كأس السويد', qid: 'Q750585', type: 'cup', scope: 'السويد', org: 'الاتحاد السويدي لكرة القدم', pr: 6 },
+  { key: 'eliteserien', en: 'Eliteserien', ar: 'الدوري النرويجي الممتاز', qid: 'Q201671', type: 'league', scope: 'النرويج', org: 'الاتحاد النرويجي لكرة القدم', pr: 6 },
+  { key: 'norwegian-cup', en: 'Norwegian Football Cup', ar: 'كأس النرويج', qid: 'Q617335', type: 'cup', scope: 'النرويج', org: 'الاتحاد النرويجي لكرة القدم', pr: 6 },
+  { key: 'veikkausliiga', en: 'Veikkausliiga', ar: 'الدوري الفنلندي الممتاز', qid: 'Q220875', type: 'league', scope: 'فنلندا', org: 'الاتحاد الفنلندي لكرة القدم', pr: 6 },
+  { key: 'ekstraklasa', en: 'Ekstraklasa', ar: 'الدوري البولندي الممتاز', qid: 'Q44763', type: 'league', scope: 'بولندا', org: 'الاتحاد البولندي لكرة القدم', pr: 6 },
+  { key: 'polish-cup', en: 'Polish Cup', ar: 'كأس بولندا', qid: 'Q837397', type: 'cup', scope: 'بولندا', org: 'الاتحاد البولندي لكرة القدم', pr: 6 },
+  { key: 'czech-first-league', en: 'Czech First League', ar: 'الدوري التشيكي الممتاز', qid: 'Q217016', type: 'league', scope: 'التشيك', org: 'رابطة الدوري التشيكي', pr: 6 },
+  { key: 'czech-cup', en: 'Czech Cup', ar: 'كأس التشيك', qid: 'Q254716', type: 'cup', scope: 'التشيك', org: 'الاتحاد التشيكي لكرة القدم', pr: 6 },
+  { key: 'croatian-football-league', en: 'Croatian Football League', ar: 'الدوري الكرواتي الممتاز', qid: 'Q162604', type: 'league', scope: 'كرواتيا', org: 'الاتحاد الكرواتي لكرة القدم', pr: 6 },
+  { key: 'croatian-cup', en: 'Croatian Football Cup', ar: 'كأس كرواتيا', qid: 'Q958034', type: 'cup', scope: 'كرواتيا', org: 'الاتحاد الكرواتي لكرة القدم', pr: 6 },
+  { key: 'serbian-superliga', en: 'Serbian SuperLiga', ar: 'الدوري الصربي الممتاز', qid: 'Q235307', type: 'league', scope: 'صربيا', org: 'الاتحاد الصربي لكرة القدم', pr: 6 },
+  { key: 'serbian-cup', en: 'Serbian Cup', ar: 'كأس صربيا', qid: 'Q973716', type: 'cup', scope: 'صربيا', org: 'الاتحاد الصربي لكرة القدم', pr: 6 },
+  { key: 'liga-i', en: 'Liga I', ar: 'الدوري الروماني الممتاز', qid: 'Q237753', type: 'league', scope: 'رومانيا', org: 'الاتحاد الروماني لكرة القدم', pr: 6 },
+  { key: 'cupa-romaniei', en: 'Cupa României', ar: 'كأس رومانيا', qid: 'Q1138388', type: 'cup', scope: 'رومانيا', org: 'الاتحاد الروماني لكرة القدم', pr: 6 },
+  { key: 'nb-i', en: 'Nemzeti Bajnokság I', ar: 'الدوري المجري الممتاز', qid: 'Q276085', type: 'league', scope: 'المجر', org: 'الاتحاد المجري لكرة القدم', pr: 6 },
+  { key: 'hungarian-cup', en: 'Magyar Kupa', ar: 'كأس المجر', qid: 'Q286524', type: 'cup', scope: 'المجر', org: 'الاتحاد المجري لكرة القدم', pr: 6 },
+  { key: 'bulgarian-first-league', en: 'First Professional Football League', ar: 'الدوري البلغاري الممتاز', qid: 'Q12837728', type: 'league', scope: 'بلغاريا', org: 'الاتحاد البلغاري لكرة القدم', pr: 6 },
+  { key: 'bulgarian-cup', en: 'Bulgarian Cup', ar: 'كأس بلغاريا', qid: 'Q1004054', type: 'cup', scope: 'بلغاريا', org: 'الاتحاد البلغاري لكرة القدم', pr: 6 },
+  { key: 'slovak-first-league', en: 'Slovak First Football League', ar: 'الدوري السلوفاكي الممتاز', qid: 'Q238113', type: 'league', scope: 'سلوفاكيا', org: 'الاتحاد السلوفاكي لكرة القدم', pr: 6 },
+  { key: 'slovenian-prvaliga', en: 'Slovenian PrvaLiga', ar: 'الدوري السلوفيني الممتاز', qid: 'Q275005', type: 'league', scope: 'سلوفينيا', org: 'الاتحاد السلوفيني لكرة القدم', pr: 6 },
+  { key: 'cypriot-first-division', en: 'Cypriot First Division', ar: 'الدوري القبرصي الممتاز', qid: 'Q155965', type: 'league', scope: 'قبرص', org: 'الاتحاد القبرصي لكرة القدم', pr: 6 },
+  { key: 'league-of-ireland', en: 'League of Ireland Premier Division', ar: 'الدوري الأيرلندي الممتاز', qid: 'Q312370', type: 'league', scope: 'أيرلندا', org: 'الاتحاد الأيرلندي لكرة القدم', pr: 6 },
+  { key: 'nifl-premiership', en: 'NIFL Premiership', ar: 'دوري أيرلندا الشمالية الممتاز', qid: 'Q277945', type: 'league', scope: 'أيرلندا الشمالية', org: 'اتحاد أيرلندا الشمالية لكرة القدم', pr: 6 },
+  { key: 'cymru-premier', en: 'Cymru Premier', ar: 'الدوري الويلزي الممتاز', qid: 'Q218555', type: 'league', scope: 'ويلز', org: 'الاتحاد الويلزي لكرة القدم', pr: 6 },
+  { key: 'kazakhstan-premier-league', en: 'Kazakhstan Premier League', ar: 'الدوري الكازاخستاني الممتاز', qid: 'Q326422', type: 'league', scope: 'كازاخستان', org: 'الاتحاد الكازاخستاني لكرة القدم', pr: 6 },
+  { key: 'azerbaijan-premier-league', en: 'Azerbaijan Premier League', ar: 'الدوري الأذربيجاني الممتاز', qid: 'Q326859', type: 'league', scope: 'أذربيجان', org: 'الاتحاد الأذربيجاني لكرة القدم', pr: 6 },
+  { key: 'persian-gulf-pro-league', en: 'Persian Gulf Pro League', ar: 'الدوري الإيراني الممتاز', qid: 'Q194641', type: 'league', scope: 'إيران', org: 'الاتحاد الإيراني لكرة القدم', pr: 6 },
+  { key: 'hazfi-cup', en: 'Hazfi Cup', ar: 'كأس إيران (هذفي)', qid: 'Q1592123', type: 'cup', scope: 'إيران', org: 'الاتحاد الإيراني لكرة القدم', pr: 6 },
+  { key: 'j1-league', en: 'J1 League', ar: 'الدوري الياباني الممتاز', qid: 'Q276445', type: 'league', scope: 'اليابان', org: 'رابطة الدوري الياباني', pr: 6 },
+  { key: 'emperors-cup', en: 'Emperor\'s Cup', ar: 'كأس إمبراطور اليابان', qid: 'Q609289', type: 'cup', scope: 'اليابان', org: 'الاتحاد الياباني لكرة القدم', pr: 6 },
+  { key: 'j-league-cup', en: 'J.League Cup', ar: 'كأس رابطة الدوري الياباني', qid: 'Q601333', type: 'cup', scope: 'اليابان', org: 'رابطة الدوري الياباني', pr: 6 },
+  { key: 'k-league-1', en: 'K League 1', ar: 'الدوري الكوري الجنوبي الممتاز', qid: 'Q2386334', type: 'league', scope: 'كوريا الجنوبية', org: 'رابطة الدوري الكوري', pr: 6 },
+  { key: 'chinese-super-league', en: 'Chinese Super League', ar: 'الدوري الصيني الممتاز', qid: 'Q209318', type: 'league', scope: 'الصين', org: 'الاتحاد الصيني لكرة القدم', pr: 6 },
+  { key: 'chinese-fa-cup', en: 'Chinese FA Cup', ar: 'كأس الصين', qid: 'Q1324507', type: 'cup', scope: 'الصين', org: 'الاتحاد الصيني لكرة القدم', pr: 6 },
+  { key: 'a-league-men', en: 'A-League Men', ar: 'الدوري الأسترالي', qid: 'Q219586', type: 'league', scope: 'أستراليا', org: 'رابطة الدوري الأسترالي', pr: 6 },
+  { key: 'indian-super-league', en: 'Indian Super League', ar: 'الدوري الهندي الممتاز', qid: 'Q16056350', type: 'league', scope: 'الهند', org: 'الاتحاد الهندي لكرة القدم', pr: 6 },
+  { key: 'thai-league-1', en: 'Thai League 1', ar: 'الدوري التايلاندي الممتاز', qid: 'Q1874074', type: 'league', scope: 'تايلاند', org: 'رابطة الدوري التايلاندي', pr: 6 },
+  { key: 'uzbekistan-super-league', en: 'Uzbekistan Super League', ar: 'الدوري الأوزبكي الممتاز', qid: 'Q856855', type: 'league', scope: 'أوزبكستان', org: 'الاتحاد الأوزبكي لكرة القدم', pr: 6 },
+  { key: 'saudi-first-division', en: 'Saudi First Division League', ar: 'دوري يلو للدرجة الأولى السعودي', qid: 'Q2656109', type: 'league', scope: 'السعودية', org: 'الاتحاد السعودي لكرة القدم', pr: 5 },
+  { key: 'saudi-crown-prince-cup', en: 'Saudi Crown Prince Cup', ar: 'كأس ولي العهد السعودي', qid: 'Q2248534', type: 'cup', scope: 'السعودية', org: 'الاتحاد السعودي لكرة القدم', pr: 5 },
+  { key: 'uae-league-cup', en: 'UAE League Cup', ar: 'كأس رابطة المحترفين الإماراتية', qid: 'Q2481037', type: 'cup', scope: 'الإمارات', org: 'الاتحاد الإماراتي لكرة القدم', pr: 5 },
+  { key: 'uae-super-cup', en: 'UAE Super Cup', ar: 'كأس السوبر الإماراتي', qid: 'Q1046345', type: 'cup', scope: 'الإمارات', org: 'الاتحاد الإماراتي لكرة القدم', pr: 5 },
+  { key: 'qatar-cup', en: 'Qatar Cup', ar: 'كأس قطر', qid: 'Q1344267', type: 'cup', scope: 'قطر', org: 'الاتحاد القطري لكرة القدم', pr: 5 },
+  { key: 'kuwait-crown-prince-cup', en: 'Kuwait Crown Prince Cup', ar: 'كأس ولي عهد الكويت', qid: 'Q639660', type: 'cup', scope: 'الكويت', org: 'الاتحاد الكويتي لكرة القدم', pr: 5 },
+  { key: 'kuwait-super-cup', en: 'Kuwait Super Cup', ar: 'كأس السوبر الكويتي', qid: 'Q639649', type: 'cup', scope: 'الكويت', org: 'الاتحاد الكويتي لكرة القدم', pr: 5 },
+  { key: 'egyptian-super-cup', en: 'Egyptian Super Cup', ar: 'كأس السوبر المصري', qid: 'Q254055', type: 'cup', scope: 'مصر', org: 'الاتحاد المصري لكرة القدم', pr: 5 },
+  { key: 'algerian-super-cup', en: 'Algerian Super Cup', ar: 'كأس السوبر الجزائري', qid: 'Q3504396', type: 'cup', scope: 'الجزائر', org: 'الاتحاد الجزائري لكرة القدم', pr: 5 },
+  { key: 'tunisian-super-cup', en: 'Tunisian Super Cup', ar: 'كأس السوبر التونسي', qid: 'Q2473908', type: 'cup', scope: 'تونس', org: 'الجامعة التونسية لكرة القدم', pr: 5 },
+  { key: 'lebanese-super-cup', en: 'Lebanese Super Cup', ar: 'كأس السوبر اللبناني', qid: 'Q6510883', type: 'cup', scope: 'لبنان', org: 'الاتحاد اللبناني لكرة القدم', pr: 5 },
+  { key: 'yemeni-league', en: 'Yemeni League', ar: 'الدوري اليمني', qid: 'Q247788', type: 'league', scope: 'اليمن', org: 'الاتحاد اليمني لكرة القدم', pr: 5 },
+  { key: 'west-bank-premier-league', en: 'West Bank Premier League', ar: 'دوري المحترفين الفلسطيني (الضفة الغربية)', qid: 'Q1090607', type: 'league', scope: 'فلسطين', org: 'الاتحاد الفلسطيني لكرة القدم', pr: 5 },
+  { key: 'nedbank-cup', en: 'Nedbank Cup', ar: 'كأس جنوب أفريقيا (نيدبانك)', qid: 'Q2163530', type: 'cup', scope: 'جنوب أفريقيا', org: 'رابطة كرة القدم المحترفة الجنوب أفريقية', pr: 6 },
+  { key: 'npfl-nigeria', en: 'Nigeria Premier Football League', ar: 'الدوري النيجيري الممتاز', qid: 'Q830826', type: 'league', scope: 'نيجيريا', org: 'الاتحاد النيجيري لكرة القدم', pr: 6 },
+  { key: 'ghana-premier-league', en: 'Ghana Premier League', ar: 'الدوري الغاني الممتاز', qid: 'Q794251', type: 'league', scope: 'غانا', org: 'الاتحاد الغاني لكرة القدم', pr: 6 },
+  { key: 'girabola', en: 'Girabola', ar: 'الدوري الأنغولي الممتاز', qid: 'Q630141', type: 'league', scope: 'أنغولا', org: 'الاتحاد الأنغولي لكرة القدم', pr: 6 },
+  { key: 'linafoot', en: 'Linafoot', ar: 'الدوري الكونغولي الديمقراطي', qid: 'Q980467', type: 'league', scope: 'الكونغو الديمقراطية', org: 'الاتحاد الكونغولي لكرة القدم', pr: 6 },
+  { key: 'elite-one', en: 'Elite One', ar: 'الدوري الكاميروني الممتاز', qid: 'Q850132', type: 'league', scope: 'الكاميرون', org: 'الاتحاد الكاميروني لكرة القدم', pr: 6 },
+  { key: 'senegal-premier-league', en: 'Senegal Premier League', ar: 'الدوري السنغالي الممتاز', qid: 'Q1188284', type: 'league', scope: 'السنغال', org: 'الاتحاد السنغالي لكرة القدم', pr: 6 },
+  { key: 'tanzanian-premier-league', en: 'Tanzanian Premier League', ar: 'الدوري التنزاني الممتاز', qid: 'Q761626', type: 'league', scope: 'تنزانيا', org: 'الاتحاد التنزاني لكرة القدم', pr: 6 },
+  { key: 'ethiopian-premier-league', en: 'Ethiopian Premier League', ar: 'الدوري الإثيوبي الممتاز', qid: 'Q220907', type: 'league', scope: 'إثيوبيا', org: 'الاتحاد الإثيوبي لكرة القدم', pr: 6 },
+  { key: 'zambia-super-league', en: 'Zambia Super League', ar: 'الدوري الزامبي الممتاز', qid: 'Q145554', type: 'league', scope: 'زامبيا', org: 'الاتحاد الزامبي لكرة القدم', pr: 6 },
+  { key: 'chilean-primera', en: 'Chilean Primera División', ar: 'الدوري التشيلي', qid: 'Q606832', type: 'league', scope: 'تشيلي', org: 'الاتحاد التشيلي لكرة القدم', pr: 6 },
+  { key: 'copa-chile', en: 'Copa Chile', ar: 'كأس تشيلي', qid: 'Q1130037', type: 'cup', scope: 'تشيلي', org: 'الاتحاد التشيلي لكرة القدم', pr: 6 },
+  { key: 'categoria-primera-a', en: 'Categoría Primera A', ar: 'الدوري الكولومبي', qid: 'Q1033349', type: 'league', scope: 'كولومبيا', org: 'رابطة الدوري الكولومبي', pr: 6 },
+  { key: 'uruguayan-primera', en: 'Uruguayan Primera División', ar: 'الدوري الأوروغواياني', qid: 'Q287453', type: 'league', scope: 'الأوروغواي', org: 'الاتحاد الأوروغواياني لكرة القدم', pr: 6 },
+  { key: 'paraguayan-primera', en: 'Paraguayan Primera División', ar: 'الدوري الباراغواياني', qid: 'Q954911', type: 'league', scope: 'باراغواي', org: 'الاتحاد الباراغواياني لكرة القدم', pr: 6 },
+  { key: 'venezuelan-primera', en: 'Venezuelan Primera División', ar: 'الدوري الفنزويلي', qid: 'Q1033339', type: 'league', scope: 'فنزويلا', org: 'الاتحاد الفنزويلي لكرة القدم', pr: 6 },
+  { key: 'brasileirao-serie-b', en: 'Campeonato Brasileiro Série B', ar: 'الدوري البرازيلي الدرجة الثانية', qid: 'Q610175', type: 'league', scope: 'البرازيل', org: 'الاتحاد البرازيلي لكرة القدم', pr: 6 },
+  { key: 'canadian-premier-league', en: 'Canadian Premier League', ar: 'الدوري الكندي الممتاز', qid: 'Q25000566', type: 'league', scope: 'كندا', org: 'الاتحاد الكندي لكرة القدم', pr: 6 }
 ];
 const TYPE_AR = { league: 'دوري محلي', cup: 'كأس محلية', continental_club: 'بطولة قارية للأندية', continental_nt: 'بطولة قارية للمنتخبات', world_nt: 'بطولة عالمية للمنتخبات', world_club: 'بطولة عالمية للأندية', regional_nt: 'بطولة إقليمية للمنتخبات' };
 const KIND_AR = { champion: 'البطل', runner_up: 'الوصيف', third: 'المركز الثالث', top_scorer: 'الهدّاف' };
@@ -128,7 +243,11 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v33') { schemaReady = true; return true; }
+  if (ver === 'v34') { schemaReady = true; return true; }
+  if (ver === 'v33') { // التوسعة الكبرى 16 ديسمبر: مهام استيراد للبطولات الجديدة (114) — الموجودة لا تتغير
+    const t = now();
+    await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
+    await env.ARTICLES.put('enc:schema', 'v34'); schemaReady = true; return true; }
   if (ver === 'v32') { // الدوري الإيطالي: لقبا 1926/27 (تورينو) و2004/05 (يوفنتوس) سُحبا رسمياً ولم يُمنحا لأحد، فصار يوفنتوس 37 لقباً والرسمي 36 (CURATED revoked)
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='serie-a'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v33'); schemaReady = true; return true; }
@@ -674,7 +793,7 @@ export async function stadiumFix(env) {
 }
 export async function encCron(env, force, onlyKey) {
   if (onlyKey) return encCron1(env, force, onlyKey);
-  const out = []; for (let i = 0; i < 3; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
+  const out = []; for (let i = 0; i < 6; i++) { const r = await encCron1(env, force, null); out.push(r); if (r.idle || r.skipped || r.error) break; }
   return out.length === 1 ? out[0] : { ok: true, runs: out.length, received: out.reduce((a, r) => a + (r.received || 0), 0), accepted: out.reduce((a, r) => a + (r.accepted || 0), 0) };
 }
 async function encCron1(env, force, onlyKey) {
@@ -701,6 +820,169 @@ async function encCron1(env, force, onlyKey) {
       return { error: e.message, job: job.id };
     }
   } finally { await dbUnlock(env, 'enc'); }
+}
+
+/* ---------- اللاعبون (التوسعة الكبرى 16 ديسمبر 2026): استيراد البارزين من أندية الموسوعة + إثراء الملف من Wikidata فقط ---------- */
+// player_info منفصل عن entities.data لأن استيراد البطولات يعيد كتابة data للهدّافين في كل تحديث أسبوعي
+const PL_SQL = [
+  `CREATE TABLE IF NOT EXISTS player_info (entity_id INTEGER PRIMARY KEY, data TEXT, sl INTEGER DEFAULT 0, updated_at TEXT)`,
+  `CREATE INDEX IF NOT EXISTS ix_pinfo_sl ON player_info(sl)`,
+  `CREATE TABLE IF NOT EXISTS player_teams (player_id INTEGER NOT NULL, team_wd TEXT NOT NULL, y1 INTEGER, y2 INTEGER, apps INTEGER, goals INTEGER, nt INTEGER DEFAULT 0, UNIQUE(player_id, team_wd, y1))`,
+  `CREATE INDEX IF NOT EXISTS ix_pteams_team ON player_teams(team_wd)`
+];
+let plReady = false;
+async function plSchema(env) { if (plReady) return; await env.DB.batch(PL_SQL.map(s => env.DB.prepare(s))); plReady = true; }
+const wdTime = v => { if (!v || !v.time) return null; const t = v.time.replace(/^\+/, ''); return (v.precision || 11) >= 11 ? t.slice(0, 10) : t.slice(0, 4); };
+const wdYear = v => { const t = wdTime(v); return t ? +t.slice(0, 4) : null; };
+const stmts = (e, p) => (((e && e.claims) || {})[p] || []).filter(c => c.rank !== 'deprecated' && c.mainsnak && c.mainsnak.datavalue);
+const qual = (c, p) => (((c.qualifiers || {})[p] || [])[0] || {}).datavalue;
+const amt = dv => dv && dv.value && dv.value.amount != null ? Math.round(+dv.value.amount) : null;
+// المرحلة 1: لاعبون بارزون (12 رابطاً على الأقل في ويكيبيديا + اسم عربي في Wikidata) من أندية ومنتخبات الموسوعة، 6 فرق في كل تشغيل
+async function plImport(env) {
+  const off = +(await env.ARTICLES.get('enc:plimp') || 0); if (off < 0) return 0;
+  const T = (await env.DB.prepare(`SELECT e.wd FROM entities e LEFT JOIN achievements a ON a.entity_id=e.id AND a.kind='champion' WHERE e.kind IN ('club','national_team') AND e.wd LIKE 'Q%' AND e.deleted_at IS NULL GROUP BY e.id ORDER BY COUNT(a.id) DESC, e.id LIMIT 6 OFFSET ?`).bind(off).all()).results;
+  if (!T.length) { await env.ARTICLES.put('enc:plimp', '-1'); return 0; }
+  const rows = await sparql(`SELECT ?p ?ar ?en (MAX(?s) AS ?n) WHERE { VALUES ?club { ${T.map(x => 'wd:' + x.wd).join(' ')} } ?p wdt:P54 ?club; wdt:P106 wd:Q937857; wikibase:sitelinks ?s. FILTER(?s >= 12) ?p rdfs:label ?ar FILTER(lang(?ar)='ar') OPTIONAL { ?p rdfs:label ?en FILTER(lang(?en)='en') } } GROUP BY ?p ?ar ?en LIMIT 4000`);
+  const P = {}; for (const b of rows) { const id = qid(qv(b, 'p')); if (!P[id]) P[id] = { ar: qv(b, 'ar'), en: qv(b, 'en') || '', n: +qv(b, 'n') || 0 }; }
+  const ids = Object.keys(P); let added = 0;
+  for (let i = 0; i < ids.length; i += 300) {
+    const ch = ids.slice(i, i + 300), sl = await freeSlugs(env, ch.map(id => [id, slugify(P[id].en) || id.toLowerCase()])), t = now(), st = [];
+    for (const id of ch) { const x = P[id];
+      if (/[A-Za-z]/.test(x.ar)) continue;   // اسم «عربي» بحروف لاتينية = لا تسمية عربية حقيقية
+      st.push(env.DB.prepare(`INSERT OR IGNORE INTO entities (kind,slug,wd,name_ar,name_en,data,status,trust,created_at,updated_at) VALUES ('player',?,?,?,?,'{}','published','reliable',?,?)`).bind(sl[id], id, x.ar, x.en || null, t, t));
+      st.push(env.DB.prepare(`INSERT INTO player_info (entity_id,data,sl,updated_at) SELECT id,NULL,?,NULL FROM entities WHERE wd=? AND kind='player' ON CONFLICT(entity_id) DO UPDATE SET sl=MAX(player_info.sl, excluded.sl)`).bind(x.n, id));
+      for (const n of [x.ar, x.en].filter(Boolean)) st.push(env.DB.prepare('INSERT OR IGNORE INTO aliases (entity_id,name,norm,lang) SELECT id,?,?,? FROM entities WHERE wd=?').bind(n, normName(n), /[؀-ۿ]/.test(n) ? 'ar' : 'en', id));
+      added++; }
+    for (let j = 0; j < st.length; j += 400) await env.DB.batch(st.slice(j, j + 400));
+  }
+  await env.ARTICLES.put('enc:plimp', String(off + T.length));
+  return added;
+}
+// المرحلة 2: ملف كل لاعب (الميلاد، الجنسية، المركز، الطول، القدم، المسيرة مع المباريات والأهداف، الجوائز) — 60 لاعباً في كل تشغيل، الأشهر أولاً
+async function plEnrich(env) {
+  // اللاعبون الهدّافون القدامى (بلا صف في player_info) يُضافون للطابور أيضاً
+  await env.DB.prepare(`INSERT OR IGNORE INTO player_info (entity_id,data,sl) SELECT id,NULL,0 FROM entities WHERE kind='player' AND wd LIKE 'Q%' AND id NOT IN (SELECT entity_id FROM player_info) LIMIT 500`).run();
+  const R = (await env.DB.prepare(`SELECT e.id, e.wd FROM player_info i JOIN entities e ON e.id=i.entity_id WHERE (i.data IS NULL OR i.updated_at < ?) AND e.wd LIKE 'Q%' ORDER BY (i.data IS NULL) DESC, i.sl DESC LIMIT 60`).bind(new Date(Date.now() - 45 * 864e5).toISOString()).all()).results;
+  if (!R.length) return 0;
+  // ملفات المشاهير كبيرة (مراجع كثيرة): 20 لاعباً في كل طلب لإبقاء الذاكرة والمعالجة في حدها
+  const W = {}; for (let i = 0; i < R.length; i += 20) Object.assign(W, await wdGet(R.slice(i, i + 20).map(x => x.wd), 'claims'));
+  const need = new Set(), info = {};
+  for (const x of R) {
+    const e = W[x.wd]; if (!e || !e.claims) { info[x.id] = { none: 1 }; continue; }
+    const one = p => { const s = stmts(e, p)[0]; return s ? s.mainsnak.datavalue.value : null; };
+    const ids = p => stmts(e, p).map(s => (s.mainsnak.datavalue.value || {}).id).filter(Boolean);
+    const h = stmts(e, 'P2048').map(s => s.mainsnak.datavalue.value).find(v => v && v.amount);
+    const hcm = h ? (/Q11573$/.test(h.unit) ? Math.round(+h.amount * 100) : /Q174728$/.test(h.unit) ? Math.round(+h.amount) : null) : null;
+    const car = stmts(e, 'P54').map(s => [s.mainsnak.datavalue.value.id, wdYear(qual(s, 'P580') && qual(s, 'P580').value), wdYear(qual(s, 'P582') && qual(s, 'P582').value), amt(qual(s, 'P1350')), amt(qual(s, 'P1351'))]).filter(c => c[0]);
+    car.sort((a, b) => (a[1] || 9999) - (b[1] || 9999));
+    const aw = stmts(e, 'P166').map(s => [s.mainsnak.datavalue.value.id, wdYear(qual(s, 'P585') && qual(s, 'P585').value)]).filter(a => a[0]).slice(0, 60);
+    const d = { b: wdTime(one('P569')), dd: wdTime(one('P570')), sx: (one('P21') || {}).id === 'Q6581072' ? 'f' : 'm', pl: ids('P19').slice(0, 1), ct: ids('P27').slice(0, 3), pos: ids('P413').slice(0, 3), h: hcm && hcm > 140 && hcm < 220 ? hcm : null, ft: ids('P552').slice(0, 1), car: car.slice(0, 40), aw };
+    [...d.pl, ...d.ct, ...d.pos, ...d.ft, ...d.car.map(c => c[0]), ...d.aw.map(a => a[0])].forEach(q => need.add(q));
+    info[x.id] = d;
+  }
+  const L = need.size ? await wdGet([...need], 'labels') : {};
+  const st = [], t = now();
+  for (const x of R) {
+    const d = info[x.id];
+    if (!d.none) { d.L = {}; for (const q of [...d.pl, ...d.ct, ...d.pos, ...d.ft, ...d.car.map(c => c[0]), ...d.aw.map(a => a[0])]) if (L[q]) d.L[q] = [lab(L[q], 'ar'), lab(L[q], 'en')];
+      // منتخب أو فريق أول/رديف: الاسم الإنجليزي يحدد المنتخبات (national … team / U-21 …)
+      d.car = d.car.map(c => c.concat([/national|olympic|\bunder[- ]?\d|\bU-?\d\d\b/i.test((d.L[c[0]] || [])[1] || '') ? 1 : 0])); }
+    st.push(env.DB.prepare('UPDATE player_info SET data=?, updated_at=? WHERE entity_id=?').bind(JSON.stringify(d), t, x.id));
+    st.push(env.DB.prepare('DELETE FROM player_teams WHERE player_id=?').bind(x.id));
+    if (!d.none) for (const c of d.car) st.push(env.DB.prepare('INSERT OR IGNORE INTO player_teams (player_id,team_wd,y1,y2,apps,goals,nt) VALUES (?,?,?,?,?,?,?)').bind(x.id, c[0], c[1], c[2], c[3], c[4], c[5]));
+  }
+  for (let j = 0; j < st.length; j += 400) await env.DB.batch(st.slice(j, j + 400));
+  return R.length;
+}
+export async function playerCron(env) {
+  if (!env.DB || !env.ARTICLES) return;
+  await encSchema(env); await plSchema(env);
+  if (!(await dbLock(env, 'encpl', 600))) return;
+  try {
+    const a = await plImport(env).catch(async e => { await log(env, 'players', 'error', 'استيراد اللاعبين: ' + e.message); return 0; });
+    const b = await plEnrich(env).catch(async e => { await log(env, 'players', 'error', 'إثراء ملفات اللاعبين: ' + e.message); return 0; });
+    if (a || b) await env.ARTICLES.put('enc:plstat', JSON.stringify({ at: now(), imported: a, enriched: b }));
+  } finally { await dbUnlock(env, 'encpl'); }
+}
+const AR_MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const arDate = s => !s ? '' : s.length === 4 ? s : (+s.slice(8, 10)) + ' ' + AR_MON[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4);
+const ageOf = (b, dd) => { if (!b || b.length < 10 || dd) return null; const n = new Date(), d = new Date(b + 'T00:00:00Z'); let a = n.getUTCFullYear() - d.getUTCFullYear(); if (n.getUTCMonth() < d.getUTCMonth() || (n.getUTCMonth() === d.getUTCMonth() && n.getUTCDate() < d.getUTCDate())) a--; return a > 0 && a < 120 ? a : null; };
+const nApps = n => n == 1 ? 'مباراة واحدة' : n == 2 ? 'مباراتان' : n >= 3 && n <= 10 ? n + ' مباريات' : n + ' مباراة';
+// اسم عنصر مرجعي: العربي من Wikidata، وإلا الإنجليزي داخل ltr (كل نص ظاهر بالعربية والأسماء الأجنبية داخل ltr)
+const qName = (d, q) => { const x = (d.L || {})[q] || []; return x[0] && !/[A-Za-z]/.test(x[0]) ? hx(x[0]) : x[1] ? '<span class="ltr">' + hx(x[1]) + '</span>' : ''; };
+const qText = (d, q) => { const x = (d.L || {})[q] || []; return x[0] && !/[A-Za-z]/.test(x[0]) ? x[0] : ''; };
+async function playerBlock(env, e) {
+  const pi = await env.DB.prepare('SELECT data, sl FROM player_info WHERE entity_id=?').bind(e.id).first().catch(() => null);
+  const d = pi && pi.data ? (() => { try { return JSON.parse(pi.data); } catch (x) { return null; } })() : null;
+  if (!d || d.none) return { html: '', facts: 0, d: null };
+  const car = d.car || [], teamQs = [...new Set(car.map(c => c[0]))];
+  const ours = teamQs.length ? (await env.DB.prepare(`SELECT * FROM entities WHERE wd IN (SELECT value FROM json_each(?)) AND deleted_at IS NULL`).bind(JSON.stringify(teamQs)).all()).results : [];
+  const O = {}; ours.forEach(x => { O[x.wd] = x; });
+  const tName = q => O[q] ? '<a href="' + entUrl(O[q]) + '">' + hx(nm(O[q])) + '</a>' : qName(d, q);
+  const tPlain = q => O[q] ? nm(O[q]) : qText(d, q);
+  const age = ageOf(d.b, d.dd), f = d.sx === 'f';
+  const facts = [['الاسم بالإنجليزية', e.name_en ? '<span class="ltr">' + hx(e.name_en) + '</span>' : ''], ['تاريخ الميلاد', d.b ? hx(arDate(d.b)) + (age ? ' (' + age + ' عاماً)' : '') : ''], ['تاريخ الوفاة', d.dd ? hx(arDate(d.dd)) : ''], ['مكان الميلاد', (d.pl || []).map(q => qName(d, q)).filter(Boolean).join('، ')],
+    ['الجنسية', (d.ct || []).map(q => qName(d, q)).filter(Boolean).join('، ')], ['المركز', (d.pos || []).map(q => qName(d, q)).filter(Boolean).join('، ')], ['الطول', d.h ? d.h + ' سم' : ''], ['القدم المفضلة', (d.ft || []).map(q => qName(d, q)).filter(Boolean).join('')]].filter(x => x[1]);
+  const row = c => '<tr><td>' + tName(c[0]) + '</td><td>' + (c[1] ? c[1] + (c[2] && c[2] !== c[1] ? '–' + c[2] : c[2] ? '' : '–') : '—') + '</td><td>' + (c[3] != null ? c[3] : '—') + '</td><td>' + (c[4] != null ? c[4] : '—') + '</td></tr>';
+  const tbl = (L, h) => L.length ? '<section><h2>' + h + '</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الفريق</th><th>الفترة</th><th>المباريات</th><th>الأهداف</th></tr></thead><tbody>' + L.filter(c => tName(c[0])).map(row).join('') + '</tbody></table></div></section>' : '';
+  const clubs = car.filter(c => !c[5]), nts = car.filter(c => c[5]);
+  const aw = (d.aw || []).filter(a => qName(d, a[0]));
+  // نبذة من الحقائق المخزنة وحدها
+  const S = [], n = nm(e), ctT = (d.ct || []).map(q => qText(d, q)).filter(Boolean), posT = (d.pos || []).map(q => qText(d, q)).filter(Boolean), plT = (d.pl || []).map(q => qText(d, q)).filter(Boolean);
+  S.push(n + (f ? ' لاعبة' : ' لاعب') + ' كرة قدم' + (ctT.length ? (f ? ' تحمل' : ' يحمل') + ' جنسية ' + ctT.join(' و') : '') + (d.b ? '، ' + (f ? 'وُلدت' : 'وُلد') + (d.b.length === 4 ? ' عام ' : ' في ') + arDate(d.b) + (plT.length ? ' في ' + plT[0] : '') : '') + (posT.length ? '، ومركز' + (f ? 'ها ' : 'ه ') + posT.join(' و') : '') + '.');
+  const cn = [...new Set(clubs.map(c => c[0]))].filter(q => tPlain(q));
+  if (cn.length) S.push((f ? 'لعبت' : 'لعب') + ' في مسيرت' + (f ? 'ها' : 'ه') + ' مع ' + (cn.length === 1 ? 'فريق واحد هو ' + tPlain(cn[0]) : cn.length === 2 ? 'فريقين هما ' + tPlain(cn[0]) + ' و' + tPlain(cn[1]) : cn.length + (cn.length <= 10 ? ' فرق' : ' فريقاً') + '، منها ' + cn.slice(0, 3).map(tPlain).join(' و')) + '.');
+  const nt0 = nts.filter(c => c[3] != null && !/\bunder|U-?\d|olympic/i.test(((d.L || {})[c[0]] || [])[1] || '')).sort((a, b) => b[3] - a[3])[0];
+  if (nt0 && tPlain(nt0[0])) S.push((f ? 'وخاضت' : 'وخاض') + ' مع ' + tPlain(nt0[0]) + ' ' + nApps(nt0[3]) + (nt0[4] != null ? ' ' + (nt0[4] ? (f ? 'سجلت' : 'سجل') + ' فيها ' + nG(nt0[4]) : 'دون أهداف') : '') + ' وفق Wikidata.');
+  if (aw.length) S.push('ويضم سجل' + (f ? 'ها' : 'ه') + ' ' + (aw.length === 1 ? 'جائزة فردية واحدة' : aw.length === 2 ? 'جائزتين فرديتين' : aw.length + (aw.length <= 10 ? ' جوائز وتكريمات' : ' جائزة وتكريماً')) + ' موثقة.');
+  const html = '<p class="enc-intro">' + hx(S.join(' ')) + '</p>' +
+    (facts.length ? '<dl class="enc-facts">' + facts.map(x => '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>').join('') + '</dl>' : '') +
+    tbl(clubs, 'المسيرة مع الأندية') + tbl(nts, 'المسيرة الدولية') +
+    (aw.length ? '<section><h2>الجوائز والتكريمات</h2><div class="enc-chips">' + aw.map(a => '<span>' + qName(d, a[0]) + (a[1] ? ' · ' + a[1] : '') + '</span>').join('') + '</div></section>' : '');
+  return { html, facts: facts.length + car.length, d };
+}
+async function pagePlayerList(env, page) {
+  await plSchema(env);
+  const pg = Math.max(1, Math.min(200, +page || 1)), per = 120;
+  const [cnt, r] = await Promise.all([env.DB.prepare(`SELECT COUNT(*) n FROM player_info i JOIN entities e ON e.id=i.entity_id WHERE i.data IS NOT NULL AND i.data NOT LIKE '{"none"%'`).first(),
+    env.DB.prepare(`SELECT e.slug, e.name_ar, e.name_en, e.kind, i.data FROM player_info i JOIN entities e ON e.id=i.entity_id WHERE i.data IS NOT NULL AND i.data NOT LIKE '{"none"%' ORDER BY i.sl DESC, e.id LIMIT ? OFFSET ?`).bind(per, (pg - 1) * per).all()]);
+  const pages = Math.ceil((cnt.n || 0) / per);
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['اللاعبون']]) + '<h1 class="enc-h1">لاعبو كرة القدم في الموسوعة</h1><p class="enc-intro">' + (cnt.n || 0) + ' ملفاً للاعبين بارزين، مرتبة حسب الشهرة، مع المسيرة مع الأندية والمنتخبات والجوائز من Wikidata. استخدم البحث في صفحة الموسوعة الرئيسية للوصول لأي لاعب.</p>' +
+    '<div class="enc-grid">' + r.results.map(x => { let d = {}; try { d = JSON.parse(x.data); } catch (e) {} const pos = (d.pos || []).map(q => qText(d, q)).filter(Boolean)[0] || '', ct = (d.ct || []).map(q => qText(d, q)).filter(Boolean)[0] || '';
+      return '<a class="enc-card" href="/encyclopedia/player/' + encodeURIComponent(x.slug) + '"><b>' + hx(nm(x)) + '</b><small>' + hx([pos, ct].filter(Boolean).join(' · ')) + '</small>' + (d.b ? '<span>' + hx(d.b.slice(0, 4)) + '</span>' : '') + '</a>'; }).join('') + '</div>' +
+    (pages > 1 ? '<nav class="enc-pn">' + (pg > 1 ? '<a href="/encyclopedia/players?page=' + (pg - 1) + '">→ السابق</a>' : '<span></span>') + '<span>صفحة ' + pg + ' من ' + pages + '</span>' + (pg < pages ? '<a href="/encyclopedia/players?page=' + (pg + 1) + '">التالي ←</a>' : '<span></span>') + '</nav>' : '') + srcNote();
+  return { title: 'لاعبو كرة القدم: المسيرة والجوائز' + (pg > 1 ? ' (صفحة ' + pg + ')' : '') + ' — موسوعة AZ SPORT', desc: 'ملفات لاعبي كرة القدم البارزين في موسوعة AZ SPORT: تاريخ الميلاد والمركز والمسيرة مع الأندية والمنتخبات والجوائز، مع المصادر.', html, index: (cnt.n || 0) > 0 };
+}
+// لاعبون بارزون مرّوا بالنادي أو المنتخب (من ملفات اللاعبين المثراة)
+async function teamPlayers(env, wd) {
+  if (!/^Q\d+$/.test(wd || '')) return '';
+  await plSchema(env);
+  const r = (await env.DB.prepare(`SELECT e.slug, e.name_ar, e.name_en, e.kind, MIN(t.y1) y1, MAX(COALESCE(t.y2, t.y1)) y2, SUM(t.apps) apps, SUM(t.goals) goals FROM player_teams t JOIN entities e ON e.id=t.player_id JOIN player_info i ON i.entity_id=e.id WHERE t.team_wd=? GROUP BY e.id ORDER BY i.sl DESC LIMIT 40`).bind(wd).all().catch(() => ({ results: [] }))).results;
+  if (!r.length) return '';
+  return '<section><h2>لاعبون بارزون في تاريخه</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>اللاعب</th><th>الفترة</th><th>المباريات</th><th>الأهداف</th></tr></thead><tbody>' +
+    r.map(x => '<tr><td><a href="/encyclopedia/player/' + encodeURIComponent(x.slug) + '">' + hx(nm(x)) + '</a></td><td>' + (x.y1 ? x.y1 + (x.y2 && x.y2 !== x.y1 ? '–' + x.y2 : '') : '—') + '</td><td>' + (x.apps != null ? x.apps : '—') + '</td><td>' + (x.goals != null ? x.goals : '—') + '</td></tr>').join('') + '</tbody></table></div><p class="muted">الأرقام من Wikidata للمواسم المسجلة فيه، وقد لا تشمل كل المباريات.</p></section>';
+}
+// فهرس الملاعب: ملاعب أندية الموسوعة (من القاعدة فقط بلا طلبات خارجية)
+async function pageStadiumList(env) {
+  const r = (await env.DB.prepare(`SELECT json_extract(data,'$.stadiumWd') q, MAX(json_extract(data,'$.stadium')) n, MAX(json_extract(data,'$.country')) c, GROUP_CONCAT(slug || '|' || COALESCE(name_ar, name_en), '¦') cl FROM entities WHERE kind='club' AND deleted_at IS NULL AND json_extract(data,'$.stadiumWd') LIKE 'Q%' GROUP BY q ORDER BY c, n`).all()).results;
+  const by = {}; r.forEach(x => { (by[x.c || 'أخرى'] = by[x.c || 'أخرى'] || []).push(x); });
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['الملاعب']]) + '<h1 class="enc-h1">ملاعب كرة القدم في الموسوعة</h1><p class="enc-intro">' + r.length + ' ملعباً تستضيف مباريات أندية الموسوعة، مع السعة وسنة الافتتاح والأندية المستضيفة في صفحة كل ملعب.</p>' +
+    Object.entries(by).map(([c, L]) => '<section><h2>' + hx(c) + '</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الملعب</th><th>الأندية</th></tr></thead><tbody>' + L.map(x => '<tr><td><a href="/encyclopedia/stadium/' + hx(x.q) + '">' + (/[A-Za-z]/.test(x.n || '') ? '<span class="ltr">' + hx(x.n) + '</span>' : hx(x.n || x.q)) + '</a></td><td>' + String(x.cl || '').split('¦').slice(0, 6).map(s => { const [sl, nn] = s.split('|'); return '<a href="/encyclopedia/club/' + encodeURIComponent(sl) + '">' + hx(AR_FIX[nn] || nn) + '</a>'; }).join('، ') + '</td></tr>').join('') + '</tbody></table></div></section>').join('') + srcNote();
+  return { title: 'ملاعب كرة القدم وأنديتها — موسوعة AZ SPORT', desc: 'فهرس ملاعب أندية موسوعة AZ SPORT مرتبة حسب الدولة، مع السعة وسنة الافتتاح والأندية المستضيفة.', html, index: r.length > 0 };
+}
+// فهرس الاتحادات: اتحادات منتخبات الموسوعة باستعلام واحد محفوظ 30 يوماً
+async function pageFederationList(env) {
+  const nts = (await env.DB.prepare(`SELECT wd, name_ar, name_en, slug, kind, data FROM entities WHERE kind='national_team' AND wd LIKE 'Q%' AND deleted_at IS NULL`).all()).results;
+  const key = String(nts.length) + '-' + (nts.map(x => x.wd).sort().join('').length);
+  const feds = nts.length ? await cached('fedlist', key, 2592000, async () => {
+    const rows = await sparql(`SELECT ?nt ?f ?ar ?en ?inc WHERE { VALUES ?nt { ${nts.map(x => 'wd:' + x.wd).join(' ')} } ?nt wdt:P127|wdt:P137|wdt:P749 ?f. OPTIONAL{?f rdfs:label ?ar FILTER(lang(?ar)="ar")} OPTIONAL{?f rdfs:label ?en FILTER(lang(?en)="en")} OPTIONAL{?f wdt:P571 ?inc} }`);
+    const o = {}; rows.forEach(b => { const f = qid(qv(b, 'f')); o[f] = o[f] || { q: f, ar: qv(b, 'ar') || '', en: qv(b, 'en') || '', inc: (qv(b, 'inc') || '').slice(0, 4), nts: [] }; const n = qid(qv(b, 'nt')); if (!o[f].nts.includes(n)) o[f].nts.push(n); });
+    return Object.values(o);
+  }, NOCTX).catch(() => []) : [];
+  const N = {}; nts.forEach(x => { N[x.wd] = x; });
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['الاتحادات']]) + '<h1 class="enc-h1">اتحادات كرة القدم الوطنية</h1><p class="enc-intro">' + feds.length + ' اتحاداً وطنياً تتبع لها منتخبات الموسوعة، مع سنة التأسيس والمقر والعضوية في صفحة كل اتحاد.</p>' +
+    '<div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الاتحاد</th><th>التأسيس</th><th>المنتخب</th></tr></thead><tbody>' + feds.sort((a, b) => (a.ar || a.en).localeCompare(b.ar || b.en, 'ar')).map(f => '<tr><td><a href="/encyclopedia/federation/' + hx(f.q) + '">' + (f.ar && !/[A-Za-z]/.test(f.ar) ? hx(f.ar) : '<span class="ltr">' + hx(f.en) + '</span>') + '</a></td><td>' + hx(/^\d{4}$/.test(f.inc) ? f.inc : '—') + '</td><td>' + f.nts.filter(n => N[n]).map(n => '<a href="' + entUrl(N[n]) + '">' + hx(nm(N[n])) + '</a>').join('، ') + '</td></tr>').join('') + '</tbody></table></div>' + srcNote();
+  return { title: 'اتحادات كرة القدم الوطنية — موسوعة AZ SPORT', desc: 'فهرس الاتحادات الوطنية لكرة القدم في موسوعة AZ SPORT مع سنوات التأسيس والمنتخبات التابعة.', html, index: feds.length > 0 };
 }
 
 /* ---------- قراءات مشتركة ---------- */
@@ -740,6 +1022,11 @@ export async function encApi(url, env) {
     if (!e) return json({ found: false }, 200, 3600);
     return json({ found: true, url: entUrl(e), name: nm(e), founded: D(e).founded, stadium: D(e).stadium || null, titles: await titlesOf(env, e.id) }, 200, 3600);
   }
+  if (p === 'pl') {   // ربط صفحة اللاعب الحالية بملفه في الموسوعة عبر معرّف Wikidata
+    const wd = q('wd'); if (!/^Q\d{1,10}$/.test(wd)) return json({ error: 'رقم غير صحيح' }, 400);
+    const e = await env.DB.prepare(`SELECT slug FROM entities WHERE wd=? AND kind='player' AND deleted_at IS NULL`).bind(wd).first();
+    return json(e ? { url: '/encyclopedia/player/' + encodeURIComponent(e.slug) } : { url: null }, 200, 3600);
+  }
   if (p === 'comp') {
     const e = await env.DB.prepare(`SELECT e.slug FROM external_ids x JOIN entities e ON e.id=x.entity_id WHERE x.source='tifo-comp' AND x.ext_id=?`).bind(q('tifo')).first();
     return json(e ? { url: '/encyclopedia/competition/' + e.slug } : { url: null }, 200, 3600);
@@ -776,18 +1063,18 @@ function teamChip(row) {
 
 async function pageHub(env) {
   const [cnt, comps, top, latest] = await Promise.all([
-    env.DB.prepare(`SELECT (SELECT COUNT(*) FROM entities WHERE kind='competition') c, (SELECT COUNT(*) FROM seasons) s, (SELECT COUNT(*) FROM entities WHERE kind='club') k, (SELECT COUNT(*) FROM entities WHERE kind='national_team') n, (SELECT COUNT(*) FROM achievements WHERE trust IN ('confirmed','reliable')) a`).first(),
+    env.DB.prepare(`SELECT (SELECT COUNT(*) FROM entities WHERE kind='competition') c, (SELECT COUNT(*) FROM seasons) s, (SELECT COUNT(*) FROM entities WHERE kind='club') k, (SELECT COUNT(*) FROM entities WHERE kind='national_team') n, (SELECT COUNT(*) FROM achievements WHERE trust IN ('confirmed','reliable')) a, (SELECT COUNT(*) FROM player_info WHERE data IS NOT NULL AND data NOT LIKE '{"none"%') p`).first().catch(() => env.DB.prepare(`SELECT (SELECT COUNT(*) FROM entities WHERE kind='competition') c, (SELECT COUNT(*) FROM seasons) s, (SELECT COUNT(*) FROM entities WHERE kind='club') k, (SELECT COUNT(*) FROM entities WHERE kind='national_team') n, (SELECT COUNT(*) FROM achievements WHERE trust IN ('confirmed','reliable')) a, 0 p`).first()),
     env.DB.prepare(`SELECT e.*, (SELECT COUNT(*) FROM seasons s WHERE s.competition_id=e.id) ns FROM entities e WHERE kind='competition' ORDER BY ns DESC`).all(),
     env.DB.prepare(`SELECT e.*, COUNT(*) t FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.kind='champion' AND a.trust IN ('confirmed','reliable') GROUP BY e.id ORDER BY t DESC LIMIT 12`).all(),
     env.DB.prepare(`SELECT s.slug,s.label,s.updated_at,c.name_ar FROM seasons s JOIN entities c ON c.id=s.competition_id WHERE s.status IN ('complete','partial') ORDER BY s.updated_at DESC, s.y1 DESC LIMIT 8`).all()
   ]);
   { const seen = new Set(); comps.results = comps.results.filter(c => { const k = D(c).key || c.id; if (seen.has(k)) return false; seen.add(k); return true; }); }
   const cards = comps.results.map(c => { const d = D(c); return '<a class="enc-card" href="/encyclopedia/competition/' + hx(c.slug) + '">' + compLogo(c, 48) + '<b>' + hx(nm(c)) + '</b><small>' + hx(TYPE_AR[d.type] || '') + ' · ' + hx(d.scope || '') + '</small><span>' + c.ns + ' نسخة/موسم</span></a>'; }).join('');
-  const sections = [['البطولات', '/encyclopedia/competitions'], ['الأندية', '/encyclopedia/clubs'], ['المنتخبات', '/encyclopedia/national-teams'], ['سجل الإنجازات والأرقام القياسية', '/encyclopedia/records'], ['المواسم والأرشيف', '/encyclopedia/competitions']];
+  const sections = [['البطولات', '/encyclopedia/competitions'], ['الأندية', '/encyclopedia/clubs'], ['المنتخبات', '/encyclopedia/national-teams'], ['اللاعبون', '/encyclopedia/players'], ['الملاعب', '/encyclopedia/stadiums'], ['الاتحادات', '/encyclopedia/federations'], ['سجل الإنجازات والأرقام القياسية', '/encyclopedia/records'], ['المواسم والأرشيف', '/encyclopedia/competitions']];
   const html = crumbs([['موسوعة AZ SPORT']]) +
     '<header class="enc-hero"><h1>موسوعة AZ SPORT</h1><p>مرجع عربي موثّق لتاريخ كرة القدم: البطولات ونسخها، الأبطال والوصفاء، وسجل إنجازات الأندية والمنتخبات — كل معلومة مسجلة مرة واحدة، مرتبطة بمصدرها، وتظهر في كل صفحة تخصها.</p>' +
-    '<form class="enc-search" action="/encyclopedia/search" role="search" onsubmit="return false"><input class="inp" id="encQ" type="search" placeholder="ابحث عن بطولة أو نادٍ أو منتخب أو موسم (مثال: دوري أبطال أوروبا 2005)" aria-label="بحث في الموسوعة" autocomplete="off"><div id="encRes" class="enc-res" role="listbox"></div></form>' +
-    '<div class="enc-kpis"><span><b>' + cnt.c + '</b>بطولة</span><span><b>' + cnt.s + '</b>نسخة وموسماً</span><span><b>' + cnt.k + '</b>نادياً</span><span><b>' + cnt.n + '</b>منتخباً</span><span><b>' + cnt.a + '</b>إنجازاً موثقاً</span></div></header>' +
+    '<form class="enc-search" action="/encyclopedia/search" role="search" onsubmit="return false"><input class="inp" id="encQ" type="search" placeholder="ابحث عن بطولة أو نادٍ أو منتخب أو لاعب أو موسم (مثال: دوري أبطال أوروبا 2005)" aria-label="بحث في الموسوعة" autocomplete="off"><div id="encRes" class="enc-res" role="listbox"></div></form>' +
+    '<div class="enc-kpis"><span><b>' + cnt.c + '</b>بطولة</span><span><b>' + cnt.s + '</b>نسخة وموسماً</span><span><b>' + cnt.k + '</b>نادياً</span><span><b>' + cnt.n + '</b>منتخباً</span>' + (cnt.p ? '<span><b>' + cnt.p + '</b>لاعباً</span>' : '') + '<span><b>' + cnt.a + '</b>إنجازاً موثقاً</span></div></header>' +
     '<nav class="enc-secs" aria-label="أقسام الموسوعة">' + sections.map(s => '<a href="' + s[1] + '">' + s[0] + '</a>').join('') + '</nav>' +
     '<section><div class="sec-h"><h2>البطولات</h2><a href="/encyclopedia/competitions">الكل</a></div><div class="enc-grid">' + (cards || '<p class="muted">جارٍ بناء الأرشيف — تُضاف البطولات تباعاً.</p>') + '</div></section>' +
     (top.results.length ? '<section><div class="sec-h"><h2>الأكثر تتويجاً في الموسوعة</h2><a href="/encyclopedia/records">السجلات</a></div><div class="enc-rank">' + top.results.map((e, i) => '<div><b class="n">' + (i + 1) + '</b>' + teamChip(e) + '<b class="enc-num">' + e.t + '</b><small class="muted">' + lqb(e.t) + '</small></div>').join('') + '</div></section>' : '') +
@@ -915,7 +1202,7 @@ async function pageTeam(env, kind, slug) {
     originalsFor(kind + '/' + slug) +
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الملعب' && /^Q\d+$/.test(d.stadiumWd || '') ? '<a href="/encyclopedia/stadium/' + d.stadiumWd + '">' + hx(f[1]) + '</a>' : f[0] === 'الاتحاد' ? '<a href="/encyclopedia/federation/' + fed.q + '">' + hx(f[1]) + '</a>' : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
     '<section><h2>سجل الإنجازات</h2>' + (T.length ? T.map(g => '<div class="enc-tg"><h3><a href="/encyclopedia/competition/' + hx(g.slug) + '">' + hx(g.comp) + '</a></h3>' +
-      ['champion', 'runner_up', 'third'].filter(k => g[k].length).map(k => '<div class="enc-tr-row"><b>' + KIND_AR[k] + ' (' + g[k].length + ')</b><div class="enc-chips">' + g[k].map(x => '<a href="/encyclopedia/season/' + hx(x.slug) + '">' + hx(x.label) + '</a>').join('') + '</div></div>').join('') + '</div>').join('') : '<p class="muted">لا توجد إنجازات موثقة في البطولات المؤرشفة حالياً.</p>') + '</section>' + srcNote();
+      ['champion', 'runner_up', 'third'].filter(k => g[k].length).map(k => '<div class="enc-tr-row"><b>' + KIND_AR[k] + ' (' + g[k].length + ')</b><div class="enc-chips">' + g[k].map(x => '<a href="/encyclopedia/season/' + hx(x.slug) + '">' + hx(x.label) + '</a>').join('') + '</div></div>').join('') + '</div>').join('') : '<p class="muted">لا توجد إنجازات موثقة في البطولات المؤرشفة حالياً.</p>') + '</section>' + (await teamPlayers(env, e.wd)) + srcNote();
   return { title: (kind === 'club' && !/^نادي/.test(nm(e)) ? 'نادي ' : '') + nm(e) + (d.founded ? ': التأسيس ' + d.founded + ' والألقاب' : ': الألقاب') + ' وتاريخ ' + (kind === 'club' ? 'النادي' : 'المنتخب') + ' | AZ SPORT', desc: `${nm(e)}${d.founded ? ' (تأسس ' + d.founded + ')' : ''}: ${total} لقباً موثقاً في البطولات المؤرشفة، مع كل المواسم والمصادر.`, html, index: T.length > 0, ld: { '@type': 'SportsTeam', name: nm(e), alternateName: e.name_en, foundingDate: d.founded || undefined, sport: 'كرة القدم' } };
 }
 // صفحة الملعب: بيانات Wikidata (الاسم، المدينة، الدولة، السعة، الافتتاح، الأندية المستضيفة)
@@ -982,9 +1269,11 @@ async function pagePlayer(env, slug) {
   const e = await entityBySlug(env, ['player'], slug); if (!e) return null;
   const r = await env.DB.prepare(`SELECT a.kind,a.value,s.label,s.slug sslug,s.y1,c.name_ar cname,c.slug cslug FROM achievements a JOIN seasons s ON s.id=a.season_id JOIN entities c ON c.id=a.competition_id WHERE a.entity_id=? AND a.trust IN ('confirmed','reliable') ORDER BY s.y1`).bind(e.id).all();
   const by = {}; r.results.forEach(x => { (by[x.cslug] = by[x.cslug] || { c: x.cname, L: [] }).L.push(x); });
-  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['اللاعبون'], [nm(e)]]) + '<header class="enc-head"><h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (e.name_en ? '<span class="muted ltr">' + hx(e.name_en) + '</span>' : '') + '</header>' +
-    '<section><h2>الإنجازات الفردية</h2>' + Object.entries(by).map(([k, g]) => '<div class="enc-tg"><h3><a href="/encyclopedia/competition/' + hx(k) + '">' + hx(g.c) + '</a></h3><div class="enc-tr-row"><b>' + KIND_AR.top_scorer + ' (' + g.L.length + ')</b><div class="enc-chips">' + g.L.map(x => '<a href="/encyclopedia/season/' + hx(x.sslug) + '">' + hx(x.label) + (x.value ? ' · ' + hx(nG(+x.value)) : '') + '</a>').join('') + '</div></div></div>').join('') + '</section>' + srcNote();
-  return { title: nm(e) + ': الإنجازات وألقاب الهداف عبر مسيرته | AZ SPORT', desc: `${nm(e)}: ${r.results.length} مرة هدّافاً في البطولات المؤرشفة في موسوعة AZ SPORT، مع المواسم وعدد الأهداف.`, html, index: r.results.length > 0, ld: { '@type': 'Person', name: nm(e), alternateName: e.name_en } };
+  await plSchema(env); const PB = await playerBlock(env, e);
+  const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['اللاعبون', '/encyclopedia/players'], [nm(e)]]) + '<header class="enc-head"><h1 class="enc-h1">' + hx(nm(e)) + '</h1>' + (e.name_en ? '<span class="muted ltr">' + hx(e.name_en) + '</span>' : '') + '</header>' + PB.html +
+    (r.results.length ? '<section><h2>ألقاب الهدّاف في البطولات المؤرشفة</h2>' : '') + Object.entries(by).map(([k, g]) => '<div class="enc-tg"><h3><a href="/encyclopedia/competition/' + hx(k) + '">' + hx(g.c) + '</a></h3><div class="enc-tr-row"><b>' + KIND_AR.top_scorer + ' (' + g.L.length + ')</b><div class="enc-chips">' + g.L.map(x => '<a href="/encyclopedia/season/' + hx(x.sslug) + '">' + hx(x.label) + (x.value ? ' · ' + hx(nG(+x.value)) : '') + '</a>').join('') + '</div></div></div>').join('') + (r.results.length ? '</section>' : '') + srcNote(e.wd ? 'ملف هذا اللاعب في <a href="https://www.wikidata.org/wiki/' + hx(e.wd) + '" target="_blank" rel="noopener">Wikidata</a>.' : '');
+  const d = PB.d || {}, f = d.sx === 'f', pos = (d.pos || []).map(q => qText(d, q)).filter(Boolean)[0];
+  return { title: nm(e) + (PB.d ? ': ' + (pos ? pos + '، ' : '') + 'المسيرة والإحصائيات والجوائز' : ': الإنجازات وألقاب الهداف عبر مسيرته') + ' | AZ SPORT', desc: PB.d ? `${nm(e)}${d.b ? ' (مواليد ' + d.b.slice(0, 4) + ')' : ''}: ملف ${f ? 'اللاعبة' : 'اللاعب'} في موسوعة AZ SPORT — ${pos ? 'المركز ' + pos + '، ' : ''}المسيرة مع الأندية والمنتخب بالمباريات والأهداف، والجوائز، مع المصادر.` : `${nm(e)}: ${r.results.length} مرة هدّافاً في البطولات المؤرشفة في موسوعة AZ SPORT، مع المواسم وعدد الأهداف.`, html, index: r.results.length > 0 || PB.facts >= 3, ld: { '@type': 'Person', name: nm(e), alternateName: e.name_en || undefined, birthDate: d.b && d.b.length === 10 ? d.b : undefined, jobTitle: f ? 'لاعبة كرة قدم' : 'لاعب كرة قدم' } };
 }
 async function pageTeamList(env, kind) {
   const r = await env.DB.prepare(`SELECT e.*, SUM(a.kind='champion') t, COUNT(*) n FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE e.kind=? AND a.trust IN ('confirmed','reliable') GROUP BY e.id ORDER BY t DESC, n DESC LIMIT 400`).bind(kind).all();
@@ -1020,6 +1309,9 @@ export async function encSSR(request, env, url) {
   else if (a === 'clubs') P = await pageTeamList(env, 'club');
   else if (a === 'national-teams') P = await pageTeamList(env, 'national_team');
   else if (a === 'records') P = await pageRecords(env);
+  else if (a === 'players') P = await pagePlayerList(env, url.searchParams.get('page'));
+  else if (a === 'stadiums') P = await pageStadiumList(env);
+  else if (a === 'federations') P = await pageFederationList(env);
   const canon = SITE + url.pathname.replace(/\/$/, '');
   if (!P) P = { title: 'الصفحة غير موجودة — موسوعة AZ SPORT', desc: '', html: crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['غير موجود']]) + '<div class="box" style="padding:28px;text-align:center"><h1 style="font-size:22px">الصفحة غير موجودة في الموسوعة</h1><a class="btn" href="/encyclopedia">العودة للموسوعة</a></div>', index: false, status: 404 };
   const ld = P.ld ? JSON.stringify({ '@context': 'https://schema.org', ...P.ld, url: canon }).replace(/</g, '\\u003c') : '';
@@ -1038,9 +1330,10 @@ export async function encSitemap(env) {
     const U = (p, pr) => `<url><loc>${SITE}/encyclopedia${p}</loc><changefreq>weekly</changefreq><priority>${pr}</priority></url>`;
     const [c, s, t] = await Promise.all([
       env.DB.prepare(`SELECT slug FROM entities e WHERE kind='competition' AND EXISTS (SELECT 1 FROM seasons s WHERE s.competition_id=e.id AND s.status IN ('complete','partial'))`).all(),
-      env.DB.prepare(`SELECT s.slug FROM seasons s WHERE s.status IN ('complete','partial') AND EXISTS (SELECT 1 FROM achievements a WHERE a.season_id=s.id AND a.kind='champion' AND a.trust<>'conflict') LIMIT 3000`).all(),   // (س) نفس شرط index في صفحة الموسم: لا موسم بلا بطل في خريطة الموقع (كان 1,210 صفحة noindex في Search Console)
-      env.DB.prepare(`SELECT DISTINCT e.slug, e.kind FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.trust IN ('confirmed','reliable') LIMIT 3000`).all()]);
-    return U('', '0.8') + U('/competitions', '0.6') + U('/clubs', '0.6') + U('/national-teams', '0.6') + U('/records', '0.6') + c.results.map(x => U('/competition/' + encodeURIComponent(x.slug), '0.7')).join('') +
+      env.DB.prepare(`SELECT s.slug FROM seasons s WHERE s.status IN ('complete','partial') AND EXISTS (SELECT 1 FROM achievements a WHERE a.season_id=s.id AND a.kind='champion' AND a.trust<>'conflict') LIMIT 20000`).all(),   // (س) نفس شرط index في صفحة الموسم: لا موسم بلا بطل في خريطة الموقع (كان 1,210 صفحة noindex في Search Console)
+      env.DB.prepare(`SELECT DISTINCT e.slug, e.kind FROM achievements a JOIN entities e ON e.id=a.entity_id WHERE a.trust IN ('confirmed','reliable') LIMIT 10000`).all()]);
+    const pl = await env.DB.prepare(`SELECT e.slug FROM player_info i JOIN entities e ON e.id=i.entity_id WHERE i.data IS NOT NULL AND i.data NOT LIKE '{"none"%' AND e.id NOT IN (SELECT entity_id FROM achievements) ORDER BY i.sl DESC LIMIT 15000`).all().catch(() => ({ results: [] }));
+    return U('', '0.8') + U('/competitions', '0.6') + U('/clubs', '0.6') + U('/national-teams', '0.6') + U('/records', '0.6') + U('/players', '0.6') + U('/stadiums', '0.5') + U('/federations', '0.5') + pl.results.map(x => U('/player/' + encodeURIComponent(x.slug), '0.5')).join('') + c.results.map(x => U('/competition/' + encodeURIComponent(x.slug), '0.7')).join('') +
       s.results.map(x => U('/season/' + encodeURIComponent(x.slug), '0.5')).join('') + t.results.map(x => U('/' + (x.kind === 'national_team' ? 'national-team' : x.kind) + '/' + encodeURIComponent(x.slug), '0.6')).join('');
   } catch (e) { return ''; }
 }
