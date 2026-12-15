@@ -38,8 +38,8 @@
     get('/reports?limit=200&pin=1').then(function (d) {
       ALL = d.reports || [];
       // مراجع AZ SPORT المثبّتة (تقارير الأساطير بالأرقام) في أعلى الصفحة دائماً
-      var pins = ALL.filter(function (x) { return x.pinned; });
-      if (pins.length && $('rpTopBox') && !$('rpPinBox')) $('rpTopBox').insertAdjacentHTML('beforebegin', '<section id="rpPinBox" class="rp-pin" aria-labelledby="rpPinH"><div class="sec-h"><h2 id="rpPinH">مرجع AZ SPORT: الأساطير بالأرقام</h2><small class="muted">أرقام تتجدد كل 3 أيام</small></div><div class="rp-grid rp-top">' + pins.map(function (x) { return card(x, true); }).join('') + '</div></section>');
+      var pins = ALL.filter(function (x) { return x.pinned; }).sort(function (a, b) { return (b.importance || 0) - (a.importance || 0); });
+      if (pins.length && $('rpTopBox') && !$('rpPinBox')) $('rpTopBox').insertAdjacentHTML('beforebegin', '<section id="rpPinBox" class="rp-pin" aria-labelledby="rpPinH"><div class="sec-h"><h2 id="rpPinH">مرجع AZ SPORT: النجوم بالأرقام</h2><small class="muted">أرقام محدّثة باستمرار</small></div><div class="rp-grid rp-top">' + pins.map(function (x, i) { return card(x, i < 2); }).join('') + '</div></section>');
       var comps = {}, teams = {}, players = {};
       ALL.forEach(function (x) { if (x.comp && x.compName) comps[x.comp] = x.compName; (x.tn || []).forEach(function (t) { if (t.id && t.name) teams[t.id] = t.name; }); if (x.pn) players[x.pn.id] = x.pn.name; });
       function fill(id, o) { var s = $(id); Object.keys(o).sort(function (a, b) { return o[a].localeCompare(o[b], 'ar'); }).forEach(function (k) { s.insertAdjacentHTML('beforeend', '<option value="' + esc(k) + '">' + esc(o[k]) + '</option>'); }); }
