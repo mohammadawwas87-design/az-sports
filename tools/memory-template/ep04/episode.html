@@ -188,7 +188,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
 
 <!-- S14 the road -->
 <div class="layer" id="L14"><svg viewBox="0 0 1920 1080" width="1920" height="1080" id="roadS"></svg><div class="big" id="fourth">المركز الرابع عالمياً</div>
- <div id="lastLine">لم يصل إلى نصف النهائي فقط…<br><b>بل غيّر سقف الحلم</b></div></div>
+ <div id="lastLine">لم يصل إلى نصف النهائي فقط…<br><b>بل رفع سقف الحلم</b></div></div>
 <div id="endC"><img src="logo-wide.png"><div class="t">ذاكرة الكرة</div><div class="u">azsport.net</div></div>
 <div id="endS"><div class="t">الحكاية القادمة على AZ SPORT</div><div class="fr" style="left:200px"></div><div class="fr" style="right:200px"></div></div>
 
@@ -205,13 +205,8 @@ const pop=(t,a,d=0.3)=>{const x=seg(t,a,a+d);return {o:eo(x),s:1.4-0.4*back(x)}}
 const stampF=(t,a)=>{const v=seg(t,a,a+0.17);return {o:t<a?0:.97,s:t<a+0.17?2.1-1.1*v*v*v:1+0.05*Math.max(0,1-(t-a-0.17)/0.12)}};
 const setP=(e,p,extra='')=>{e.style.opacity=p.o;e.style.transform=`${extra} scale(${p.s})`;};
 // ---- CUE: seconds in the voice track (draft: estimated; re-timed after the final voice splice) ----
-let CUE={hook:0,how:10.95,began:14.36,aug:19.2,fed:22.13,local:32.73,ask:38.07,every:41.7,room:46.42,guest:53.07,draw:59.69,cro:67.68,zero:74.11,msg:76.1,
- bel:79.92,saiss:84.03,bel2:93.15,q1:94.55,q2:97.18,can:98.81,ziyech:101.58,canc:108.44,top:114.04,next:117.16,
- r16:123.7,spain:125.04,mor:133.32,lines:139.49,n90:146.48,et:146.68,z120:151.61,pens:155.21,
- p1:158.05,bounou:164.36,p2:164.82,p3:168.96,p4:170.51,p5:173.66,p6:178.57,twoz:178.78,hak:183.9,began2:183.9,step:188.05,panenka:191.12,qf:191.47,bigger:197.12,
- qfP:203.48,stars:205.09,never:212.5,wall:219.14,tense:222.61,cross:224.75,above:234.02,goalN:235.89,sc10:238.33,
- sh2:241.09,press:243.57,red:253.17,slow:260.9,ft:264.56,sf:264.56,first:268.54,another:275.89,champ:280.44,
- fra:280.62,f5:283.02,f79:292.07,fsc:297.39,third:299.9,cro3:306.15,fourth:319.47,legacy:322.58,recap:327.28,qatar:342.1,ceiling:347.3,story:351.02,other:354.94,voiceEnd:358.6};
+// CUE: ثوانٍ في التعليق النهائي ep04-voice/10-final-spliced.mp3 (من توقيتات الكلمات، cues.json)
+let CUE={"hook": 0, "how": 11.03, "began": 14.49, "aug": 19.77, "fed": 22.33, "local": 31.37, "ask": 38.21, "every": 42.19, "room": 46.95, "guest": 52.45, "draw": 57.39, "cro": 65.49, "zero": 73.41, "msg": 74.61, "bel": 78.97, "saiss": 84.55, "bel2": 91.15, "q1": 93.39, "q2": 96.99, "can": 99.15, "ziyech": 101.91, "canc": 108.41, "top": 114.57, "next": 119.05, "r16": 124.13, "spain": 125.73, "mor": 132.73, "lines": 138.57, "n90": 144.91, "et": 147.31, "z120": 151.77, "pens": 155.75, "p1": 158.99, "bounou": 162.71, "p2": 165.57, "p3": 168.89, "p4": 170.71, "p5": 173.83, "p6": 179.09, "twoz": 182.37, "hak": 184.59, "began2": 188.65, "step": 190.25, "qf": 194.89, "bigger": 200.67, "qfP": 205.59, "stars": 207.95, "never": 214.67, "wall": 219.37, "tense": 223.33, "cross": 226.87, "above": 235.09, "goalN": 236.51, "sc10": 239.37, "sh2": 242.63, "press": 244.97, "red": 254.65, "slow": 261.27, "ft": 265.69, "sf": 267.83, "first": 271.23, "another": 277.33, "champ": 280.37, "fra": 281.87, "f5": 284.67, "f79": 293.45, "fsc": 298.67, "third": 301.45, "cro3": 306.61, "dari": 312.35, "fourth": 319.63, "legacy": 322.57, "recap": 328.59, "qatar": 342.9, "ceiling": 348.47, "story": 352.57, "other": 356.67, "voiceEnd": 360.78, "panenka": 193.51};
 try{Object.assign(CUE,JSON.parse(new URLSearchParams(location.search).get('cue')||'{}'))}catch(e){}
 const C=CUE;const END=C.voiceEnd+13.5;
 
@@ -282,10 +277,10 @@ function render(t){
  $('L3b').style.opacity=win(t,C.cro-0.1,C.bel-0.2,0.35,0.35);
  const sc=pop(t,C.cro+0.3,0.4);setP($('scCro'),sc);const nb=stampF(t,C.msg+1.4);$('noBreak').style.opacity=nb.o;$('noBreak').style.transform=`translateX(-50%) rotate(-4deg) scale(${nb.s})`;if(t>=C.zero&&t<C.zero+0.15)f=.1;
  // S4 Belgium: tactical → engine Saiss → score
- $('P4').style.opacity=win(t,C.bel-0.2,C.saiss+0.2,0.35,0.3)+win(t,C.saiss+4.2,C.bel2-0.1,0.3,0.3);
- $('E4').style.opacity=win(t,C.saiss,C.saiss+4.4,0.2,0.3);$('E4i').style.background=`radial-gradient(ellipse at ${40+20*seg(t,C.saiss,C.saiss+4)}% 50%,#1d3a22,#050304)`;
- $('m73').style.opacity=eo(seg(t,C.saiss-0.2,C.saiss+0.1));drawP(b1,eo(seg(t,C.saiss+4.3,C.saiss+5.6)));
- $('m92').style.opacity=eo(seg(t,C.saiss+5.3,C.saiss+5.6));drawP(b2,eo(seg(t,C.saiss+5.6,C.bel2-0.6)));if(Math.abs(t-(C.bel2-0.55))<0.08)f=.25;
+ $('P4').style.opacity=win(t,C.bel-0.2,C.saiss+0.2,0.35,0.3)+win(t,C.saiss+1.8,C.bel2-0.1,0.3,0.3);
+ $('E4').style.opacity=win(t,C.saiss,C.saiss+2.1,0.2,0.3);$('E4i').style.background=`radial-gradient(ellipse at ${40+20*seg(t,C.saiss,C.saiss+4)}% 50%,#1d3a22,#050304)`;
+ $('m73').style.opacity=eo(seg(t,C.saiss-0.2,C.saiss+0.1));drawP(b1,eo(seg(t,C.saiss+1.9,C.saiss+2.6)));
+ $('m92').style.opacity=eo(seg(t,C.saiss+2.4,C.saiss+2.7));drawP(b2,eo(seg(t,C.saiss+2.8,C.bel2-0.6)));if(Math.abs(t-(C.bel2-0.55))<0.08)f=.25;
  $('L4').style.opacity=win(t,C.bel2-0.1,C.can-0.1,0.3,0.35);setP($('scBel'),pop(t,C.bel2,0.35));$('qQ').style.opacity=eo(seg(t,C.q1,C.q1+0.4));$('qQ2').style.opacity=eo(seg(t,C.q2,C.q2+0.4));
  // S5 Canada
  $('P5').style.opacity=win(t,C.can-0.1,C.top-0.1,0.35,0.35);
@@ -348,8 +343,8 @@ function render(t){
  $('f5').style.opacity=eo(seg(t,C.f5+0.5,C.f5+0.9));$('f79').style.opacity=eo(seg(t,C.f79+0.3,C.f79+0.7));setP($('scFra'),pop(t,C.fsc,0.35));
  // S13 third place
  $('P13').style.opacity=win(t,C.third-0.1,C.fourth-0.2,0.35,0.35);
- const t13=C.cro3;$('h7').style.opacity=eo(seg(t,t13+2,t13+2.3));$('h9').style.opacity=eo(seg(t,t13+3.4,t13+3.7));drawP(d1,eo(seg(t,t13+3.6,t13+5)));if(Math.abs(t-(t13+5))<0.07)f=.25;
- $('h42').style.opacity=eo(seg(t,t13+7.5,t13+7.8));const s13=stampF(t,t13+9.2);$('sc13').style.opacity=s13.o;$('sc13').style.transform=`translateX(-50%) rotate(-3deg) scale(${s13.s})`;
+ const t13=C.dari;$('h7').style.opacity=eo(seg(t,C.cro3+1.5,C.cro3+1.8));$('h9').style.opacity=eo(seg(t,t13,t13+0.3));drawP(d1,eo(seg(t,t13+0.2,t13+1.6)));if(Math.abs(t-(t13+1.6))<0.07)f=.25;
+ $('h42').style.opacity=eo(seg(t,t13+3.2,t13+3.5));const s13=stampF(t,t13+5.0);$('sc13').style.opacity=s13.o;$('sc13').style.transform=`translateX(-50%) rotate(-3deg) scale(${s13.s})`;
  // S14 road
  $('L14').style.opacity=win(t,C.fourth-0.3,C.story-0.2,0.4,0.4);
  const ru2=eio(seg(t,C.fourth,C.qatar));road.setAttribute('stroke-dashoffset',RL*(1-ru2));NODES.forEach(([g,u])=>g.setAttribute('opacity',eo(seg(ru2,u-0.03,u+0.02))));
