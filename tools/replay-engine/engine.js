@@ -768,7 +768,7 @@ export function initPost() {
   if (POST.ao) { aoPass = new GTAOPass(scene, camera, W, H); aoPass.output = GTAOPass.OUTPUT.Default; aoPass.blendIntensity = 1.0;
     aoPass.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.6, thickness: 1.0, scale: 1.2, samples: 16, distanceFallOff: 1.0 });
     aoPass.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); composer.addPass(aoPass); }
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.18, 0.5, 0.97));
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.14, 0.4, 1.15));
   depthRT = new THREE.WebGLRenderTarget(W / 2, H / 2); depthRT.depthTexture = new THREE.DepthTexture(W / 2, H / 2);
   finalPass = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, tDepth: { value: depthRT.depthTexture }, uNear: { value: 0.1 }, uFar: { value: 400 },
