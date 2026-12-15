@@ -1217,7 +1217,7 @@ async function sitemap(env) {
     const idx = JSON.parse((await env.ARTICLES.get('index')) || '[]');
     x += idx.slice(0, 300).map(a => `<url><loc>https://azsport.net/news?az=${encodeURIComponent(a.id)}</loc><lastmod>${(a.at || '').slice(0, 10)}</lastmod><priority>0.7</priority></url>`).join('');
     const rps = JSON.parse((await env.ARTICLES.get('rp:index')) || '[]').filter(r => r.status === 'published');
-    x += U('reports', '0.9', 'hourly') + rps.slice(0, 400).map(r => `<url><loc>https://azsport.net/reports/${encodeURIComponent(r.slug)}</loc><lastmod>${(r.updated || r.at || '').slice(0, 10)}</lastmod><priority>0.8</priority></url>`).join('');
+    x += U('reports', '0.9', 'hourly') + U('reports/stars', '0.9', 'daily') + rps.slice(0, 400).map(r => `<url><loc>https://azsport.net/reports/${encodeURIComponent(r.slug)}</loc><lastmod>${(r.updated || r.at || '').slice(0, 10)}</lastmod><priority>0.8</priority></url>`).join('');
   }
   try {   // (س) كل البطولات والأندية: صفحة لكل منها (بحث «أخبار <النادي>» و«نتائج <البطولة>»)
     const ctx0 = { waitUntil: () => {} }, M = await seoComps(env, ctx0), T = await seoNames(env, ctx0), top = new Set(Object.keys(M.team || {}));
@@ -4946,6 +4946,7 @@ async function reportsPublic(url, env) {
   }
   const P = k => url.searchParams.get(k) || '';
   let L = (await rpIndex(KV)).filter(x => x.status === 'published');
+  if (P('pinned') === '1') L = L.filter(x => x.pinned).sort((a, b) => (b.importance || 0) - (a.importance || 0));
   if (P('kind')) L = L.filter(x => x.kind === P('kind'));
   if (P('comp')) L = L.filter(x => String(x.comp) === P('comp'));
   if (P('team')) L = L.filter(x => (x.teams || []).map(String).includes(P('team')));
@@ -5030,8 +5031,24 @@ async function rpPlayerPool(env) {
   return out;
 }
 /* ---------- صفحة التقرير من الخادم (SEO) ---------- */
+// (س) «أساطير ونجوم الكرة العالمية» /reports/stars: مرجع تقارير اللاعبين المثبّتة، بقائمة مُعدّة من الخادم لمحركات البحث
+async function starsSSR(request, env, url) {
+  const page = await env.ASSETS.fetch(new Request(url.origin + '/stars', request));
+  if (page.status !== 200) return page;
+  const L = (env.ARTICLES ? JSON.parse((await env.ARTICLES.get('rp:index')) || '[]') : []).filter(x => x.status === 'published' && x.pinned).sort((a, b) => (b.importance || 0) - (a.importance || 0));
+  const canon = 'https://azsport.net/reports/stars';
+  const ld = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'أساطير ونجوم الكرة العالمية', url: canon, inLanguage: 'ar', description: 'مرجع AZ SPORT لأرقام أساطير ونجوم كرة القدم العالمية: كل الأهداف والتمريرات الحاسمة والألقاب والأرقام القياسية، محدّثة باستمرار.',
+    mainEntity: { '@type': 'ItemList', numberOfItems: L.length, itemListElement: L.map((x, i) => ({ '@type': 'ListItem', position: i + 1, url: 'https://azsport.net/reports/' + encodeURIComponent(x.slug), name: x.title })) },
+    breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'الرئيسية', item: 'https://azsport.net/' }, { '@type': 'ListItem', position: 2, name: 'تقارير AZ SPORT', item: 'https://azsport.net/reports' }, { '@type': 'ListItem', position: 3, name: 'أساطير ونجوم الكرة العالمية', item: canon }] } };
+  const body = '<ul class="st-ssr">' + L.map(x => '<li><a href="/reports/' + hx(encodeURIComponent(x.slug)) + '">' + hx(x.title) + '</a><p>' + hx(x.summary || '') + '</p></li>').join('') + '</ul>';
+  const out = new HTMLRewriter().on('head', { element(e) { e.append('<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>', { html: true }); } })
+    .on('#stGrid', { element(e) { e.setInnerContent(body, { html: true }); } }).transform(page);
+  const h = new Headers(out.headers); h.set('Cache-Control', 'public, max-age=300'); h.delete('ETag');
+  return new Response(out.body, { status: 200, headers: h });
+}
 async function reportSSR(request, env, url) {
   const slug = decodeURIComponent(url.pathname.replace(/^\/reports\/?/, '')).replace(/\/$/, '').slice(0, 120);
+  if (slug === 'stars') return starsSSR(request, env, url);
   const page = await env.ASSETS.fetch(new Request(url.origin + (slug ? '/report' : '/reports'), request));
   if (!slug || page.status !== 200) return page;
   const r = env.ARTICLES ? JSON.parse((await env.ARTICLES.get('rp:' + slug)) || 'null') : null;

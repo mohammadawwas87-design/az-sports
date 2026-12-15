@@ -39,7 +39,7 @@
       ALL = d.reports || [];
       // مراجع AZ SPORT المثبّتة (تقارير الأساطير بالأرقام) في أعلى الصفحة دائماً
       var pins = ALL.filter(function (x) { return x.pinned; }).sort(function (a, b) { return (b.importance || 0) - (a.importance || 0); });
-      if (pins.length && $('rpTopBox') && !$('rpPinBox')) $('rpTopBox').insertAdjacentHTML('beforebegin', '<section id="rpPinBox" class="rp-pin" aria-labelledby="rpPinH"><div class="sec-h"><h2 id="rpPinH">مرجع AZ SPORT: النجوم بالأرقام</h2><small class="muted">أرقام محدّثة باستمرار</small></div><div class="rp-grid rp-top">' + pins.map(function (x, i) { return card(x, i < 2); }).join('') + '</div></section>');
+      if (pins.length && $('rpTopBox') && !$('rpPinBox')) $('rpTopBox').insertAdjacentHTML('beforebegin', '<section id="rpPinBox" class="rp-pin" aria-labelledby="rpPinH"><div class="sec-h"><h2 id="rpPinH"><a href="/reports/stars">أساطير ونجوم الكرة العالمية</a></h2><a href="/reports/stars">كل النجوم بالأرقام ←</a></div><div class="rp-grid rp-top">' + pins.map(function (x, i) { return card(x, i < 2); }).join('') + '</div></section>');
       var comps = {}, teams = {}, players = {};
       ALL.forEach(function (x) { if (x.comp && x.compName) comps[x.comp] = x.compName; (x.tn || []).forEach(function (t) { if (t.id && t.name) teams[t.id] = t.name; }); if (x.pn) players[x.pn.id] = x.pn.name; });
       function fill(id, o) { var s = $(id); Object.keys(o).sort(function (a, b) { return o[a].localeCompare(o[b], 'ar'); }).forEach(function (k) { s.insertAdjacentHTML('beforeend', '<option value="' + esc(k) + '">' + esc(o[k]) + '</option>'); }); }
@@ -177,6 +177,7 @@
       var links = [];
       (r.tn || []).forEach(function () {});
       if (r.kind === 'match') { links.push(teamLink(r.data.home), teamLink(r.data.away), '<a href="competition?tifo=' + esc(r.data.comp) + '">' + esc(r.data.compName) + '</a>', '<a href="match?id=' + (/^af/.test(String(r.data.matchId)) ? '' : 'tf') + esc(r.data.matchId) + '">صفحة المباراة</a>'); }
+      if (r.pinned) links.push('<a href="/reports/stars">أساطير ونجوم الكرة العالمية</a>');
       else if (r.data.player) { links.push('<a href="player?id=' + esc(r.data.player.id) + '">صفحة ' + esc(r.data.player.name) + '</a>'); if (r.data.player.team) links.push('<a href="team?tid=' + esc(r.data.player.team) + '">' + esc(r.data.player.teamName) + '</a>'); }
       box.innerHTML = '<article class="rp-art"><div class="rp-hero">' + pic(r.image, r.title, 'rp-hero-img') + '<div class="rp-hero-in"><span class="rp-badge b-' + ph[1] + '">' + ph[0] + '</span><h1>' + esc(r.title) + '</h1>' +
 '<small class="rp-by">' + (r.deskInfo ? (r.deskInfo.person ? 'المحرر المسؤول: ' : '') + '<a href="/desk.html?d=' + esc(r.deskInfo.id) + '" style="color:inherit;text-decoration:underline">' + esc(r.deskInfo.name) + '</a>' + (r.deskInfo.person ? ' — ' + esc(r.deskInfo.desk) : '') : 'صحفيو AZ SPORT') + ' · نُشر ' + esc(dt(r.at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + (r.updated && r.updated !== r.at ? ' · آخر تحديث ' + ago(r.updated) : '') + '</small></div></div>' +
@@ -205,6 +206,14 @@
     else if (r.phase === 'final' && !(r.final && r.final.events)) tick();
   }
 
+  // صفحة «أساطير ونجوم الكرة العالمية» (/reports/stars): كل التقارير المثبّتة، الأساطير أولاً
+  function stars() {
+    var el = $('stGrid'); if (!el) return;
+    get('/reports?pinned=1&limit=200').then(function (d) {
+      var L = d.reports || [];
+      if (L.length) el.innerHTML = L.map(function (x, i) { return card(x, i < 2); }).join('');
+    }).catch(function () { if (!el.querySelector('a')) el.innerHTML = empty('تعذر تحميل التقارير الآن، حاول بعد قليل.'); });
+  }
   /* ---------- مقاطع للصفحات الأخرى ---------- */
   function home(id) {
     var el = $(id); if (!el) return;
@@ -218,5 +227,5 @@
     var el = $(id); if (!el || !mid) return;
     get('/reports?match=' + encodeURIComponent(String(mid).replace(/^tf/, ''))).then(function (d) { var x = (d.reports || [])[0]; if (!x) return; var ph = phase(x); el.hidden = false; el.innerHTML = '<a class="rp-banner" href="' + url(x.slug) + '"><span class="rp-badge b-' + ph[1] + '">تقرير AZ SPORT</span><b>' + esc(x.title) + '</b><span aria-hidden="true">←</span></a>'; }).catch(function () {});
   }
-  window.AZReports = { list: list, one: one, home: home, player: player, match: match };
+  window.AZReports = { list: list, one: one, stars: stars, home: home, player: player, match: match };
 })();
