@@ -7,7 +7,7 @@ export const W = 1920, H = 1080;
 export const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 renderer.setSize(W, H); renderer.setPixelRatio(1);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 document.body.appendChild(renderer.domElement);
 export const scene = new THREE.Scene();
@@ -18,7 +18,7 @@ export const camera = new THREE.PerspectiveCamera(38, W / H, 0.1, 400);
 export const fill = new THREE.PointLight(0xfff0e2, 14, 16, 1.3); fill.position.set(0.4, 0.6, 0); camera.add(fill); scene.add(camera);
 
 // ---------- light: Lusail, 13:00 local, high sun ----------
-const hemi = new THREE.HemisphereLight(0xdfe9ff, 0x2a4a22, 0.75); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xdfe9ff, 0x2a4a22, 0.32); scene.add(hemi);
 export const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
 sun.position.set(30, 60, -25); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
@@ -76,7 +76,7 @@ function lineLayer() {
   R(-52.5, -34, 52.5, 34); L(0, -34, 0, 34); g.beginPath(); g.ellipse(X(0), Z(0), 9.15 * sx, 9.15 * sy, 0, 0, 7); g.stroke();
   for (const s of [-1, 1]) {
     R(s * 52.5, -20.16, s * 36, 20.16); R(s * 52.5, -9.16, s * 47, 9.16);
-    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(X(s * 41.5), Z(0), 0.16 * sx, 0.16 * sy, 0, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(X(s * 41.5), Z(0), 0.11 * sx, 0.11 * sy, 0, 0, 7); g.fill();
     const a0 = Math.acos(5.5 / 9.15); g.beginPath();
     if (s > 0) g.ellipse(X(41.5), Z(0), 9.15 * sx, 9.15 * sy, 0, Math.PI - a0, Math.PI + a0); else g.ellipse(X(-41.5), Z(0), 9.15 * sx, 9.15 * sy, 0, -a0, a0);
     g.stroke();
@@ -102,7 +102,14 @@ pitchMat.onBeforeCompile = (sh) => {
       float wear = exp(-pow(abs(abs(vGW.x) - 50.5) / 4.5, 2.0) - pow(vGW.z / 6.0, 2.0)) * 0.55 + exp(-dot(vGW.xz, vGW.xz) / 30.0) * 0.25;
       diffuseColor.rgb *= (0.95 + sheen + patchv);
       diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.18, 1.10, 0.80), wear * (0.5 + n2 * 0.5));
-      diffuseColor.rgb *= vec3(0.97, 1.0, 0.95);`);
+      diffuseColor.rgb *= vec3(0.97, 1.0, 0.95);
+      diffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.30, 0.59, 0.11))), diffuseColor.rgb, 0.93) * 0.92;`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec2 gq = vGW.xz * 42.0; float e = 0.05; float h0 = gnoise(gq);
+        vec2 dn = vec2(gnoise(gq + vec2(e, 0.0)) - h0, gnoise(gq + vec2(0.0, e)) - h0) / e;
+        float fade = 1.0 - smoothstep(6.0, 22.0, length(cameraPosition - vGW));
+        normal = normalize(normal + (viewMatrix * vec4(-dn.x * 0.10 * fade, 0.0, -dn.y * 0.10 * fade, 0.0)).xyz); }
+      diffuseColor.rgb *= 0.93 + 0.07 * gnoise(vGW.xz * 42.0);`);
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGW;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
   sh.fragmentShader = sh.fragmentShader.replace('uniform sampler2D uPaint; varying vec2 vPUv;', `uniform sampler2D uPaint; varying vec2 vPUv; varying vec3 vGW;
     float ghash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -135,14 +142,92 @@ function crowdCanvas() {   // procedural stand: tiers of fans in both nations' c
   g.fillStyle = 'rgba(0,0,0,0.0)';
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
-const crowdTex = crowdCanvas(); crowdTex.wrapS = THREE.RepeatWrapping; crowdTex.wrapT = THREE.RepeatWrapping; crowdTex.repeat.set(5, 1.6);
-const stand = new THREE.Mesh(new THREE.CylinderGeometry(105, 78, 40, 128, 1, true), new THREE.MeshBasicMaterial({ map: crowdTex, side: THREE.BackSide, color: 0x949b95, fog: true }));
-stand.scale.set(1, 1, 0.72); stand.position.set(0, 14, 0); scene.add(stand);
-const roof = new THREE.Mesh(new THREE.CylinderGeometry(96, 96, 2, 96, 1, true), new THREE.MeshBasicMaterial({ color: 0x0a0d0c, side: THREE.BackSide }));
-roof.scale.set(1, 1, 0.72); roof.position.y = 32; scene.add(roof);
-{ const lm = new THREE.MeshBasicMaterial({ color: 0xfff6e0 }); const sg = new THREE.BoxGeometry(2.6, 0.5, 0.4);
-  for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; const L = new THREE.Mesh(sg, lm); L.position.set(Math.cos(a) * 93, 30.6, Math.sin(a) * 93 * 0.72); L.lookAt(0, 30.6, 0); scene.add(L); } }
-
+// ---------- 3D stadium bowl (v6): stepped concrete tiers + instanced, lit, gently moving fans + roof canopy ----------
+export const CROWD_U = { uTime: { value: 0 } };
+{
+  const EZ = 0.70;                                   // ellipse squash (z / x)
+  const concrete = new THREE.MeshStandardMaterial({ color: 0x3a3f3c, roughness: 0.95, metalness: 0 });
+  const seatA = new THREE.MeshStandardMaterial({ color: 0x1d2a24, roughness: 0.8 });
+  // tiers: [r0 (x radius at front), rows, rowDepth, rowRise, baseY]
+  const tiers = [[62, 26, 0.85, 0.42, 1.1], [87, 22, 0.9, 0.55, 15.5]];
+  const fanPos = [], fanRot = [], fanSide = [];
+  let seed = 11; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [r0, rows, dep, rise, y0] of tiers) {
+    // stepped profile around the ellipse
+    for (let k = 0; k < rows; k++) {
+      const r = r0 + k * dep, y = y0 + k * rise;
+      const step = new THREE.Mesh(new THREE.CylinderGeometry(r + dep, r + dep, rise, 160, 1, true), concrete);
+      step.scale.set(1, 1, EZ); step.position.y = y + rise / 2; step.material.side = THREE.DoubleSide; scene.add(step);
+      const tread = new THREE.Mesh(new THREE.RingGeometry(r, r + dep, 160, 1), k % 2 ? seatA : concrete);
+      tread.rotation.x = -Math.PI / 2; tread.scale.set(1, EZ, 1); tread.position.y = y + rise; tread.receiveShadow = true; scene.add(tread);
+      // fans on this row
+      const circ = Math.PI * (r * (1 + EZ));          // approx ellipse perimeter
+      const n = Math.floor(circ / 0.62);
+      for (let i = 0; i < n; i++) {
+        const a = (i + R() * 0.35) / n * Math.PI * 2;
+        if (((a / (Math.PI * 2) * 24) % 1) < 0.035) continue;   // aisles
+        if (R() < 0.06) continue;                                // empty seats
+        const x = Math.cos(a) * (r + dep * 0.45), z = Math.sin(a) * (r + dep * 0.45) * EZ;
+        fanPos.push(x, y + rise, z); fanRot.push(Math.atan2(-x, -z)); fanSide.push(Math.cos(a) < 0.1 ? 0 : 1);
+      }
+    }
+  }
+  const N = fanPos.length / 3;
+  const torsoG = new THREE.CapsuleGeometry(0.19, 0.42, 3, 8); torsoG.translate(0, 0.52, 0);
+  const headG = new THREE.SphereGeometry(0.115, 10, 8); headG.translate(0, 1.0, 0);
+  const crowdMat = (isHead) => { const m = new THREE.MeshStandardMaterial({ roughness: isHead ? 0.6 : 0.85 });
+    m.onBeforeCompile = (sh) => { sh.uniforms.uTime = CROWD_U.uTime;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          float id = float(gl_InstanceID); float ph = fract(sin(id * 12.9898) * 43758.5453);
+          float excite = step(0.72, fract(sin(id * 4.13) * 921.7));
+          float bob = sin(uTime * (2.0 + ph * 3.0) + ph * 6.283) * (0.03 + excite * 0.11);
+          transformed.y += max(bob, -0.02) + excite * 0.06 * max(0.0, sin(uTime * 1.3 + ph * 9.0));
+          transformed.x += sin(uTime * 0.9 + ph * 20.0) * 0.025;`); };
+    return m; };
+  const torsos = new THREE.InstancedMesh(torsoG, crowdMat(false), N), heads = new THREE.InstancedMesh(headG, crowdMat(true), N);
+  const M = new THREE.Matrix4(), Qq = new THREE.Quaternion(), S = new THREE.Vector3(), Pp = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+  const skins = [0xc99a7a, 0xa87554, 0x7a5136, 0xe0b394, 0x5e3c28, 0x8d5f43];
+  for (let i = 0; i < N; i++) {
+    Pp.set(fanPos[i * 3], fanPos[i * 3 + 1], fanPos[i * 3 + 2]); Qq.setFromAxisAngle(Y, fanRot[i]);
+    const sc = 0.9 + R() * 0.22; S.set(sc, sc * (0.92 + R() * 0.16), sc); M.compose(Pp, Qq, S);
+    torsos.setMatrixAt(i, M); heads.setMatrixAt(i, M);
+    const pal = (fanSide[i] ? CROWD_PAL.b : CROWD_PAL.a); const pick = R();
+    col.set(pick < 0.78 ? pal[Math.floor(R() * pal.length)] : ['#2b2b2b', '#e8e2d6', '#4a4f5a', '#7a2230'][Math.floor(R() * 4)]);
+    col.offsetHSL(0, -0.05 + R() * 0.1, -0.06 + R() * 0.1); torsos.setColorAt(i, col);
+    col.setHex(skins[Math.floor(R() * skins.length)]); heads.setColorAt(i, col);
+  }
+  torsos.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = true;
+  CROWD_U.recolor = (pa, pb) => { let s2 = 5; const R2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < N; i++) { const pal = fanSide[i] ? pb : pa; const pick = R2();
+      col.set(pick < 0.8 ? pal[Math.floor(R2() * pal.length)] : ['#2b2b2b', '#e8e2d6', '#4a4f5a'][Math.floor(R2() * 3)]);
+      col.offsetHSL(0, -0.05 + R2() * 0.1, -0.06 + R2() * 0.1); torsos.setColorAt(i, col); }
+    torsos.instanceColor.needsUpdate = true; };
+  scene.add(torsos, heads);
+  // back wall + roof canopy (cantilever) with floodlight strip
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(108, 108, 34, 160, 1, true), new THREE.MeshStandardMaterial({ color: 0x1b201e, roughness: 1, side: THREE.BackSide }));
+  wall.scale.set(1, 1, EZ); wall.position.y = 17; scene.add(wall);
+  const canopy = new THREE.Mesh(new THREE.RingGeometry(70, 110, 160, 1), new THREE.MeshStandardMaterial({ color: 0x9aa3a6, roughness: 0.7, metalness: 0.3, side: THREE.DoubleSide }));
+  canopy.rotation.x = Math.PI / 2; canopy.scale.set(1, EZ, 1); canopy.position.y = 34; scene.add(canopy);
+  const lm = new THREE.MeshBasicMaterial({ color: 0xfff6e0 }); const sg = new THREE.BoxGeometry(3.2, 0.35, 0.5);
+  for (let i = 0; i < 96; i++) { const a = i / 96 * Math.PI * 2; const L = new THREE.Mesh(sg, lm); L.position.set(Math.cos(a) * 72, 33.6, Math.sin(a) * 72 * EZ); L.lookAt(0, 33.6, 0); scene.add(L); }
+}
+export function setCrowd(pa, pb) { CROWD_U.recolor && CROWD_U.recolor(pa, pb); }
+// ---------- image-based lighting: procedural daytime stadium environment (sky + bowl + floodlights) ----------
+{
+  const envScene = new THREE.Scene();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(50, 64, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: {},
+    vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `varying vec3 vP; void main(){ float y = vP.y;
+      vec3 sky = mix(vec3(0.95,0.97,1.0)*1.4, vec3(0.32,0.52,0.85)*1.1, smoothstep(0.25, 0.9, y));
+      vec3 bowl = mix(vec3(0.10,0.12,0.11), vec3(0.20,0.22,0.21), smoothstep(-0.05, 0.25, y));
+      vec3 grass = vec3(0.10,0.24,0.08);
+      vec3 c = y > 0.32 ? sky : (y > -0.02 ? bowl : grass);
+      vec3 sd = normalize(vec3(30.0, 60.0, -25.0)); float s = pow(max(dot(vP, sd), 0.0), 600.0) * 60.0 + pow(max(dot(vP, sd), 0.0), 18.0) * 0.6;
+      gl_FragColor = vec4(c + vec3(1.0,0.95,0.85) * s, 1.0); }` }));
+  envScene.add(dome);
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(envScene, 0.02).texture; pm.dispose();
+}
 // LED advertising boards (dark, brand-free) around the pitch
 { const bm=new THREE.MeshStandardMaterial({color:0x0d1a14,emissive:0x0b3a24,emissiveIntensity:0.55,roughness:0.6});
   for(const [x,z,w,r] of [[0,-38,120,0],[0,38,120,0],[-58,0,78,Math.PI/2],[58,0,78,Math.PI/2]]){const b=new THREE.Mesh(new THREE.BoxGeometry(w,0.95,0.12),bm);b.position.set(x,0.48,z);b.rotation.y=r;b.castShadow=true;scene.add(b);} }
@@ -190,7 +275,7 @@ function ballGeo(){const g=new THREE.SphereGeometry(0.11,64,48);const n=g.attrib
 const ballMap=tex('assets/ball_front.jpg');
 // procedural match ball: 12 thermally-bonded panels (dodecahedral layout) with seams, graphic accents, pebble grain and a clear-coat sheen.
 // Computed on the sphere itself, so it reads correctly from every side and the spin is always visible (no baked photo lighting).
-const ballMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.46, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.32, sheen: 0.0 });
+const ballMat = new THREE.MeshPhysicalMaterial({ color: 0xe4e4e2, roughness: 0.5, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.32, sheen: 0.0 });
 ballMat.onBeforeCompile = (sh) => {
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBN = normalize(position);');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -260,6 +345,22 @@ export function mirrorClip(clip, name) {
     else if (/\.position$/.test(tr.name)) for (let i = 0; i < v.length; i += 3) v[i] = -v[i];
   }
   return c;
+}
+
+// v6: physically-based player materials so IBL / AO / specular read correctly (FBX gives Phong)
+function toStd(src, name) {
+  if (!src.isMeshPhongMaterial && !src.isMeshLambertMaterial) return src.clone();
+  if (/Hair|Eyelash|Body|Head/i.test(name)) return src.clone();   // skin/hair stay on the tuned Phong path (hair layering depends on it)
+  const isSkin = /Body|Head/i.test(name), isHair = /Hair|Eyelash/i.test(name), isEye = /Eye(?!lash)/i.test(name);
+  const m = new THREE.MeshPhysicalMaterial({ map: src.map || null, normalMap: src.normalMap || null, color: src.color.clone(),
+    transparent: src.transparent, opacity: src.opacity, alphaTest: src.alphaTest, side: src.side,
+    roughness: isEye ? 0.08 : isSkin ? 0.52 : isHair ? 0.6 : 0.82, metalness: 0,
+    sheen: isSkin ? 0.22 : (isHair ? 0 : 0.12), sheenRoughness: 0.7, sheenColor: isSkin ? new THREE.Color(0.85, 0.45, 0.35) : new THREE.Color(1, 1, 1),
+    clearcoat: isEye ? 1 : (isSkin ? 0.08 : 0), clearcoatRoughness: 0.35 });
+  if (src.normalMap) m.normalScale = src.normalScale.clone();
+  for (const k of ['alphaMap', 'visible', 'colorWrite', 'depthWrite', 'depthTest', 'blending', 'vertexColors', 'aoMap', 'lightMap', 'emissiveMap', 'userData']) if (src[k] !== undefined) m[k] = src[k];
+  if (src.emissive) m.emissive = src.emissive.clone();
+  m.name = src.name; return m;
 }
 function nameTexture(name) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
@@ -406,7 +507,7 @@ export function makePlayer(kit, pl) {
   if (pl.head && BASES[pl.head]) graftHead(o, pl.head);
   o.traverse(m => {
     if (!m.isMesh || !m.visible) return; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
-    const src = Array.isArray(m.material) ? m.material[0] : m.material; const mat = src.clone(); m.material = mat;
+    const src = Array.isArray(m.material) ? m.material[0] : m.material; const mat = toStd(src, m.name); m.material = mat;
     const part = m.name.replace(CF.pfx, '').replace(/^_+/, '').replace(/1(_head)?$/, '');
     if (part === 'Shirt' || part === 'Shorts' || part === 'Socks') {
       const base = part === 'Shirt' ? kit.shirt : part === 'Shorts' ? kit.shorts : kit.socks;
@@ -433,6 +534,7 @@ export function makePlayer(kit, pl) {
             vec2 q;
             if (ax < 17.5) { q = vec2(0.5 + (front > 0.5 ? 1.0 : -1.0) * vObj.x / 17.5 * 0.27, vv); if (front < 0.5) q.y = clamp(0.55 + vv * 0.42, 0.05, 0.93); }
             else { float k = clamp((ax - 17.5) / 16.0, 0.0, 1.0); q = vec2(0.5 + (front > 0.5 ? 1.0 : -1.0) * sx * (0.27 + k * 0.17), 0.10 + k * 0.22 + clamp((146.0 - vObj.y) / 14.0, 0.0, 1.0) * 0.10); }
+            if (ax > 6.5) q.y = max(q.y, 0.105);
             vec4 kt = texture2D(uKit, vec2(q.x, 1.0 - q.y));
             kc = mix(uBase, pow(kt.rgb, vec3(2.2)), kt.a);
           }
@@ -521,6 +623,7 @@ export function makePlayer(kit, pl) {
       mat.color = C(pl.hairTint || [255, 255, 255]);
       // حواف الشعر شبه الشفافة كانت تظهر نقاطاً بيضاء حول الرأس (مع التوهج والعمق): قصّ حاد بلا شفافية جزئية
       mat.alphaTest = 0.5; mat.transparent = false; mat.depthWrite = true; mat.alphaToCoverage = false;
+      mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -4; m.renderOrder = 2;
       if (pl.hairStyle && bn === 'bryce') {
         if (pl.hairShell) m.visible = false;
         const key = 'hair_' + Math.random().toString(36).slice(2); mat.customProgramCacheKey = () => key;
@@ -560,13 +663,18 @@ import { RenderPass } from './lib/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './lib/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from './lib/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from './lib/jsm/postprocessing/OutputPass.js';
-export const POST = { on: false, focus: 20, aperture: 0.0, grain: 0.035, frame: 0 };
+import { GTAOPass } from './lib/jsm/postprocessing/GTAOPass.js';
+export const POST = { on: false, focus: 20, aperture: 0.0, grain: 0.035, frame: 0, time: null, ao: true };
+let aoPass = null;
 let composer = null, finalPass = null, depthRT = null;
 export function initPost() {
   const rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
   composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.32, 0.55, 0.92));
+  if (POST.ao) { aoPass = new GTAOPass(scene, camera, W, H); aoPass.output = GTAOPass.OUTPUT.Default; aoPass.blendIntensity = 1.0;
+    aoPass.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.6, thickness: 1.0, scale: 1.2, samples: 16, distanceFallOff: 1.0 });
+    aoPass.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 }); composer.addPass(aoPass); }
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.18, 0.5, 0.97));
   depthRT = new THREE.WebGLRenderTarget(W / 2, H / 2); depthRT.depthTexture = new THREE.DepthTexture(W / 2, H / 2);
   finalPass = new ShaderPass({
     uniforms: { tDiffuse: { value: null }, tDepth: { value: depthRT.depthTexture }, uNear: { value: 0.1 }, uFar: { value: 400 },
@@ -596,6 +704,7 @@ export function initPost() {
   POST.on = true;
 }
 export function renderFrame() {
+  CROWD_U.uTime.value = POST.time != null ? POST.time : POST.frame / 30;
   if (!POST.on) { renderer.render(scene, camera); return; }
   if (POST.aperture > 0) { renderer.setRenderTarget(depthRT); renderer.render(scene, camera); renderer.setRenderTarget(null); }
   const u = finalPass.uniforms; u.uFocus.value = POST.focus; u.uAp.value = POST.aperture; u.uGrain.value = POST.grain; u.uSeed.value = (POST.frame++ % 97) * 1.37;
