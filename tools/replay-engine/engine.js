@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { FBXLoader } from './lib/jsm/loaders/FBXLoader.js';
 import * as SkeletonUtils from './lib/jsm/utils/SkeletonUtils.js';
+import { mergeGeometries } from './lib/jsm/utils/BufferGeometryUtils.js';
 
 export const W = 1920, H = 1080;
 export const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -173,7 +174,12 @@ export const CROWD_U = { uTime: { value: 0 } };
     }
   }
   const N = fanPos.length / 3;
-  const torsoG = new THREE.CapsuleGeometry(0.19, 0.42, 3, 8); torsoG.translate(0, 0.52, 0);
+  const torsoG = (() => { const body = new THREE.CapsuleGeometry(0.17, 0.36, 3, 8); body.scale(1.15, 1, 0.75); body.translate(0, 0.5, 0);
+    const armL = new THREE.CapsuleGeometry(0.055, 0.38, 2, 6); armL.translate(-0.235, 0.52, 0.02);
+    const armR = new THREE.CapsuleGeometry(0.055, 0.38, 2, 6); armR.translate(0.235, 0.52, 0.02);
+    const legs = new THREE.BoxGeometry(0.3, 0.22, 0.42); legs.translate(0, 0.16, 0.12);
+    for (const g of [body, armL, armR, legs]) { g.deleteAttribute('uv'); }
+    return mergeGeometries([body, armL, armR, legs]); })();
   const headG = new THREE.SphereGeometry(0.115, 10, 8); headG.translate(0, 1.0, 0);
   const crowdMat = (isHead) => { const m = new THREE.MeshStandardMaterial({ roughness: isHead ? 0.6 : 0.85 });
     m.onBeforeCompile = (sh) => { sh.uniforms.uTime = CROWD_U.uTime;
@@ -183,7 +189,12 @@ export const CROWD_U = { uTime: { value: 0 } };
           float excite = step(0.72, fract(sin(id * 4.13) * 921.7));
           float bob = sin(uTime * (2.0 + ph * 3.0) + ph * 6.283) * (0.03 + excite * 0.11);
           transformed.y += max(bob, -0.02) + excite * 0.06 * max(0.0, sin(uTime * 1.3 + ph * 9.0));
-          transformed.x += sin(uTime * 0.9 + ph * 20.0) * 0.025;`); };
+          transformed.x += sin(uTime * 0.9 + ph * 20.0) * 0.025;
+          // arms: excited fans raise them overhead (clap / wave), others rest
+          float arm = step(0.2, abs(position.x)) * step(0.28, position.y);
+          float up = excite * (0.6 + 0.4 * sin(uTime * (3.0 + ph * 2.0) + ph * 7.0));
+          transformed.y += arm * up * (position.y - 0.28) * 0.95;
+          transformed.x -= arm * up * sign(position.x) * (position.y - 0.28) * 0.25;`); };
     return m; };
   const torsos = new THREE.InstancedMesh(torsoG, crowdMat(false), N), heads = new THREE.InstancedMesh(headG, crowdMat(true), N);
   const M = new THREE.Matrix4(), Qq = new THREE.Quaternion(), S = new THREE.Vector3(), Pp = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
@@ -534,7 +545,7 @@ export function makePlayer(kit, pl) {
             vec2 q;
             if (ax < 17.5) { q = vec2(0.5 + (front > 0.5 ? 1.0 : -1.0) * vObj.x / 17.5 * 0.27, vv); if (front < 0.5) q.y = clamp(0.55 + vv * 0.42, 0.05, 0.93); }
             else { float k = clamp((ax - 17.5) / 16.0, 0.0, 1.0); q = vec2(0.5 + (front > 0.5 ? 1.0 : -1.0) * sx * (0.27 + k * 0.17), 0.10 + k * 0.22 + clamp((146.0 - vObj.y) / 14.0, 0.0, 1.0) * 0.10); }
-            if (ax > 6.5) q.y = max(q.y, 0.105);
+            if (ax > 6.5 || vObj.y < 147.2) q.y = max(q.y, 0.105);
             vec4 kt = texture2D(uKit, vec2(q.x, 1.0 - q.y));
             kc = mix(uBase, pow(kt.rgb, vec3(2.2)), kt.a);
           }
@@ -632,6 +643,21 @@ export function makePlayer(kit, pl) {
               #endif`)
             .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
               totalEmissiveRadiance += diffuseColor.rgb * vec3(0.17, 0.105, 0.085);`);
+          if (F && bn === 'bryce') sh.fragmentShader = sh.fragmentShader
+            .replace('#include <map_fragment>', `#include <map_fragment>
+              { // v8 regional skin tone: warmer cheeks/nose tip, slightly deeper eye sockets, natural lips
+                float ax = abs(vObj.x), y = vObj.y, nY = ${F.noseY.toFixed(2)}, mY = ${F.mouthY.toFixed(2)};
+                float cheek = smoothstep(2.4, 4.2, ax) * (1.0 - smoothstep(5.8, 7.2, ax)) * smoothstep(nY - 2.5, nY - 0.5, y) * (1.0 - smoothstep(nY + 1.5, nY + 3.0, y)) * step(0.0, vObj.z);
+                float socket = smoothstep(1.2, 2.0, ax) * (1.0 - smoothstep(4.2, 5.2, ax)) * smoothstep(nY + 2.2, nY + 3.2, y) * (1.0 - smoothstep(nY + 4.6, nY + 5.6, y)) * step(3.0, vObj.z);
+                float lip = (1.0 - smoothstep(1.8, 2.5, ax)) * smoothstep(mY - 1.1, mY - 0.5, y) * (1.0 - smoothstep(mY + 0.5, mY + 1.0, y)) * step(5.0, vObj.z);
+                diffuseColor.rgb *= mix(vec3(1.0), vec3(1.06, 0.97, 0.95), cheek);
+                diffuseColor.rgb *= mix(vec3(1.0), vec3(0.86, 0.84, 0.85), socket);
+                diffuseColor.rgb *= mix(vec3(1.0), vec3(0.92, 0.80, 0.80), lip);
+              }`)
+            .replace('#include <specularmap_fragment>', `#include <specularmap_fragment>
+              { float fore = smoothstep(${(F.noseY + 5.5).toFixed(2)}, ${(F.noseY + 8.0).toFixed(2)}, vObj.y);
+                float sv = skH(floor(vObj.xy * 4.0)) * 0.35 + 0.65;
+                specularStrength *= sv * mix(1.0, 0.55, fore); }`);
         };
       }
     }
