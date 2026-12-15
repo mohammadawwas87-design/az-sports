@@ -1,6 +1,7 @@
 import { EmailMessage } from 'cloudflare:email';
 import MANUAL from '../data/manual-scores.json';   // نتائج يدوية موثّقة لمباريات لا يغطيها أي مزوّد (مصدران متفقان على الأقل)
 import KOOORA from '../data/kooora-news.json';   // أخبار كووورة المعاد صياغتها كلياً (قرار المالك 7 ديسمبر): تُنشر تلقائياً عبر koooraImport
+import RPMANUAL from '../data/manual-reports.json';   // تقارير مكتوبة يدوياً من بيانات المباريات حين يتوقف التوليد الآلي (قرار محمد 15 ديسمبر 2026): تُنشر مرة واحدة عبر manualReportsImport
 import { igCron, igPublic } from './instagram.js';
 import { breakingApi, digestApi } from './breaking.js';   // شريط العاجل   // نشر انستغرام عبر الواجهة الرسمية
 import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbLock, dbUnlock } from './encyclopedia.js';
@@ -76,7 +77,8 @@ export default {
       const di = DESK_MIN.indexOf(mi); if (di >= 0 && DESKS[di]) ctx.waitUntil(deskRun(env, DESKS[di]).catch(() => null));
       if (mi % 10 === 9) ctx.waitUntil(plVerify(env).catch(e => logErr(env, 'pl:verr', String(e && e.message || e).slice(0, 300))));   // تحقق الأسماء المشكوك فيها
       if (mi % 10 === 7) ctx.waitUntil(plFillBatch(env, ctx).catch(e => logErr(env, 'pl:err', String(e && e.message || e).slice(0, 300))));   // قاموس الأسماء المعرّبة
-      if (mi % 10 === 3) ctx.waitUntil(koooraImport(env).catch(e => logErr(env, 'kooora:err', String(e && e.message || e).slice(0, 300)))); }
+      if (mi % 10 === 3) ctx.waitUntil(koooraImport(env).catch(e => logErr(env, 'kooora:err', String(e && e.message || e).slice(0, 300))));
+      if (mi % 10 === 5) ctx.waitUntil(manualReportsImport(env).catch(e => logErr(env, 'rpman:err', String(e && e.message || e).slice(0, 300)))); }
     // كل مهمة في تشغيل مستقل حتى لا تتجاوز حد الطلبات الفرعية لكل تشغيل
     else if (event.cron === '35 * * * *') ctx.waitUntil(Promise.all([encCron(env, false), retract(env), stadiumFix(env).catch(() => null)]).catch(() => null));
     else if (event.cron === '20 * * * *') { ctx.waitUntil(reportsCron(env, ctx, false).catch(() => null));
@@ -2984,6 +2986,20 @@ async function retract(env) {
 }
 // أخبار كووورة (قرار المالك 7 ديسمبر 2026): الفحص الساعي يكتب كل ساعة 3 أخبار بصياغة AZ SPORT الكاملة في data/kooora-news.json
 // وتُنشر هنا مرة واحدة لكل id بعد النشر التلقائي. الصورة من مصدر مرخّص فقط (ويكيميديا كومنز) مع ذكر صاحبها، والمصدر رابط كووورة.
+// التقارير اليدوية (data/manual-reports.json): كل تقرير يُنشر مرة واحدة في قسم التقارير بنفس بنية التقارير الآلية
+async function manualReportsImport(env) {
+  const KV = env.ARTICLES, L = (RPMANUAL && RPMANUAL.reports) || []; if (!KV) return 0;
+  let n = 0;
+  for (const x of L.slice(0, 40).reverse()) {
+    if (!x || !/^[a-z0-9-]{8,120}$/.test(x.slug || '') || !x.title || !Array.isArray(x.sections) || !x.data || (await KV.get('rp:' + x.slug))) continue;
+    const at = x.at && Date.parse(x.at) ? new Date(x.at).toISOString() : new Date().toISOString();
+    const img = x.image && /^https:\/\/(upload|commons)\.wikimedia\.org\//.test(x.image) ? x.image : '';
+    await rpSave(KV, { ...x, image: img, imageCredit: img ? String(x.imageCredit || 'ويكيميديا كومنز') : '', status: 'published', manual: true, model: 'manual', at, updated: at, checkedAt: at,
+      history: [{ at, what: x.phase === 'final' ? 'نشر التقرير النهائي' : 'نشر التقرير' }], sources: (x.sources || []).filter(s => s && /^https:\/\//.test(s.url || '')).slice(0, 8) });
+    if (++n >= 4) break;
+  }
+  return n;
+}
 async function koooraImport(env) {
   const KV = env.ARTICLES, L = (KOOORA && KOOORA.articles) || [];
   let n = 0;

@@ -122,10 +122,10 @@
     var box = $('rpMain'); if (!slug) { location.replace('/reports'); return; }
     get('/report?slug=' + encodeURIComponent(slug)).then(function (r) {
       var ph = phase(r), secs = [].concat((r.final && r.final.sections) || [], r.sections || []);
-      if (r.final) secs = r.final.sections.concat([{ key: 'pre', h: 'تقرير ما قبل المباراة', type: 'analysis', body: '' }]).concat(r.sections);
+      if (r.final) secs = (r.final.sections || []).length && (r.sections || []).length ? r.final.sections.concat([{ key: 'pre', h: 'تقرير ما قبل المباراة', type: 'analysis', body: '' }]).concat(r.sections) : (r.final.sections || []).concat(r.sections || []);
       var links = [];
       (r.tn || []).forEach(function () {});
-      if (r.kind === 'match') { links.push(teamLink(r.data.home), teamLink(r.data.away), '<a href="competition?tifo=' + esc(r.data.comp) + '">' + esc(r.data.compName) + '</a>', '<a href="match?id=tf' + esc(r.data.matchId) + '">صفحة المباراة</a>'); }
+      if (r.kind === 'match') { links.push(teamLink(r.data.home), teamLink(r.data.away), '<a href="competition?tifo=' + esc(r.data.comp) + '">' + esc(r.data.compName) + '</a>', '<a href="match?id=' + (/^af/.test(String(r.data.matchId)) ? '' : 'tf') + esc(r.data.matchId) + '">صفحة المباراة</a>'); }
       else if (r.data.player) { links.push('<a href="player?id=' + esc(r.data.player.id) + '">صفحة ' + esc(r.data.player.name) + '</a>'); if (r.data.player.team) links.push('<a href="team?tid=' + esc(r.data.player.team) + '">' + esc(r.data.player.teamName) + '</a>'); }
       box.innerHTML = '<article class="rp-art"><div class="rp-hero">' + pic(r.image, r.title, 'rp-hero-img') + '<div class="rp-hero-in"><span class="rp-badge b-' + ph[1] + '">' + ph[0] + '</span><h1>' + esc(r.title) + '</h1>' +
 '<small class="rp-by">' + (r.deskInfo ? (r.deskInfo.person ? 'المحرر المسؤول: ' : '') + '<a href="/desk.html?d=' + esc(r.deskInfo.id) + '" style="color:inherit;text-decoration:underline">' + esc(r.deskInfo.name) + '</a>' + (r.deskInfo.person ? ' — ' + esc(r.deskInfo.desk) : '') : 'صحفيو AZ SPORT') + ' · نُشر ' + esc(dt(r.at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + (r.updated && r.updated !== r.at ? ' · آخر تحديث ' + ago(r.updated) : '') + '</small></div></div>' +
