@@ -63,10 +63,18 @@ def main():
     mecca_today = now.date()
     if kind == 'results':
         L = [m for m in rows if m.get('state') == 'RESULT' and m['tab'] in ('أمس', 'اليوم')]
-        L.sort(key=gpr); L = grouped(L[:12], lambda m: m['k'])
+        L.sort(key=gpr)
+        # اجتماع 15 ديسمبر 15:40: خطاف النتائج = النتيجة الأهم عالمياً (نفس أولوية HERO)، لا أول مباراة بعد ترتيب الدوريات،
+        # ويُطبع سطر HERO لأول سطر في الوصف: «🔥 المضيف س - ص الضيف»
+        hero = L[0] if L else None
+        if hero: print('HERO', f"{hero['home']} {hero['sh']} - {hero['sa']} {hero['away']}", '|', hero['comp'])
+        L = grouped(L[:12], lambda m: m['k'])
         ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir, m['home'])}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir, m['away'])}, 'center': f"{m['sa']} - {m['sh']}", 'note': 'بالترجيح' if m.get('extra') else 'انتهت'} for m in L]
         day = mecca_today - dt.timedelta(days=1)
         seg = {'title': 'نتائج المباريات', 'sub': 'أبرز نتائج أمس · ' + label(day), 'voice': str(HERE / 'voice/results.wav')}
+        hm = next((x for x in ms if hero and x['home']['n'] == hero['home'] and x['away']['n'] == hero['away']), None)
+        if hm and hm['home']['img'] and hm['away']['img']:
+            seg['hero'] = {'home': hm['home'], 'away': hm['away'], 'time': hm['center'], 'comp': hero['comp'], 'day': 'انتهت'}
     else:
         # kind: today | tomorrow (نسبةً لتاريخ اليوم الممرَّر) ؛ ويمكن تمرير تاريخ هدف صريح كوسيط سادس YYYY-MM-DD
         day = dt.date.fromisoformat(sys.argv[6]) if len(sys.argv) > 6 else mecca_today + (dt.timedelta(days=1) if kind == 'tomorrow' else dt.timedelta(0))
