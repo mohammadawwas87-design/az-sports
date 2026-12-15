@@ -245,7 +245,13 @@ function poseOne(s,t){const Pl=P[s.id],T=TR[s.id];const x=smp(T.x,t),z=smp(T.z,t
     if(s.flip)Pl.o.scale.set(-0.01,0.01,0.01);
     if(Pl.blob){Pl.blob.position.set(x,0.012,z);}
 }
-function players(t){for(const s of SPEC.players)poseOne(s,t);}
+function lookBall(s,t){if(SPEC.noLook)return;const _lb=window.__lb||(window.__lb={hp:new THREE.Vector3(),q:new THREE.Quaternion(),pq:new THREE.Quaternion(),f:new THREE.Vector3(),d:new THREE.Vector3(),dq:new THREE.Quaternion(),id:new THREE.Quaternion()});const pl=P[s.id];if(pl.hb===undefined){pl.hb=null;pl.o.traverse(o=>{if(o.isBone&&/Head$/.test(o.name))pl.hb=o;});}const hb=pl.hb;if(!hb)return;
+  hb.updateWorldMatrix(true,false);hb.getWorldPosition(_lb.hp);const b=ballCache||ballAt(t);_lb.d.subVectors(b,_lb.hp);if(_lb.d.lengthSq()<0.04)return;_lb.d.normalize();
+  hb.getWorldQuaternion(_lb.q);_lb.f.set(0,0,1).applyQuaternion(_lb.q);_lb.f.y*=0.6;_lb.f.normalize();
+  const ang=Math.acos(Math.max(-1,Math.min(1,_lb.f.dot(_lb.d))));if(ang>1.9)return;            // ball behind: leave the animation alone
+  _lb.dq.setFromUnitVectors(_lb.f,_lb.d);const w=0.55*Math.min(1,0.9/Math.max(ang,0.9));_lb.dq.slerp(_lb.id.identity(),1-w);
+  _lb.q.premultiply(_lb.dq);hb.parent.getWorldQuaternion(_lb.pq);hb.quaternion.copy(_lb.pq.invert().multiply(_lb.q));}
+function players(t){const lk=window.ready===true;for(const s of SPEC.players){poseOne(s,t);if(lk)lookBall(s,t);}}
 function limbs(id){const B=P[id].B,out=[];P[id].o.updateMatrixWorld(true);
   for(const side of ['Left','Right']){const pt={};for(const n of ['UpLeg','Leg','Foot','ToeBase'])pt[n]=B[side+n].getWorldPosition(new THREE.Vector3());
     pt.ToeTip=pt.ToeBase.clone().add(pt.ToeBase.clone().sub(pt.Foot).setY(0).normalize().multiplyScalar(0.07));
@@ -327,7 +333,7 @@ window.render=function(T){E.POST.time=T;
   const vg=X.createRadialGradient(960,540,560,960,540,1150);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.42)');X.fillStyle=vg;X.fillRect(0,0,1920,1080);X.restore();
   return si;
 };
-{const hx=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');const K=SPEC.kits||{};const pa=K.A?[hx(K.A.shirt),hx(K.A.shorts||K.A.shirt),hx(K.A.shirt),'#f2f2ee']:null,pb=K.B?[hx(K.B.shirt),hx(K.B.shorts||K.B.shirt),hx(K.B.shirt),'#f2f2ee']:null;if(SPEC.crowd)E.setCrowd(SPEC.crowd.a,SPEC.crowd.b);else if(pa&&pb)E.setCrowd(pa,pb);}
+{const hx=a=>'#'+a.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');const K=SPEC.kits||{};const pa=K.A?[hx(K.A.shirt),hx(K.A.shorts||K.A.shirt),hx(K.A.shirt),'#f2f2ee']:null,pb=K.B?[hx(K.B.shirt),hx(K.B.shorts||K.B.shirt),hx(K.B.shirt),'#f2f2ee']:null;if(SPEC.crowd)E.setCrowd(SPEC.crowd.a,SPEC.crowd.b);}
 if(!Q.get('nopost'))E.initPost();
 window.faceShot=(id,t,ang=0,dist=0.9)=>{players(t);const pl=P[id];pl.o.updateMatrixWorld(true);const h=E.boneWorld(pl,/Head$/);h.y+=0.08;const r=pl.o.rotation.y+ang;E.camera.position.set(h.x+Math.sin(r)*dist,h.y+0.02,h.z+Math.cos(r)*dist);E.camera.fov=30;E.camera.lookAt(h);E.camera.updateProjectionMatrix();E.POST.aperture=0;H.getContext('2d').clearRect(0,0,1920,1080);E.renderFrame();};
 window.ballShot=(t,dx=-0.5,dy=0.25,dz=-0.55,fov=28)=>{const b=ballAt(t);E.ball.position.copy(b);E.ball.quaternion.copy(ballSpin(t));E.camera.position.set(b.x+dx,b.y+dy,b.z+dz);E.camera.fov=fov;E.camera.lookAt(b);E.camera.fov=28;E.camera.updateProjectionMatrix();players(t);E.POST.aperture=0;E.renderFrame();};
