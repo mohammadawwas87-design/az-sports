@@ -243,11 +243,19 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v34') { schemaReady = true; return true; }
+  if (ver === 'v35') { schemaReady = true; return true; }
+  if (ver === 'v34') { // أندية رُبطت خطأً بنادٍ اسمه «يونايتد» في تيفو عبر اسم بديل عام: نزيل الربط والاسم ونعيد استيراد بطولاتها فوراً بالمطابقة المصححة
+    const bad = (await env.DB.prepare(`SELECT id FROM entities WHERE kind='club' AND name_ar IN ('يونايتد','سيتي','أتلتيك','ريال','سبورتنغ')`).all()).results.map(r => r.id);
+    if (bad.length) { const ph = bad.map(() => '?').join(',');
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN (SELECT DISTINCT json_extract(c.data,'$.key') FROM achievements a JOIN entities c ON c.id=a.competition_id WHERE a.entity_id IN (${ph}))`).bind(now(), ...bad),
+        env.DB.prepare(`DELETE FROM external_ids WHERE source='tifo' AND entity_id IN (${ph})`).bind(...bad),
+        env.DB.prepare(`UPDATE entities SET name_ar=NULL, data=json_remove(data,'$.tifo') WHERE id IN (${ph})`).bind(...bad)]); }
+    await env.ARTICLES.put('enc:schema', 'v35'); schemaReady = true; return true; }
   if (ver === 'v33') { // التوسعة الكبرى 16 ديسمبر: مهام استيراد للبطولات الجديدة (114) — الموجودة لا تتغير
     const t = now();
     await env.DB.batch(ENC_COMPS.map(c => env.DB.prepare(`INSERT OR IGNORE INTO import_jobs (id,source,scope,priority,status,next_run) VALUES (?,?,?,?,?,?)`).bind('wd:' + c.key, 'wikidata', c.key, c.pr, 'pending', t)));
-    await env.ARTICLES.put('enc:schema', 'v34'); schemaReady = true; return true; }
+    await env.ARTICLES.put('enc:schema', 'v34'); schemaReady = false; return encSchema(env); }
   if (ver === 'v32') { // الدوري الإيطالي: لقبا 1926/27 (تورينو) و2004/05 (يوفنتوس) سُحبا رسمياً ولم يُمنحا لأحد، فصار يوفنتوس 37 لقباً والرسمي 36 (CURATED revoked)
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='serie-a'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v33'); schemaReady = true; return true; }
@@ -701,7 +709,9 @@ export async function importCompetition(env, c, jobId) {
   for (const id of wIds) {
     const e = W[id], k = kindOf(e); if (!e || !k) { counts.rejected++; continue; }
     const keys = [lab(e, 'en')].concat(((e.aliases || {}).en || []).map(a => a.value)).flatMap(n => [n, String(n).replace(/^(FC|AFC|AC|AS|SS|SSC|SL|RC|RCD|CD|CF|UD|SD|SC|SV|VfB|VfL|TSG|BV|OGC|AJ|PSV|Club|Football Club)\s+/i, '').replace(/\s+(FC|F\.C\.|CF|C\.F\.|AFC|SC|S\.C\.|Club|Football Club|de Fútbol|CFC)$/i, '')]);
-    let cands = []; for (const k of keys) { const c2 = TI[nkey(k)]; if (c2 && c2.length) { cands = c2; break; } }
+    // أسماء بديلة عامة من كلمة واحدة («United») كانت تربط وست هام وشيفيلد ودندي يونايتد بنادٍ اسمه «يونايتد» في تيفو
+    const GEN = new Set(['united', 'city', 'athletic', 'athletico', 'real', 'sporting', 'club', 'rovers', 'wanderers', 'albion', 'town', 'county', 'fc', 'sc', 'ac']);
+    let cands = []; for (const k of keys) { const nk = nkey(k); if (nk.length < 5 || GEN.has(nk)) continue; const c2 = TI[nk]; if (c2 && c2.length) { cands = c2; break; } }
     let tifoId = null, nameAr = lab(e, 'ar') || null;
     if (cands.length === 1) { tifoId = cands[0][0]; if (cands[0][1]) nameAr = cands[0][1]; }
     else if (cands.length > 1) { counts.review++; revq.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('tifo-match', id, JSON.stringify({ name: lab(e, 'en'), candidates: cands.map(x => x[0]) }), now())); }
@@ -1058,7 +1068,7 @@ function compLogo(c, size) {
 function teamChip(row) {
   if (!row) return '<span class="muted">—</span>';
   const d = D(row), lg = logo(d.tifo) || (row.kind === 'national_team' ? flagOf(row) : null) || wlogo(d.wlogo);
-  return '<a class="enc-team" href="' + entUrl(row) + '">' + (lg ? '<img src="' + lg + '" alt="" width="22" height="22" loading="lazy">' : '<i class="enc-dot"></i>') + '<span>' + hx(nm(row)) + '</span></a>';
+  return '<a class="enc-team" href="' + entUrl(row) + '">' + (lg ? '<img src="' + lg + '" alt="" width="22" height="22" loading="lazy">' : '<i class="enc-dot"></i>') + '<span' + (/[A-Za-z]/.test(nm(row)) ? ' class="ltr"' : '') + '>' + hx(nm(row)) + '</span></a>';   // الأسماء الأجنبية (هدّافون بلا اسم عربي في Wikidata) داخل ltr
 }
 
 async function pageHub(env) {
@@ -1107,12 +1117,13 @@ function archThin(d, nChamp, firstY) {
 // نبذة البطولة من الحقائق المخزنة فقط
 function compIntro(c, d, n, first, top, thin) {
   const parts = [hx(nm(c) + ': ' + (TYPE_AR[d.type] || 'بطولة كرة قدم') + (d.scope ? ' في ' + d.scope : '')) + (d.org ? hx('، والجهة المنظمة ') + orgHtml(d.org, d.key) : '') + hx((d.inception ? '، وانطلقت عام ' + String(d.inception).slice(0, 4) : '') + '.')];
-  if (n) parts.push(hx('يضم أرشيف الموسوعة ' + n + ' نسخة' + (first && first.label ? ' منذ ' + first.label : '') + '.'));
+  if (n) parts.push(hx('يضم أرشيف الموسوعة ' + nNus(n) + (first && first.label ? ' منذ ' + first.label : '') + '.'));
   if (thin) parts.push(hx('أرشيف أبطال هذه البطولة غير مكتمل بعد، لذا فالألقاب المعروضة هي الموثقة في الموسوعة فقط وليست الحصيلة التاريخية الكاملة.'));
   else if (top && top[0] && top[0].t > 1) parts.push(hx(nm(top[0]) + ' الأكثر تتويجاً في أرشيف الموسوعة ' + (top[0].t === 2 ? 'بلقبين' : 'بـ' + top[0].t + (top[0].t <= 10 ? ' ألقاب' : ' لقباً')) + (top[1] && top[1].t > 1 ? (top[1].t === top[0].t ? '، ويتساوى معه ' + nm(top[1]) + ' بالعدد نفسه' : '، يليه ' + nm(top[1]) + ' بـ' + top[1].t) : '') + '.'));
   return '<p class="enc-intro">' + parts.join(' ') + '</p>';
 }
 // تمييز العدد: 1 لقب، 2 لقبان، 3-10 ألقاب، 11+ لقباً
+const nNus = n => n == 1 ? 'نسخة واحدة' : n == 2 ? 'نسختان' : n >= 3 && n <= 10 ? n + ' نسخ' : n + ' نسخة';
 const lqb = n => (n === 1 ? 'لقب' : n === 2 ? 'لقبان' : n >= 3 && n <= 10 ? 'ألقاب' : 'لقباً');
 // الجهة المنظمة بالعربية (الاختصار المخزّن من الأرشيف يُعرض باسمه العربي)؛ وما لا يُعرف يبقى داخل class="ltr"
 const ORG_AR = { AFA: 'الاتحاد الأرجنتيني لكرة القدم', AFC: 'الاتحاد الآسيوي لكرة القدم', AGCFF: 'اتحاد كأس الخليج العربي لكرة القدم', BFA: 'الاتحاد البحريني لكرة القدم', CAF: 'الاتحاد الأفريقي لكرة القدم', CBF: 'الاتحاد البرازيلي لكرة القدم', CONMEBOL: 'اتحاد أمريكا الجنوبية لكرة القدم (كونميبول)', DFB: 'الاتحاد الألماني لكرة القدم', DFL: 'رابطة الدوري الألماني', EFA: 'الاتحاد المصري لكرة القدم', FAF: 'الاتحاد الجزائري لكرة القدم', FFF: 'الاتحاد الفرنسي لكرة القدم', 'FIFA / UAFA': 'الاتحاد الدولي لكرة القدم (فيفا) / الاتحاد العربي لكرة القدم', FIFA: 'الاتحاد الدولي لكرة القدم (فيفا)', FIGC: 'الاتحاد الإيطالي لكرة القدم', FMF: 'الاتحاد المكسيكي لكرة القدم', FPF: 'الاتحاد البرتغالي لكرة القدم', FRMF: 'الجامعة الملكية المغربية لكرة القدم', FTF: 'الجامعة التونسية لكرة القدم', HFF: 'الاتحاد اليوناني لكرة القدم', IFA: 'الاتحاد العراقي لكرة القدم', JFA: 'الاتحاد الأردني لكرة القدم', KFA: 'الاتحاد الكويتي لكرة القدم', KNVB: 'الاتحاد الهولندي لكرة القدم', LFA: 'الاتحاد اللبناني لكرة القدم', LFF: 'الاتحاد الليبي لكرة القدم', LFP: 'رابطة كرة القدم المحترفة الفرنسية', 'Lega Serie A': 'رابطة الدوري الإيطالي', 'Liga Portugal': 'رابطة الدوري البرتغالي', MLS: 'رابطة الدوري الأمريكي', OFA: 'الاتحاد العماني لكرة القدم', QFA: 'الاتحاد القطري لكرة القدم', RBFA: 'الاتحاد البلجيكي لكرة القدم', RFEF: 'الاتحاد الإسباني لكرة القدم', RFU: 'الاتحاد الروسي لكرة القدم', SAFF: 'الاتحاد السعودي لكرة القدم', SFA: 'الاتحاد السوري لكرة القدم', SPFL: 'رابطة الدوري الاسكتلندي المحترف', TFF: 'الاتحاد التركي لكرة القدم', 'The Football Association': 'الاتحاد الإنجليزي لكرة القدم', UAEFA: 'الاتحاد الإماراتي لكرة القدم', UAF: 'الاتحاد الأوكراني لكرة القدم', UEFA: 'الاتحاد الأوروبي لكرة القدم (يويفا)', USSF: 'الاتحاد الأمريكي لكرة القدم' };
@@ -1147,7 +1158,7 @@ async function pageComp(env, slug) {
   const done = ss.results.filter(s => s.status === 'complete' || s.status === 'partial').length;
   const first = ss.results.length ? ss.results[ss.results.length - 1] : null;
   const thin = archThin(d, ss.results.filter(s => pick(s, 'champion')).length, first && first.y1);
-  const facts = [['النوع', TYPE_AR[d.type]], ['النطاق', d.scope], ['الجهة المنظمة', d.org], ['تاريخ التأسيس', d.inception], ['أول نسخة في الأرشيف', first && first.label], ['عدد النسخ المسجلة', ss.results.length], ['حالة الأرشيف', done + ' من ' + ss.results.length + ' نسخة موثقة الأبطال']].filter(x => x[1]);
+  const facts = [['النوع', TYPE_AR[d.type]], ['النطاق', d.scope], ['الجهة المنظمة', d.org], ['تاريخ التأسيس', d.inception], ['أول نسخة في الأرشيف', first && first.label], ['عدد النسخ المسجلة', ss.results.length], ['حالة الأرشيف', done + ' من ' + nNus(ss.results.length) + ' موثقة الأبطال']].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات', '/encyclopedia/competitions'], [nm(c)]]) +
     '<header class="enc-head">' + compLogo(c, 72) + '<h1 class="enc-h1">' + hx(nm(c)) + '</h1>' + (c.name_en ? '<p class="muted ltr">' + hx(c.name_en) + '</p>' : '') + (d.tifo ? '<a class="btn ghost" href="/competition?tifo=' + d.tifo + '">الموسم الحالي: الترتيب والنتائج</a>' : '') + '</header>' +
     compIntro(c, d, ss.results.length, first, top.results, thin) +
