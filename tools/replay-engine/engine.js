@@ -143,6 +143,30 @@ function crowdCanvas() {   // procedural stand: tiers of fans in both nations' c
   g.fillStyle = 'rgba(0,0,0,0.0)';
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+// ---------- v9 3D grass blades around the action (world-anchored tiling field that follows the ball) ----------
+export const GRASS_U = { uCenter: { value: new THREE.Vector2(0, 0) }, uR: { value: 4.5 } };
+{
+  const N = 150000, R = GRASS_U.uR.value;
+  const blade = new THREE.BufferGeometry();
+  blade.setAttribute('position', new THREE.Float32BufferAttribute([-0.0022, 0, 0, 0.0022, 0, 0, 0.0005, 0.024, 0.003, -0.0005, 0.024, 0.003], 3));
+  blade.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0.3, 1, 0, 0.3, 1, 0, 0.6, 0.8, 0, 0.6, 0.8], 3));
+  blade.setIndex([0, 1, 2, 0, 2, 3]);
+  const ig = new THREE.InstancedBufferGeometry().copy(blade); ig.instanceCount = N;
+  const off = new Float32Array(N * 4); let s = 3; const Rr = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < N; i++) { off[i * 4] = (Rr() * 2 - 1) * R; off[i * 4 + 1] = (Rr() * 2 - 1) * R; off[i * 4 + 2] = Rr() * 6.283; off[i * 4 + 3] = 0.7 + Rr() * 0.6; }
+  ig.setAttribute('aOff', new THREE.InstancedBufferAttribute(off, 4));
+  const gm = new THREE.MeshStandardMaterial({ color: 0x4c8a32, roughness: 0.85, side: THREE.DoubleSide });
+  gm.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, GRASS_U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aOff; uniform vec2 uCenter; uniform float uR; varying float vTip; varying float vVar;')
+      .replace('#include <begin_vertex>', `vec3 transformed = vec3(position);
+        float c = cos(aOff.z), sn = sin(aOff.z); transformed.xz = mat2(c, -sn, sn, c) * transformed.xz; transformed.y *= aOff.w;
+        vec2 w = uCenter + mod(aOff.xy - uCenter + uR, 2.0 * uR) - uR;
+        float d = length(w - uCenter) / uR; transformed *= 1.0 - smoothstep(0.35, 1.0, d);
+        transformed.xz += w; vTip = position.y / 0.024; vVar = fract(aOff.z * 7.31);`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vTip; varying float vVar;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix(0.8, 1.12, vTip) * (0.88 + 0.24 * vVar);'); };
+  const grass = new THREE.Mesh(ig, gm); grass.frustumCulled = false; grass.receiveShadow = true; scene.add(grass);
+}
 // ---------- 3D stadium bowl (v6): stepped concrete tiers + instanced, lit, gently moving fans + roof canopy ----------
 export const CROWD_U = { uTime: { value: 0 } };
 {
@@ -571,7 +595,14 @@ export function makePlayer(kit, pl) {
             if (ax >= ${CF.skinFrom.toFixed(2)}) { kc = uSkin; lum = max(lum, 0.85); }               // short sleeves
           }
           if (uIsShirt < 0.5 && ${CF.flatKit ? 1 : 0} > 0) lum = mix(lum, 0.97, 0.8);
-          diffuseColor.rgb = kc * lum;`);
+          diffuseColor.rgb = kc * lum;`)
+          .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          { // v9 cloth: woven micro-texture + soft folds (waist, under arms, shorts legs)
+            float wv = sin(vObj.x * 9.0) * sin(vObj.y * 9.0);
+            float fold = sin(vObj.y * 0.55 + sin(vObj.x * 0.21) * 1.7) * (0.6 + 0.4 * sin(vObj.x * 0.13 + vObj.y * 0.07));
+            float side = smoothstep(9.0, 16.0, abs(vObj.x));
+            vec3 pert = vec3(wv * 0.035, fold * 0.10 * (0.5 + side), 0.0);
+            normal = normalize(normal + (viewMatrix * vec4(pert, 0.0)).xyz * 0.9); }`);
       };
     } else if (part === 'Body') {
       mat.color = C(pl.skinTint || [255, 255, 255]);
@@ -747,6 +778,7 @@ export function initPost() {
 }
 export function renderFrame() {
   CROWD_U.uTime.value = POST.time != null ? POST.time : POST.frame / 30;
+  GRASS_U.uCenter.value.set(ball.position.x, ball.position.z);
   if (!POST.on) { renderer.render(scene, camera); return; }
   if (POST.aperture > 0) { renderer.setRenderTarget(depthRT); renderer.render(scene, camera); renderer.setRenderTarget(null); }
   const u = finalPass.uniforms; u.uFocus.value = POST.focus; u.uAp.value = POST.aperture; u.uGrain.value = POST.grain; u.uSeed.value = (POST.frame++ % 97) * 1.37;
