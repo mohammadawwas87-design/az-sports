@@ -682,9 +682,9 @@ export function makePlayer(kit, pl) {
                   float d = min(length((eu - c1) * vec2(1.0, 1.0)), length((eu - c2) * vec2(1.0, 1.0)));
                   float iris = 1.0 - smoothstep(0.0135, 0.0165, d);
                   float sclera = (1.0 - iris) * (1.0 - smoothstep(0.03, 0.045, d));
-                  totalEmissiveRadiance += vec3(0.07, 0.065, 0.06) * sclera;
-                  vec3 vn = normalize(normal); float cl = pow(max(dot(vn, normalize(vec3(0.25, 0.75, 0.6))), 0.0), 160.0);
-                  totalEmissiveRadiance += vec3(1.3) * cl * (iris + sclera * 0.4);
+                  totalEmissiveRadiance += vec3(0.055, 0.048, 0.038) * sclera;
+                  vec3 vn = normalize(normal); float cl = pow(max(dot(vn, normalize(vec3(0.25, 0.75, 0.6))), 0.0), 420.0);
+                  totalEmissiveRadiance += vec3(0.75, 0.74, 0.70) * cl * (iris * 0.8 + sclera * 0.25) * (0.8 + 0.4 * step(0.43, eu.x));
                 } }
               #endif`);
           if (F && bn === 'bryce') sh.fragmentShader = sh.fragmentShader
