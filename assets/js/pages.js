@@ -673,7 +673,7 @@
       var squad = (t.squad || []).map(function (g) {
         if (!g.players || !g.players.length) return '';
         return '<h3 style="font-size:15px;margin:14px 0 8px">' + (GROUP_AR[g.group] || esc(g.group)) + '</h3>' + g.players.map(function (p) {
-          return '<a class="lrow" href="player?id=' + p.id + '"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1">' + pname(p.id, p.name) + (p.injury ? ' <small class="tag" style="color:var(--bad)">مصاب</small>' : '') + '</span>' +
+          return '<a class="lrow" href="player?id=' + p.id + '&tid=' + encodeURIComponent(tid) + '"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1">' + pname(p.id, p.name) + (p.injury ? ' <small class="tag" style="color:var(--bad)">مصاب</small>' : '') + '</span>' +
             '<small class="muted" style="width:60px">' + (p.age ? p.age + ' سنة' : '') + '</small><small class="muted ltr" style="width:40px">' + esc(p.country || '') + '</small>' +
             (p.minutes ? '<small class="muted">' + p.minutes + "'</small>" : '') + (p.goals ? '<span class="tag">' + AZ.icon('goal', 13) + ' ' + p.goals + '</span>' : '') + (p.assists ? '<span class="tag">' + AZ.icon('assist', 13) + ' ' + p.assists + '</span>' : '') +
             (p.rating ? '<span class="tag">★ ' + p.rating + '</span>' : '') + (p.value ? '<small class="muted" style="width:90px;text-align:left">' + money(p.value) + '</small>' : '') + '</a>';
@@ -921,7 +921,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202612141730').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202612150540').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
@@ -1015,7 +1015,7 @@
     if (q('wd')) return wdPlayerPage(q('wd'));
     var id = q('id'), main = $('pMain');
     if (!U.API || !id) { main.innerHTML = note('اختر لاعباً من صفحة اللاعبين.'); return; }
-    Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/player?id=' + encodeURIComponent(id)); }).then(function (p) {
+    Promise.all([U.loadNames(), loadPlayers()]).then(function () { return get('/player?id=' + encodeURIComponent(id) + (/^\d+$/.test(q('tid') || '') ? '&tid=' + q('tid') : '')); }).then(function (p) {
       var t = tteam({ id: p.team });
       var arName = PNAMES[p.id], tOk = !!(t.ar && t.ar !== '—');
       document.title = (arName || p.name) + ': أخبار ' + (arName || p.name) + ' وأهدافه وإحصائياته — AZ SPORT';
