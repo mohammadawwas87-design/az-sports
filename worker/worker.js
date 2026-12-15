@@ -2991,11 +2991,13 @@ async function manualReportsImport(env) {
   const KV = env.ARTICLES, L = (RPMANUAL && RPMANUAL.reports) || []; if (!KV) return 0;
   let n = 0;
   for (const x of L.slice(0, 40).reverse()) {
-    if (!x || !/^[a-z0-9-]{8,120}$/.test(x.slug || '') || !x.title || !Array.isArray(x.sections) || !x.data || (await KV.get('rp:' + x.slug))) continue;
-    const at = x.at && Date.parse(x.at) ? new Date(x.at).toISOString() : new Date().toISOString();
+    if (!x || !/^[a-z0-9-]{8,120}$/.test(x.slug || '') || !x.title || !Array.isArray(x.sections) || !x.data) continue;
+    const ex = JSON.parse((await KV.get('rp:' + x.slug)) || 'null');   // rev: رقم مراجعة؛ رفعه في الملف يعيد نشر التقرير المعدّل مع إبقاء تاريخ نشره
+    if (ex && (ex.rev || 0) === (x.rev || 0)) continue;
+    const at = ex && ex.at ? ex.at : x.at && Date.parse(x.at) ? new Date(x.at).toISOString() : new Date().toISOString(), upd = ex ? new Date().toISOString() : at;
     const img = x.image && /^https:\/\/(upload|commons)\.wikimedia\.org\//.test(x.image) ? x.image : '';
-    await rpSave(KV, { ...x, image: img, imageCredit: img ? String(x.imageCredit || 'ويكيميديا كومنز') : '', status: 'published', manual: true, model: 'manual', at, updated: at, checkedAt: at,
-      history: [{ at, what: x.phase === 'final' ? 'نشر التقرير النهائي' : 'نشر التقرير' }], sources: (x.sources || []).filter(s => s && /^https:\/\//.test(s.url || '')).slice(0, 8) });
+    await rpSave(KV, { ...x, image: img, imageCredit: img ? String(x.imageCredit || 'ويكيميديا كومنز') : '', status: 'published', manual: true, model: 'manual', at, updated: upd, checkedAt: upd,
+      history: ((ex && ex.history) || []).concat([{ at: upd, what: ex ? 'تحديث التقرير' : x.phase === 'final' ? 'نشر التقرير النهائي' : 'نشر التقرير' }]).slice(-10), sources: (x.sources || []).filter(s => s && /^https:\/\//.test(s.url || '')).slice(0, 8) });
     if (++n >= 4) break;
   }
   return n;

@@ -92,10 +92,58 @@
     if (s.key === 'perf' && D.player && (D.player.recent || []).length) return '<ul class="rp-recent">' + D.player.recent.map(function (x) { return '<li><a href="match?id=tf' + esc(x.id) + '"><i class="f-' + ({ W: 'w', D: 'd', L: 'l' }[x.res]) + '">' + ({ W: 'ف', D: 'ت', L: 'خ' }[x.res]) + '</i><span>ضد ' + esc(x.opp) + ' <b class="ltr">' + esc(x.score) + '</b></span><small class="muted">' + (x.goals ? '⚽ ' + esc(x.goals) + ' ' : '') + (x.assists ? '🅰 ' + esc(x.assists) + ' ' : '') + (x.rating ? '★ ' + esc(x.rating) : '') + '</small></a></li>'; }).join('') + '</ul>';
     return '';
   }
+  // مؤثرات بصرية للفقرة (اختيارية): أيقونة، ملصق، بطاقات أرقام، أشرطة مقارنة، صورة من ويكيميديا كومنز مع ذكر صاحبها
+  var ICO = {
+    ball: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/><path d="M12 3v4M16 10l4.5-1.5M14.5 14.5l2.5 4M9.5 14.5l-2.5 4M8 10L3.5 8.5"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    shirt: '<path d="M8 3l-5 3 2 5 3-1v11h8V10l3 1 2-5-5-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3z"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/>',
+    boot: '<path d="M4 6h6l1 5 8 2a2 2 0 0 1 2 2v2H4z"/><path d="M4 17v2M9 17v2M14 17v2M19 17v2"/>',
+    pass: '<circle cx="5" cy="17" r="2"/><circle cx="19" cy="7" r="2"/><path d="M7 16c4-1 8-4 10-8" stroke-dasharray="2 2"/><path d="M14 7h3v3"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5z"/>',
+    scale: '<path d="M12 3v18M7 21h10M4 7h16M4 7l-2 6a3 3 0 0 0 6 0zM20 7l-2 6a3 3 0 0 0 6 0z"/>',
+    list: '<path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+    book: '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>'
+  };
+  function ico(k) { return ICO[k] ? '<span class="rp-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg></span>' : ''; }
+  function vizImg(m) {
+    if (!m || !/^https:\/\/upload\.wikimedia\.org\//.test(m.src || '')) return '';
+    return '<figure class="rp-fig"><img src="' + esc(m.src) + '" alt="' + esc(m.alt || '') + '" loading="lazy" decoding="async" onerror="this.closest(\'figure\').remove()">' +
+      '<figcaption>' + (m.alt ? esc(m.alt) + ' · ' : '') + 'الصورة: ' + esc(m.credit || 'ويكيميديا كومنز') + '</figcaption></figure>';
+  }
+  function viz(s) {
+    var h = '';
+    if (s.tiles && s.tiles.length) h += '<div class="rp-tiles">' + s.tiles.map(function (x) { return '<div class="rp-tile"><b class="ltr" data-n="' + esc(x.v) + '">' + esc(x.v) + '</b><small>' + esc(x.l) + '</small></div>'; }).join('') + '</div>';
+    if (s.bars && (s.bars.items || []).length) {
+      var mx = Math.max.apply(null, s.bars.items.map(function (x) { return +x.v || 0; })) || 1;
+      h += '<div class="rp-bars">' + (s.bars.title ? '<small class="muted">' + esc(s.bars.title) + '</small>' : '') + s.bars.items.map(function (x) {
+        return '<div class="rp-bar"><span>' + esc(x.l) + '</span><i><em style="--w:' + Math.round((+x.v || 0) / mx * 100) + '%"></em></i><b class="ltr">' + esc(x.v) + '</b></div>'; }).join('') + '</div>';
+    }
+    if (s.chips && s.chips.length) h += '<div class="rp-chips">' + s.chips.map(function (x) { return '<span class="rp-chip">' + ico(x.i || 'trophy') + '<b class="ltr">' + esc(x.n) + '</b> ' + esc(x.l) + '</span>'; }).join('') + '</div>';
+    return h;
+  }
   function section(s, r) {
     var tg = TAG[s.type] || TAG.analysis;
-    return '<section class="rp-sec" id="s-' + esc(s.key) + '"><h2>' + esc(s.h) + ' <span class="rp-tag t-' + tg[1] + '">' + tg[0] + '</span></h2>' + widget(s, r) +
+    return '<section class="rp-sec' + (s.img ? ' has-fig' : '') + '" id="s-' + esc(s.key) + '">' + (s.badge ? '<span class="rp-sticker">' + esc(s.badge) + '</span>' : '') + '<h2>' + ico(s.icon) + esc(s.h) + ' <span class="rp-tag t-' + tg[1] + '">' + tg[0] + '</span></h2>' + widget(s, r) + viz(s) + vizImg(s.img) +
       (s.list ? '<ol class="rp-keys">' + s.list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : paras(s.body)) + '</section>';
+  }
+  // عدّ الأرقام وتعبئة الأشرطة عند ظهورها على الشاشة
+  function animate(root) {
+    var els = [].slice.call(root.querySelectorAll('.rp-tile b[data-n], .rp-bars'));
+    if (!els.length) return;
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function run(el) {
+      if (el.classList.contains('rp-bars')) { el.classList.add('on'); return; }
+      var raw = el.getAttribute('data-n'), m = raw.match(/^([\d,.]+)(.*)$/); if (!m || still) return;
+      var end = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, t0 = null;
+      function f(t) { if (!t0) t0 = t; var k = Math.min(1, (t - t0) / 1200), v = end * (1 - Math.pow(1 - k, 3)); el.textContent = (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) + m[2]; if (k < 1) requestAnimationFrame(f); else el.textContent = raw; }
+      requestAnimationFrame(f);
+    }
+    if (!('IntersectionObserver' in window)) { els.forEach(function (e) { if (e.classList.contains('rp-bars')) e.classList.add('on'); }); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); run(e.target); } }); }, { threshold: .35 });
+    els.forEach(function (e) { io.observe(e); });
   }
   var EVI = function (t) { return /own/.test(t) ? '⚽ (عكسي)' : /goal|pen/.test(t) && !/miss/.test(t) ? '⚽' : /red|second/.test(t) ? '🟥' : /yellow/.test(t) ? '🟨' : /sub/.test(t) ? '🔁' : /miss/.test(t) ? '✖' : '•'; };
   var SK = { BallPossesion: 'الاستحواذ %', expected_goals: 'الأهداف المتوقعة', total_shots: 'التسديدات', ShotsOnTarget: 'على المرمى', big_chance: 'فرص محققة', corners: 'الركنيات', fouls: 'الأخطاء' };
@@ -137,6 +185,7 @@
         '<section class="rp-sec rp-src"><h2>المصادر</h2><ul class="rp-list">' + (r.sources || []).map(function (s) { return '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener nofollow">' + esc(s.title || s.url) + '</a></li>'; }).join('') + '</ul><small class="muted">آخر تحقق من البيانات: ' + esc(dt(r.checkedAt || r.updated, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + ' · التوقعات والتحليل رأي تحريري وليست معلومات مؤكدة.</small></section>' +
         (links.length ? '<div class="rp-links">' + links.join('') + '</div>' : '') + '<div style="display:flex;justify-content:center;margin-top:14px">' + (window.AZ && AZ.shareBar ? AZ.shareBar(r.title, location.href) : '') + '</div></div></article>' +
         ((r.related || []).length ? '<section style="margin-top:22px"><div class="sec-h"><h2>تقارير مشابهة</h2><a href="reports">كل التقارير</a></div><div class="rp-grid">' + r.related.map(function (x) { return card(x); }).join('') + '</div></section>' : '');
+      animate(box);
       if (r.kind === 'match') watch(r);
     }).catch(function () { box.innerHTML = '<div class="box" style="padding:28px;text-align:center"><h1 style="font-size:22px">التقرير غير متاح</h1><p class="muted">ربما نُقل أو أُلغي نشره.</p><a class="btn" href="reports">كل التقارير</a></div>'; });
   }
