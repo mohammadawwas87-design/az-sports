@@ -2,6 +2,22 @@
  "show": "توقعات الجماهير",
  "episodes": [
   {
+   "id": "2026-12-15-hull-tottenham-post",
+   "date": "2026-12-15",
+   "publish": "2026-12-15T09:00:00+04:00",
+   "kind": "بعد المباراة",
+   "title": "هل صدقت الجماهير؟ هال سيتي × توتنهام",
+   "match": "الدوري الإنجليزي · النتيجة النهائية",
+   "file": "assets/channel/fp/2026-12-15-hull-tottenham-post.mp4",
+   "poster": "assets/channel/fp/2026-12-15-hull-tottenham-post.jpg",
+   "duration": "19 ثانية",
+   "items": [
+    "57% توقعوا فوز توتنهام",
+    "النتيجة: فوز هال سيتي 2–0",
+    "الجماهير أخطأوا التوقع"
+   ]
+  },
+  {
    "id": "2026-12-15-hull-tottenham-pre",
    "date": "2026-12-15",
    "publish": "2026-12-14T20:30:00+04:00",

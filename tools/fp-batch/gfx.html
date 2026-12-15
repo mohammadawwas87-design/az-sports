@@ -158,6 +158,13 @@ function render(t){
    <div class="a glass" style="left:110px;width:860px;top:1280px;height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;direction:rtl;opacity:${e3((t-9.6)/.4)}"><div style="font-size:44px;font-weight:800;color:#fff">${PC[TOP]}% توقعوا ${PN}</div><div style="font-size:44px;font-weight:800;color:#e9cf86">النتيجة: ${OUT==='x'?'تعادل':'فوز '+NM[OUT]} <span style="direction:ltr;unicode-bidi:isolate">${Math.max(RS.h,RS.a)}–${Math.min(RS.h,RS.a)}</span></div></div></div>`;
    {const d=cl((t-8.5)/.8),sz=300+1100*e3(d); fx+=`<div class="a ring" style="left:${540-sz/2}px;top:${620-sz/2}px;width:${sz}px;height:${sz}px;border-color:${c};box-shadow:0 0 60px ${c}bb;opacity:${(1-d)*.9}"></div>`;}
    S.style.transform=`translateX(${(t-8.5)>0&&(t-8.5)<.3?(.3-(t-8.5))*50*Math.sin(t*110):0}px)`;}
+  else if(SP.nextSite){ S.style.transform=''; const a=e3((t-12.9)/.45), b=e3((t-13.3)/.45);
+   h+=`<div class="a t" style="top:300px;font-size:66px;opacity:${a}">توقعات الجماهير</div>
+   <div class="a t metal" style="top:400px;font-size:130px;opacity:${a}">قبل كل قمة</div>
+   <div class="a glass" style="left:90px;width:900px;top:680px;height:560px;opacity:${b};transform:translateY(${40*(1-b)}px)"><div class="a sweep" style="left:${(t-13.3)*700-200}px"></div></div>
+   <div class="a" style="top:740px;left:0;width:100%;display:flex;justify-content:center;opacity:${b};transform:translateY(${40*(1-b)}px)"><img src="${LOGO}" style="height:200px"></div>
+   <div class="a t metal" style="top:1010px;font-size:110px;opacity:${b};transform:translateY(${40*(1-b)}px)">azsport.net</div>
+   <div class="a t" style="top:1150px;font-size:40px;color:#e9cf86;opacity:${b}">صوّت قبل الصافرة</div>`;}
   else { S.style.transform=''; const N=SP.next, a=e3((t-12.9)/.45), b=e3((t-13.3)/.45), ln=(N.home.name+N.away.name).length;
    h+=`<div class="a t" style="top:300px;font-size:${66}px;opacity:${a}">توقعات الجماهير</div>
    <div class="a t metal" style="top:400px;font-size:130px;opacity:${a}">للقمة القادمة</div>

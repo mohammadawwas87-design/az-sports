@@ -15,6 +15,7 @@ spec = json.load(open(spec_p)); nxt = json.load(open(next_p)); sid = spec['id']
 if not spec.get('pct'): sys.exit('لا نسب في spec: لا بناء')
 spec['res'] = {'h': gh, 'a': ga}
 spec['next'] = {k: nxt[k] for k in ('home', 'away', 'comp', 'day', 'time')}
+if nxt['id'] == sid: spec['nextSite'] = True  # نهاية الدفعة: شاشة azsport.net بدل «المباراة التالية»
 spec['endLine'] = 'توقعات الجماهير قبل كل قمة'
 W = tempfile.mkdtemp(prefix='fpp_'); sp2 = os.path.join(W, 'spec.json'); json.dump(spec, open(sp2, 'w'), ensure_ascii=False)
 subprocess.run(['node', os.path.join(HERE, 'render.js'), sp2, W, 'post'], check=True, cwd=HERE)
@@ -67,15 +68,16 @@ ep['episodes'].sort(key=lambda e: e['publish'], reverse=True); json.dump(ep, ope
 tags = ' '.join(['#توقعات_الجماهير'] + H['tags'] + A['tags'] + ['#' + spec['comp'].replace(' ', '_'), '#AZSPORT'])
 body = (f"✅ هل صدقت الجماهير؟ | {H['name']} × {A['name']}\n🏆 {spec['comp']}\n\n"
         f"قبل الصافرة: {P[top]}% توقعوا {pn}\nالنتيجة النهائية: {res_txt}\n{verdict}\n\n"
-        f"🔜 التوقع القادم: {NX['home']['name']} × {NX['away']['name']}\n🔗 azsport.net\n\n")
+        + ("🔜 توقعات الجماهير قبل كل قمة على azsport.net\n\n" if spec.get('nextSite') else
+           f"🔜 التوقع القادم: {NX['home']['name']} × {NX['away']['name']}\n🔗 azsport.net\n\n"))
 tt = body + "👇 وإنت؟ توقعتها صح؟ قلّنا بالتعليقات\n\n" + tags          # تيك توك فوق 100: السؤال مسموح
 ig_tags = ' '.join(['#توقعات_الجماهير', H['tags'][0], A['tags'][0], '#' + spec['comp'].replace(' ', '_'), '#AZSPORT'])  # إنستغرام يقبل 5 وسوم فقط
 ig = body + "🔔 تابع @azsportnet ليصلك توقع كل مباراة كبرى وحكمها\n\n" + ig_tags  # إنستغرام تحت 100: لا أسئلة
 q_p = os.path.join(ROOT, 'tools', 'social', 'ig-queue.json'); q = json.load(open(q_p)); key = 'fp-' + sid + '-post'
 q = [i for i in q if not i.get('id', '').startswith(key)]
 at = pub.strftime('%Y-%m-%dT%H:%M:%SZ'); url = f"/assets/channel/fp/{sid}-post-v.mp4"
-q += [{"id": key + '-reel', "at": at, "type": "reel", "url": url, "caption": ig, "manual": True, "via": "phone"},
-      {"id": key + '-story', "at": at, "type": "story", "url": url, "manual": True, "via": "phone"}]
+q += [{"id": key + '-reel', "at": at, "type": "reel", "url": url, "caption": ig, "manual": True, "via": "mbs"},
+      {"id": key + '-story', "at": at, "type": "story", "url": url, "manual": True, "via": "mbs"}]
 json.dump(q, open(q_p, 'w'), ensure_ascii=False, indent=1)
 tq = os.path.join(ROOT, 'tools', 'tiktok', 'queue')
 shutil.copy(out, os.path.join(tq, f'fp-{sid}-post.mp4'))
