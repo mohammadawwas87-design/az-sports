@@ -670,10 +670,23 @@ export function makePlayer(kit, pl) {
               float skH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
             .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
               #ifdef USE_MAP
-              { vec2 pp = vMapUv * 900.0; normal = normalize(normal + vec3(skH(floor(pp)) - 0.5, skH(floor(pp) + 17.0) - 0.5, 0.0) * 0.07); }
+              { vec2 pp = vMapUv * 1700.0; normal = normalize(normal + vec3(skH(floor(pp)) - 0.5, skH(floor(pp) + 17.0) - 0.5, 0.0) * 0.03); }
               #endif`)
             .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-              totalEmissiveRadiance += diffuseColor.rgb * vec3(0.17, 0.105, 0.085);`);
+              totalEmissiveRadiance += diffuseColor.rgb * vec3(0.17, 0.105, 0.085);
+              #ifdef USE_MAP
+              { // v10 eyes: the eyeball UV island gets a brighter sclera, deeper iris and a wet catch-light
+                vec2 eu = vMapUv; float isEye = step(0.315, eu.x) * step(eu.x, 0.505) * step(0.69, eu.y) * step(eu.y, 0.785);
+                if (isEye > 0.5) {
+                  vec2 c1 = vec2(0.396, 0.741), c2 = vec2(0.467, 0.741);
+                  float d = min(length((eu - c1) * vec2(1.0, 1.0)), length((eu - c2) * vec2(1.0, 1.0)));
+                  float iris = 1.0 - smoothstep(0.0135, 0.0165, d);
+                  float sclera = (1.0 - iris) * (1.0 - smoothstep(0.03, 0.045, d));
+                  totalEmissiveRadiance += vec3(0.07, 0.065, 0.06) * sclera;
+                  vec3 vn = normalize(normal); float cl = pow(max(dot(vn, normalize(vec3(0.25, 0.75, 0.6))), 0.0), 160.0);
+                  totalEmissiveRadiance += vec3(1.3) * cl * (iris + sclera * 0.4);
+                } }
+              #endif`);
           if (F && bn === 'bryce') sh.fragmentShader = sh.fragmentShader
             .replace('#include <map_fragment>', `#include <map_fragment>
               { // v8 regional skin tone: warmer cheeks/nose tip, slightly deeper eye sockets, natural lips
@@ -684,7 +697,14 @@ export function makePlayer(kit, pl) {
                 diffuseColor.rgb *= mix(vec3(1.0), vec3(1.06, 0.97, 0.95), cheek);
                 diffuseColor.rgb *= mix(vec3(1.0), vec3(0.86, 0.84, 0.85), socket);
                 diffuseColor.rgb *= mix(vec3(1.0), vec3(0.92, 0.80, 0.80), lip);
-              }`)
+              }
+              #ifdef USE_MAP
+              { vec2 eu = vMapUv; if (eu.x > 0.315 && eu.x < 0.505 && eu.y > 0.69 && eu.y < 0.785) {
+                  float d = min(length(eu - vec2(0.396, 0.741)), length(eu - vec2(0.467, 0.741)));
+                  float iris = 1.0 - smoothstep(0.0135, 0.0165, d); float pupil = 1.0 - smoothstep(0.004, 0.0055, d);
+                  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.78, 0.66, 0.56), iris);
+                  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.02), pupil); } }
+              #endif`)
             .replace('#include <specularmap_fragment>', `#include <specularmap_fragment>
               { float fore = smoothstep(${(F.noseY + 5.5).toFixed(2)}, ${(F.noseY + 8.0).toFixed(2)}, vObj.y);
                 float sv = skH(floor(vObj.xy * 4.0)) * 0.35 + 0.65;
