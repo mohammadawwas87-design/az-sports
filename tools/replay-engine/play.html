@@ -251,7 +251,14 @@ function lookBall(s,t){if(SPEC.noLook)return;const _lb=window.__lb||(window.__lb
   const ang=Math.acos(Math.max(-1,Math.min(1,_lb.f.dot(_lb.d))));if(ang>1.9)return;            // ball behind: leave the animation alone
   _lb.dq.setFromUnitVectors(_lb.f,_lb.d);const w=0.55*Math.min(1,0.9/Math.max(ang,0.9));_lb.dq.slerp(_lb.id.identity(),1-w);
   _lb.q.premultiply(_lb.dq);hb.parent.getWorldQuaternion(_lb.pq);hb.quaternion.copy(_lb.pq.invert().multiply(_lb.q));}
-function players(t){const lk=window.ready===true;for(const s of SPEC.players){poseOne(s,t);if(lk)lookBall(s,t);}}
+function groundLock(s){const pl=P[s.id];if(pl.feet===undefined){pl.feet=[];pl.o.traverse(o=>{if(o.isBone&&/(Left|Right)(Foot|ToeBase)$/.test(o.name))pl.feet.push(o);});}
+  if(!pl.feet.length)return;pl.o.updateMatrixWorld(true);let lo=1e9;const v=window.__gv||(window.__gv=new THREE.Vector3());
+  for(const b of pl.feet){b.getWorldPosition(v);lo=Math.min(lo,v.y);}
+  const target=0.045;                                             // ankle/toe joint height above the turf when planted
+  if(lo<target)pl.o.position.y+=Math.min(0.12,target-lo);          // no sinking into the grass
+  else if(lo<target+0.09)pl.o.position.y-=Math.min(0.06,lo-target); // tiny hovers get planted; real jumps (higher) are left alone
+}
+function players(t){const lk=window.ready===true;for(const s of SPEC.players){poseOne(s,t);if(lk){groundLock(s);lookBall(s,t);}}}
 function limbs(id){const B=P[id].B,out=[];P[id].o.updateMatrixWorld(true);
   for(const side of ['Left','Right']){const pt={};for(const n of ['UpLeg','Leg','Foot','ToeBase'])pt[n]=B[side+n].getWorldPosition(new THREE.Vector3());
     pt.ToeTip=pt.ToeBase.clone().add(pt.ToeBase.clone().sub(pt.Foot).setY(0).normalize().multiplyScalar(0.07));

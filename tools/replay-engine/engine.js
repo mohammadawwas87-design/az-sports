@@ -595,14 +595,15 @@ export function makePlayer(kit, pl) {
             if (ax >= ${CF.skinFrom.toFixed(2)}) { kc = uSkin; lum = max(lum, 0.85); }               // short sleeves
           }
           if (uIsShirt < 0.5 && ${CF.flatKit ? 1 : 0} > 0) lum = mix(lum, 0.97, 0.8);
+          { float fold2 = sin(vObj.y * 0.55 + sin(vObj.x * 0.21) * 1.7) * (0.6 + 0.4 * sin(vObj.x * 0.13 + vObj.y * 0.07)); lum *= 0.95 + 0.05 * fold2; }
           diffuseColor.rgb = kc * lum;`)
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
           { // v9 cloth: woven micro-texture + soft folds (waist, under arms, shorts legs)
             float wv = sin(vObj.x * 9.0) * sin(vObj.y * 9.0);
             float fold = sin(vObj.y * 0.55 + sin(vObj.x * 0.21) * 1.7) * (0.6 + 0.4 * sin(vObj.x * 0.13 + vObj.y * 0.07));
             float side = smoothstep(9.0, 16.0, abs(vObj.x));
-            vec3 pert = vec3(wv * 0.035, fold * 0.10 * (0.5 + side), 0.0);
-            normal = normalize(normal + (viewMatrix * vec4(pert, 0.0)).xyz * 0.9); }`);
+            vec3 pert = vec3(wv * 0.04, fold * 0.22 * (0.5 + side), fold * 0.06);
+            normal = normalize(normal + (viewMatrix * vec4(pert, 0.0)).xyz); }`);
       };
     } else if (part === 'Body') {
       mat.color = C(pl.skinTint || [255, 255, 255]);
