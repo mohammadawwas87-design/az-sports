@@ -1,0 +1,238 @@
+<!doctype html><html dir="ltr"><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(Cairo.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-family:C;position:relative;color:#efe2c6}
+.rtl{direction:rtl}
+.n{direction:ltr;unicode-bidi:isolate;display:inline-block}
+#bg{position:absolute;inset:-40px;background:radial-gradient(ellipse 70% 60% at 50% 45%,#2a0d14 0%,#14070a 55%,#060304 100%)}
+#lights{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 38% 30% at 18% 6%,rgba(255,226,160,.34),transparent 70%),radial-gradient(ellipse 38% 30% at 82% 6%,rgba(255,226,160,.34),transparent 70%),radial-gradient(ellipse 80% 45% at 50% 100%,rgba(70,40,18,.55),transparent 75%)}
+#grain{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 2px,transparent 2px 4px);mix-blend-mode:overlay;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%);pointer-events:none}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,#ffd77a,#a8741b);opacity:0;pointer-events:none}
+#black{position:absolute;inset:0;background:#000;pointer-events:none}
+.layer{position:absolute;inset:0;opacity:0}
+.gold{color:#e7b54f}
+.kicker{font-size:36px;font-weight:700;color:#b8955a;letter-spacing:3px}
+.doc{position:absolute;background:linear-gradient(160deg,#2a1a12,#1b100b);border:3px solid #6e4a26;box-shadow:0 30px 80px #000,inset 0 0 120px rgba(0,0,0,.6)}
+.doc:before{content:"";position:absolute;inset:16px;border:2px solid rgba(184,149,90,.3)}
+.stamp{position:absolute;border:10px double #a3172f;color:#c02a45;font-weight:900;text-align:center;direction:rtl;background:rgba(20,5,8,.55);padding:10px 44px;line-height:1.25;white-space:nowrap}
+.big{font-weight:900;color:#e7b54f;line-height:1;text-shadow:0 0 50px rgba(231,181,79,.45),0 12px 30px #000}
+/* hook */
+.hk{position:absolute;left:0;right:0;text-align:center;font-weight:900;direction:rtl;opacity:0}
+#hk1{top:380px;font-size:70px;color:#efe2c6;text-shadow:0 6px 30px #000}
+#hk2{top:520px;font-size:78px;color:#e7b54f;text-shadow:0 0 40px rgba(231,181,79,.35),0 8px 30px #000}
+/* presenter */
+.pres{position:absolute;inset:0;background-size:cover;background-position:center;filter:grayscale(1) sepia(1) hue-rotate(-28deg) saturate(1.7) contrast(1.12) brightness(.82)}
+.pres:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(80,10,25,0) 30%,rgba(40,5,12,.75) 100%)}
+.lower{position:absolute;right:90px;bottom:210px;direction:rtl;background:#6d1a2c;border-right:10px solid #e7b54f;padding:12px 34px;font-size:44px;font-weight:900;color:#efe2c6;opacity:0}
+/* washington doc */
+#docW{left:410px;top:130px;width:1100px;height:800px}
+#docW .k{position:absolute;left:0;right:0;top:66px;text-align:center}
+#docW .city{position:absolute;left:0;right:0;top:140px;text-align:center;font-size:140px;font-weight:900;direction:rtl}
+#docW .st{position:absolute;left:0;right:0;top:340px;text-align:center;font-size:64px;font-weight:900;color:#d9c7a3;direction:rtl;opacity:0}
+#docW .dt{position:absolute;left:0;right:0;top:470px;text-align:center;font-size:120px;opacity:0;direction:rtl}
+#wcup{left:50%;top:640px;margin-left:-330px;width:660px;font-size:44px;opacity:0}
+/* group */
+.grp{position:absolute;left:260px;width:1400px;direction:rtl}
+.gr{display:flex;align-items:center;min-height:150px;margin-bottom:34px;background:#1c0b10;border:3px solid #4a2a1c;border-radius:14px;padding:16px 40px;opacity:0}
+.gr .t{width:330px;font-size:66px;font-weight:900}
+.gr .r{flex:1;font-size:50px;font-weight:700;color:#d9c7a3}
+.gr .r b{color:#e7b54f;font-weight:900}
+.gr .r i{font-style:normal;color:#c02a45;font-weight:900}
+.gr.hl{background:#3a1018;border-color:#e7b54f}
+.grT{position:absolute;left:0;right:0;text-align:center;direction:rtl}
+/* pitch */
+#pw{position:absolute;left:140px;top:110px;width:1640px;height:860px}
+#minLbl{position:absolute;right:120px;top:40px;direction:rtl;opacity:0;background:rgba(10,4,6,.88);border:3px solid #e7b54f;border-radius:12px;padding:6px 30px;font-size:48px;font-weight:900;color:#efe2c6}
+#minLbl b{color:#e7b54f}
+#face{position:absolute;right:150px;top:170px;width:360px;height:470px;border:5px solid #e7b54f;border-radius:10px;overflow:hidden;opacity:0;box-shadow:0 30px 70px #000,0 0 50px rgba(231,181,79,.3);background:radial-gradient(ellipse at 50% 30%,#3a1a12,#120708)}
+#face img{position:absolute;left:50%;top:0;width:118%;margin-left:-59%}
+#face span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(10,4,6,.95));padding:40px 0 10px;text-align:center;font-size:36px;font-weight:900;color:#e7b54f;direction:rtl}
+#scoreSt{left:50%;top:300px;font-size:96px;opacity:0}
+#minSt{left:50%;top:640px;margin-left:-200px;width:400px;font-size:52px;opacity:0}
+/* nerves */
+#tlw{position:absolute;left:220px;right:220px;top:560px;height:220px}
+#tlBase{position:absolute;left:0;right:0;top:80px;height:8px;background:#4a2a1c;border-radius:4px}
+#tlGold{position:absolute;right:0;top:78px;height:12px;background:linear-gradient(270deg,#e7b54f,#ffd77a);border-radius:6px;box-shadow:0 0 24px rgba(231,181,79,.7);width:0}
+.tm{position:absolute;top:0;font-size:64px;font-weight:900;color:#e7b54f;direction:ltr}
+.tm i{display:block;width:36px;height:36px;border-radius:50%;background:#e7b54f;margin:0 auto 10px;box-shadow:0 0 20px rgba(231,181,79,.7)}
+#nScore{position:absolute;left:0;right:0;top:220px;text-align:center;direction:rtl;opacity:0}
+#nScore .big{font-size:150px}
+#nScore .lb{font-size:56px;font-weight:900;color:#efe2c6;margin-bottom:10px}
+#press{position:absolute;left:0;right:0;top:830px;text-align:center;direction:rtl;font-size:46px;font-weight:900;color:#c02a45;opacity:0}
+#ftSt{left:50%;top:150px;margin-left:-300px;width:600px;font-size:62px;opacity:0}
+/* final duel */
+.duel{position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;align-items:center;gap:80px;direction:rtl}
+.team{width:460px;text-align:center}
+.team .nm{font-size:76px;font-weight:900}
+.team .sc{font-size:250px;font-weight:900;line-height:1.05}
+.team.win .nm{color:#e7b54f}.team.win .sc{color:#e7b54f;text-shadow:0 0 50px rgba(231,181,79,.45)}
+.team.lose .nm,.team.lose .sc{color:#8f7a63}
+.vs{font-size:60px;font-weight:900;color:#8e2238}
+#ftLbl{position:absolute;left:0;right:0;top:150px;text-align:center}
+/* qualify card */
+#qCard{position:absolute;left:0;right:0;top:300px;text-align:center;direction:rtl;opacity:0}
+#qCard .big{font-size:150px}
+#qCard .s{font-size:62px;font-weight:900;color:#efe2c6;margin-top:40px}
+#qCard .l{width:0;height:6px;margin:40px auto 0;background:linear-gradient(90deg,transparent,#e7b54f,transparent)}
+#lastLine{position:absolute;left:0;right:0;top:420px;text-align:center;direction:rtl;font-size:84px;font-weight:900;line-height:1.5}
+#lastLine b{color:#e7b54f}
+/* end */
+#endC{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0}
+#endC img{height:150px}
+#endC .t{font-size:80px;font-weight:900;color:#e7b54f;margin-top:30px;direction:rtl}
+#endC .u{font-size:44px;font-weight:700;color:#b8955a;margin-top:10px}
+/* chrome */
+#cap{position:absolute;left:0;right:0;bottom:58px;text-align:center;direction:rtl}
+#cap span{display:inline-block;max-width:1500px;font-size:42px;font-weight:700;color:#fff;background:rgba(8,3,5,.74);padding:8px 30px;border-radius:10px;border-bottom:4px solid #8e2238;line-height:1.5}
+#brand{position:absolute;right:60px;top:42px;direction:rtl;font-size:36px;font-weight:900;color:#e7b54f}
+#brand small{display:block;font-size:24px;color:#b8955a;font-weight:700}
+#logo{position:absolute;left:60px;top:44px;height:64px;opacity:.85}
+</style></head><body>
+<div id="bg"></div><div id="lights"></div>
+
+<!-- S1 hook -->
+<div class="layer" id="L1"><div class="hk" id="hk1">الكل توقّع سقوط الأخضر أمام بلجيكا…</div><div class="hk" id="hk2">حتى انطلق العويران من منتصف الملعب</div></div>
+<div class="layer" id="P1"><div class="pres" id="P1i" style="background-image:url(p1_closeup.jpg)"></div><div class="lower" id="low1">ذاكرة الكرة · الملف 003</div></div>
+
+<!-- S2 Washington -->
+<div class="layer" id="P10"><div class="pres" id="P10i" style="background-image:url(p10_standing_explain.jpg)"></div></div>
+<div class="layer" id="L2"><div class="doc" id="docW"><div class="k kicker rtl">ملف الأرشيف · رقم 003</div><div class="city">واشنطن</div><div class="st">ملعب <span class="n">RFK</span></div><div class="dt big"><span class="n">29</span> يونيو <span class="n">1994</span></div>
+ <div class="stamp" id="wcup">كأس العالم · دور المجموعات</div></div></div>
+<div class="layer" id="L3"><div class="grT kicker" style="top:160px">قبل المواجهة</div><div class="grp" style="top:290px">
+ <div class="gr" id="g1"><span class="t">بلجيكا</span><span class="r"><b>فوز</b> على المغرب · <b>فوز</b> على هولندا</span></div>
+ <div class="gr" id="g2"><span class="t gold">السعودية</span><span class="r"><i>خسارة</i> أمام هولندا · <b>فوز</b> على المغرب</span></div></div></div>
+
+<!-- S3/S4 pitch: the golden run -->
+<div class="layer" id="L4"><div id="pw"><svg viewBox="0 0 1640 860" width="1640" height="860">
+ <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <rect x="10" y="10" width="1620" height="840" rx="10" fill="#0f0607" stroke="#5a3a22" stroke-width="4"/>
+ <line x1="820" y1="10" x2="820" y2="850" stroke="#5a3a22" stroke-width="4"/><circle cx="820" cy="430" r="120" fill="none" stroke="#5a3a22" stroke-width="4"/><circle cx="820" cy="430" r="6" fill="#5a3a22"/>
+ <rect x="10" y="210" width="250" height="440" fill="none" stroke="#5a3a22" stroke-width="4"/><rect x="10" y="320" width="90" height="220" fill="none" stroke="#5a3a22" stroke-width="4"/>
+ <rect x="1380" y="210" width="250" height="440" fill="none" stroke="#5a3a22" stroke-width="4"/><rect x="1540" y="320" width="90" height="220" fill="none" stroke="#5a3a22" stroke-width="4"/>
+ <line x1="1628" y1="380" x2="1628" y2="480" stroke="#efe2c6" stroke-width="10"/>
+ <g id="obs" fill="none" stroke="#8e2238" stroke-width="10" stroke-linecap="round"></g>
+ <path id="runP" d="M640 560 C 760 520, 820 610, 930 560 S 1080 400, 1170 470 S 1290 560, 1360 440" fill="none" stroke="#e7b54f" stroke-width="8" stroke-linecap="round" filter="url(#glow)"/>
+ <path id="shotP" d="M1360 440 Q 1500 400, 1622 418" fill="none" stroke="#ffd77a" stroke-width="7" stroke-linecap="round" stroke-dasharray="16 12" filter="url(#glow)"/>
+ <circle id="dot" r="20" fill="#ffd77a" stroke="#fff6d8" stroke-width="4" filter="url(#glow)" cx="640" cy="560"/>
+ </svg>
+ <div id="minLbl">الدقيقة <b class="n">5</b> · سعيد العويران</div>
+ <div id="face"><img src="owairan-cutout.png"><span>سعيد العويران</span></div></div>
+ <div class="stamp" id="scoreSt">السعودية <span class="n">0 — 1</span> بلجيكا</div><div class="stamp" id="minSt">الدقيقة <span class="n">5</span></div></div>
+
+<!-- S5 nerves -->
+<div class="layer" id="P12"><div class="pres" id="P12i" style="background-image:url(p12_thinking_side.jpg)"></div><div class="lower" id="low12">اختبار الأعصاب</div></div>
+<div class="layer" id="L5"><div id="nScore"><div class="lb">النتيجة</div><div class="big">السعودية <span class="n">0 — 1</span> بلجيكا</div></div>
+ <div id="tlw"><div id="tlBase"></div><div id="tlGold"></div><div class="tm" id="m5" style="right:-40px"><i></i><span>5'</span></div><div class="tm" id="m90" style="left:-50px;opacity:0"><i></i><span>90'</span></div></div>
+ <div id="press">ضغط بلجيكي… ودفاع حتى الصافرة</div></div>
+<div class="layer" id="L6"><div class="stamp" id="ftSt">صافرة النهاية</div><div class="duel"><div class="team win"><div class="nm">السعودية</div><div class="sc">1</div></div><div class="vs">×</div><div class="team lose"><div class="nm">بلجيكا</div><div class="sc">0</div></div></div></div>
+
+<!-- S6 closing -->
+<div class="layer" id="P15"><div class="pres" id="P15i" style="background-image:url(p15_closing_desk.jpg)"></div></div>
+<div class="layer" id="L7"><div id="qCard"><div class="big">التأهل إلى دور الـ<span class="n">16</span></div><div class="s">أول مشاركة في كأس العالم</div><div class="l" id="qLine"></div></div></div>
+<div class="layer" id="L8"><div id="lastLine">ركضة لم تتوقف…<br><b>وهدف لم يغب عن الذاكرة</b></div></div>
+<div id="endC"><img src="logo-wide.png"><div class="t">ذاكرة الكرة</div><div class="u">azsport.net</div></div>
+
+<div id="cap"><span id="capt"></span></div>
+<img id="logo" src="logo-wide.png"><div id="brand">ذاكرة الكرة<small>ملف الأرشيف 003</small></div>
+<div id="vig"></div><div id="grain"></div><div id="flash"></div><div id="black"></div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const seg=(t,a,b)=>cl((t-a)/(b-a));const eo=x=>1-Math.pow(1-x,3);const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const win=(t,a,b,fi=0.3,fo=0.3)=>eo(seg(t,a,a+fi))*(1-seg(t,b-fo,b));
+const pop=(t,a,d=0.3)=>{const x=seg(t,a,a+d);return {o:eo(x),s:1.4-0.4*back(x)}};
+const stampF=(t,a)=>{const v=seg(t,a,a+0.17);return {o:t<a?0:.95,s:t<a+0.17?2.1-1.1*v*v*v:1+0.05*Math.max(0,1-(t-a-0.17)/0.12)}};
+const END=124.5;
+// voice-led lines (episode seconds): start, end, text
+const S=[[0.85,4.45,"الكل توقّع سقوط الأخضر أمام بلجيكا…"],[5.25,8.1,"حتى انطلق العويران من منتصف الملعب."],[8.9,13.55,"في التاسع والعشرين من يونيو عام 1994،"],[14.05,21.85,"كان ملعب آر إف كي في واشنطن مسرحاً لمواجهة حاسمة في دور المجموعات من كأس العالم."],[22.25,25.95,"بلجيكا تدخل بانتصارين على المغرب وهولندا،"],[26.6,31.95,"والأخضر يدخل بخسارة أمام هولندا وفوز على المغرب،"],[32.45,36.15,"ويبحث عن خطوة تقرّبه من التأهل."],[36.78,38.88,"لم تمضِ سوى خمس دقائق."],[39.08,43.38,"كرة تصل إلى سعيد العويران في منتصف ملعبه."],[43.88,47.33,"ينطلق العويران، يفتح لنفسه الطريق،"],[47.93,51.48,"ويتجاوز المدافعين واحداً تلو الآخر."],[52.03,55.13,"المساحات تضيق، والضغط يقترب،"],[55.53,57.38,"لكنه لا يتوقف."],[57.87,60.82,"يواصل التقدم نحو المرمى."],[61.02,63.77,"يخترق العمق، والمدافعون يتساقطون خلفه."],[64.12,67.07,"يقترب من المنطقة، يختار اللحظة المناسبة،"],[67.52,69.12,"ثم يطلق التسديدة."],[69.32,70.97,"الكرة تعانق الشباك."],[71.42,74.02,"هدف للسعودية في الدقيقة الخامسة."],[74.65,80.2,"لكن الدقائق الخمس والثمانين التالية كانت اختبار أعصاب شاقاً"],[80.4,82.0,"أمام ضغط البلجيكيين."],[82.6,85.1,"بلجيكا حاولت العودة،"],[85.25,88.55,"والسعودية تمسكت بهدفها حتى صافرة النهاية."],[89.05,92.6,"النتيجة: السعودية واحد، بلجيكا صفر."],[93.25,97.2,"بهذا الفوز، كتب الأخضر اسمه في دور الستة عشر"],[97.7,101.7,"من أول مشاركة له في كأس العالم."],[102.0,108.45,"وفي تلك الليلة بواشنطن، وُلد واحد من أعظم أهداف المونديال،"],[109.1,115.35,"وتحولت ركضة العويران إلى لحظة خالدة في تاريخ الكرة السعودية…"],[115.75,120.75,"ركضة لم تتوقف، وهدف لم يغب عن الذاكرة."]];
+const CAP=[];S.forEach(([a,b,s])=>{if(s.length<=58){CAP.push([a,b,s]);return;}
+ const m=[...s.matchAll(/[،…]/g)].map(x=>x.index).filter(k=>k>12&&k<s.length-10);
+ if(!m.length){CAP.push([a,b,s]);return;}const k=m.reduce((p,c)=>Math.abs(c-s.length/2)<Math.abs(p-s.length/2)?c:p);
+ const p1=s.slice(0,k+1).trim(),p2=s.slice(k+1).trim();const md=a+(b-a)*p1.length/s.length;CAP.push([a,md,p1]);CAP.push([md,b,p2]);});
+// run geometry
+const rp=$('runP'),RL=rp.getTotalLength();rp.setAttribute('stroke-dasharray',RL);
+const sp=$('shotP'),SL=sp.getTotalLength();
+// pressure obstacles (abstract chevrons, never more than 3 visible)
+const OB=[[0.30,-70],[0.52,75],[0.74,-65],[0.90,70]];
+const og=$('obs');OB.forEach(()=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d','M-30 -34 L0 0 L-30 34');og.appendChild(p);});
+// run progress u(t): starts on «ينطلق», slows on «المساحات تضيق», brakes on «يختار اللحظة»
+const K=[[43.9,0],[47.3,0.22],[51.5,0.46],[55.1,0.58],[57.4,0.66],[60.8,0.78],[63.8,0.9],[65.4,0.985],[67.5,1]];
+function U(t){if(t<=K[0][0])return 0;for(let i=1;i<K.length;i++){if(t<=K[i][0]){const x=seg(t,K[i-1][0],K[i][0]);return K[i-1][1]+(K[i][1]-K[i-1][1])*eio(x);}}return 1;}
+function render(t){
+ let f=0;
+ // global black open + stadium light reveal
+ $('black').style.opacity=1-eo(seg(t,0.2,2.6));
+ $('lights').style.opacity=eo(seg(t,0.6,4.0))*(1-seg(t,8.6,9.2))+0.55*win(t,36.6,74.4,0.6,0.5)+0.4*win(t,102,121,0.8,0.6);
+ // S1 hook
+ $('L1').style.opacity=1-seg(t,7.7,8.1);
+ $('hk1').style.opacity=eo(seg(t,0.95,1.4));$('hk1').style.transform=`translateY(${20*(1-eo(seg(t,0.95,1.6)))}px)`;
+ const h2=seg(t,5.25,5.6);$('hk2').style.opacity=eo(h2);$('hk2').style.transform=`scale(${1.25-0.25*back(h2)})`;if(t>=5.25&&t<5.4)f=Math.max(f,.1);
+ $('P1').style.opacity=win(t,7.75,8.95,0.25,0.25)*0;
+ // S2 presenter wide p10 then doc
+ $('P10').style.opacity=win(t,8.75,13.9,0.3,0.3);$('P10i').style.transform=`scale(${1.03+0.05*seg(t,8.7,13.9)})`;
+ $('L2').style.opacity=win(t,13.75,22.2,0.3,0.3);$('docW').style.transform=`scale(${1.05-0.05*eo(seg(t,13.75,14.4))+0.02*seg(t,14.4,22)}) rotate(${-0.8+0.5*seg(t,13.75,22)}deg)`;
+ const stv=seg(t,15.6,15.9);document.querySelector('#docW .st').style.opacity=eo(stv);
+ const dv=pop(t,13.9);const dt=document.querySelector('#docW .dt');dt.style.opacity=dv.o;dt.style.transform=`scale(${dv.s})`;
+ const wc=stampF(t,19.3);$('wcup').style.opacity=wc.o;$('wcup').style.transform=`rotate(-6deg) scale(${wc.s})`;if(t>=19.45&&t<19.6)f=Math.max(f,.12);
+ // group lines
+ $('L3').style.opacity=win(t,22.05,36.6,0.3,0.4);
+ [['g1',22.3],['g2',26.65]].forEach(([id,a])=>{const x=seg(t,a,a+0.35);const e=$(id);e.style.opacity=eo(x);e.style.transform=`translateX(${-70*(1-eo(x))}px)`;});
+ $('g2').classList.toggle('hl',t>=32.45);$('g1').style.opacity=t>=32.45?(1-0.55*seg(t,32.45,33)):$('g1').style.opacity;
+ // S3/S4 pitch
+ $('L4').style.opacity=win(t,36.6,74.45,0.5,0.4);
+ $('pw').style.transform=`scale(${1+0.035*seg(t,36.6,57.8)+0.05*eo(seg(t,57.8,69.3))-0.06*eo(seg(t,69.3,70))})`;
+ const ml=pop(t,39.4);$('minLbl').style.opacity=ml.o;$('minLbl').style.transform=`scale(${ml.s})`;
+ // face: 0.18s after the name, 1.5s, then fade
+ const fa=41.15;const fv=seg(t,fa,fa+0.3);$('face').style.opacity=eo(fv)*(1-seg(t,fa+1.5,fa+1.85));$('face').style.transform=`scale(${0.9+0.1*eo(fv)+0.03*seg(t,fa,fa+1.8)})`;
+ const u=U(t);
+ rp.setAttribute('stroke-dashoffset',RL*(1-u));
+ const thick=8+10*seg(t,57.8,67.5);rp.setAttribute('stroke-width',thick);rp.style.opacity=t<43.9?0:1;
+ // dot pulse at start (ball arrives) then follows run, then shot
+ let px,py;
+ const sh=eo(seg(t,67.6,69.4));
+ if(t<67.6){const pt=rp.getPointAtLength(RL*u);px=pt.x;py=pt.y;}else{const pt=sp.getPointAtLength(SL*sh);px=pt.x;py=pt.y;}
+ const dot=$('dot');dot.setAttribute('cx',px);dot.setAttribute('cy',py);
+ const arrive=seg(t,39.1,40.0);dot.style.opacity=eo(arrive)*(1-seg(t,70.2,70.8));
+ dot.setAttribute('r',20+6*Math.max(0,Math.sin((t-39.1)*6))*(t<43.9?1:0)+4*seg(t,57.8,67.5));
+ sp.style.opacity=t<67.6?0:1;sp.setAttribute('stroke-dasharray',`16 12`);sp.style.strokeDashoffset=-60*t;
+ sp.style.clipPath='none';
+ // obstacles: appear ahead of the dot, retreat and break as the line passes
+ [...og.children].forEach((p,i)=>{const [uu,dy]=OB[i];const pt=rp.getPointAtLength(RL*uu);
+   const show=seg(u,uu-0.2,uu-0.1);const pass=seg(u,uu-0.02,uu+0.06);
+   const o=show*(1-pass)*(t>=47.9?1:0);p.style.opacity=o*0.9;
+   const back_=40*pass;p.setAttribute('transform',`translate(${pt.x+40+back_} ${pt.y+dy+Math.sign(dy)*60*pass}) rotate(${Math.sign(dy)*25*pass}) scale(${1-0.4*pass})`);});
+ // shot & goal
+ if(t>=69.3&&t<69.45)f=Math.max(f,.35);if(t>=69.45&&t<69.7)f=Math.max(f,.18);
+ const ss=stampF(t,71.5);$('scoreSt').style.opacity=ss.o;$('scoreSt').style.transform=`translateX(-50%) rotate(-5deg) scale(${ss.s})`;if(t>=71.65&&t<71.8)f=Math.max(f,.16);
+ const ms=stampF(t,72.9);$('minSt').style.opacity=ms.o;$('minSt').style.transform=`rotate(4deg) scale(${ms.s})`;
+ $('minLbl').style.opacity=ml.o*(1-seg(t,69.3,69.6));
+ // S5 presenter side p12 then the gold timeline
+ $('P12').style.opacity=win(t,74.4,80.35,0.3,0.3);$('P12i').style.transform=`scale(${1.03+0.05*seg(t,74.4,80.4)})`;$('low12').style.opacity=eo(seg(t,74.8,75.1));
+ $('L5').style.opacity=win(t,80.15,89.0,0.3,0.3);
+ $('nScore').style.opacity=eo(seg(t,80.3,80.7));
+ const g=seg(t,80.5,88.4);$('tlGold').style.width=(100*g)+'%';$('m90').style.opacity=eo(seg(t,80.5,80.9))*(0.4+0.6*seg(t,88.0,88.4));
+ $('press').style.opacity=eo(seg(t,82.7,83.0))*(1-seg(t,85.1,85.4));
+ if(t>=88.35&&t<88.5)f=Math.max(f,.1);
+ $('L6').style.opacity=win(t,88.85,93.4,0.25,0.35);
+ const fts=stampF(t,89.1);$('ftSt').style.opacity=fts.o;$('ftSt').style.transform=`rotate(-4deg) scale(${fts.s})`;
+ document.querySelectorAll('#L6 .team').forEach((e,i)=>{const p=pop(t,[90.0,91.4][i]);e.style.opacity=p.o;e.style.transform=`scale(${p.s})`;});
+ if(t>=90.0&&t<90.15)f=Math.max(f,.12);
+ // S6 closing presenter p15, qualification card, golden path replay, last line
+ $('P15').style.opacity=win(t,93.2,96.0,0.3,0.3);$('P15i').style.transform=`scale(${1.03+0.04*seg(t,93.2,96)})`;
+ $('L7').style.opacity=win(t,95.8,108.6,0.35,0.4);
+ const qv=pop(t,96.1,0.45);$('qCard').style.opacity=qv.o;$('qCard').style.transform=`scale(${qv.s+0.03*seg(t,96,108.6)})`;$('qLine').style.width=(900*eo(seg(t,97.7,99.2)))+'px';if(t>=96.1&&t<96.3)f=Math.max(f,.14);
+ // replay of the run (faint pitch) 108.6-115.6
+ if(t>=108.4&&t<115.9){$('L4').style.opacity=0.75*win(t,108.4,115.9,0.5,0.5);rp.setAttribute('stroke-dashoffset',RL*(1-eio(seg(t,109.1,114.6))));rp.setAttribute('stroke-width',14);dot.style.opacity=0;$('scoreSt').style.opacity=0;$('minSt').style.opacity=0;$('minLbl').style.opacity=0;$('face').style.opacity=0;[...og.children].forEach(p=>p.style.opacity=0);sp.style.opacity=0;$('pw').style.transform=`scale(${1.02+0.03*seg(t,108.4,115.9)})`;}
+ $('L8').style.opacity=win(t,115.7,121.3,0.5,0.4);$('lastLine').style.transform=`scale(${1+0.03*seg(t,115.7,121.3)})`;
+ const ec=eo(seg(t,121.0,121.6));$('endC').style.opacity=ec;$('endC').style.transform=`scale(${0.94+0.06*ec})`;
+ const chrome=(t<0.8?0:1)*(1-seg(t,120.9,121.2));$('brand').style.opacity=chrome*eo(seg(t,8.6,9.2));$('logo').style.opacity=.85*chrome*eo(seg(t,8.6,9.2));
+ // captions (none during the hook: the hook text is on screen)
+ let c='';CAP.forEach(([a,b,s])=>{if(t>=a-0.05&&t<b+0.12)c=s;});$('capt').textContent=c;$('cap').style.opacity=c&&t>8.6&&t<115.7?1:0;
+ $('bg').style.transform=`scale(${1+0.05*((t%40)/40)})`;
+ $('flash').style.opacity=f;
+ // final fade to black
+ $('black').style.opacity=Math.max(parseFloat($('black').style.opacity),seg(t,END-0.6,END));
+}
+window.render=render;window.END=END;render(0);
+</script></body></html>

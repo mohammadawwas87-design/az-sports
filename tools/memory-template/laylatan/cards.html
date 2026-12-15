@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(../ep03/Cairo.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000;font-family:C;color:#efe2c6;position:relative}
+.n{direction:ltr;unicode-bidi:isolate;display:inline-block}
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,#2a0d14 0%,#14070a 55%,#060304 100%);opacity:0}
+#lights{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 38% 30% at 18% 6%,rgba(255,226,160,.3),transparent 70%),radial-gradient(ellipse 38% 30% at 82% 6%,rgba(255,226,160,.3),transparent 70%)}
+.c{position:absolute;left:0;right:0;text-align:center;direction:rtl;opacity:0;font-weight:900}
+.years{top:330px;font-size:190px;color:#e7b54f;text-shadow:0 0 60px rgba(231,181,79,.45),0 12px 30px #000}
+.sub{top:610px;font-size:80px;color:#efe2c6}
+.line{position:absolute;left:50%;top:590px;height:6px;width:0;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#e7b54f,transparent)}
+.msg{top:640px;font-size:62px;color:#efe2c6;line-height:1.5}
+#logo{position:absolute;left:50%;top:300px;height:170px;transform:translateX(-50%);opacity:0}
+.ttl{top:520px;font-size:96px;color:#e7b54f}
+.tag{top:660px;font-size:52px;color:#d9c7a3}
+.url{top:760px;font-size:40px;color:#b8955a;font-weight:700}
+#grain{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 2px,transparent 2px 4px);mix-blend-mode:overlay}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%)}
+#black{position:absolute;inset:0;background:#000}
+</style></head><body>
+<div id="bg"></div><div id="lights"></div>
+<div id="open"><div class="c years" id="oy"><span class="n">1994</span> · <span class="n">2022</span></div><div class="line" id="ol"></div><div class="c sub" id="os">ليلتان للتاريخ</div></div>
+<div id="bridge"><div class="c years" id="by"><span class="n">2022 ← 1994</span></div><div class="line" id="bl"></div><div class="c msg" id="bm">بعد <span class="n">28</span> عاماً…<br>عاد الأخضر ليصنع ليلة أخرى لا تُنسى</div></div>
+<div id="close"><img id="logo" src="../ep03/logo-wide.png"><div class="c ttl" id="ct">ذاكرة الكرة</div><div class="c tag" id="cg">حكايات عربية لا تُنسى</div><div class="c url" id="cu">azsport.net</div></div>
+<div id="vig"></div><div id="grain"></div><div id="black"></div>
+<script>
+const $=id=>document.getElementById(id);const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const seg=(t,a,b)=>cl((t-a)/(b-a));const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const M=new URLSearchParams(location.search).get('m')||'open';
+const DUR={open:4,bridge:6,close:6}[M];window.DUR=DUR;
+['open','bridge','close'].forEach(k=>$(k).style.display=k===M?'block':'none');
+function render(t){
+ $('bg').style.opacity=1;$('bg').style.transform=`scale(${1+0.04*t/DUR})`;
+ if(M==='open'){
+  $('lights').style.opacity=eo(seg(t,0.2,3));
+  const y=seg(t,0.4,0.9);$('oy').style.opacity=eo(y);$('oy').style.transform=`scale(${1.3-0.3*back(y)})`;
+  $('ol').style.width=(1000*eo(seg(t,1.2,2.0)))+'px';
+  $('os').style.opacity=eo(seg(t,1.6,2.1));$('os').style.transform=`translateY(${24*(1-eo(seg(t,1.6,2.3)))}px)`;
+  $('black').style.opacity=Math.max(1-eo(seg(t,0,0.6)),seg(t,3.5,4));
+ }else if(M==='bridge'){
+  $('lights').style.opacity=0.5*eo(seg(t,0,1.5));
+  const y=seg(t,0.2,0.7);$('by').style.opacity=eo(y)*(1-0.0);$('by').style.transform=`scale(${1.3-0.3*back(y)})`;
+  $('bl').style.width=(1100*eo(seg(t,0.8,1.6)))+'px';
+  $('bm').style.opacity=eo(seg(t,1.4,2.0));$('bm').style.transform=`translateY(${24*(1-eo(seg(t,1.4,2.1)))}px)`;
+  $('black').style.opacity=Math.max(1-eo(seg(t,0,0.4)),seg(t,5.4,6));
+ }else{
+  $('lights').style.opacity=0.6*eo(seg(t,0,2));
+  const l=seg(t,0.3,0.9);$('logo').style.opacity=eo(l);$('logo').style.transform=`translateX(-50%) scale(${0.9+0.1*eo(l)})`;
+  $('ct').style.opacity=eo(seg(t,0.8,1.3));$('cg').style.opacity=eo(seg(t,1.4,1.9));$('cu').style.opacity=eo(seg(t,2.0,2.5));
+  $('black').style.opacity=Math.max(1-eo(seg(t,0,0.5)),seg(t,5.4,6));
+ }
+}
+window.render=render;render(0);
+</script></body></html>
