@@ -263,7 +263,13 @@ function weightShift(s,t){const pl=P[s.id];const acts=s.acts||[];let w=0;
     const k=(x0,x1,x)=>{const u=Math.min(1,Math.max(0,(x-x0)/(x1-x0)));return u*u*(3-2*u);};
     w=Math.max(w,k(tc-0.12,tc+0.22,t)*(1-k(tc+0.55,tc+1.3,t)));}
   if(w<=0.001)return;if(pl.sp===undefined){pl.sp=[];pl.o.traverse(o=>{if(o.isBone&&/Spine(1|2)?$/.test(o.name))pl.sp.push(o);});}
-  const lean=(window.__leanSign??1)*0.08*w;for(const b of pl.sp)b.rotateX(lean);}
+  const lean=(window.__leanSign??1)*0.08*w;for(const b of pl.sp)b.rotateX(lean);
+  // counter-rotation: shoulders twist against the kicking hip, opposite arm swings out for balance (elbow follows)
+  if(pl.arm===undefined){pl.arm={};pl.o.traverse(o=>{if(o.isBone){const m=o.name.match(/(Left|Right)(Arm|ForeArm)$/);if(m)pl.arm[m[1]+m[2]]=o;}});}
+  const left=!/L$/.test((acts.find(a=>/^(strike|kick)/.test(a[1]))||[0,''])[1]);   // right-foot kick -> left arm balances
+  const A=pl.arm[(left?'Left':'Right')+'Arm'],F=pl.arm[(left?'Left':'Right')+'ForeArm'];const sg=(window.__armSign??-1)*(left?1:-1);
+  if(A)A.rotateZ(sg*0.55*w);if(F)F.rotateZ(sg*0.25*w);
+  if(pl.sp.length)pl.sp[pl.sp.length-1].rotateY((window.__twSign??-1)*(left?-1:1)*0.14*w);}
 function players(t){const lk=window.ready===true;for(const s of SPEC.players){poseOne(s,t);if(lk){weightShift(s,t);groundLock(s);lookBall(s,t);}}}
 function limbs(id){const B=P[id].B,out=[];P[id].o.updateMatrixWorld(true);
   for(const side of ['Left','Right']){const pt={};for(const n of ['UpLeg','Leg','Foot','ToeBase'])pt[n]=B[side+n].getWorldPosition(new THREE.Vector3());
