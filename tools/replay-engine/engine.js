@@ -310,7 +310,7 @@ function ballGeo(){const g=new THREE.SphereGeometry(0.11,64,48);const n=g.attrib
 const ballMap=tex('assets/ball_front.jpg');
 // procedural match ball: 12 thermally-bonded panels (dodecahedral layout) with seams, graphic accents, pebble grain and a clear-coat sheen.
 // Computed on the sphere itself, so it reads correctly from every side and the spin is always visible (no baked photo lighting).
-const ballMat = new THREE.MeshPhysicalMaterial({ color: 0xe4e4e2, roughness: 0.5, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.32, sheen: 0.0 });
+const ballMat = new THREE.MeshPhysicalMaterial({ color: 0xd0d0cc, roughness: 0.56, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.32, sheen: 0.0 });
 ballMat.onBeforeCompile = (sh) => {
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBN = normalize(position);');
   sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
