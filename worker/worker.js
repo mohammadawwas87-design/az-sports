@@ -3643,7 +3643,7 @@ async function teamTr(env) { if (TR_MEM && Date.now() - TR_AT < 3e5) return TR_M
 // ربط دائم: رقم الفريق عند تيفو ← رقمه عند API-Football (يُتعلّم من المطابقات المؤكدة، فتصبح المطابقة بالأرقام لا بالأسماء)
 let ID_MEM = {};
 // ربط يدوي مؤكد لأندية يتكرر اسمها في بحث API-Football فيفشل الربط الآلي (team-search): فالنسيا الإسباني = 532 (شعار media.api-sports.io/teams/532 في مباراة af1570483)
-const ID_SEED = { 10267: 532 };
+const ID_SEED = { 10267: 532, 101745: 1577, 80591: 1040 };  // الأهلي والزمالك: بحث API-Football بالاسم غامض (team-search) — الرقمان من مباريات الدوري المصري في نسخة afday
 const GBX = { ENG: 'GB-ENG', SCO: 'GB-SCT', WAL: 'GB-WLS', NIR: 'GB-NIR' };
 function ccN(x) { x = String(x || '').toUpperCase(); if (!x) return ''; if (x.startsWith('GB-')) return x; if (GBX[x]) return GBX[x]; return x.length === 2 ? x : (CC3[x] || ''); }
 // اسم الدولة الإنجليزي عند API-Football (Albania, Czech-Republic...) ← رمزها، من ISO_CC ثم من أسماء الدول في Intl
