@@ -137,9 +137,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
  <div class="stamp gstamp" id="noBreak" style="left:50%;top:820px;font-size:54px">فريق لا ينكسر</div></div>
 
 <!-- S4 Belgium -->
-<div class="layer" id="E4"><div class="eng" id="E4i"></div><div class="engtag">لقطة المحرك: هدف سايس (قيد البناء)</div></div>
+<div class="layer" id="E4"><div class="eng" id="E4i"></div><div class="engtag">لقطة المحرك: ركلة صابيري الحرة (قيد البناء)</div></div>
 <div class="layer" id="P4"><div class="pw"><svg viewBox="0 0 1640 860" width="1640" height="860" id="pitch4"></svg>
- <div class="minTag" id="m73" style="right:80px;top:40px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">73</b> · رومان سايس</div><div class="minTag" id="m92" style="right:80px;top:120px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">90+2</b> · زكريا أبوخلال</div></div></div>
+ <div class="minTag" id="m73" style="right:80px;top:40px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">73</b> · عبد الحميد صابيري</div><div class="minTag" id="m92" style="right:80px;top:120px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">90+2</b> · زكريا أبوخلال</div></div></div>
 <div class="layer" id="L4"><div class="score" id="scBel"><div class="tm w"><img class="sbd" src="badges/morocco.png"><img class="sfl" src="flags/ma.svg"><div class="nm">المغرب</div><div class="sc">2</div></div><div class="vs">×</div><div class="tm l"><img class="sbd" src="badges/belgium.png"><img class="sfl" src="flags/be.svg"><div class="nm">بلجيكا</div><div class="sc">0</div></div></div>
  <div class="ctr" style="top:840px;font-size:64px" id="qQ">هل يتأهل؟ <span class="gold" id="qQ2">… بل هل يتصدر؟</span></div></div>
 
@@ -285,7 +285,7 @@ function render(t){
  [0,1,2,3].forEach(i=>{const p=pop(t,C.draw+0.9+[0,1.3,3.9,6.2][i],0.35);setP($('tc'+i),p,`translateY(${30*(1-p.o)}px)`);});
  $('L3b').style.opacity=win(t,C.cro-0.1,C.bel-0.2,0.35,0.35);
  const sc=pop(t,C.cro+0.3,0.4);setP($('scCro'),sc);const nb=stampF(t,C.msg+1.4);$('noBreak').style.opacity=nb.o;$('noBreak').style.transform=`translateX(-50%) rotate(-4deg) scale(${nb.s})`;if(t>=C.zero&&t<C.zero+0.15)f=.1;
- // S4 Belgium: tactical → engine Saiss → score
+ // S4 Belgium: tactical → engine Sabiri free kick (73') → score  [cue key "saiss" kept = word timing of the locked line]
  $('P4').style.opacity=win(t,C.bel-0.2,C.saiss+0.2,0.35,0.3)+win(t,C.saiss+1.8,C.bel2-0.1,0.3,0.3);
  $('E4').style.opacity=win(t,C.saiss,C.saiss+2.1,0.2,0.3);$('E4i').style.background=`radial-gradient(ellipse at ${40+20*seg(t,C.saiss,C.saiss+4)}% 50%,#1d3a22,#050304)`;
  $('m73').style.opacity=eo(seg(t,C.saiss-0.2,C.saiss+0.1));drawP(b1,eo(seg(t,C.saiss+1.9,C.saiss+2.6)));
