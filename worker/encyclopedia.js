@@ -623,7 +623,7 @@ export async function importCompetition(env, c, jobId) {
     const recent = c.type === 'league' && (s.y2 || s.y1) > yr - 2;
     const runner = recent ? [] : [...new Set(teams.filter(x => x.rk === 2).map(x => x.w))], third = recent ? [] : [...new Set(teams.filter(x => x.rk === 3).map(x => x.w))];
     const label = s.y2 && s.y2 !== s.y1 ? s.y1 + '/' + s.y2 : String(s.y1);
-    const status = ((CURATED[c.key] || {}).cancelled || []).includes(s.y1) ? 'cancelled' : KR.includes(s.y1) ? 'revoked' : conflict ? 'conflict' : champ ? (runner.length === 1 ? 'complete' : 'partial') : (s.y2 >= yr ? 'in_progress' : 'unverified');
+    const status = ((CURATED[c.key] || {}).cancelled || []).includes(s.y1) ? 'cancelled' : KR.includes(s.y1) ? 'revoked' : conflict ? 'conflict' : champ ? (runner.length === 1 ? 'complete' : 'partial') : (s.y2 >= yr && !seasonOver(s.y1, s.y2) ? 'in_progress' : 'unverified');
     let slug = sOwn[s.wd] || c.key + '-' + (s.y2 && s.y2 !== s.y1 ? s.y1 + '-' + s.y2 : s.y1);
     if (!sOwn[s.wd] && usedSlug.has(slug)) { slug += '-' + s.wd.toLowerCase(); counts.review++; stA.push(env.DB.prepare('INSERT OR IGNORE INTO data_review_queue (kind,ref,detail,created_at) VALUES (?,?,?,?)').bind('season-dup', s.wd, JSON.stringify({ slug, label: s.label }), now())); }
     usedSlug.add(slug);
@@ -755,6 +755,9 @@ async function titlesOf(env, entityId) {
 
 /* ---------- الصفحات (تُبنى من الخادم كاملة لمحركات البحث) ---------- */
 const crumbs = L => '<nav class="enc-crumbs" aria-label="مسار التنقل"><a href="/">الرئيسية</a>' + L.map(x => x[1] ? '<span>/</span><a href="' + x[1] + '">' + hx(x[0]) + '</a>' : '<span>/</span><b>' + hx(x[0]) + '</b>').join('') + '</nav>';
+// موسم مقسوم انتهى عامه (بعد يوليو من سنة نهايته أو قبلها) لا يُعرض «جارٍ» حتى لو حُفظ كذلك عند الاستيراد (موسم 2025/2026 ظهر «جارٍ» في ديسمبر 2026)
+const seasonOver = (y1, y2) => { const n = new Date(), yr = n.getUTCFullYear(); return y2 != null && (y2 < yr || (y2 === yr && y1 != null && y1 !== y2 && n.getUTCMonth() >= 7)); };
+const stOf = s => s.status === 'in_progress' && seasonOver(s.y1, s.y2) ? 'unverified' : s.status;
 const badge = (k, map) => '<span class="enc-st st-' + hx(k) + '">' + hx((map || ST_AR)[k] || k) + '</span>';
 const srcNote = extra => '<section class="enc-src"><h2>المصادر والترخيص</h2><p>البيانات التاريخية من <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a> (رخصة CC0)، وأسماء الأندية العربية وشعاراتها من مزود البيانات <a href="https://tifo.elyoxe.com" target="_blank" rel="noopener">tifo.elyoxe.com</a>. ' + (extra || '') + '</p><p class="muted">لا تعني «مكتمل وفق المصادر المتاحة» أن كل معلومة تاريخية معروفة، بل أن البيانات المتاحة من المصادر المعتمدة عولجت وتحقق منها النظام.</p></section>';
 // شعار البطولة: الحالي الرسمي فقط (مزود البيانات ← Wikidata P154 ← أيقونة كأس بهوية الموقع)
@@ -865,7 +868,7 @@ async function pageComp(env, slug) {
     '<dl class="enc-facts">' + facts.map(f => '<div><dt>' + f[0] + '</dt><dd>' + (f[0] === 'الجهة المنظمة' ? orgHtml(f[1], d.key) : hx(f[1])) + '</dd></div>').join('') + '</dl>' +
     (top.results.length ? '<section><h2>' + (thin ? 'الألقاب الموثقة في الأرشيف' : 'الأكثر تتويجاً') + '</h2><div class="enc-rank">' + top.results.map((e, i) => '<div><b class="n">' + (i + 1) + '</b>' + teamChip(e) + '<b class="enc-num">' + e.t + '</b><small class="muted">' + lqb(e.t) + '</small></div>').join('') + '</div></section>' : '') +
     '<section><h2>سجل الأبطال والنسخ</h2><div class="enc-tbl-w"><table class="enc-tbl"><thead><tr><th>الموسم</th><th>البطل</th><th>الوصيف</th>' + (hasThird ? '<th>الثالث</th>' : '') + (hasSc ? '<th>الهدّاف</th>' : '') + '<th>الحالة</th></tr></thead><tbody>' +
-    ss.results.map(s => '<tr><td><a href="/encyclopedia/season/' + hx(s.slug) + '">' + hx(s.label) + '</a></td><td>' + teamChip(pick(s, 'champion')) + '</td><td>' + teamChip(pick(s, 'runner_up')) + '</td>' + (hasThird ? '<td>' + teamChip(pick(s, 'third')) + '</td>' : '') + (hasSc ? '<td>' + (scor(s).trim() || '<span class="muted">—</span>') + '</td>' : '') + '<td>' + badge(s.status) + '</td></tr>').join('') +
+    ss.results.map(s => '<tr><td><a href="/encyclopedia/season/' + hx(s.slug) + '">' + hx(s.label) + '</a></td><td>' + teamChip(pick(s, 'champion')) + '</td><td>' + teamChip(pick(s, 'runner_up')) + '</td>' + (hasThird ? '<td>' + teamChip(pick(s, 'third')) + '</td>' : '') + (hasSc ? '<td>' + (scor(s).trim() || '<span class="muted">—</span>') + '</td>' : '') + '<td>' + badge(stOf(s)) + '</td></tr>').join('') +
     '</tbody></table></div></section>' + srcNote('معرّف البطولة في Wikidata موثّق في صفحات المواسم.');
   const desc = `تاريخ ${nm(c)}: ${ss.results.length} نسخة مسجلة${top.results[0] && !thin ? '، والأكثر تتويجاً في أرشيفها ' + nm(top.results[0]) + ' بـ' + top.results[0].t + ' ' + lqb(top.results[0].t) : ''}. سجل الأبطال والوصفاء لكل موسم مع المصادر.`;
   return { title: nm(c) + (thin ? ': قائمة الأبطال وسجل النسخ' : ': قائمة الأبطال والأكثر تتويجاً') + (top.results[0] && !thin ? ' (' + nm(top.results[0]) + ' ' + top.results[0].t + ')' : '') + ' | AZ SPORT', desc, html, index: done > 0, ld: { '@type': 'SportsOrganization', name: nm(c), alternateName: c.name_en, sport: 'كرة القدم' } };
@@ -882,9 +885,9 @@ async function pageSeason(env, slug) {
   const podium = ['champion', 'runner_up', 'third'].filter(k => pos(k).length === 1).map(k => '<div class="enc-pod p-' + k + '"><small>' + KIND_AR[k] + '</small>' + teamChip(pos(k)[0]) + '<span class="enc-tr">' + TRUST_AR[pos(k)[0].trust] + '</span></div>').join('');
   const srcs = JSON.parse(s.sources || '[]');
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], [s.cname, '/encyclopedia/competition/' + s.cslug], [s.label]]) +
-    '<header class="enc-head"><h1 class="enc-h1">' + hx(s.cname) + ' ' + hx(s.label) + '</h1>' + badge(s.status) + '</header>' +
+    '<header class="enc-head"><h1 class="enc-h1">' + hx(s.cname) + ' ' + hx(s.label) + '</h1>' + badge(stOf(s)) + '</header>' +
     (scorers.length ? '<div class="enc-pod p-scorer"><small>الهدّاف</small>' + scorers.map(a => teamChip(a) + (a.value ? ' <b class="enc-num">' + hx(nG(+a.value)) + '</b>' : '')).join('<br>') + '</div>' : '') +
-    (podium ? '<div class="enc-podium">' + podium + '</div>' : '<p class="muted enc-empty">' + (s.status === 'in_progress' ? 'هذا الموسم لم يُحسم بعد.' : s.status === 'conflict' ? 'المصادر المتاحة متعارضة حول بطل هذا الموسم، والسجل قيد المراجعة ولا يُعرض كحقيقة مؤكدة.' : 'لا تتوفر بيانات موثقة كافية عن نتيجة هذا الموسم بعد.') + '</p>') +
+    (podium ? '<div class="enc-podium">' + podium + '</div>' : '<p class="muted enc-empty">' + (stOf(s) === 'in_progress' ? 'هذا الموسم لم يُحسم بعد.' : s.status === 'conflict' ? 'المصادر المتاحة متعارضة حول بطل هذا الموسم، والسجل قيد المراجعة ولا يُعرض كحقيقة مؤكدة.' : 'لا تتوفر بيانات موثقة كافية عن نتيجة هذا الموسم بعد.') + '</p>') +
     originalsFor('season/' + slug) +
     '<nav class="enc-pn">' + (prev ? '<a href="/encyclopedia/season/' + hx(prev.slug) + '">→ ' + hx(prev.label) + '</a>' : '<span></span>') + '<a href="/encyclopedia/competition/' + hx(s.cslug) + '">كل نسخ ' + hx(s.cname) + '</a>' + (next ? '<a href="/encyclopedia/season/' + hx(next.slug) + '">' + hx(next.label) + ' ←</a>' : '<span></span>') + '</nav>' +
     srcNote('مرجع هذا الموسم: ' + srcs.map(x => '<a href="' + hx(x.url) + '" target="_blank" rel="noopener">' + hx(x.title) + '</a>').join('، ') + ' · آخر تحقق: ' + hx((s.checked_at || '').slice(0, 10)) + '.');
