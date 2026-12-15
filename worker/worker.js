@@ -2990,7 +2990,7 @@ async function retract(env) {
 async function manualReportsImport(env) {
   const KV = env.ARTICLES, L = (RPMANUAL && RPMANUAL.reports) || []; if (!KV) return 0;
   let n = 0;
-  for (const x of L.slice(0, 40).reverse()) {
+  for (const x of L.filter(x => x && x.pinned).concat(L.filter(x => x && !x.pinned).slice(0, 40)).reverse()) {   // المثبّت يبقى قابلاً للتحديث دائماً
     if (!x || !/^[a-z0-9-]{8,120}$/.test(x.slug || '') || !x.title || !Array.isArray(x.sections) || !x.data) continue;
     const ex = JSON.parse((await KV.get('rp:' + x.slug)) || 'null');   // rev: رقم مراجعة؛ رفعه في الملف يعيد نشر التقرير المعدّل مع إبقاء تاريخ نشره
     if (ex && (ex.rev || 0) === (x.rev || 0)) continue;
@@ -4650,9 +4650,10 @@ async function rpSave(KV, r) {
   idx.unshift({ slug: r.slug, kind: r.kind, phase: r.phase, title: r.title, summary: r.summary, image: r.image, status: r.status, at: r.at, updated: r.updated, matchId: r.data && r.data.matchId || null,
     playerId: r.data && r.data.player && r.data.player.id || null, players: r.players || [], teams: r.teams || [], comp: r.data && r.data.comp || null, compName: r.data && (r.data.compName || (r.data.match && r.data.match.comp)) || '',
     tn: r.kind === 'match' ? [{ id: r.data.home.id, name: r.data.home.name }, { id: r.data.away.id, name: r.data.away.name }] : r.data && r.data.player ? [{ id: r.data.player.team, name: r.data.player.teamName }] : [],
-    pn: r.kind === 'player' && r.data.player ? { id: r.data.player.id, name: r.data.player.name } : null, kickoff: r.data && r.data.kickoff || null, importance: r.importance || 0, verifyOk: r.verify.ok, desk: r.desk });
+    pn: r.kind === 'player' && r.data.player ? { id: r.data.player.id, name: r.data.player.name } : null, kickoff: r.data && r.data.kickoff || null, importance: r.importance || 0, verifyOk: r.verify.ok, desk: r.desk, ...(r.pinned ? { pinned: true } : {}) });
   idx.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-  await KV.put('rp:index', JSON.stringify(idx.slice(0, 600)));
+  const pins = idx.filter(x => x.pinned);   // التقارير المثبّتة (مراجع اللاعبين) لا تسقط من الفهرس
+  await KV.put('rp:index', JSON.stringify(idx.filter(x => !x.pinned).slice(0, 600 - pins.length).concat(pins).sort((a, b) => String(b.at).localeCompare(String(a.at)))));
   if (r.kind === 'match' && r.data && r.data.matchId) await KV.put('rp:m:' + r.data.matchId, r.slug);
   return r;
 }
@@ -4953,6 +4954,7 @@ async function reportsPublic(url, env) {
   if (P('date')) L = L.filter(x => uaeDay(Date.parse(x.kickoff || x.at)) === P('date'));
   if (P('q')) { const q = arN(P('q')); L = L.filter(x => arN(x.title + ' ' + x.summary + ' ' + x.compName).includes(q)); }
   if (P('sort') === 'importance') L = L.slice().sort((a, b) => (b.importance || 0) - (a.importance || 0));
+  if (P('pin') === '1') L = L.filter(x => x.pinned).concat(L.filter(x => !x.pinned));   // صفحة التقارير: المثبّت أولاً
   const lim = Math.min(200, +P('limit') || 60);
   return json({ reports: L.slice(0, lim).map(x => { const y = { ...x }; delete y.verifyOk; delete y.status; return y; }), total: L.length }, 200, 60);
 }

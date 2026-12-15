@@ -35,13 +35,16 @@
   /* ---------- صفحة القسم ---------- */
   function list() {
     var ALL = [];
-    get('/reports?limit=200').then(function (d) {
+    get('/reports?limit=200&pin=1').then(function (d) {
       ALL = d.reports || [];
+      // مراجع AZ SPORT المثبّتة (تقارير الأساطير بالأرقام) في أعلى الصفحة دائماً
+      var pins = ALL.filter(function (x) { return x.pinned; });
+      if (pins.length && $('rpTopBox') && !$('rpPinBox')) $('rpTopBox').insertAdjacentHTML('beforebegin', '<section id="rpPinBox" class="rp-pin" aria-labelledby="rpPinH"><div class="sec-h"><h2 id="rpPinH">مرجع AZ SPORT: الأساطير بالأرقام</h2><small class="muted">أرقام تتجدد كل 3 أيام</small></div><div class="rp-grid rp-top">' + pins.map(function (x) { return card(x, true); }).join('') + '</div></section>');
       var comps = {}, teams = {}, players = {};
       ALL.forEach(function (x) { if (x.comp && x.compName) comps[x.comp] = x.compName; (x.tn || []).forEach(function (t) { if (t.id && t.name) teams[t.id] = t.name; }); if (x.pn) players[x.pn.id] = x.pn.name; });
       function fill(id, o) { var s = $(id); Object.keys(o).sort(function (a, b) { return o[a].localeCompare(o[b], 'ar'); }).forEach(function (k) { s.insertAdjacentHTML('beforeend', '<option value="' + esc(k) + '">' + esc(o[k]) + '</option>'); }); }
       fill('rpComp', comps); fill('rpTeam', teams); fill('rpPlayer', players);
-      var top = ALL.slice(0, 40).slice().sort(function (a, b) { return (b.importance || 0) - (a.importance || 0); }).slice(0, 3);
+      var top = ALL.filter(function (x) { return !x.pinned; }).slice(0, 40).sort(function (a, b) { return (b.importance || 0) - (a.importance || 0); }).slice(0, 3);
       if (top.length >= 3) { $('rpTopBox').hidden = false; $('rpTop').innerHTML = top.map(function (x) { return card(x); }).join(''); }
       var Q = new URLSearchParams(location.search); ['comp', 'team', 'player', 'kind'].forEach(function (k) { var el = $('rp' + k[0].toUpperCase() + k.slice(1)); if (Q.get(k) && el) el.value = Q.get(k); });
       draw();

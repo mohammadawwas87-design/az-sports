@@ -479,7 +479,8 @@
     }
    ],
    "at": "2026-12-15T12:30:00Z",
-   "rev": 1
+   "rev": 2,
+   "pinned": true
   },
   {
    "slug": "juventus-vs-monza-2026-12-14",
