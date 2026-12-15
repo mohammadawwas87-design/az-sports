@@ -42,15 +42,15 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
 .tc.mar{border-color:#e7b54f;background:linear-gradient(160deg,#4a1520,#1c0a0d)}
 .tc.mar .nm{color:#e7b54f}
 /* scoreboard */
-.score{position:absolute;left:0;right:0;top:360px;display:flex;justify-content:center;align-items:center;gap:70px;direction:rtl;opacity:0}
+.score{position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;align-items:center;gap:70px;direction:rtl;opacity:0}
 .score .tm{width:520px;text-align:center}
 .score .tm .nm{font-size:74px;font-weight:900}
-.score .tm .sc{font-size:230px;font-weight:900;line-height:1.05}
+.score .tm .sc{font-size:190px;font-weight:900;line-height:1.05}
 .score .w .nm,.score .w .sc{color:#e7b54f;text-shadow:0 0 50px rgba(231,181,79,.45)}
 .score .l .nm,.score .l .sc{color:#8f7a63}
 .score .dr .nm,.score .dr .sc{color:#efe2c6}
 .score .vs{font-size:60px;font-weight:900;color:#8e2238}
-.score .note{position:absolute;left:0;right:0;top:-120px;text-align:center;font-size:44px;color:#b8955a;font-weight:700}
+.score .note{position:absolute;left:0;right:0;top:-80px;text-align:center;font-size:44px;color:#b8955a;font-weight:700}
 .dim{filter:saturate(.25) brightness(.8)}
 /* pitch */
 .pw{position:absolute;left:140px;top:110px;width:1640px;height:860px}
@@ -92,6 +92,15 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
 #endS{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,#2a0d14 0%,#0c0507 100%)}
 #endS .fr{position:absolute;top:330px;width:700px;height:394px;border:4px dashed rgba(231,181,79,.35);border-radius:18px}
 #endS .t{position:absolute;left:0;right:0;top:140px;text-align:center;direction:rtl;font-size:64px;font-weight:900;color:#e7b54f}
+.tc{position:relative}
+.tfl{width:170px;height:128px;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 0 3px rgba(239,226,198,.15);margin-bottom:22px;object-fit:cover}
+.tbd{position:absolute;top:18px;left:18px;width:64px;height:64px;object-fit:contain;opacity:.9}
+.sfl{display:block;width:200px;height:150px;margin:0 auto 18px;border-radius:14px;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.75),0 0 0 3px rgba(239,226,198,.15)}
+.sbd{display:block;width:90px;height:90px;margin:0 auto 10px;object-fit:contain}
+.score .l .sfl,.score .l .sbd{filter:saturate(.75)}
+.stf{height:.82em;width:auto;vertical-align:-.1em;border-radius:5px;margin:0 14px;box-shadow:0 4px 12px rgba(0,0,0,.6)}
+.mf{height:34px;vertical-align:-6px;border-radius:4px;margin-left:12px}
+.pk .pf{height:30px;border-radius:4px;margin-bottom:6px}
 /* chrome */
 #cap{position:absolute;left:0;right:0;bottom:58px;text-align:center;direction:rtl}
 #cap span{display:inline-block;max-width:1500px;font-size:42px;font-weight:700;color:#fff;background:rgba(8,3,5,.74);padding:8px 30px;border-radius:10px;border-bottom:4px solid #8e2238;line-height:1.5}
@@ -123,36 +132,36 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
 
 <!-- S3 group draw + Croatia 0-0 -->
 <div class="layer" id="L3"><div class="kicker" style="top:180px">المجموعة السادسة · كأس العالم قطر 2022</div>
- <div class="cards"><div class="tc mar" id="tc0"><div class="nm">المغرب</div><div class="sb">—</div></div><div class="tc" id="tc1"><div class="nm">كرواتيا</div><div class="sb">وصيفة العالم</div></div><div class="tc" id="tc2"><div class="nm">بلجيكا</div><div class="sb">من أقوى منتخبات أوروبا</div></div><div class="tc" id="tc3"><div class="nm">كندا</div><div class="sb">&nbsp;</div></div></div></div>
-<div class="layer" id="L3b"><div class="score" id="scCro"><div class="note">المباراة الأولى · 23 نوفمبر</div><div class="tm dr"><div class="nm">المغرب</div><div class="sc">0</div></div><div class="vs">×</div><div class="tm dr"><div class="nm">كرواتيا</div><div class="sc">0</div></div></div>
+ <div class="cards"><div class="tc mar" id="tc0"><img class="tbd" src="badges/morocco.png"><img class="tfl" src="flags/ma.svg"><div class="nm">المغرب</div><div class="sb">—</div></div><div class="tc" id="tc1"><img class="tbd" src="badges/croatia.png"><img class="tfl" src="flags/hr.svg"><div class="nm">كرواتيا</div><div class="sb">وصيفة العالم</div></div><div class="tc" id="tc2"><img class="tbd" src="badges/belgium.png"><img class="tfl" src="flags/be.svg"><div class="nm">بلجيكا</div><div class="sb">من أقوى منتخبات أوروبا</div></div><div class="tc" id="tc3"><img class="tbd" src="badges/canada.png"><img class="tfl" src="flags/ca.svg"><div class="nm">كندا</div><div class="sb">&nbsp;</div></div></div></div>
+<div class="layer" id="L3b"><div class="score" id="scCro"><div class="note">المباراة الأولى · 23 نوفمبر</div><div class="tm dr"><img class="sbd" src="badges/morocco.png"><img class="sfl" src="flags/ma.svg"><div class="nm">المغرب</div><div class="sc">0</div></div><div class="vs">×</div><div class="tm dr"><img class="sbd" src="badges/croatia.png"><img class="sfl" src="flags/hr.svg"><div class="nm">كرواتيا</div><div class="sc">0</div></div></div>
  <div class="stamp gstamp" id="noBreak" style="left:50%;top:820px;font-size:54px">فريق لا ينكسر</div></div>
 
 <!-- S4 Belgium -->
 <div class="layer" id="E4"><div class="eng" id="E4i"></div><div class="engtag">لقطة المحرك: هدف سايس (قيد البناء)</div></div>
 <div class="layer" id="P4"><div class="pw"><svg viewBox="0 0 1640 860" width="1640" height="860" id="pitch4"></svg>
- <div class="minTag" id="m73" style="right:80px;top:40px">الدقيقة <b class="n">73</b> · رومان سايس</div><div class="minTag" id="m92" style="right:80px;top:120px">الدقيقة <b class="n">90+2</b> · زكريا أبوخلال</div></div></div>
-<div class="layer" id="L4"><div class="score" id="scBel"><div class="tm w"><div class="nm">المغرب</div><div class="sc">2</div></div><div class="vs">×</div><div class="tm l"><div class="nm">بلجيكا</div><div class="sc">0</div></div></div>
+ <div class="minTag" id="m73" style="right:80px;top:40px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">73</b> · رومان سايس</div><div class="minTag" id="m92" style="right:80px;top:120px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">90+2</b> · زكريا أبوخلال</div></div></div>
+<div class="layer" id="L4"><div class="score" id="scBel"><div class="tm w"><img class="sbd" src="badges/morocco.png"><img class="sfl" src="flags/ma.svg"><div class="nm">المغرب</div><div class="sc">2</div></div><div class="vs">×</div><div class="tm l"><img class="sbd" src="badges/belgium.png"><img class="sfl" src="flags/be.svg"><div class="nm">بلجيكا</div><div class="sc">0</div></div></div>
  <div class="ctr" style="top:840px;font-size:64px" id="qQ">هل يتأهل؟ <span class="gold" id="qQ2">… بل هل يتصدر؟</span></div></div>
 
 <!-- S5 Canada + group table -->
 <div class="layer" id="P5"><div class="pw"><svg viewBox="0 0 1640 860" width="1640" height="860" id="pitch5"></svg>
- <div class="minTag" id="c4" style="right:80px;top:40px">الدقيقة <b class="n">4</b> · حكيم زياش</div><div class="minTag" id="c23" style="right:80px;top:120px">الدقيقة <b class="n">23</b> · يوسف النصيري</div><div class="minTag opp" id="c40" style="right:80px;top:200px">الدقيقة <b class="n">40</b> · كندا تقلّص</div></div>
- <div class="stamp gstamp" id="scCan" style="left:50%;top:720px;font-size:64px">المغرب <span class="n">1 — 2</span> كندا</div></div>
+ <div class="minTag" id="c4" style="right:80px;top:40px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">4</b> · حكيم زياش</div><div class="minTag" id="c23" style="right:80px;top:120px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">23</b> · يوسف النصيري</div><div class="minTag opp" id="c40" style="right:80px;top:200px"><img class="mf" src="flags/ca.svg">الدقيقة <b class="n">40</b> · كندا تقلّص</div></div>
+ <div class="stamp gstamp" id="scCan" style="left:50%;top:720px;font-size:64px"><img class="stf" src="flags/ma.svg">المغرب <span class="n">1 — 2</span> كندا<img class="stf" src="flags/ca.svg"></div></div>
 <div class="layer" id="L5"><div class="kicker" style="top:150px">الترتيب النهائي · المجموعة السادسة</div><div id="gt"></div></div>
 
 <!-- S6 Spain tactical: possession vs compact block -->
 <div class="layer" id="P6"><div class="pw"><svg viewBox="0 0 1640 860" width="1640" height="860" id="pitch6"></svg></div>
- <div id="clock">0'</div><div class="stamp" id="sc00" style="left:50%;top:400px;font-size:90px">المغرب <span class="n">0 — 0</span> إسبانيا</div>
+ <div id="clock">0'</div><div class="stamp" id="sc00" style="left:50%;top:400px;font-size:90px"><img class="stf" src="flags/ma.svg">المغرب <span class="n">0 — 0</span> إسبانيا<img class="stf" src="flags/es.svg"></div>
  <div class="stamp gstamp" id="toPens" style="left:50%;top:640px;font-size:60px">ركلات الترجيح</div></div>
 
 <!-- S7 penalties -->
 <div class="layer" id="E7"><div class="eng" id="E7i" style="background-image:url(hakimi-engine.jpg);filter:brightness(.55) saturate(.7)"></div><div class="engtag">لقطات المحرك الجاهزة: صابيري، سارابيا، سولير، بوسكيتس</div></div>
-<div class="layer" id="L7"><div class="big" id="pscore">المغرب <span class="n" id="pscN">0 — 0</span> إسبانيا</div>
+<div class="layer" id="L7"><div class="big" id="pscore"><img class="stf" src="flags/ma.svg">المغرب <span class="n" id="pscN">0 — 0</span> إسبانيا<img class="stf" src="flags/es.svg"></div>
  <div id="pens"></div></div>
 
 <!-- S8 Panenka (engine) -->
 <div class="layer" id="E8"><div class="eng" id="E8i" style="background-image:url(hakimi-engine.jpg)"></div><div class="engtag">لقطة المحرك: بانينكا حكيمي (جاهزة)</div></div>
-<div class="layer" id="L8"><div class="ctr big" style="top:380px;font-size:120px" id="qf">المغرب في ربع النهائي</div><div class="ctr" style="top:560px;font-size:52px" id="qfS">المغرب <span class="n">0 — 3</span> إسبانيا بركلات الترجيح</div></div>
+<div class="layer" id="L8"><div class="ctr big" style="top:380px;font-size:120px" id="qf">المغرب في ربع النهائي</div><div class="ctr" style="top:560px;font-size:52px" id="qfS"><img class="stf" src="flags/ma.svg">المغرب <span class="n">0 — 3</span> إسبانيا<img class="stf" src="flags/es.svg"> بركلات الترجيح</div></div>
 
 <!-- S9 the wall -->
 <div class="layer" id="L9"><svg viewBox="0 0 1920 1080" width="1920" height="1080"><defs><filter id="glow2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -165,9 +174,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
 
 <!-- S10 En-Nesyri header (engine) -->
 <div class="layer" id="P10"><div class="pw"><svg viewBox="0 0 1640 860" width="1640" height="860" id="pitch10"></svg>
- <div class="minTag" id="n42" style="right:80px;top:40px">الدقيقة <b class="n">42</b> · عطية الله ← النصيري</div></div></div>
+ <div class="minTag" id="n42" style="right:80px;top:40px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">42</b> · عطية الله ← النصيري</div></div></div>
 <div class="layer" id="E10"><div class="eng" id="E10i"></div><div class="engtag">لقطة المحرك: رأسية النصيري (قيد البناء)</div></div>
-<div class="layer" id="L10"><div class="stamp gstamp" id="sc10" style="left:50%;top:420px;font-size:100px">المغرب <span class="n">0 — 1</span> البرتغال</div></div>
+<div class="layer" id="L10"><div class="stamp gstamp" id="sc10" style="left:50%;top:420px;font-size:100px"><img class="stf" src="flags/ma.svg">المغرب <span class="n">0 — 1</span> البرتغال<img class="stf" src="flags/pt.svg"></div></div>
 
 <!-- S11 resistance -->
 <div class="layer" id="P11"><div class="pw"><svg viewBox="0 0 1640 860" width="1640" height="860" id="pitch11"></svg></div>
@@ -177,14 +186,14 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
 <div class="layer" id="L11"><div id="hist"><div class="big">المغرب في نصف النهائي</div><div class="s">أول منتخب عربي وأول منتخب أفريقي يصل إلى هذا الدور</div></div></div>
 
 <!-- S12 France (muted) -->
-<div class="layer dim" id="L12"><div class="kicker" style="top:180px">نصف النهائي · 14 ديسمبر 2022</div>
- <div class="minTag opp" id="f5" style="left:50%;top:300px;margin-left:-220px">الدقيقة <b class="n">5</b> · فرنسا</div><div class="minTag opp" id="f79" style="left:50%;top:400px;margin-left:-220px">الدقيقة <b class="n">79</b> · فرنسا</div>
- <div class="score" id="scFra" style="top:520px"><div class="tm l"><div class="nm">المغرب</div><div class="sc">0</div></div><div class="vs">×</div><div class="tm dr"><div class="nm">فرنسا</div><div class="sc">2</div></div></div></div>
+<div class="layer dim" id="L12"><div class="kicker" style="top:110px">نصف النهائي · 14 ديسمبر 2022</div>
+ <div class="minTag opp" id="f5" style="left:50%;top:180px;margin-left:-220px"><img class="mf" src="flags/fr.svg">الدقيقة <b class="n">5</b> · فرنسا</div><div class="minTag opp" id="f79" style="left:50%;top:260px;margin-left:-220px"><img class="mf" src="flags/fr.svg">الدقيقة <b class="n">79</b> · فرنسا</div>
+ <div class="score" id="scFra" style="top:370px"><div class="tm l"><img class="sbd" src="badges/morocco.png"><img class="sfl" src="flags/ma.svg"><div class="nm">المغرب</div><div class="sc">0</div></div><div class="vs">×</div><div class="tm dr"><img class="sbd" src="badges/france.png"><img class="sfl" src="flags/fr.svg"><div class="nm">فرنسا</div><div class="sc">2</div></div></div></div>
 
 <!-- S13 third place -->
 <div class="layer" id="P13"><div class="pw"><svg viewBox="0 0 1640 860" width="1640" height="860" id="pitch13"></svg>
- <div class="minTag opp" id="h7" style="right:80px;top:40px">الدقيقة <b class="n">7</b> · غفارديول</div><div class="minTag" id="h9" style="right:80px;top:120px">الدقيقة <b class="n">9</b> · أشرف داري</div><div class="minTag opp" id="h42" style="right:80px;top:200px">الدقيقة <b class="n">42</b> · أورشيتش</div></div>
- <div class="stamp" id="sc13" style="left:50%;top:720px;font-size:60px;border-color:#b8955a;color:#d9c7a3">المغرب <span class="n">2 — 1</span> كرواتيا</div></div>
+ <div class="minTag opp" id="h7" style="right:80px;top:40px"><img class="mf" src="flags/hr.svg">الدقيقة <b class="n">7</b> · غفارديول</div><div class="minTag" id="h9" style="right:80px;top:120px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">9</b> · أشرف داري</div><div class="minTag opp" id="h42" style="right:80px;top:200px"><img class="mf" src="flags/hr.svg">الدقيقة <b class="n">42</b> · أورشيتش</div></div>
+ <div class="stamp" id="sc13" style="left:50%;top:720px;font-size:60px;border-color:#b8955a;color:#d9c7a3"><img class="stf" src="flags/ma.svg">المغرب <span class="n">2 — 1</span> كرواتيا<img class="stf" src="flags/hr.svg"></div></div>
 
 <!-- S14 the road -->
 <div class="layer" id="L14"><svg viewBox="0 0 1920 1080" width="1920" height="1080" id="roadS"></svg><div class="big" id="fourth">المركز الرابع عالمياً</div>
@@ -239,7 +248,7 @@ const RS=$('roadS');RS.innerHTML='<defs><filter id="g14" x="-20%" y="-20%" width
 const RG=el(RS,'g',{});const road=el(RG,'path',{d:'M140 820 C 400 820, 380 560, 640 560 S 900 820, 1160 760 S 1360 400, 1560 420 S 1800 260, 1820 220',fill:'none',stroke:'#e7b54f','stroke-width':12,'stroke-linecap':'round',filter:'url(#g14)'});
 const RL=road.getTotalLength();road.setAttribute('stroke-dasharray',RL);
 const MATCH=[['كرواتيا','تعادل ⁦0–0⁩',0.04],['بلجيكا','فوز ⁦2–0⁩',0.17],['كندا','فوز ⁦2–1⁩',0.31],['إسبانيا','ترجيح ⁦3–0⁩',0.47],['البرتغال','فوز ⁦1–0⁩',0.63],['فرنسا','خسارة ⁦0–2⁩',0.8],['كرواتيا','خسارة ⁦1–2⁩',0.95]];
-const NODES=MATCH.map(([nm,sc,u],i)=>{const p=road.getPointAtLength(RL*u);const g=el(RG,'g',{class:'node',opacity:0});
+const RF=['hr','be','ca','es','pt','fr','hr'];const NODES=MATCH.map(([nm,sc,u],i)=>{const p=road.getPointAtLength(RL*u);const g=el(RG,'g',{class:'node',opacity:0});const fy=i%2==0?p.y-150:p.y+150;el(g,'image',{href:`flags/${RF[i]}.svg`,x:p.x-36,y:fy-27,width:72,height:54,preserveAspectRatio:'xMidYMid slice'});
  el(g,'circle',{cx:p.x,cy:p.y,r:22,fill:i>=5?'#8f7a63':'#e7b54f',stroke:'#fff6d8','stroke-width':4});
  const up=i%2==0?-70:95;const t1=el(g,'text',{x:p.x,y:p.y+up,'text-anchor':'middle',fill:'#efe2c6','font-size':42,'font-weight':900});t1.textContent=nm;
  const t2=el(g,'text',{x:p.x,y:p.y+up+48,'text-anchor':'middle',fill:i>=5?'#8f7a63':'#e7b54f','font-size':38,'font-weight':900,direction:'rtl'});t2.textContent=sc;return [g,u];});
@@ -247,7 +256,7 @@ const NODES=MATCH.map(([nm,sc,u],i)=>{const p=road.getPointAtLength(RL*u);const 
 const GT=[['المغرب',7,true],['كرواتيا',5],['بلجيكا',4],['كندا',0]];const gt=$('gt');const GTR=GT.map(([t,p,m],i)=>{const r=document.createElement('div');r.className='gtr'+(m?' mar':'');r.innerHTML=`<span class="p">${i+1}</span><span class="t">${t}</span><span class="pt"><span class="n">${p}</span></span>`;gt.appendChild(r);return r;});
 // penalties
 const PK=[['صابيري',1,1],['سارابيا',0,0],['زياش',1,1],['سولير',0,0],['بنون',1,0],['بوسكيتس',0,0],['حكيمي',1,1]];
-const pens=$('pens');const PKE=PK.map(([nm,m,ok])=>{const d=document.createElement('div');d.className='pk'+(m?' mar':'');d.innerHTML=`<div class="r">·</div><div class="nm">${nm}</div>`;pens.appendChild(d);return d;});
+const pens=$('pens');const PKE=PK.map(([nm,m,ok])=>{const d=document.createElement('div');d.className='pk'+(m?' mar':'');d.innerHTML=`<img class="pf" src="flags/${m?'ma':'es'}.svg"><div class="r">·</div><div class="nm">${nm}</div>`;pens.appendChild(d);return d;});
 const PKT=()=>[C.p1,C.p2,C.p3,C.p4,C.p5,C.p6,C.panenka];
 // chapters
 const CH=[[C.draw,'الدور الأول'],[C.r16,'ثمن النهائي'],[C.qfP,'ربع النهائي'],[C.fra,'نصف النهائي']];
