@@ -17,7 +17,46 @@
     "https://www.mozzartsport.co.ke/football/news/",
     "https://www.fkfleagues.co.ke/"
    ],
-   "note": "فحص 17:20 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة في البحث بعد؛ autoScores متوقف بسبب حصة Gemini (429)."
+   "note": "فحص 19:30 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة منشورة في البحث (rsssf وsoccerway وfootballpredictions بلا نتيجة)؛ autoScores متوقف بسبب حصة Gemini (429)."
+  },
+  {
+   "id": "af1657622",
+   "utc": "2026-12-16T11:30:00Z",
+   "comp": "دوري إسواتيني الممتاز",
+   "home": "أوبومبو شوغار",
+   "away": "إيستوليني يونايتد",
+   "status": "pending",
+   "candidates": [
+    "https://ie.soccerway.com/eswatini/swazi-mtn-premier-league/results",
+    "https://rsssf.org/tabless/swaz2027.html"
+   ],
+   "note": "فحص 19:30 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة منشورة في البحث (rsssf وsoccerway وfootballpredictions بلا نتيجة)؛ autoScores متوقف بسبب حصة Gemini (429)."
+  },
+  {
+   "id": "af1657623",
+   "utc": "2026-12-16T13:00:00Z",
+   "comp": "دوري إسواتيني الممتاز",
+   "home": "رينجرز",
+   "away": "غرين مامبا",
+   "status": "pending",
+   "candidates": [
+    "https://ie.soccerway.com/eswatini/swazi-mtn-premier-league/results",
+    "https://rsssf.org/tabless/swaz2027.html"
+   ],
+   "note": "فحص 19:30 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة منشورة في البحث (rsssf وsoccerway وfootballpredictions بلا نتيجة)؛ autoScores متوقف بسبب حصة Gemini (429)."
+  },
+  {
+   "id": "af1657624",
+   "utc": "2026-12-16T13:00:00Z",
+   "comp": "دوري إسواتيني الممتاز",
+   "home": "ريد راينوز",
+   "away": "مانزيني سي بيردز",
+   "status": "pending",
+   "candidates": [
+    "https://ie.soccerway.com/eswatini/swazi-mtn-premier-league/results",
+    "https://rsssf.org/tabless/swaz2027.html"
+   ],
+   "note": "فحص 19:30 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة منشورة في البحث (rsssf وsoccerway وfootballpredictions بلا نتيجة)؛ autoScores متوقف بسبب حصة Gemini (429)."
   }
  ]
 }
