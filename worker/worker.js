@@ -43,7 +43,19 @@ import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbL
 const AF_BASE = 'https://v3.football.api-sports.io';
 // كل طلبات API-Football في الخادم تمر بطابور واحد متتالٍ (فاصل 300ms): رفض «Too many requests per minute» كان يأتي من تزامن طلب الجدول اليومي والمباشر والأرشيف في الدقيقة نفسها فيتجمّد المباشر (12 ديسمبر)
 let AFQ = Promise.resolve(), AFQ_LAST = 0;
-function afFetch(u, o) { const p = AFQ.then(async () => { const w = AFQ_LAST + 300 - Date.now(); if (w > 0) await new Promise(z => setTimeout(z, w)); AFQ_LAST = Date.now(); return fetch(u, o); }); AFQ = Promise.race([p, new Promise(z => setTimeout(z, 15e3))]).then(() => null, () => null); return p; }   // طلب معلّق لا يوقف الطابور أكثر من 15 ثانية
+function afFetch0(u, o) { const p = AFQ.then(async () => { const w = AFQ_LAST + 300 - Date.now(); if (w > 0) await new Promise(z => setTimeout(z, w)); AFQ_LAST = Date.now(); return fetch(u, o); }); AFQ = Promise.race([p, new Promise(z => setTimeout(z, 15e3))]).then(() => null, () => null); return p; }   // طلب معلّق لا يوقف الطابور أكثر من 15 ثانية
+// رفض لحظي من API-Football («Too many requests per minute» مع بقاء 448 من 450 في الدقيقة — فحص 16 ديسمبر: نحو ربع الطلبات تُرفض رغم الاستهلاك الضئيل، فتظهر صفحة المباراة «أعد المحاولة» ويعود الجدول والمباريات من تيفو المجمّد):
+// كل الطلبات تُعاد هنا حتى 5 محاولات بمهلات متزايدة مع تفاوت عشوائي (1.5 ← 3 ← 5 ← 8 ثوانٍ تقريباً) خارج الطابور حتى لا يتوقف بقية الطلبات أثناء الانتظار
+async function afFetch(u, o) {
+  const waits = [1500, 3000, 5000, 8000];
+  for (let i = 0; ; i++) {
+    const r = await afFetch0(u, o);
+    let limited = r.status === 429, txt = null;
+    if (!limited && r.ok) { txt = await r.text(); limited = /"rateLimit"/.test(txt.slice(0, 1000)); }
+    if (limited && i < waits.length) { await new Promise(z => setTimeout(z, waits[i] + Math.floor(Math.random() * 700))); continue; }
+    return txt == null ? r : new Response(txt, { status: r.status, statusText: r.statusText, headers: r.headers });
+  }
+}
 const FD_BASE = 'https://api.football-data.org/v4';
 const TSDB_BASE = 'https://www.thesportsdb.com/api/v1/json/123';  // المفتاح العام المجاني
 const TIFO = 'https://tifo.elyoxe.com/v1';
