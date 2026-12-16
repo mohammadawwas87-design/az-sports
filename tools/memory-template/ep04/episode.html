@@ -19,6 +19,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
 .ctr{position:absolute;left:0;right:0;text-align:center;direction:rtl;font-weight:900}
 /* engine slot */
 .eng{position:absolute;inset:0;background:#000 center/cover no-repeat}
+video.engv{position:absolute;inset:0;width:1920px;height:1080px;object-fit:cover;background:#000}
 .engtag{position:absolute;left:60px;bottom:150px;direction:rtl;font-size:28px;font-weight:700;color:#b8955a;background:rgba(0,0,0,.6);padding:6px 20px;border-radius:8px}
 /* chapter overlay */
 #chap{position:absolute;left:0;right:0;top:420px;text-align:center;direction:rtl;opacity:0;pointer-events:none}
@@ -137,7 +138,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
  <div class="stamp gstamp" id="noBreak" style="left:50%;top:820px;font-size:54px">فريق لا ينكسر</div></div>
 
 <!-- S4 Belgium -->
-<div class="layer" id="E4"><div class="eng" id="E4i"></div><div class="engtag">لقطة المحرك: ركلة صابيري الحرة (قيد البناء)</div></div>
+<div class="layer" id="E4"><video class="engv" id="E4v" src="eng-sabiri.webm" muted preload="auto" playsinline></video></div>
 <div class="layer" id="P4"><div class="pw"><svg viewBox="0 0 1640 860" width="1640" height="860" id="pitch4"></svg>
  <div class="minTag" id="m73" style="right:80px;top:40px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">73</b> · عبد الحميد صابيري</div><div class="minTag" id="m92" style="right:80px;top:120px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">90+2</b> · زكريا أبوخلال</div></div></div>
 <div class="layer" id="L4"><div class="score" id="scBel"><div class="tm w"><img class="sbd" src="badges/morocco.png"><img class="sfl" src="flags/ma.svg"><div class="nm">المغرب</div><div class="sc">2</div></div><div class="vs">×</div><div class="tm l"><img class="sbd" src="badges/belgium.png"><img class="sfl" src="flags/be.svg"><div class="nm">بلجيكا</div><div class="sc">0</div></div></div>
@@ -175,7 +176,7 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#050304;font-fam
 <!-- S10 En-Nesyri header (engine) -->
 <div class="layer" id="P10"><div class="pw"><svg viewBox="0 0 1640 860" width="1640" height="860" id="pitch10"></svg>
  <div class="minTag" id="n42" style="right:80px;top:40px"><img class="mf" src="flags/ma.svg">الدقيقة <b class="n">42</b> · عطية الله ← النصيري</div></div></div>
-<div class="layer" id="E10"><div class="eng" id="E10i"></div><div class="engtag">لقطة المحرك: رأسية النصيري (قيد البناء)</div></div>
+<div class="layer" id="E10"><video class="engv" id="E10v" src="eng-nesyri.webm" muted preload="auto" playsinline></video></div>
 <div class="layer" id="L10"><div class="stamp gstamp" id="sc10" style="left:50%;top:420px;font-size:100px"><img class="stf" src="flags/ma.svg">المغرب <span class="n">0 — 1</span> البرتغال<img class="stf" src="flags/pt.svg"></div></div>
 
 <!-- S11 resistance -->
@@ -215,10 +216,14 @@ const stampF=(t,a)=>{const v=seg(t,a,a+0.17);return {o:t<a?0:.97,s:t<a+0.17?2.1-
 const setP=(e,p,extra='')=>{e.style.opacity=p.o;e.style.transform=`${extra} scale(${p.s})`;};
 // ---- CUE: seconds in the voice track (draft: estimated; re-timed after the final voice splice) ----
 // CUE: ثوانٍ في التعليق النهائي ep04-voice/11-final-sabiri.mp3 (من توقيتات الكلمات، cues.json)
-let CUE={"hook": 0, "how": 11.03, "began": 14.49, "aug": 19.77, "fed": 22.33, "local": 31.37, "ask": 38.21, "every": 42.19, "room": 46.95, "guest": 52.45, "draw": 57.39, "cro": 65.49, "zero": 73.41, "msg": 74.61, "bel": 79.27, "saiss": 84.72, "bel2": 91.07, "q1": 93.31, "q2": 96.91, "can": 99.07, "ziyech": 101.83, "canc": 108.33, "top": 114.48, "next": 118.97, "r16": 124.05, "spain": 125.65, "mor": 132.64, "lines": 138.48, "n90": 144.82, "et": 147.22, "z120": 151.69, "pens": 155.66, "p1": 158.91, "bounou": 162.62, "p2": 165.48, "p3": 168.8, "p4": 170.62, "p5": 173.75, "p6": 179.0, "twoz": 182.28, "hak": 184.5, "began2": 188.56, "step": 190.16, "qf": 194.8, "bigger": 200.58, "qfP": 205.5, "stars": 207.86, "never": 214.58, "wall": 219.28, "tense": 223.25, "cross": 226.78, "above": 235.0, "goalN": 236.42, "sc10": 239.28, "sh2": 242.54, "press": 244.88, "red": 254.56, "slow": 261.19, "ft": 265.61, "sf": 267.75, "first": 271.15, "another": 277.25, "champ": 280.29, "fra": 281.79, "f5": 284.59, "f79": 293.37, "fsc": 298.59, "third": 301.37, "cro3": 306.53, "dari": 312.27, "fourth": 319.55, "legacy": 322.49, "recap": 328.5, "qatar": 342.81, "ceiling": 348.39, "story": 352.49, "other": 356.59, "voiceEnd": 360.69, "panenka": 193.42};
+let CUE={"hook": 0, "how": 11.03, "began": 14.49, "aug": 19.77, "fed": 22.33, "local": 31.37, "ask": 38.21, "every": 42.19, "room": 46.95, "guest": 52.45, "draw": 57.39, "cro": 65.49, "zero": 73.41, "msg": 74.61, "bel": 79.27, "saiss": 84.72, "bel2": 91.07, "q1": 93.31, "q2": 96.91, "can": 99.07, "ziyech": 101.83, "canc": 108.33, "top": 114.48, "next": 118.97, "r16": 124.05, "spain": 125.65, "mor": 132.64, "lines": 138.48, "n90": 144.82, "et": 147.22, "z120": 151.69, "pens": 155.66, "p1": 158.91, "bounou": 162.62, "p2": 165.48, "p3": 168.8, "p4": 170.62, "p5": 173.75, "p6": 179.0, "twoz": 182.28, "hak": 184.5, "began2": 188.56, "step": 190.16, "qf": 194.8, "bigger": 200.58, "qfP": 205.5, "stars": 207.86, "never": 214.58, "wall": 219.28, "tense": 223.25, "cross": 226.78, "above": 235.0, "goalN": 236.42, "sc10": 239.28, "sh2": 242.54, "press": 244.88, "red": 254.56, "slow": 261.19, "ft": 265.61, "sf": 267.75, "first": 271.15, "another": 277.25, "champ": 280.29, "fra": 281.79, "f5": 284.59, "f79": 293.37, "fsc": 298.59, "third": 301.37, "cro3": 306.53, "dari": 312.27, "fourth": 319.55, "legacy": 322.49, "recap": 328.5, "qatar": 342.81, "ceiling": 348.39, "story": 352.49, "other": 356.59, "voiceEnd": 360.69, "panenka": 193.42, "e4": 82.75, "e10": 229.27};
 try{Object.assign(CUE,JSON.parse(new URLSearchParams(location.search).get('cue')||'{}'))}catch(e){}
 const C=CUE;const END=C.voiceEnd+13.5;
 
+// ---- engine clips (المحرك ثلاثي الأبعاد): فيديو يُضبط على زمن التعليق إطاراً بإطار؛ e4/e10 = بداية كل لقطة في التعليق ----
+const ENGV=[];function engClip(id,t0,dur){const v=$(id);ENGV.push(v);return t=>{const want=Math.min(Math.max(t-t0,0),dur-0.02);if(Math.abs(v.currentTime-want)>0.004)v.currentTime=want;};}
+window.engReady=()=>Promise.all(ENGV.map(v=>new Promise(r=>{const t0=Date.now();const f=()=>{if(v.error||v.networkState===3||Date.now()-t0>4000||(v.readyState>=2&&!v.seeking))return r();setTimeout(f,15);};f();})));
+const eng4=engClip('E4v',C.e4,4.0),eng10=engClip('E10v',C.e10,9.9);
 // ---- pitch builder ----
 function pitch(id){const s=$(id);s.innerHTML=`<defs><filter id="g${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <rect x="10" y="10" width="1620" height="840" rx="10" fill="#0f0607" stroke="#5a3a22" stroke-width="4"/><line x1="820" y1="10" x2="820" y2="850" stroke="#5a3a22" stroke-width="4"/><circle cx="820" cy="430" r="120" fill="none" stroke="#5a3a22" stroke-width="4"/>
@@ -286,9 +291,10 @@ function render(t){
  $('L3b').style.opacity=win(t,C.cro-0.1,C.bel-0.2,0.35,0.35);
  const sc=pop(t,C.cro+0.3,0.4);setP($('scCro'),sc);const nb=stampF(t,C.msg+1.4);$('noBreak').style.opacity=nb.o;$('noBreak').style.transform=`translateX(-50%) rotate(-4deg) scale(${nb.s})`;if(t>=C.zero&&t<C.zero+0.15)f=.1;
  // S4 Belgium: tactical → engine Sabiri free kick (73') → score  [cue key "saiss" kept = word timing of the locked line]
- $('P4').style.opacity=win(t,C.bel-0.2,C.saiss+0.2,0.35,0.3)+win(t,C.saiss+1.8,C.bel2-0.1,0.3,0.3);
- $('E4').style.opacity=win(t,C.saiss,C.saiss+2.1,0.2,0.3);$('E4i').style.background=`radial-gradient(ellipse at ${40+20*seg(t,C.saiss,C.saiss+4)}% 50%,#1d3a22,#050304)`;
- $('m73').style.opacity=eo(seg(t,C.saiss-0.2,C.saiss+0.1));drawP(b1,eo(seg(t,C.saiss+1.9,C.saiss+2.6)));
+ // engine 4.0 s from «جاءت اللحظة»: behind the wall → behind the goal, ball in on «صابيري يفتح التسجيل»
+ $('P4').style.opacity=win(t,C.bel-0.2,C.e4+0.25,0.35,0.25)+win(t,C.e4+3.75,C.bel2-0.1,0.3,0.3);
+ $('E4').style.opacity=win(t,C.e4,C.e4+4.0,0.2,0.3);eng4(t);
+ $('m73').style.opacity=eo(seg(t,C.saiss-0.2,C.saiss+0.1));drawP(b1,eo(seg(t,C.e4+3.75,C.e4+4.35)));
  $('m92').style.opacity=eo(seg(t,C.saiss+2.4,C.saiss+2.7));drawP(b2,eo(seg(t,C.saiss+2.8,C.bel2-0.6)));if(Math.abs(t-(C.bel2-0.55))<0.08)f=.25;
  $('L4').style.opacity=win(t,C.bel2-0.1,C.can-0.1,0.3,0.35);setP($('scBel'),pop(t,C.bel2,0.35));$('qQ').style.opacity=eo(seg(t,C.q1,C.q1+0.4));$('qQ2').style.opacity=eo(seg(t,C.q2,C.q2+0.4));
  // S5 Canada
@@ -333,9 +339,9 @@ function render(t){
  const hit=seg(t,C.wall-0.3,C.wall);$('wall').setAttribute('transform',`translate(${hit>0&&hit<1?6*Math.sin(t*80):0} 0)`);if(Math.abs(t-C.wall)<0.06)f=.18;
  $('wallT').style.opacity=eo(seg(t,C.never,C.never+0.5));
  // S10 Portugal goal: tactical cross → engine header → score
- $('P10').style.opacity=win(t,C.tense-0.2,C.above+0.3,0.35,0.3);$('n42').style.opacity=eo(seg(t,C.cross,C.cross+0.3));drawP(cr,eo(seg(t,C.cross+1.5,C.above)));
- $('E10').style.opacity=win(t,C.above,C.sc10+0.2,0.2,0.3);$('E10i').style.background=`radial-gradient(ellipse at 50% ${30+20*seg(t,C.above,C.goalN+1)}%,#1d3a22,#050304)`;
- drawP(hd,eo(seg(t,C.goalN,C.goalN+0.4)));if(t>=C.goalN+0.3&&t<C.goalN+0.5)f=.45;
+ // engine 9.9 s from «عرضية»: wide cross → low side slow-mo leap over Costa (no freeze/flash at contact) → behind the net; score stamp over its last frame
+ $('P10').style.opacity=win(t,C.tense-0.2,C.e10+0.25,0.35,0.25);$('n42').style.opacity=eo(seg(t,C.cross,C.cross+0.3));drawP(cr,eo(seg(t,C.cross+0.4,C.e10)));
+ $('E10').style.opacity=win(t,C.e10,C.sc10+0.45,0.2,0.3);eng10(t);
  $('L10').style.opacity=win(t,C.sc10-0.1,C.sh2,0.2,0.35);const s10=stampF(t,C.sc10);$('sc10').style.opacity=s10.o;$('sc10').style.transform=`translateX(-50%) rotate(-4deg) scale(${s10.s})`;
  // S11 resistance: arrows multiply, block drops deep, red card, stoppage clock, whistle
  $('P11').style.opacity=win(t,C.sh2-0.1,C.first-0.1,0.35,0.3);

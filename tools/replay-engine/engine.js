@@ -371,6 +371,17 @@ export async function loadAssets(clipFiles, baseNames = ['shannon'], donors = []
     for (const b of baseNames) { const src = (CLIPS_BY[b] || {})[k]; if (src) CLIPS_BY[b][k + 'L'] = mirrorClip(src, k + 'L'); }
   }
 }
+// مقطع مركّب: عظام من مقاطع مختلفة بإزاحات زمنية (مثلاً: الساقان من قفزة، والجذع والرأس من رأسية)
+// parts: [{src, re: RegExp لاسم العظمة, shift: ثوانٍ تُضاف لزمن المصدر}] — أول جزء يطابق العظمة يأخذها.
+export function composeClip(name, parts, dur) {
+  const build = (srcOf) => { const tracks = [], seen = new Set();
+    for (const pt of parts) { const src = srcOf(pt.src); if (!src) continue;
+      for (const tr of src.tracks) { const bone = tr.name.split('.')[0]; if (seen.has(tr.name) || !pt.re.test(bone)) continue;
+        const t2 = tr.clone(); t2.shift(pt.shift || 0); t2.trim(-1e-3, dur + 1e-3); if (!t2.times.length) continue; tracks.push(t2); seen.add(tr.name); } }
+    const c = new THREE.AnimationClip(name, dur, tracks); c.userData = { composed: true }; return c; };
+  CLIPS[name] = build(k => CLIPS[k]);
+  for (const b of Object.keys(CLIPS_BY)) CLIPS_BY[b][name] = build(k => CLIPS_BY[b][k]);
+}
 export function mirrorClip(clip, name) {
   const c = clip.clone(); c.name = name; c.userData = { ...(clip.userData || {}), mirrored: true };
   for (const tr of c.tracks) {

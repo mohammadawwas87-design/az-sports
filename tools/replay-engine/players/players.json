@@ -838,6 +838,139 @@
    "team": "MAR",
    "confirmed": false,
    "notes_ar": "نموذج عام بدون ملامح (حلقة حدث في مثل هذا اليوم)"
+  },
+  "nesyri": {
+   "skin": [
+    150,
+    104,
+    80
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_top_faded"
+   },
+   "beard": "stubble",
+   "team": "MAR",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة ذاكرة الكرة: المغرب 2022)"
+  },
+  "attiyat": {
+   "skin": [
+    196,
+    142,
+    110
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "team": "MAR",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة ذاكرة الكرة: المغرب 2022)"
+  },
+  "saiss": {
+   "skin": [
+    214,
+    166,
+    134
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "team": "MAR",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة ذاكرة الكرة: المغرب 2022)"
+  },
+  "dari": {
+   "skin": [
+    176,
+    124,
+    94
+   ],
+   "hair": {
+    "color": [
+     18,
+     15,
+     13
+    ],
+    "style": "short_top_faded"
+   },
+   "beard": "stubble",
+   "team": "MAR",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة ذاكرة الكرة: المغرب 2022)"
+  },
+  "dias": {
+   "skin": [
+    222,
+    172,
+    142
+   ],
+   "hair": {
+    "color": [
+     22,
+     18,
+     15
+    ],
+    "style": "short_textured"
+   },
+   "beard": "full_short",
+   "team": "POR",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة ذاكرة الكرة: المغرب 2022)"
+  },
+  "costa": {
+   "skin": [
+    226,
+    180,
+    150
+   ],
+   "hair": {
+    "color": [
+     30,
+     24,
+     18
+    ],
+    "style": "short_textured"
+   },
+   "beard": "stubble",
+   "team": "POR_GK",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة ذاكرة الكرة: المغرب 2022)"
+  },
+  "courtois": {
+   "skin": [
+    230,
+    186,
+    158
+   ],
+   "hair": {
+    "color": [
+     40,
+     30,
+     22
+    ],
+    "style": "short_textured"
+   },
+   "beard": "stubble",
+   "team": "BEL_GK",
+   "confirmed": false,
+   "notes_ar": "نموذج عام بدون ملامح (حلقة ذاكرة الكرة: المغرب 2022)"
   }
  },
  "scenes": {
