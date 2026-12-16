@@ -1,5 +1,5 @@
 // التصيير النهائي: 30 إطاراً/ث بدقة 1920×1080 بلا صوت (لقطات المحرك فيديوهات تُضبط إطاراً بإطار). الاستخدام: node rec.js ep04-video.mp4
-// ثم الدمج مع الصوت: ffmpeg -i ep04-video.mp4 -i ../ep04-voice/10-final-spliced.mp3 -c:v copy -c:a aac -b:a 192k -shortest ep04-final.mp4 (مع الموسيقى حسب البند 3)
+// ثم الدمج مع الصوت: ffmpeg -i ep04-video.mp4 -i ep04-mix.m4a -c:v copy -c:a copy -shortest ep04-final.mp4 (المكس النهائي من mix.sh — قرار 16 ديسمبر 06:40)
 const {chromium}=require('playwright');const {spawn}=require('child_process');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
 await p.goto('file://'+__dirname+'/episode.html');await p.waitForTimeout(1500);
