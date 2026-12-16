@@ -371,7 +371,7 @@
         var lbl = e.how && e.how.ar && /goal/.test(e.type) ? k[0] + ' · ' + esc(e.how.ar) : k[0];
         return '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap"><b class="ltr muted" style="width:48px;text-align:center">' + e.minute + (e.added ? '+' + e.added : '') + "'</b>" +
           '<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--' + k[1] + ');color:var(--' + k[1] + ')">' + evIc + lbl + '</span>' +
-          '<span>' + (e.player ? '<a href="player?id=' + e.player.id + '">' + pname(e.player.id, e.player.name) + '</a>' : '') +
+          '<span>' + (e.player ? '<a href="player?id=' + e.player.id + ((e.team === 'home' ? H : A).id ? '&tid=' + (e.team === 'home' ? H : A).id : '') + '">' + pname(e.player.id, e.player.name) + '</a>' : '') +
           (e.assist ? ' <small class="muted">بصناعة ' + pname(e.assist.id, e.assist.name) + '</small>' : '') + (e.player_out ? ' <small class="muted">بدلاً من ' + pname(e.player_out.id, e.player_out.name) + '</small>' : '') +
           ' <span class="muted">— ' + who + '</span>' + (e.score ? ' <b class="ltr score">' + e.score.home + '-' + e.score.away + '</b>' : '') + '</span></div>';
       }).join('') : note(fin ? 'لا أحداث مسجلة.' : 'تظهر الأحداث عند انطلاق المباراة.');
@@ -389,7 +389,7 @@
         if (!L) return '';
         var subs = L.subs || L.bench || L.substitutes || [];
         function prow(p) {
-          return '<div class="lrow" style="padding:6px 0"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1"><a href="player?id=' + p.id + '">' + pname(p.id, p.name) + '</a>' +
+          return '<div class="lrow" style="padding:6px 0"><b class="muted" style="width:28px">' + esc(p.number || '') + '</b><span style="flex:1"><a href="player?id=' + p.id + (t && t.id ? '&tid=' + t.id : '') + '">' + pname(p.id, p.name) + '</a>' +
             (p.captain ? ' <small class="tag">قائد</small>' : '') + ' <small class="muted">' + (ROLE[p.role] || '') + '</small></span>' + (p.rating ? '<b style="width:36px;text-align:center">' + p.rating + '</b>' : '') + '</div>';
         }
         return '<div class="card"><b>' + tname(t) + '</b> <span class="muted ltr">' + esc(L.formation || '') + '</span>' +
@@ -921,7 +921,7 @@
   function loadPlayers() {
     if (PNAMES) return Promise.resolve();
     // قاموسنا اليدوي أولاً، ثم أسماء ويكي داتا العربية لتكميل الباقي
-    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202612161150').then(function (r) { return r.json(); }).catch(function () { return {}; }),
+    return PNP || (PNP = Promise.all([fetch('assets/data/players-ar.json?v=202612161520').then(function (r) { return r.json(); }).catch(function () { return {}; }),
       U.API ? fetch(U.API + '/pnames').then(function (r) { return r.json(); }).catch(function () { return {}; }) : {}]).then(function (x) {
       var m = {}; Object.keys(x[1] || {}).forEach(function (k) { m[k] = x[1][k]; }); Object.keys(x[0] || {}).forEach(function (k) { m[k] = x[0][k]; }); PNAMES = m;
     }));
