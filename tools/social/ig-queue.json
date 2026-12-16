@@ -1833,5 +1833,30 @@
     "via": "mbs",
     "posted": "2026-12-16T13:04:00Z",
     "note": "نُشر من Meta Business Suite (IG+FB)"
+  },
+  {
+    "id": "digest-2026-12-16-pm",
+    "at": "2026-12-16T17:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-16-pm/01.jpg",
+      "/assets/social/digest/2026-12-16-pm/02.jpg",
+      "/assets/social/digest/2026-12-16-pm/03.jpg",
+      "/assets/social/digest/2026-12-16-pm/04.jpg",
+      "/assets/social/digest/2026-12-16-pm/05.jpg",
+      "/assets/social/digest/2026-12-16-pm/06.jpg",
+      "/assets/social/digest/2026-12-16-pm/07.jpg"
+    ],
+    "caption": "🌙 موجز المساء | الأربعاء 16 ديسمبر 2026\n\n1️⃣ كأس العالم 2030 بمشاركة 48 منتخباً: فيفا يعلن توزيع المقاعد\n2️⃣ عبد المجيد تبون: الجزائر لن تستضيف كأس أمم أفريقيا 2028\n3️⃣ حافلة برشلونة: الاتحاد الإسباني يدين الاعتداء قبل مباراة سرقسطة\n4️⃣ إصابات نجوم نصف نهائي كأس العالم 2026: ساليبا وكين ويامال\n5️⃣ جي جي جابرييل: مخالفة تهدد انتقاله إلى ريال مدريد بحسب ذا صن\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "digest-2026-12-16-pm-story",
+    "at": "2026-12-16T17:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-16-pm/01.jpg",
+    "manual": true,
+    "via": "mbs"
   }
 ]
