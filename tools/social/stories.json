@@ -1,1 +1,488 @@
-[{"id": "fp-che-liv-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-04T03:53:00Z"}, {"id": "results-2026-12-04-story", "highlight": "النتائج", "status": "done", "added": "2026-12-04T14:02:39Z"}, {"id": "tomorrow-2026-12-05-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-04T14:02:39Z"}, {"id": "otd-2026-12-05-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-04T22:10:16Z"}, {"id": "memory-ep01-story", "highlight": "ذاكرة الكرة", "status": "done", "added": "2026-12-05T01:45:00Z", "note": "ضُمّت يدوياً سابقاً حسب ملاحظة ig-queue"}, {"id": "tomorrow-2026-12-05-v2-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-05T01:45:00Z", "note": "ضُمّت يدوياً سابقاً حسب ملاحظة ig-queue"}, {"id": "results-2026-12-05-story", "highlight": "النتائج", "status": "done", "added": "2026-12-05T13:10:00Z"}, {"id": "tomorrow-2026-12-06-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-05T14:03:00Z", "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"}, {"id": "otd-2026-12-06-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-05T21:50:00Z", "note": "وُجدت مضمومة مسبقاً في الهايلايت (آخر عنصر، مرة واحدة)"}, {"id": "fp-tot-ars-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-05T23:14:08Z", "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"}, {"id": "today-2026-12-06-story", "highlight": "مباريات اليوم", "status": "done", "added": "2026-12-06T11:05:00Z", "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"}, {"id": "results-2026-12-06-story", "highlight": "النتائج", "status": "done", "added": "2026-12-06T11:07:00Z", "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"}, {"id": "memory-ep02-story", "highlight": "ذاكرة الكرة", "status": "done", "added": "2026-12-06T20:30:00Z", "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"}, {"id": "tomorrow-2026-12-07-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-06T20:41:00Z", "note": "وُجدت منشورة بلا ضم فضُمّت"}, {"id": "otd-2026-12-07-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-06T21:21:00Z", "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"}, {"id": "today-2026-12-07-story", "highlight": "مباريات اليوم", "status": "done", "added": "2026-12-07T02:51:00Z", "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"}, {"id": "results-2026-12-07-story", "highlight": "النتائج", "status": "done", "added": "2026-12-07T07:10:00Z", "note": "نُشرت من الجوال ثم ضُمّت"}, {"id": "tomorrow-2026-12-08-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-07T13:10:00Z", "note": "ضُمّت عند النشر من الجوال؛ تحقّقت الساعية أنها في الهايلايت مرة واحدة (7 من 7)"}, {"id": "mem-ep02-teaser-story", "highlight": "ذاكرة الكرة", "status": "done", "added": "2026-12-07T17:33:00Z", "note": "نشرتها الساعية من الجوال ثم ضُمّت"}, {"id": "fp-2026-12-08-sevilla-malaga-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-07T17:37:00Z", "note": "نشرتها الساعية من الجوال ثم ضُمّت (4 من 4)"}, {"id": "otd-2026-12-08-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-07T20:15:00Z", "note": "وُجدت مضمومة مسبقاً (تمت الإضافة إلى في مثل هذا اليوم) فسُجّلت فقط"}, {"id": "fp-2026-12-08-sevilla-malaga-post-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-08T11:31:00Z", "note": "نشرتها الساعية من الجوال ثم ضُمّت (5 من 5)"}, {"id": "fp-2026-12-09-manutd-leipzig-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-08T19:54:00Z", "note": "نشرتها الساعية من الجوال ثم ضُمّت (6 من 7)"}, {"id": "fp-2026-12-09-barcelona-mancity-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-08T20:00:00Z", "note": "نشرتها الساعية من الجوال ثم ضُمّت (7 من 7)"}, {"id": "results-2026-12-08-story", "highlight": "النتائج", "status": "done", "added": "2026-12-08T20:12:00Z", "note": "نشرتها مهمة النتائج من الجوال ثم ضُمّت فوراً"}, {"id": "fp-2026-12-09-manutd-leipzig-post-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-09T06:06:00Z", "note": "نشرتها مهمة «هل صدقت الجماهير؟» من الجوال ثم ضُمّت فوراً"}, {"id": "fp-2026-12-09-barcelona-mancity-post-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-09T06:33:30Z", "note": "نشرتها مهمة «هل صدقت الجماهير؟» من الجوال ثم ضُمّت فوراً"}, {"id": "results-2026-12-09-story", "highlight": "النتائج", "status": "done", "added": "2026-12-09T07:04:30Z", "note": "نشرتها مهمة «نتائج أمس» من الجوال ثم ضُمّت فوراً"}, {"id": "otd-2026-12-11-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-10T20:18:00Z", "note": "نشرتها مهمة «حدث في مثل هذا اليوم» من الجوال ثم ضُمّت فوراً"}, {"id": "otd-2026-12-12-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-11T22:31:00Z", "note": "ضُمّت من Meta Business Suite (Instagram Highlights على الويب)"}, {"id": "results-2026-12-11-story", "highlight": "النتائج", "status": "done", "added": "2026-12-11T22:35:00Z", "note": "نشرتها الساعية من Meta Business Suite ثم ضُمّت فوراً من الويب"}, {"id": "digest-2026-12-12-am-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-12T04:49:00Z", "note": "ضُمّت من Meta Business Suite"}, {"id": "results-2026-12-12-story", "highlight": "النتائج", "status": "done", "added": "2026-12-12T07:28:00Z", "note": "نشرتها مهمة النتائج من Meta Business Suite ثم ضُمّت فوراً من الويب"}, {"id": "today-2026-12-12-story", "highlight": "مباريات اليوم", "status": "done", "added": "2026-12-12T08:14:00Z", "note": "نشرتها مهمة مباريات اليوم من Meta Business Suite ثم ضُمّت فوراً من الويب"}, {"id": "fp-2026-12-12-liverpool-leeds-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-12T12:40:00Z", "via": "mbs"}, {"id": "tomorrow-2026-12-13-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-12T13:09:00Z", "via": "mbs", "note": "نشرتها مهمة مباريات الغد من Meta Business Suite ثم ضُمّت فوراً من الويب"}, {"id": "fp-2026-12-13-malaga-barcelona-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-12T14:37:00Z", "via": "mbs"}, {"id": "fp-2026-12-12-mancity-chelsea-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-12T15:34:00Z", "via": "mbs"}, {"id": "digest-2026-12-12-pm-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-12T16:53:00Z", "note": "ضُمّت من Meta Business Suite"}, {"id": "otd-2026-12-13-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-12T20:20:00Z", "note": "ضُمّت من Meta Business Suite (Instagram Highlights على الويب)"}, {"id": "digest-2026-12-13-am-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-13T05:04:00Z", "note": "ضُمّت من Meta Business Suite"}, {"id": "fp-2026-12-12-liverpool-leeds-post-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-13T06:05:00Z", "via": "mbs"}, {"id": "fp-2026-12-12-mancity-chelsea-post-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-13T06:35:00Z", "via": "mbs"}, {"id": "fp-2026-12-13-malaga-barcelona-post-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-13T07:05:00Z", "via": "mbs"}, {"id": "results-2026-12-13-story", "highlight": "النتائج", "status": "done", "added": "2026-12-13T07:10:00Z", "via": "mbs"}, {"id": "today-2026-12-13-story", "highlight": "مباريات اليوم", "status": "done", "added": "2026-12-13T08:12:00Z", "via": "mbs"}, {"id": "tomorrow-2026-12-14-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-13T13:12:00Z", "via": "mbs"}, {"id": "fp-2026-12-13-palace-manutd-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-13T16:40:00Z", "via": "mbs"}, {"id": "digest-2026-12-13-pm-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-13T17:02:00Z", "note": "ضُمّت من Meta Business Suite"}, {"id": "otd-2026-12-14-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-13T20:22:00Z", "via": "mbs"}, {"id": "fp-2026-12-13-palace-manutd-post-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-14T06:41:00Z", "via": "mbs"}, {"id": "results-2026-12-14-story", "highlight": "النتائج", "status": "done", "added": "2026-12-14T07:05:12Z", "via": "mbs"}, {"id": "today-2026-12-14-story", "highlight": "مباريات اليوم", "status": "done", "added": "2026-12-14T08:12:00Z", "via": "mbs"}, {"id": "tomorrow-2026-12-15-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-14T13:10:00Z", "via": "mbs"}, {"id": "digest-2026-12-14-am-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-14T17:00:00Z", "via": "mbs"}, {"id": "digest-2026-12-14-pm-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-14T17:00:00Z", "via": "mbs"}, {"id": "fp-2026-12-15-hull-tottenham-pre-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-14T17:37:00Z", "via": "mbs"}, {"id": "otd-2026-12-15-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-14T20:17:00Z", "via": "mbs"}, {"id": "digest-2026-12-15-am-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-15T05:00:00Z", "via": "mbs"}, {"id": "fp-2026-12-15-hull-tottenham-post-story", "highlight": "توقعات الجماهير", "status": "done", "added": "2026-12-15T06:08:00Z", "via": "mbs"}, {"id": "results-2026-12-15-story", "highlight": "النتائج", "status": "done", "added": "2026-12-15T07:10:00Z", "via": "mbs"}, {"id": "today-2026-12-15-story", "highlight": "مباريات اليوم", "status": "done", "added": "2026-12-15T08:12:00Z", "via": "mbs"}, {"id": "tomorrow-2026-12-16-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-15T13:10:00Z", "via": "mbs"}, {"id": "digest-2026-12-15-pm-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-15T16:55:00Z", "via": "mbs"}, {"id": "otd-2026-12-16-story", "highlight": "في مثل هذا اليوم", "status": "done", "added": "2026-12-15T20:19:00Z", "via": "mbs"}, {"id": "digest-2026-12-16-am-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-16T05:00:00Z", "via": "mbs"}, {"id": "results-2026-12-16-story", "highlight": "النتائج", "status": "done", "added": "2026-12-16T07:19:00Z", "via": "mbs"}, {"id": "today-2026-12-16-story", "highlight": "مباريات اليوم", "status": "done", "added": "2026-12-16T08:09:00Z", "via": "mbs"}, {"id": "tomorrow-2026-12-17-story", "highlight": "مباريات الغد", "status": "done", "added": "2026-12-16T13:07:00Z", "via": "mbs"}, {"id": "digest-2026-12-16-pm-story", "highlight": "أخبار الكرة", "status": "done", "added": "2026-12-16T17:02:00Z", "via": "mbs"}]
+[
+ {
+  "id": "fp-che-liv-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-04T03:53:00Z"
+ },
+ {
+  "id": "results-2026-12-04-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-04T14:02:39Z"
+ },
+ {
+  "id": "tomorrow-2026-12-05-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-04T14:02:39Z"
+ },
+ {
+  "id": "otd-2026-12-05-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-04T22:10:16Z"
+ },
+ {
+  "id": "memory-ep01-story",
+  "highlight": "ذاكرة الكرة",
+  "status": "done",
+  "added": "2026-12-05T01:45:00Z",
+  "note": "ضُمّت يدوياً سابقاً حسب ملاحظة ig-queue"
+ },
+ {
+  "id": "tomorrow-2026-12-05-v2-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-05T01:45:00Z",
+  "note": "ضُمّت يدوياً سابقاً حسب ملاحظة ig-queue"
+ },
+ {
+  "id": "results-2026-12-05-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-05T13:10:00Z"
+ },
+ {
+  "id": "tomorrow-2026-12-06-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-05T14:03:00Z",
+  "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"
+ },
+ {
+  "id": "otd-2026-12-06-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-05T21:50:00Z",
+  "note": "وُجدت مضمومة مسبقاً في الهايلايت (آخر عنصر، مرة واحدة)"
+ },
+ {
+  "id": "fp-tot-ars-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-05T23:14:08Z",
+  "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"
+ },
+ {
+  "id": "today-2026-12-06-story",
+  "highlight": "مباريات اليوم",
+  "status": "done",
+  "added": "2026-12-06T11:05:00Z",
+  "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"
+ },
+ {
+  "id": "results-2026-12-06-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-06T11:07:00Z",
+  "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"
+ },
+ {
+  "id": "memory-ep02-story",
+  "highlight": "ذاكرة الكرة",
+  "status": "done",
+  "added": "2026-12-06T20:30:00Z",
+  "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"
+ },
+ {
+  "id": "tomorrow-2026-12-07-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-06T20:41:00Z",
+  "note": "وُجدت منشورة بلا ضم فضُمّت"
+ },
+ {
+  "id": "otd-2026-12-07-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-06T21:21:00Z",
+  "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"
+ },
+ {
+  "id": "today-2026-12-07-story",
+  "highlight": "مباريات اليوم",
+  "status": "done",
+  "added": "2026-12-07T02:51:00Z",
+  "note": "نُشرت يدوياً من الجوال بعد فشل API ثم ضُمّت"
+ },
+ {
+  "id": "results-2026-12-07-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-07T07:10:00Z",
+  "note": "نُشرت من الجوال ثم ضُمّت"
+ },
+ {
+  "id": "tomorrow-2026-12-08-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-07T13:10:00Z",
+  "note": "ضُمّت عند النشر من الجوال؛ تحقّقت الساعية أنها في الهايلايت مرة واحدة (7 من 7)"
+ },
+ {
+  "id": "mem-ep02-teaser-story",
+  "highlight": "ذاكرة الكرة",
+  "status": "done",
+  "added": "2026-12-07T17:33:00Z",
+  "note": "نشرتها الساعية من الجوال ثم ضُمّت"
+ },
+ {
+  "id": "fp-2026-12-08-sevilla-malaga-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-07T17:37:00Z",
+  "note": "نشرتها الساعية من الجوال ثم ضُمّت (4 من 4)"
+ },
+ {
+  "id": "otd-2026-12-08-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-07T20:15:00Z",
+  "note": "وُجدت مضمومة مسبقاً (تمت الإضافة إلى في مثل هذا اليوم) فسُجّلت فقط"
+ },
+ {
+  "id": "fp-2026-12-08-sevilla-malaga-post-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-08T11:31:00Z",
+  "note": "نشرتها الساعية من الجوال ثم ضُمّت (5 من 5)"
+ },
+ {
+  "id": "fp-2026-12-09-manutd-leipzig-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-08T19:54:00Z",
+  "note": "نشرتها الساعية من الجوال ثم ضُمّت (6 من 7)"
+ },
+ {
+  "id": "fp-2026-12-09-barcelona-mancity-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-08T20:00:00Z",
+  "note": "نشرتها الساعية من الجوال ثم ضُمّت (7 من 7)"
+ },
+ {
+  "id": "results-2026-12-08-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-08T20:12:00Z",
+  "note": "نشرتها مهمة النتائج من الجوال ثم ضُمّت فوراً"
+ },
+ {
+  "id": "fp-2026-12-09-manutd-leipzig-post-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-09T06:06:00Z",
+  "note": "نشرتها مهمة «هل صدقت الجماهير؟» من الجوال ثم ضُمّت فوراً"
+ },
+ {
+  "id": "fp-2026-12-09-barcelona-mancity-post-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-09T06:33:30Z",
+  "note": "نشرتها مهمة «هل صدقت الجماهير؟» من الجوال ثم ضُمّت فوراً"
+ },
+ {
+  "id": "results-2026-12-09-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-09T07:04:30Z",
+  "note": "نشرتها مهمة «نتائج أمس» من الجوال ثم ضُمّت فوراً"
+ },
+ {
+  "id": "otd-2026-12-11-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-10T20:18:00Z",
+  "note": "نشرتها مهمة «حدث في مثل هذا اليوم» من الجوال ثم ضُمّت فوراً"
+ },
+ {
+  "id": "otd-2026-12-12-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-11T22:31:00Z",
+  "note": "ضُمّت من Meta Business Suite (Instagram Highlights على الويب)"
+ },
+ {
+  "id": "results-2026-12-11-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-11T22:35:00Z",
+  "note": "نشرتها الساعية من Meta Business Suite ثم ضُمّت فوراً من الويب"
+ },
+ {
+  "id": "digest-2026-12-12-am-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-12T04:49:00Z",
+  "note": "ضُمّت من Meta Business Suite"
+ },
+ {
+  "id": "results-2026-12-12-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-12T07:28:00Z",
+  "note": "نشرتها مهمة النتائج من Meta Business Suite ثم ضُمّت فوراً من الويب"
+ },
+ {
+  "id": "today-2026-12-12-story",
+  "highlight": "مباريات اليوم",
+  "status": "done",
+  "added": "2026-12-12T08:14:00Z",
+  "note": "نشرتها مهمة مباريات اليوم من Meta Business Suite ثم ضُمّت فوراً من الويب"
+ },
+ {
+  "id": "fp-2026-12-12-liverpool-leeds-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-12T12:40:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "tomorrow-2026-12-13-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-12T13:09:00Z",
+  "via": "mbs",
+  "note": "نشرتها مهمة مباريات الغد من Meta Business Suite ثم ضُمّت فوراً من الويب"
+ },
+ {
+  "id": "fp-2026-12-13-malaga-barcelona-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-12T14:37:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "fp-2026-12-12-mancity-chelsea-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-12T15:34:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-12-pm-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-12T16:53:00Z",
+  "note": "ضُمّت من Meta Business Suite"
+ },
+ {
+  "id": "otd-2026-12-13-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-12T20:20:00Z",
+  "note": "ضُمّت من Meta Business Suite (Instagram Highlights على الويب)"
+ },
+ {
+  "id": "digest-2026-12-13-am-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-13T05:04:00Z",
+  "note": "ضُمّت من Meta Business Suite"
+ },
+ {
+  "id": "fp-2026-12-12-liverpool-leeds-post-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-13T06:05:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "fp-2026-12-12-mancity-chelsea-post-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-13T06:35:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "fp-2026-12-13-malaga-barcelona-post-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-13T07:05:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "results-2026-12-13-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-13T07:10:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "today-2026-12-13-story",
+  "highlight": "مباريات اليوم",
+  "status": "done",
+  "added": "2026-12-13T08:12:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "tomorrow-2026-12-14-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-13T13:12:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "fp-2026-12-13-palace-manutd-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-13T16:40:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-13-pm-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-13T17:02:00Z",
+  "note": "ضُمّت من Meta Business Suite"
+ },
+ {
+  "id": "otd-2026-12-14-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-13T20:22:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "fp-2026-12-13-palace-manutd-post-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-14T06:41:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "results-2026-12-14-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-14T07:05:12Z",
+  "via": "mbs"
+ },
+ {
+  "id": "today-2026-12-14-story",
+  "highlight": "مباريات اليوم",
+  "status": "done",
+  "added": "2026-12-14T08:12:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "tomorrow-2026-12-15-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-14T13:10:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-14-am-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-14T17:00:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-14-pm-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-14T17:00:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "fp-2026-12-15-hull-tottenham-pre-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-14T17:37:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "otd-2026-12-15-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-14T20:17:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-15-am-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-15T05:00:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "fp-2026-12-15-hull-tottenham-post-story",
+  "highlight": "توقعات الجماهير",
+  "status": "done",
+  "added": "2026-12-15T06:08:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "results-2026-12-15-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-15T07:10:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "today-2026-12-15-story",
+  "highlight": "مباريات اليوم",
+  "status": "done",
+  "added": "2026-12-15T08:12:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "tomorrow-2026-12-16-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-15T13:10:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-15-pm-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-15T16:55:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "otd-2026-12-16-story",
+  "highlight": "في مثل هذا اليوم",
+  "status": "done",
+  "added": "2026-12-15T20:19:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-16-am-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-16T05:00:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "results-2026-12-16-story",
+  "highlight": "النتائج",
+  "status": "done",
+  "added": "2026-12-16T07:19:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "today-2026-12-16-story",
+  "highlight": "مباريات اليوم",
+  "status": "done",
+  "added": "2026-12-16T08:09:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "tomorrow-2026-12-17-story",
+  "highlight": "مباريات الغد",
+  "status": "done",
+  "added": "2026-12-16T13:07:00Z",
+  "via": "mbs"
+ },
+ {
+  "id": "digest-2026-12-16-pm-story",
+  "highlight": "أخبار الكرة",
+  "status": "done",
+  "added": "2026-12-16T16:50:00Z",
+  "via": "mbs"
+ }
+]
