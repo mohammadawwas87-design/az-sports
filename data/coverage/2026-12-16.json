@@ -69,6 +69,50 @@
     "https://www.futbol24.com/national/Eswatini/MTN-Premier-League/results"
    ],
    "note": "مصدر واحد: futbol24 (صفحة نتائج الدوري، 16.12.2026) — فحص 21:30 مكة"
+  },
+  {
+   "id": "af1569478",
+   "utc": "2026-12-16T17:00:00Z",
+   "comp": "دوري إيطاليا للشباب (بريمافيرا 1)",
+   "home": "فيورنتينا تحت 20",
+   "away": "بولونيا تحت 20 سنة",
+   "status": "added",
+   "candidates": [
+    "https://www.violanews.com/cronaca-live/primavera-fiorentina-bologna-formazioni-ufficiali-novita-sottil-dal-1/",
+    "https://www.tuttocampo.it/EmiliaRomagna/News/1890375/primavera-1-bologna-buon-pareggio-contro-la-fiorentina",
+    "https://www.livescore.com/en/football/italy/campionato-primavera-1/fiorentina-u20-vs-bologna-u20/1875488/"
+   ],
+   "note": "مصدران: violanews وtuttocampo (1-1، أهداف إيغاريفبا 55 ولو موناكو 67) ويتفق livescore — فحص 23:20 مكة"
+  },
+  {
+   "id": "af1653295",
+   "utc": "2026-12-16T16:00:00Z",
+   "comp": "دوري السودان الممتاز",
+   "home": "الأمل عطبرة",
+   "away": "الهلال أم درمان الرديف",
+   "status": "pending",
+   "candidates": [],
+   "note": "فحص 23:20 مكة: لا نتيجة منشورة بعد."
+  },
+  {
+   "id": "af1653296",
+   "utc": "2026-12-16T16:00:00Z",
+   "comp": "دوري السودان الممتاز",
+   "home": "الأمير دنقلا",
+   "away": "الرابطة السليم",
+   "status": "pending",
+   "candidates": [],
+   "note": "فحص 23:20 مكة: لا نتيجة منشورة بعد."
+  },
+  {
+   "id": "af1657626",
+   "utc": "2026-12-16T16:00:00Z",
+   "comp": "دوري إسواتيني الممتاز",
+   "home": "مونيني بايرتس",
+   "away": "مادلينيا",
+   "status": "pending",
+   "candidates": [],
+   "note": "فحص 23:20 مكة: لا نتيجة منشورة بعد."
   }
  ]
 }

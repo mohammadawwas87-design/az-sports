@@ -5514,5 +5514,35 @@
       "https://www.futbol24.com/national/Eswatini/MTN-Premier-League/results"
     ],
     "added": "2026-12-16T18:35:00Z"
+  },
+  "af1569478": {
+    "date": "2026-12-16",
+    "home": "فيورنتينا تحت 20",
+    "away": "بولونيا تحت 20 سنة",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Egharevba",
+        "minute": "55",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Lo Monaco",
+        "minute": "67",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.violanews.com/cronaca-live/primavera-fiorentina-bologna-formazioni-ufficiali-novita-sottil-dal-1/",
+      "https://www.tuttocampo.it/EmiliaRomagna/News/1890375/primavera-1-bologna-buon-pareggio-contro-la-fiorentina"
+    ],
+    "added": "2026-12-16T20:35:00Z"
   }
 }
