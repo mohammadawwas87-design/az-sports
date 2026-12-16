@@ -4,5 +4,20 @@
  "tifo": false,
  "uncovered": 0,
  "note": "تيفو متوقف (tifo:false) والقائمتان uncovered و missing فارغتان (إجمالي 141 مباراة كلها من API-Football)؛ لا مباريات تحتاج مصادر خارجية.",
- "matches": []
+ "matches": [
+  {
+   "id": "af1654453",
+   "utc": "2026-12-16T10:00:00Z",
+   "comp": "دوري كينيا الممتاز (الدرجة الثانية NSL)",
+   "home": "نادي سبايتفاير",
+   "away": "كيسومو أول ستارز",
+   "status": "pending",
+   "candidates": [
+    "https://www.flashscore.com/team/spitfire-fc/j5ox5DE6/",
+    "https://www.mozzartsport.co.ke/football/news/",
+    "https://www.fkfleagues.co.ke/"
+   ],
+   "note": "فحص 17:20 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة في البحث بعد؛ autoScores متوقف بسبب حصة Gemini (429)."
+  }
+ ]
 }

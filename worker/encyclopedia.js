@@ -243,7 +243,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v35') { schemaReady = true; return true; }
+  if (ver === 'v36') { schemaReady = true; return true; }
+  if (ver === 'v35') { // الدوري البرتغالي: 20 لقباً لبنفيكا مسجلة ككيان النادي متعدد الرياضات فظهر بورتو «الأكثر تتويجاً» — إعادة استيراد فورية بالتصحيح في CURATED
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('primeira-liga','taca-da-liga')`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v36'); schemaReady = true; return true; }
   if (ver === 'v34') { // أندية رُبطت خطأً بنادٍ اسمه «يونايتد» في تيفو عبر اسم بديل عام: نزيل الربط والاسم ونعيد استيراد بطولاتها فوراً بالمطابقة المصححة
     const bad = (await env.DB.prepare(`SELECT id FROM entities WHERE kind='club' AND name_ar IN ('يونايتد','سيتي','أتلتيك','ريال','سبورتنغ')`).all()).results.map(r => r.id);
     if (bad.length) { const ph = bad.map(() => '?').join(',');
@@ -546,6 +549,16 @@ const CURATED = {
     override: [1991, 1993, 1997, 1998],
     champions: { 1991: 'Colo-Colo', 1993: 'São Paulo FC', 1997: 'Cruzeiro Esporte Clube', 1998: 'CR Vasco da Gama' },
     runners_up: { 1991: 'Club Olimpia', 1993: 'Club Deportivo Universidad Católica', 1997: 'Club Sporting Cristal', 1998: 'Barcelona S.C.' }
+  },
+  'primeira-liga': {   // فحص 16 ديسمبر: 20 موسماً لبنفيكا بطلها في Wikidata كيان «النادي الرياضي» لا فريق الكرة فتُرفض، فظهر بورتو «الأكثر تتويجاً» (31) وبنفيكا 18 والصحيح 38 — المرجع: جدول الأبطال في صفحة Primeira Liga بويكيبيديا
+    page: 'Primeira Liga',
+    override: [1944, 1949, 1954, 1956, 1959, 1960, 1962, 1963, 1964, 1966, 1967, 1968, 1970, 1990, 2004, 2013, 2014, 2015, 2016, 2018],   // البطل فيها مسجل في Wikidata ككيان النادي متعدد الرياضات (Q2895813) فيُرفض، فنستبدله بنادي كرة القدم (Q131499)
+    champions: { 1944: 'S.L. Benfica', 1949: 'S.L. Benfica', 1954: 'S.L. Benfica', 1956: 'S.L. Benfica', 1959: 'S.L. Benfica', 1960: 'S.L. Benfica', 1962: 'S.L. Benfica', 1963: 'S.L. Benfica', 1964: 'S.L. Benfica', 1966: 'S.L. Benfica', 1967: 'S.L. Benfica', 1968: 'S.L. Benfica', 1970: 'S.L. Benfica', 1990: 'S.L. Benfica', 2004: 'S.L. Benfica', 2013: 'S.L. Benfica', 2014: 'S.L. Benfica', 2015: 'S.L. Benfica', 2016: 'S.L. Benfica', 2018: 'S.L. Benfica' }
+  },
+  'taca-da-liga': {   // النسخ 2010/11 و2011/12 و2013/14 و2014/15 لبنفيكا مسجلة ككيان النادي متعدد الرياضات فتُرفض (ظهر بنفيكا 4 والصحيح 8)
+    page: 'Taça da Liga',
+    override: [2010, 2011, 2013, 2014],
+    champions: { 2010: 'S.L. Benfica', 2011: 'S.L. Benfica', 2013: 'S.L. Benfica', 2014: 'S.L. Benfica' }
   },
   'egyptian-premier-league': {   // Wikidata تخلو من بطل 1958/59 و1960/61 و1962/63 و1979/80–1982/83 و1984/85–1986/87 و1988/89 و2025/26، وتتعارض في 2005/06 (البطل الأهلي) — المرجع: جدول أبطال الدوري المصري في ويكيبيديا؛ موسما 2011/12 و2012/13 لم يكتملا
     page: 'Egyptian Premier League',
