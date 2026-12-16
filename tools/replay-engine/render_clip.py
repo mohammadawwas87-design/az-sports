@@ -8,6 +8,7 @@ os.makedirs(out,exist_ok=True)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':1920,'height':1080})
     pg.goto(f'http://127.0.0.1:8765/play.html?spec={spec}');pg.wait_for_function('window.ready',timeout=400000)
+    pg.evaluate(f'render({t0})'); pg.wait_for_timeout(4000); pg.evaluate(f'render({t0+0.5})'); pg.wait_for_timeout(1500)   # warm-up: textures (kits) finish loading before the first saved frame
     N=int((t1-t0)*30); st=time.time()
     for i in range(max(0,I0),min(N,I1)):
         if os.path.exists(f'{out}/{i:04d}.jpg'): continue
