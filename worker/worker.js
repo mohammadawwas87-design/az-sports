@@ -3247,7 +3247,9 @@ async function matchDetails(id, env, ctx) {
   if (hit) return cors(new Response(hit.body, hit));
   // آخر نسخة سليمة تُحفظ أسبوعاً لتُعرض إن رفض API-Football الطلب لحظياً (كان الرفض يُرجع 404 «غير موجودة» فتظهر صفحة المباراة فارغة)
   const lastKey = new Request('https://az-sports-cache/m-last/' + id), failKey = new Request('https://az-sports-cache/af-fail');
-  const stale = async (e) => { const l = await cache.match(lastKey); return l ? cors(new Response(l.body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' } })) : json({ error: 'تعذّر جلب المباراة مؤقتاً، أعد المحاولة', retry: true, detail: String(e || '').slice(0, 160) }, 503); };
+  const stale = async (e) => { const l = await cache.match(lastKey); if (l) return cors(new Response(l.body, { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=60' } }));
+    const b = await afDayBasic(id, env).catch(() => null); if (b) return json(b, 200, 60);   // فحص 16 ديسمبر: مباراة سرقسطة وبرشلونة رُفض طلبها 429 خمس مرات متتالية فظهرت «أعد المحاولة» — نعرض بياناتها الأساسية (الفريقان والنتيجة والحالة) من نسخة afday التي تحدّثها afSync كل دقيقة
+    return json({ error: 'تعذّر جلب المباراة مؤقتاً، أعد المحاولة', retry: true, detail: String(e || '').slice(0, 160) }, 503); };
   if (await cache.match(failKey)) return stale('af-fail');
   let list;
   try { list = await afGet(env, `/fixtures?id=${id}&timezone=${encodeURIComponent(TZ)}`, 3); } catch (e) { return stale(e.message); }
@@ -3833,6 +3835,28 @@ async function trFill(env, list, d) {
   await env.ARTICLES.put('tr:teams', JSON.stringify(tr));
 }
 
+// بيانات المباراة الأساسية من نسخ afday المحفوظة (اليوم وأمس وغداً وأول أمس) حين يرفض API-Football طلب التفاصيل — بلا أي طلب جديد له
+async function afDayBasic(id, env) {
+  if (!env.ARTICLES) return null;
+  const t = today();
+  for (const d of [t, shift(t, -1), shift(t, 1), shift(t, -2)]) {
+    const k = await env.ARTICLES.get('afday:' + d, 'json'); const m = k && (k.matches || []).find(x => x.id === 'af' + id);
+    if (!m) continue;
+    const data = { id: m.id, utcDate: m.utcDate, status: m.status, minute: m.minute != null ? m.minute : null, referee: null, venue: { id: null, name: null, city: null },
+      competition: { id: m.competition.id, name: m.competition.name, country: m.competition.country, emblem: m.competition.emblem, round: m.competition.round, season: null },
+      home: { id: m.home.id, name: m.home.name, crest: m.home.crest }, away: { id: m.away.id, name: m.away.name, crest: m.away.crest },
+      score: { home: m.score ? m.score.home : null, away: m.score ? m.score.away : null, ht: null }, events: [], lineups: [], stats: [], partial: true, fetchedAt: k.at };
+    try {
+      const a = afToAr({ competition: { id: data.competition.id, name: data.competition.name, country: data.competition.country }, home: { id: data.home.id, name: data.home.name }, away: { id: data.away.id, name: data.away.name } }, await teamTr(env));
+      const isAr = v => /[\u0600-\u06FF]/.test(v || '') && !/[A-Za-z]/.test(v || '');
+      if (isAr(a.competition.name)) data.competition.name_ar = a.competition.name;
+      if (isAr(a.home.name)) data.home.name_ar = a.home.name;
+      if (isAr(a.away.name)) data.away.name_ar = a.away.name;
+    } catch (e) {}
+    return data;
+  }
+  return null;
+}
 async function afGet(env, path, tries = 2) {
   for (let i = 0; ; i++) {
     const r = await afFetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }); if (!r.ok) throw new Error('API-Football ' + r.status);

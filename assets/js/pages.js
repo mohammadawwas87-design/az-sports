@@ -98,7 +98,7 @@
         return '<div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:6px"><b class="ltr muted" style="width:48px;text-align:center">' + (e.min == null || e.min < 0 ? '—' : e.min + (e.extra ? '+' + e.extra : '') + "'") + '</b>' +
           '<span style="font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;border:1px solid var(--' + k[1] + ');color:var(--' + k[1] + ')">' + lbl + '</span>' +
           '<span>' + afPl(e.pid, e.ar, e.player) + ' <span class="muted">— ' + esc(side(e.team)) + '</span></span></div>';
-      }).join('') : note('لا أحداث بعد.');
+      }).join('') : note(m.partial ? 'تفاصيل الأحداث والتشكيلة غير متاحة مؤقتاً من مزوّد البيانات، أعد فتح الصفحة بعد دقائق.' : 'لا أحداث بعد.');
 
       var sH = (m.stats.find(function (s) { return s.team === H.id; }) || {}).items, sA = (m.stats.find(function (s) { return s.team === A.id; }) || {}).items;
       var stats = sH && sA ? '<div class="muted" style="display:flex;justify-content:space-between;font-size:13px"><span>' + esc(U.ar(H)) + '</span><span>' + esc(U.ar(A)) + '</span></div>' +
@@ -112,7 +112,7 @@
           (l.coach ? '<div class="muted" style="font-size:13px;margin:4px 0 8px">المدرب: ' + lbl('coach', l.coach) + '</div>' : '') +
           l.start.map(function (p) { return '<div class="lrow" style="padding:6px 0"><b class="muted" style="width:28px">' + esc(p.n || '') + '</b><span style="flex:1;text-align:right">' + afPl(p.tid, p.ar, p.name) + '</span></div>'; }).join('') +
           (l.subs.length ? '<div class="muted" style="font-size:12px;margin-top:8px">البدلاء: ' + l.subs.map(function (p) { return afPl(p.tid, p.ar, p.name); }).join('، ') + '</div>' : '') + '</div>';
-      }).join('') + '</div>' : note('تُعرض التشكيلة الرسمية عند إعلانها، عادةً قبل المباراة بساعة.');
+      }).join('') + '</div>' : note(m.partial ? 'التشكيلة غير متاحة مؤقتاً من مزوّد البيانات، أعد فتح الصفحة بعد دقائق.' : 'تُعرض التشكيلة الرسمية عند إعلانها، عادةً قبل المباراة بساعة.');
 
       var area = $('tabArea');
       var views = [box('الأحداث', events) + box('الإحصائيات', stats), box('الأحداث', events), box('الإحصائيات', stats), box('التشكيلة', lineup)];
