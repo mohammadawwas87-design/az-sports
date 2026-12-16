@@ -1739,5 +1739,30 @@
     "manual": true,
     "via": "mbs",
     "highlight": "في مثل هذا اليوم"
+  },
+  {
+    "id": "digest-2026-12-16-am",
+    "at": "2026-12-16T05:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-16-am/01.jpg",
+      "/assets/social/digest/2026-12-16-am/02.jpg",
+      "/assets/social/digest/2026-12-16-am/03.jpg",
+      "/assets/social/digest/2026-12-16-am/04.jpg",
+      "/assets/social/digest/2026-12-16-am/05.jpg",
+      "/assets/social/digest/2026-12-16-am/06.jpg",
+      "/assets/social/digest/2026-12-16-am/07.jpg"
+    ],
+    "caption": "🗞️ موجز الصباح | الأربعاء 16 ديسمبر 2026\n\n1️⃣ ريال سرقسطة 0-3 برشلونة: كانسيلو يصنع الثلاثية ويُطرد بكأس الملك\n2️⃣ فيكتور أوسيمين ينفي شائعات انتقاله إلى مانشستر يونايتد\n3️⃣ ريان آيت نوري يعود للتسجيل مع مانشستر سيتي بعد غياب 48 يوماً\n4️⃣ جيرارد يطالب ليفربول بتجديد عقود فان دايك وأليسون فوراً\n5️⃣ إعلامي: إمام عاشور من أبرز لاعبي مصر وعليه العودة لمستواه\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "digest-2026-12-16-am-story",
+    "at": "2026-12-16T05:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-16-am/01.jpg",
+    "manual": true,
+    "via": "mbs"
   }
 ]
