@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const [,,out,...qs]=process.argv;const b=await chromium.launch();const p=await b.newPage({viewport:{width:1920,height:1080}});
+for(const q of qs){const [name,query]=q.split('::');await p.goto('file://'+__dirname+'/otd_cards.html?'+query);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:out+'/'+name+'.png'});}await b.close();})();

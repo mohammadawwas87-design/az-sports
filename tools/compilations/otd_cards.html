@@ -1,0 +1,23 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:C;src:url(Cairo.ttf)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;font-family:C;background:#1c0b10}
+.s{position:absolute;inset:0;background:url(bg-otd.jpg) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.s:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(20,8,6,.55) 30%,rgba(20,8,6,.15) 75%)}
+.s>*{position:relative}
+.logo{position:absolute;top:48px;left:60px;height:70px}
+.tag{position:absolute;top:58px;right:70px;color:#e7b54f;font-size:34px;font-weight:700}
+.k{color:#e7b54f;font-size:44px;font-weight:700;letter-spacing:1px}
+.t{color:#fff4e0;font-size:120px;font-weight:900;line-height:1.25;margin:10px 0}
+.u{color:#f3e2c4;font-size:52px;font-weight:600}
+.line{width:520px;height:4px;background:linear-gradient(90deg,transparent,#e7b54f,transparent);margin:34px 0}
+.n{color:#e7b54f;font-size:40px;font-weight:700;margin-top:28px;direction:ltr}
+.f{position:absolute;bottom:60px;color:#f3e2c4;font-size:34px}
+.f b{color:#e7b54f}
+</style></head><body><div class="s" id="s"></div>
+<script>
+const P=new URLSearchParams(location.search),k=P.get('k');const s=document.getElementById('s');
+const head='<img class="logo" src="../../assets/channel/logo-name.png"><div class="tag">حدث في مثل هذا اليوم</div>';
+if(k=='intro')s.innerHTML=head+`<div class="k">حلقات مجمعة</div><div class="t">حدث في مثل هذا اليوم</div><div class="line"></div><div class="u">${P.get('range')} · ${P.get('count')} حكاية من تاريخ الكرة</div><div class="f"><b>AZ SPORT</b> · azsport.net</div>`;
+if(k=='ch')s.innerHTML=head+`<div class="k">حدث في مثل هذا اليوم</div><div class="t" style="font-size:170px">${P.get('d')}</div><div class="n">${P.get('i')} / ${P.get('count')}</div>`;
+if(k=='outro')s.innerHTML=head+`<div class="k">انتهت تجميعة ${P.get('range')}</div><div class="t" style="font-size:96px">التجميعة القادمة: ${P.get('next')}</div><div class="line"></div><div class="u">حكاية جديدة كل يوم في «حدث في مثل هذا اليوم»</div><div class="f"><b>AZ SPORT</b> · azsport.net</div>`;
+</script></body></html>
