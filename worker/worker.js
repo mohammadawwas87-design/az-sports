@@ -46,6 +46,9 @@ let AFQ = Promise.resolve(), AFQ_LAST = 0;
 function afFetch0(u, o) { const p = AFQ.then(async () => { const w = AFQ_LAST + 300 - Date.now(); if (w > 0) await new Promise(z => setTimeout(z, w)); AFQ_LAST = Date.now(); return fetch(u, o); }); AFQ = Promise.race([p, new Promise(z => setTimeout(z, 15e3))]).then(() => null, () => null); return p; }   // طلب معلّق لا يوقف الطابور أكثر من 15 ثانية
 // رفض لحظي من API-Football («Too many requests per minute» مع بقاء 448 من 450 في الدقيقة — فحص 16 ديسمبر: نحو ربع الطلبات تُرفض رغم الاستهلاك الضئيل، فتظهر صفحة المباراة «أعد المحاولة» ويعود الجدول والمباريات من تيفو المجمّد):
 // كل الطلبات تُعاد هنا حتى 5 محاولات بمهلات متزايدة مع تفاوت عشوائي (1.5 ← 3 ← 5 ← 8 ثوانٍ تقريباً) خارج الطابور حتى لا يتوقف بقية الطلبات أثناء الانتظار
+// مدة «ذاكرة الفشل» لـ API-Football: 30 دقيقة فقط لأخطاء الحساب (المفتاح/حصة اليوم/إيقاف الحساب)، و30 ثانية لغيرها (رفض لحظي، 5xx، خطأ في معامل طلب واحد مثل اسم فريق في البحث).
+// فحص 16 ديسمبر: صفحة فريق واحدة يُرفض طلبها لحظياً كانت تضع af-fail نصف ساعة فتعرض كل صفحات المباريات بيانات أساسية بلا أحداث ولا تشكيلة
+const afFailTtl = e => /token|"requests"|request limit for the day|suspend/i.test(String(e || '')) && !/rateLimit|per minute/i.test(String(e || '')) ? 1800 : 30;
 async function afFetch(u, o) {
   const waits = [1500, 3000, 5000, 8000];
   for (let i = 0; ; i++) {
@@ -427,7 +430,7 @@ export default {
         if (await cache.match(failKey)) return { error: 'API-Football متوقف مؤقتاً' };
         const r = await afFetch(`${AF_BASE}/leagues?code=${c2}&type=league&current=true`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
         const j = r.ok ? await r.json() : null;
-        if (!j || (j.errors && Object.keys(j.errors).length)) { ctx.waitUntil(cache.put(failKey, new Response('af', { headers: { 'Cache-Control': 'public, max-age=1800' } }))); return { error: 'API-Football' }; }
+        if (!j || (j.errors && Object.keys(j.errors).length)) { ctx.waitUntil(cache.put(failKey, new Response('af', { headers: { 'Cache-Control': 'public, max-age=' + afFailTtl(j ? JSON.stringify(j.errors) : r.status) } }))); return { error: 'API-Football' }; }
         const L = (j.response || []).map(x => x.league).filter(l => !/women|youth|u-?\d\d|reserve|cup/i.test(l.name));
         const top = L.find(l => /premier|super|first division|primera|liga 1|ligue 1|division 1|^1\./i.test(l.name)) || L.sort((a, b) => a.id - b.id)[0];
         return top ? { id: top.id, name: top.name } : { error: 'لا يوجد دوري' };
@@ -1265,7 +1268,7 @@ async function afTeam(name, env, ctx) {
     const r = await afFetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
     const j = r.ok ? await r.json() : null;
     const errs = j && j.errors && (Array.isArray(j.errors) ? j.errors.length : Object.keys(j.errors).length);
-    if (!r.ok || errs) { const e = 'API-Football ' + (r.ok ? JSON.stringify(j.errors).slice(0, 120) : r.status); ctx.waitUntil(cache.put(failKey, new Response(e, { headers: { 'Cache-Control': 'public, max-age=1800' } }))); return { error: e }; }
+    if (!r.ok || errs) { const e = 'API-Football ' + (r.ok ? JSON.stringify(j.errors).slice(0, 120) : r.status); ctx.waitUntil(cache.put(failKey, new Response(e, { headers: { 'Cache-Control': 'public, max-age=' + afFailTtl(e) } }))); return { error: e }; }
     return { r: j.response };
   }, ctx);
   const s = await get('afs', encodeURIComponent(name.toLowerCase()), 2592000, `/teams?search=${encodeURIComponent(name)}`);
@@ -3525,7 +3528,7 @@ async function cachedAF(date, t, env, ctx) {
   const failed = await cache.match(failKey);
   if (failed) return { error: (await failed.text()) + ' (إعادة المحاولة لاحقاً)' };
   const d = await cached('af', date, ttlAF(date, t), () => fetchAF(date, env), ctx);
-  if (d.error) ctx.waitUntil(cache.put(failKey, new Response(d.error, { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(d.error) ? 30 : 1800) } })));
+  if (d.error) ctx.waitUntil(cache.put(failKey, new Response(d.error, { headers: { 'Cache-Control': 'public, max-age=' + afFailTtl(d.error) } })));
   return d;
 }
 
@@ -3797,7 +3800,7 @@ async function afSync(env) {
     if (k && Date.now() - Date.parse(k.at) < (d === t ? 55e3 : 9e5)) continue;   // المصدر الأساسي: اليوم كل دقيقة، أمس وغداً كل 15 دقيقة (سواء عمل تيفو أم لا)
     const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) break;
     const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
-    if (r.error || !r.matches) { await logErr(env, 'afsync:err', { at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) }); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + (/per minute|rateLimit|429/i.test(r.error || '') ? 30 : 1800) } })); break; }
+    if (r.error || !r.matches) { await logErr(env, 'afsync:err', { at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) }); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + afFailTtl(r.error || 'empty') } })); break; }
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
     await trFill(env, r.matches, d);
   }
