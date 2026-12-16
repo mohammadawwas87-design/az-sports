@@ -17,20 +17,20 @@
     "https://www.mozzartsport.co.ke/football/news/",
     "https://www.fkfleagues.co.ke/"
    ],
-   "note": "فحص 19:30 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة منشورة في البحث (rsssf وsoccerway وfootballpredictions بلا نتيجة)؛ autoScores متوقف بسبب حصة Gemini (429)."
+   "note": "فحص 21:30 مكة: لا نتيجة منشورة بعد، وموعدها متضارب في المصادر (apwin يذكر 9 و17 ديسمبر)؛ تبقى pending."
   },
   {
    "id": "af1657622",
    "utc": "2026-12-16T11:30:00Z",
    "comp": "دوري إسواتيني الممتاز",
    "home": "أوبومبو شوغار",
-   "away": "إيستوليني يونايتد",
-   "status": "pending",
+   "away": "إزولويني يونايتد",
+   "status": "added",
    "candidates": [
     "https://ie.soccerway.com/eswatini/swazi-mtn-premier-league/results",
     "https://rsssf.org/tabless/swaz2027.html"
    ],
-   "note": "فحص 19:30 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة منشورة في البحث (rsssf وsoccerway وfootballpredictions بلا نتيجة)؛ autoScores متوقف بسبب حصة Gemini (429)."
+   "note": "مصدر واحد: futbol24 (صفحة نتائج الدوري، 16.12.2026) — فحص 21:30 مكة"
   },
   {
    "id": "af1657623",
@@ -38,12 +38,12 @@
    "comp": "دوري إسواتيني الممتاز",
    "home": "رينجرز",
    "away": "غرين مامبا",
-   "status": "pending",
+   "status": "added",
    "candidates": [
     "https://ie.soccerway.com/eswatini/swazi-mtn-premier-league/results",
     "https://rsssf.org/tabless/swaz2027.html"
    ],
-   "note": "فحص 19:30 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة منشورة في البحث (rsssf وsoccerway وfootballpredictions بلا نتيجة)؛ autoScores متوقف بسبب حصة Gemini (429)."
+   "note": "مصدر واحد: futbol24 (صفحة نتائج الدوري، 16.12.2026) — فحص 21:30 مكة"
   },
   {
    "id": "af1657624",
@@ -51,12 +51,24 @@
    "comp": "دوري إسواتيني الممتاز",
    "home": "ريد راينوز",
    "away": "مانزيني سي بيردز",
-   "status": "pending",
+   "status": "added",
    "candidates": [
     "https://ie.soccerway.com/eswatini/swazi-mtn-premier-league/results",
     "https://rsssf.org/tabless/swaz2027.html"
    ],
-   "note": "فحص 19:30 مكة: API-Football ما زال يعرضها SCHEDULED، ولا نتيجة منشورة في البحث (rsssf وsoccerway وfootballpredictions بلا نتيجة)؛ autoScores متوقف بسبب حصة Gemini (429)."
+   "note": "مصدر واحد: futbol24 (صفحة نتائج الدوري، 16.12.2026) — فحص 21:30 مكة"
+  },
+  {
+   "id": "af1657625",
+   "utc": "2026-12-16T13:45:00Z",
+   "comp": "دوري إسواتيني الممتاز",
+   "home": "مبابان سوالوز",
+   "away": "أماويل",
+   "status": "added",
+   "candidates": [
+    "https://www.futbol24.com/national/Eswatini/MTN-Premier-League/results"
+   ],
+   "note": "مصدر واحد: futbol24 (صفحة نتائج الدوري، 16.12.2026) — فحص 21:30 مكة"
   }
  ]
 }

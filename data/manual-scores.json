@@ -5462,5 +5462,57 @@
       "https://www.flashscore.co.uk/match/football/cambuur-6u4mVMzh/feyenoord-dAfAWSG8/"
     ],
     "added": "2026-12-15T18:25:00Z"
+  },
+  "af1657622": {
+    "date": "2026-12-16",
+    "home": "أوبومبو شوغار",
+    "away": "إزولويني يونايتد",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.futbol24.com/national/Eswatini/MTN-Premier-League/results"
+    ],
+    "added": "2026-12-16T18:35:00Z"
+  },
+  "af1657623": {
+    "date": "2026-12-16",
+    "home": "رينجرز",
+    "away": "غرين مامبا",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.futbol24.com/national/Eswatini/MTN-Premier-League/results"
+    ],
+    "added": "2026-12-16T18:35:00Z"
+  },
+  "af1657624": {
+    "date": "2026-12-16",
+    "home": "ريد راينوز",
+    "away": "مانزيني سي بيردز",
+    "score": {
+      "home": 3,
+      "away": 4
+    },
+    "sources": [
+      "https://www.futbol24.com/national/Eswatini/MTN-Premier-League/results"
+    ],
+    "added": "2026-12-16T18:35:00Z"
+  },
+  "af1657625": {
+    "date": "2026-12-16",
+    "home": "مبابان سوالوز",
+    "away": "أماويل",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://www.futbol24.com/national/Eswatini/MTN-Premier-League/results"
+    ],
+    "added": "2026-12-16T18:35:00Z"
   }
 }
