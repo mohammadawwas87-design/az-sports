@@ -243,7 +243,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v36') { schemaReady = true; return true; }
+  if (ver === 'v37') { schemaReady = true; return true; }
+  if (ver === 'v36') { // الدوري الأسترالي: Wikidata تنسب بطولة 2008/09 لنيوكاسل جيتس و2017/18 لسيدني (بطل الدوري المنتظم) والصحيح ملبورن فيكتوري في النهائيين — إعادة استيراد فورية بالتصحيح في CURATED
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('a-league-men')`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v37'); schemaReady = true; return true; }
   if (ver === 'v35') { // الدوري البرتغالي: 20 لقباً لبنفيكا مسجلة ككيان النادي متعدد الرياضات فظهر بورتو «الأكثر تتويجاً» — إعادة استيراد فورية بالتصحيح في CURATED
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('primeira-liga','taca-da-liga')`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v36'); schemaReady = true; return true; }
@@ -520,6 +523,12 @@ async function wpFill(c, seasons) {
 
 // قائمة مُراجعة يدوياً لأبطال نسخ بعض البطولات، من صفحة قائمة النهائيات في ويكيبيديا (مصدرها RSSSF) — تملأ البطل الناقص فقط ولا تغيّر بطلاً مسجلاً
 const CURATED = {
+  'a-league-men': {   // فحص 17 ديسمبر: البطل هو الفائز بالنهائي الكبير؛ Wikidata تنسب 2008/09 لنيوكاسل جيتس و2017/18 لسيدني (بطل الدوري المنتظم) — المرجع: قائمة الأبطال في aleagues.com.au (ملبورن فيكتوري 1-0 أديلايد يونايتد، و1-0 نيوكاسل جيتس)
+    page: 'A-League Men Grand Final',
+    override: [2008, 2017],
+    champions: { 2008: 'Melbourne Victory FC', 2017: 'Melbourne Victory FC' },
+    runners_up: { 2008: 'Adelaide United FC', 2017: 'Newcastle Jets FC' }
+  },
   'jordan-fa-cup': {   // مواسم غير موجودة في Wikidata: تُنشأ اصطناعياً من جدول النهائيات (مصدره RSSSF)
     page: 'Jordan FA Cup', synth: true, en: 'Jordan FA Cup',
     editions: [1980, 1981, 1982, 1983, 1984, 1985, 1986, 1987, 1988, 1989, 1990, 1991, 1992, 1993, 1994, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2021, 2022, 2023, 2024, 2025],
@@ -1010,7 +1019,7 @@ async function pageFederationList(env) {
 
 /* ---------- قراءات مشتركة ---------- */
 async function entityBySlug(env, kinds, slug) { return env.DB.prepare(`SELECT * FROM entities WHERE slug=? AND kind IN (${kinds.map(() => '?').join(',')}) AND deleted_at IS NULL`).bind(slug, ...kinds).first(); }
-const AR_EN = { 'Bursaspor': 'بورصة سبور', 'Colentina A.C. București': 'كولينتينا بوخارست', 'United Ploiești': 'يونايتد بلويشتي', 'Româno-Americană București': 'رومانو أمريكانا بوخارست', 'Malmö FF Herr': 'مالمو', 'Malmö FF': 'مالمو', 'Inder Singh': 'إندر سينغ', 'Arnoldo Iguarán': 'أرنولدو إيغواران', 'Francisco Bertocchi': 'فرانسيسكو بيرتوكي', 'José Ernâni da Rosa': 'جوزيه إرناني دا روزا', 'Daniel Onega': 'دانيال أونيغا', 'Bruno Marioni': 'برونو ماريوني', 'Horacio Chiorazzo': 'هوراسيو تشيوراسو' };   // أندية ولاعبون بلا اسم عربي في Wikidata ظهروا بالإنجليزية (إندر سينغ: هدّاف كأس آسيا 1964)
+const AR_EN = { 'Bursaspor': 'بورصة سبور', 'C.D. Huíla': 'ديبورتيفو دا هويلا', 'Colentina A.C. București': 'كولينتينا بوخارست', 'United Ploiești': 'يونايتد بلويشتي', 'Româno-Americană București': 'رومانو أمريكانا بوخارست', 'Malmö FF Herr': 'مالمو', 'Malmö FF': 'مالمو', 'Inder Singh': 'إندر سينغ', 'Arnoldo Iguarán': 'أرنولدو إيغواران', 'Francisco Bertocchi': 'فرانسيسكو بيرتوكي', 'José Ernâni da Rosa': 'جوزيه إرناني دا روزا', 'Daniel Onega': 'دانيال أونيغا', 'Bruno Marioni': 'برونو ماريوني', 'Horacio Chiorazzo': 'هوراسيو تشيوراسو' };   // أندية ولاعبون بلا اسم عربي في Wikidata ظهروا بالإنجليزية (إندر سينغ: هدّاف كأس آسيا 1964)
 const AR_FIX = { 'ريفربليت': 'ريفر بليت', 'نادي ريفربليت': 'ريفر بليت', 'اورلاندو بيراتس': 'أورلاندو بايرتس' };   // تسميات عربية خاطئة في Wikidata
 const nm = e => { let n = (e && (e.name_ar || AR_EN[e.name_en] || e.name_en)) || ''; n = AR_FIX[n] || n; return e && e.kind === 'national_team' ? n.replace(/^منتخب\s+/, '').replace(/\s+(الوطني\s+)?(لكرة القدم|للرجال)(\s+للرجال)?$/, '').trim() : n.replace(/^نادي\s+(?=\S+\s+\S)/, ''); };
 const D = e => { try { return JSON.parse(e.data || '{}'); } catch (x) { return {}; } };
