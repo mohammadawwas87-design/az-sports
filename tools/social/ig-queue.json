@@ -1884,5 +1884,29 @@
     "manual": true,
     "via": "mbs",
     "highlight": "في مثل هذا اليوم"
+  },
+  {
+    "id": "digest-2026-12-17-am",
+    "at": "2026-12-17T05:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-17-am/01.jpg",
+      "/assets/social/digest/2026-12-17-am/02.jpg",
+      "/assets/social/digest/2026-12-17-am/03.jpg",
+      "/assets/social/digest/2026-12-17-am/04.jpg",
+      "/assets/social/digest/2026-12-17-am/05.jpg",
+      "/assets/social/digest/2026-12-17-am/06.jpg"
+    ],
+    "caption": "🗞️ موجز الصباح | الخميس 17 ديسمبر 2026\n\n1️⃣ ليفربول 4-2 بورنموث: ثنائية مونيوز تحسم التأهل بكأس الرابطة\n2️⃣ ريال مدريد يعلن إصابة مدافعه دين هويسن\n3️⃣ أولغا كارمونا تتعرض لإصابة في الكاحل مع باريس سان جيرمان\n4️⃣ رومانو: انتقال فان دايك إلى برشلونة في يناير مستحيل\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "digest-2026-12-17-am-story",
+    "at": "2026-12-17T05:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-17-am/01.jpg",
+    "manual": true,
+    "via": "mbs"
   }
 ]
