@@ -111,8 +111,32 @@
    "home": "مونيني بايرتس",
    "away": "مادلينيا",
    "status": "pending",
+   "candidates": [
+    "https://roto-wire.duckdns.org/football/matches/22721/moneni-pirates-vs-madlenya"
+   ],
+   "note": "فحص 05:30 مكة 17 ديسمبر: صفحة واحدة تعرض 3-0 بلا تاريخ ظاهر؛ لا تُضاف لعدم التأكد من أنها مباراة 16 ديسمبر."
+  },
+  {
+   "id": "af1657627",
+   "utc": "2026-12-16T18:15:00Z",
+   "comp": "دوري إسواتيني الممتاز",
+   "home": "هايلاندرز",
+   "away": "يونغ بافالوز",
+   "status": "added",
+   "candidates": [
+    "https://www.theyscored.com/head-to-head/highlanders-eswatini-vs-young-buffaloes"
+   ],
+   "note": "مصدر واحد: theyscored (FT 0-2، 16 ديسمبر 2026) — فحص 05:30 مكة 17 ديسمبر"
+  },
+  {
+   "id": "af1657614",
+   "utc": "2026-12-16T17:30:00Z",
+   "comp": "مباريات ودية",
+   "home": "بادالونا ب",
+   "away": "إسبانيول ب",
+   "status": "pending",
    "candidates": [],
-   "note": "فحص 23:20 مكة: لا نتيجة منشورة بعد."
+   "note": "فحص 05:30 مكة 17 ديسمبر: لا نتيجة منشورة لودية الفريقين الرديفين."
   }
  ]
 }
