@@ -1,0 +1,8 @@
+{
+ "date": "2026-12-17",
+ "generated": "2026-12-17T01:40:00Z",
+ "tifo": false,
+ "uncovered": 0,
+ "note": "تيفو متوقف (tifo:false) والقائمة uncovered فارغة (إجمالي 120 مباراة كلها من API-Football)؛ لا مباريات تحتاج مصادر خارجية. في missing مباراة ودية واحدة من API-Football (af1657618 كوروريب × سيرجيبي، 22:00 UTC يوم 16) ما زالت SCHEDULED، وتتابعها autoScores.",
+ "matches": []
+}
