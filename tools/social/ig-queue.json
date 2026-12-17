@@ -1976,5 +1976,30 @@
     "via": "mbs",
     "posted": "2026-12-17T13:06:00Z",
     "note": "نُشر من Meta Business Suite (IG+FB)"
+  },
+  {
+    "id": "digest-2026-12-17-pm",
+    "at": "2026-12-17T17:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-17-pm/01.jpg",
+      "/assets/social/digest/2026-12-17-pm/02.jpg",
+      "/assets/social/digest/2026-12-17-pm/03.jpg",
+      "/assets/social/digest/2026-12-17-pm/04.jpg",
+      "/assets/social/digest/2026-12-17-pm/05.jpg",
+      "/assets/social/digest/2026-12-17-pm/06.jpg"
+    ],
+    "caption": "🌙 موجز المساء | الخميس 17 ديسمبر 2026\n\n1️⃣ محمد صلاح يغيب عن طرابزون سبور أمام النجم الأحمر بإصابة الفخذ\n2️⃣ مورينيو يعلن قائمة ريال مدريد لمواجهة كأس الملك\n3️⃣ ديدييه ديشامب: كيليان مبابي استحق الكرة الذهبية 2026 لا هاري كين\n4️⃣ مارك كوكوريلا يكشف حواره مع ميسي في نهائي كأس العالم 2026\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "digest-2026-12-17-pm-story",
+    "at": "2026-12-17T17:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-17-pm/01.jpg",
+    "manual": true,
+    "via": "mbs",
+    "highlight": "أخبار الكرة"
   }
 ]
