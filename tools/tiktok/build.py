@@ -20,6 +20,19 @@ BIG = ['برشلونة', 'ريال مدريد', 'أتلتيكو مدريد', 'م
 def gpr(m):  # قرار محمد 12 ديسمبر: الأهم عالمياً أولاً (الأندية الكبرى ثم ترتيب الدوريات)
     big = any(b in m['home'] or b in m['away'] for b in BIG)
     return (0 if big else 1, lrank(m))
+def is_big(name): return any(b in name for b in BIG)
+def is_arab(name): return any(a in name for a in ARAB)
+def hero_key(m):
+    # اجتماع 17 ديسمبر 09:40 (ChatGPT + Gemini): HERO لليوم/الغد = البطاقة الأولى والعنوان فقط، لا يغيّر الجدول ولا اختيار الـ12.
+    # أ) كبير ضد كبير ← ب) فريق/منتخب عربي في بطولة من أعلى 8 في PRI ← ج) كبير ضد غيره ← د) الباقي؛ التعادل بأولوية البطولة.
+    c = m.get('comp') or ''
+    top8 = any(c.startswith(p) for p in PRI[:8])
+    hb, ab = is_big(m['home']), is_big(m['away'])
+    if hb and ab: t = 0
+    elif top8 and (is_arab(m['home']) or is_arab(m['away'])): t = 1
+    elif hb or ab: t = 2
+    else: t = 3
+    return (t, pr(m), lrank(m))
 def pr(m):
     for i, p in enumerate(PRI):
         if (m.get('comp') or '').startswith(p): return i - (3 if any(a in m['home'] + m['away'] for a in ARAB) else 0)
@@ -81,8 +94,10 @@ def main():
         L = [m for m in rows if m.get('state') == 'FIXTURE' and m.get('k') and m['k'].date() == day]
         L.sort(key=gpr); L = L[:12]
         # خطاف المباراة الكبرى (قرار جولة 7 ديسمبر 17:40): أعلى مباراة أولوية تُطبع لأول سطر في الوصف
-        hero = L[0] if L else None
+        # اجتماع 17 ديسمبر 09:40: الاختيار بـ hero_key، ويُطبع HERO_CHANGED نعم/لا مقارنةً بالقاعدة القديمة (L[0]) لفصل أثر العنوان عن أثر القاعدة
+        hero = min(L, key=hero_key) if L else None
         if hero: print('HERO', f"{hero['home']} × {hero['away']}", '|', hero['comp'], '|', hero['k'].strftime('%H:%M'))
+        if hero: print('HERO_CHANGED', 'نعم' if hero is not L[0] else 'لا')
         L = grouped(L, lambda m: m['k'])
         ms = [{'comp': m['comp'], 'home': {'n': m['home'], 'img': crest(m['hc'], cdir, m['home'])}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir, m['away'])}, 'center': m['k'].strftime('%H:%M'), 'note': '', 'hot': m is hero} for m in L]
         seg = {'title': 'مباريات الغد' if kind == 'tomorrow' else 'مباريات اليوم', 'sub': label(day) + ' · بتوقيت مكة المكرمة', 'voice': str(HERE / ('voice/tomorrow.wav' if kind == 'tomorrow' else 'voice/today.wav'))}
