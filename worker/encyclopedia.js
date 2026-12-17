@@ -243,7 +243,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v37') { schemaReady = true; return true; }
+  if (ver === 'v38') { schemaReady = true; return true; }
+  if (ver === 'v37') { // كأس الصين: نسخة 2011 (Q1082959 المعنونة 2010/2011) نُسبت لنادي سيتيزن من هونغ كونغ والبطل تيانجين تيدا 2-1 على شاندونغ، ونسختا 2009 و2010 لم تُقاما (أُوقفت البطولة 2007–2010) — المرجع: قائمة نهائيات كأس الصين في ويكيبيديا
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('chinese-fa-cup')`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v38'); schemaReady = true; return true; }
   if (ver === 'v36') { // الدوري الأسترالي: Wikidata تنسب بطولة 2008/09 لنيوكاسل جيتس و2017/18 لسيدني (بطل الدوري المنتظم) والصحيح ملبورن فيكتوري في النهائيين — إعادة استيراد فورية بالتصحيح في CURATED
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('a-league-men')`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v37'); schemaReady = true; return true; }
@@ -523,6 +526,14 @@ async function wpFill(c, seasons) {
 
 // قائمة مُراجعة يدوياً لأبطال نسخ بعض البطولات، من صفحة قائمة النهائيات في ويكيبيديا (مصدرها RSSSF) — تملأ البطل الناقص فقط ولا تغيّر بطلاً مسجلاً
 const CURATED = {
+  'chinese-fa-cup': {   // فحص 17 ديسمبر: Wikidata تنسب نسخة 2011 (Q1082959، معنونة 2010/2011) لنادي سيتيزن الهونغ كونغي، والبطل تيانجين تيدا 2-1 على شاندونغ لونينغ؛ ولم تُقم البطولة 1957–1959 و1961–1983 و1987–1989 و1993–1994 و2007–2010 — المرجع: قائمة نهائيات كأس الصين في ويكيبيديا
+    page: 'Chinese FA Cup',
+    years: { Q1082959: 2011 },
+    editions: [1956, 1960, 1984, 1985, 1986, 1990, 1991, 1992, 1995, 1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    override: [2011],
+    champions: { 2011: 'Tianjin Jinmen Tiger F.C.' },
+    runners_up: { 2011: 'Shandong Taishan F.C.' }
+  },
   'a-league-men': {   // فحص 17 ديسمبر: البطل هو الفائز بالنهائي الكبير؛ Wikidata تنسب 2008/09 لنيوكاسل جيتس و2017/18 لسيدني (بطل الدوري المنتظم) — المرجع: قائمة الأبطال في aleagues.com.au (ملبورن فيكتوري 1-0 أديلايد يونايتد، و1-0 نيوكاسل جيتس)
     page: 'A-League Men Grand Final',
     override: [2008, 2017],
