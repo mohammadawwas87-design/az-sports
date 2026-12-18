@@ -1131,3 +1131,5 @@ a.lcard{display:block;color:inherit;text-decoration:none;cursor:pointer;transiti
 #groups{position:relative;clear:both}
 /* الجوال: شريط الفلاتر بلا تمرير أفقي (التمرير كان يقص الأزرار عمودياً تحت أول بطولة) */
 @media (max-width:860px){.mfilter{overflow:visible;flex-wrap:wrap;height:auto;padding:4px 14px 12px;gap:6px}.mfilter .pill{height:auto;min-height:32px;padding:6px 12px;line-height:1.3}}
+/* الجوال: جدول المباريات كان مقصوصاً عند 560px (flex-basis صار ارتفاعاً في التخطيط العمودي) */
+@media (max-width:860px){.split>.main,.split>.side{flex-basis:auto!important}}
