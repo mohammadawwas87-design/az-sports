@@ -563,3 +563,5 @@
     } catch (e) {}
   })();
 })();
+// إخفاء زر واتساب أثناء التمرير حتى لا يغطي الجداول، وإظهاره بعد التوقف
+(function () { var tm; window.addEventListener('scroll', function () { var f = document.querySelector('.wa-fab'); if (!f) return; f.classList.add('hide'); clearTimeout(tm); tm = setTimeout(function () { f.classList.remove('hide'); }, 900); }, { passive: true }); })();
