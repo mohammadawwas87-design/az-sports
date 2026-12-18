@@ -264,7 +264,7 @@
     var h = '';
     for (var i = -3; i <= 3; i++) {
       var x = addDays(d, i), dt = new Date(x + 'T12:00:00');
-      var lbl = x === t ? 'اليوم' : x === addDays(t, -1) ? 'أمس' : x === addDays(t, 1) ? 'غداً' : DN[dt.getDay()];
+      var lbl = x === t ? 'اليوم' : x === addDays(t, -1) ? 'أمس' : x === addDays(t, 1) ? 'غداً' : (window.innerWidth <= 560 ? ['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'] : DN)[dt.getDay()];
       h += '<button type="button" role="tab" aria-selected="' + (x === d) + '" class="wd' + (x === d ? ' on' : '') + (x === t ? ' today' : '') + '" data-date="' + x + '"><small>' + lbl + '</small><b>' + dt.getDate() + '</b></button>';
     }
     el.innerHTML = h;
