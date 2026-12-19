@@ -1198,6 +1198,8 @@ async function pageComp(env, slug) {
   const hasSc = ss.results.some(s => scor(s));
   const done = ss.results.filter(s => s.status === 'complete' || s.status === 'partial').length;
   const first = ss.results.length ? ss.results[ss.results.length - 1] : null;
+  // تاريخ تأسيس من Wikidata يناقض الأرشيف نفسه (فحص 19 ديسمبر: كأس السوبر الفرنسي «انطلقت عام 1996» وأول نسخة في الأرشيف 1955 — Wikidata تسجّل تاريخ الاسم الحالي): لا نعرضه
+  if (first && d.inception && parseInt(first.y1, 10) < parseInt(String(d.inception).slice(0, 4), 10)) d.inception = null;
   const thin = archThin(d, ss.results.filter(s => pick(s, 'champion')).length, first && first.y1);
   const facts = [['النوع', TYPE_AR[d.type]], ['النطاق', d.scope], ['الجهة المنظمة', d.org], ['تاريخ التأسيس', d.inception], ['أول نسخة في الأرشيف', first && first.label], ['عدد النسخ المسجلة', ss.results.length], ['حالة الأرشيف', done + ' من ' + nNus(ss.results.length) + ' موثقة الأبطال']].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات', '/encyclopedia/competitions'], [nm(c)]]) +
