@@ -243,7 +243,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v38') { schemaReady = true; return true; }
+  if (ver === 'v39') { schemaReady = true; return true; }
+  if (ver === 'v38') { // الدوري الأوروغواياني: نسخة 1913 نُسبت في Wikidata لنادٍ برازيلي بلا اسم (Q10363111 «River Plate Futebol Clube») فظهر رمزه بدل الاسم، والبطل ريفر بليت الأوروغواياني (Q391014) — المرجع: صفحة River Plate F.C. بويكيبيديا (الألقاب 1908 و1910 و1913 و1914)
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('uruguayan-primera')`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v39'); schemaReady = true; return true; }
   if (ver === 'v37') { // كأس الصين: نسخة 2011 (Q1082959 المعنونة 2010/2011) نُسبت لنادي سيتيزن من هونغ كونغ والبطل تيانجين تيدا 2-1 على شاندونغ، ونسختا 2009 و2010 لم تُقاما (أُوقفت البطولة 2007–2010) — المرجع: قائمة نهائيات كأس الصين في ويكيبيديا
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('chinese-fa-cup')`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v38'); schemaReady = true; return true; }
@@ -533,6 +536,11 @@ const CURATED = {
     override: [2011],
     champions: { 2011: 'Tianjin Jinmen Tiger F.C.' },
     runners_up: { 2011: 'Shandong Taishan F.C.' }
+  },
+  'uruguayan-primera': {   // فحص 19 ديسمبر: Wikidata تنسب نسخة 1913 لنادي «River Plate Futebol Clube» البرازيلي (Q10363111)، والبطل ريفر بليت الأوروغواياني (1897–1925) — المرجع: صفحة River Plate F.C. بويكيبيديا (بطل 1908 و1910 و1913 و1914)
+    page: 'River Plate F.C.',
+    override: [1913],
+    champions: { 1913: 'River Plate F.C.' }
   },
   'a-league-men': {   // فحص 17 ديسمبر: البطل هو الفائز بالنهائي الكبير؛ Wikidata تنسب 2008/09 لنيوكاسل جيتس و2017/18 لسيدني (بطل الدوري المنتظم) — المرجع: قائمة الأبطال في aleagues.com.au (ملبورن فيكتوري 1-0 أديلايد يونايتد، و1-0 نيوكاسل جيتس)
     page: 'A-League Men Grand Final',
