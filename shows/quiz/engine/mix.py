@@ -27,20 +27,34 @@ def add(path, at, vol, trim=None, fade_out=None):
 
 for s in TL['speech']:
     add(d / 'audio' / f"{s['line']}.wav", s['start'], 1.0)
+SFX = HERE / 'sfx'
 add(LIB / 'sfx' / 'Impact.mp3', 0.0, 0.55)
+add(SFX / 'subboom.wav', 0.0, 0.7)
 for seg in TL['segments']:
     if seg['type'] == 'question':
         q = E['questions'][seg['qi']]
         if seg['qi'] > 0:
             add(LIB / 'sfx' / 'Whoosh.mp3', seg['start'], 0.45)
         if q.get('hard'):
+            add(SFX / 'whistle.wav', seg['start'] - 0.35, 0.4)
             add(LIB / 'music' / '90S_09_Mystery_Reveal.mp3', seg['start'], 0.16, trim=seg['read_end'] - seg['start'] + 0.2,
                 fade_out=(seg['read_end'] - seg['start'] - 0.3, 0.5))
-        add(LIB / 'music' / '90S_04_Countdown.mp3', seg['timer_start'], 0.22, trim=10, fade_out=(9.6, 0.4))
+        add(LIB / 'music' / '90S_04_Countdown.mp3', seg['timer_start'], 0.14, trim=10, fade_out=(7.8, 2.0))
+        # clock hand: a tick every second, a heavier tock for the last 4 (Mohammad's note)
+        for k in range(10):
+            at = seg['timer_start'] + k
+            if k >= 6:
+                add(SFX / 'tock.wav', at, 0.75 + 0.05 * (k - 6))
+            else:
+                add(SFX / 'tick.wav', at, 0.32)
+        add(SFX / 'riser.wav', seg['timer_end'] - 1.12, 0.2, trim=1.0)
+        add(LIB / 'sfx' / 'Impact.mp3', seg['reveal_start'], 0.35)
         add(LIB / 'sfx' / 'Success_Chime.mp3', seg['reveal_start'], 0.55)
     else:
-        dur = seg['end'] - seg['start']
-        add(LIB / 'music' / '90S_01_Main_Signature_Theme_from10s.mp3', seg['start'], 0.2, trim=dur, fade_out=(dur - 1.0, 1.0))
+        voice_end = seg['audio_start'] + 4.2
+        dur = seg['end'] - voice_end
+        add(LIB / 'music' / '90S_01_Main_Signature_Theme_from10s.mp3', voice_end - 0.3, 0.22, trim=dur + 0.3,
+            fade_out=(dur - 2.6, 2.5))
 n = len(labels)
 fc = ';'.join(filters) + f';{"".join(labels)}amix=inputs={n}:normalize=0:dropout_transition=0,loudnorm=I=-14:TP=-1.0:LRA=11[aout]'
 out = d / f'final-{variant}.mp4'

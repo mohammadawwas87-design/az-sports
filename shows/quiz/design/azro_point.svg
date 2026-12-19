@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760">
+  <!-- raised pointing arm overlay for Azro (left side of image); pivot at shoulder (190,610) -->
+  <path d="M168 640 C150 600 128 560 112 520 L150 500 C166 540 186 580 206 618 Z" fill="#1A2150"/>
+  <path d="M112 520 C104 470 104 430 112 392 L150 394 C146 430 148 468 150 500 Z" fill="#1A2150"/>
+  <path d="M110 404 L152 406 L151 420 L109 418 Z" fill="#6E3BFF"/>
+  <path d="M110 420 L151 422 L151 430 L110 428 Z" fill="#FF2D7A"/>
+  <!-- hand: fist with index finger up -->
+  <path d="M108 392 C104 366 118 352 134 354 C150 356 158 370 154 392 Z" fill="#D39A6C"/>
+  <path d="M124 356 C122 330 124 312 132 306 C140 304 144 314 142 330 L140 358 Z" fill="#D39A6C"/>
+  <path d="M110 372 C120 368 140 368 152 374" stroke="#A8704A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M112 382 C122 378 140 378 152 384" stroke="#A8704A" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

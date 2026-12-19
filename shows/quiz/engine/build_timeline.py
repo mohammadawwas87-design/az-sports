@@ -19,6 +19,34 @@ def dur(path):
     return float(out)
 
 
+def refine(wav, base, step=0.04):
+    """Sharpen Rhubarb shapes with the loudness envelope: silence closes the mouth at once,
+    loud syllables open wider, quiet ones stay half-open."""
+    import wave, struct, math
+    w = wave.open(str(wav)); sr = w.getframerate(); n = w.getnframes(); ch = w.getnchannels()
+    raw = w.readframes(n); w.close()
+    a = struct.unpack('<%dh' % (n * ch), raw)[::ch]
+    hop = int(sr * step); env = []
+    for i in range(0, len(a), hop):
+        seg = a[i:i + hop]
+        env.append(math.sqrt(sum(x * x for x in seg) / max(1, len(seg))) / 32768)
+    peak = max(env) or 1
+    out, last = [], None
+    for k, e in enumerate(env):
+        t = k * step; r = e / peak
+        shape = 'X'
+        for s0, s1, v in base:
+            if s0 <= t < s1: shape = v; break
+        if r < 0.06: shape = 'X' if r < 0.03 else 'A'
+        elif shape in ('X', 'A') and r > 0.25: shape = 'B'
+        elif shape == 'B' and r > 0.7: shape = 'C'
+        elif shape == 'C' and r > 0.85: shape = 'D'
+        if shape != last:
+            out.append({'t': round(t, 3), 'v': shape}); last = shape
+    out.append({'t': round(len(env) * step, 3), 'v': 'X'})
+    return out
+
+
 def cues_for(ep_dir, line):
     wav = ep_dir / 'audio' / f'{line}.wav'
     rj = ep_dir / 'audio' / f'{line}.rhubarb.json'
@@ -28,7 +56,8 @@ def cues_for(ep_dir, line):
             rb = os.environ.get('RHUBARB', 'rhubarb')
             subprocess.run([rb, '-q', '-f', 'json', '--recognizer', 'phonetic', '-o', str(rj), str(wav)], check=True)
         data = json.loads(rj.read_text())
-        cues = [{'t': c['start'], 'v': MAP.get(c['value'], 'B')} for c in data['mouthCues']]
+        base = [(c['start'], c['end'], MAP.get(c['value'], 'B')) for c in data['mouthCues']]
+        cues = refine(wav, base)
         return dur(wav), cues, True
     d = PLACEHOLDER[line[0]]
     seq = 'BCDBEACBDFBC'
@@ -47,11 +76,11 @@ def main():
         rd, rc, ok2 = cues_for(ep_dir, q['ra'])
         real = real and ok1 and ok2
         read0, read1 = T, T + qd
-        tim0 = read1 + 0.15
+        tim0 = read1 + 0.05
         tim1 = tim0 + E['timer']
         rev0 = tim1
         rva = rev0 + 0.35
-        rev1 = rva + rd + 0.7
+        rev1 = rva + rd + 0.3
         segs.append({'type': 'question', 'qi': i, 'start': read0, 'read_end': read1, 'timer_start': tim0,
                      'timer_end': tim1, 'reveal_start': rev0, 'end': rev1})
         speech.append({'speaker': q['speaker'], 'line': q['qa'], 'start': read0, 'end': read1,
@@ -63,7 +92,7 @@ def main():
     line = o['audio'][variant]
     od, oc, ok3 = cues_for(ep_dir, line)
     real = real and ok3
-    segs.append({'type': 'outro', 'start': T, 'audio_start': T + 0.3, 'end': T + 0.3 + od + 1.2})
+    segs.append({'type': 'outro', 'start': T, 'audio_start': T + 0.3, 'end': T + 0.3 + od + 2.4})
     speech.append({'speaker': o['speaker'], 'line': line, 'start': T + 0.3, 'end': T + 0.3 + od,
                    'cues': [{'t': T + 0.3 + c['t'], 'v': c['v']} for c in oc]})
     total = segs[-1]['end']
