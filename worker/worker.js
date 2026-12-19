@@ -3454,7 +3454,11 @@ async function matches(date, env, ctx) {
       let all = []; for (const dd of [shift(date, -1), date, shift(date, 1)]) { const k = dd === date ? kday : await env.ARTICLES.get('afday:' + dd, 'json').catch(() => null); if (k && k.matches) all = all.concat(k.matches); }
       const probe = tf.matches.map(m => ({ ...m, status: 'SCHEDULED', score: null, home: { ...m.home }, away: { ...m.away } }));
       fuzzyOverlay(probe, all.map(c => ({ ...c, status: 'FINISHED', score: { home: 0, away: 0 } })), false, tr);
-      const add = tf.matches.filter((m, i) => probe[i].status === 'SCHEDULED' && localDay(m.utcDate) === date && ar(m.home.name) && ar(m.away.name));
+      // فحص 19 ديسمبر: عاد تيفو بأرقام جديدة (365:…) وحقل en عربي فلم تُطابَق مباريات موجودة عند API-Football (نورويتش ضد وولفرهامبتون، بوتوشاني ضد ستيوا، إيسترن ضد ووريورز…) فظهرت مكررة، ودخلت أسماء إنجليزية (Division 4، Maccabi Herzliya تحت 19).
+      // لذلك: لا تُضاف مباراة تيفو إن قابلتها مباراة API-Football (بالأسماء العربية) خلال 45 دقيقة بتطابق قوي لأحد الفريقين، ولا مباراة في اسمها أو اسم بطولتها كلمة لاتينية
+      const arOnly = n => ar(n) && !/[A-Za-z]{3,}/.test(n), t45 = m => Date.parse(m.utcDate) || 0;
+      const dupAf = m => L.some(c => Math.abs(t45(c) - t45(m)) <= 27e5 && (() => { const x = [skAr(m.home.name), skAr(c.home.name), skAr(m.away.name), skAr(c.away.name)], h = simSk(x[0], x[1]), a = simSk(x[2], x[3]), ln = (p, q) => Math.min(p.length, q.length) >= 4, one = (p, q) => ln(p, q) && Math.min(p.length, q.length) / Math.max(p.length, q.length) >= 0.75 && lcsR(p, q) >= 0.9; return one(x[0], x[1]) || one(x[2], x[3]) || (h >= 0.9 && a >= 0.5 && ln(x[0], x[1])) || (a >= 0.9 && h >= 0.5 && ln(x[2], x[3])) || (Math.min(h, a) >= 0.6 && h + a >= 1.5); })());
+      const add = tf.matches.filter((m, i) => probe[i].status === 'SCHEDULED' && localDay(m.utcDate) === date && arOnly(m.home.name) && arOnly(m.away.name) && arOnly(String((m.competition || {}).name || '')) && !dupAf(m));
       if (add.length) {
         if (date === t) { const lv = await cached('tflive', 'now', 30, () => tifo('all/live.json'), ctx).catch(() => null); if (lv && lv.matches) liveOverlay(add, lv.matches); }
         L.push(...add); L.sort((a, b) => String(a.utcDate).localeCompare(String(b.utcDate))); src += ' + تيفو (' + add.length + ' مباراة إضافية)';
@@ -3835,7 +3839,8 @@ function learnIds(idm, tfList, afList, tr) {
   }
   return n;
 }
-const TR_TID = { 12560: ['Athletic Club', 'أتلتيك كلوب'], 17923: ['Vitesse', 'فيتيس'] };   // أندية تحمل اسماً إنجليزياً مشتركاً مع نادٍ أشهر (رقم API-Football ← [الاسم، الترجمة]): الرقم 12560 هو أتلتيك كلوب ترينيداد (دوري ترينيداد) لا أتلتيك بلباو (رقمه 531 ويُترجم من القاموس) — لا تطبّق عليه قاعدة names-lint
+const TR_TID = { 12560: ['Athletic Club', 'أتلتيك كلوب'], 17923: ['Vitesse', 'فيتيس'], 955: ['Asteras Tripolis', 'أستيراس تريبوليس'] };   // 955: الترجمة الآلية جعلته «نيستوس كريسوبوليس» (فحص 19 ديسمبر، مباراة af1593388 ضد باوك)
+//   // أندية تحمل اسماً إنجليزياً مشتركاً مع نادٍ أشهر (رقم API-Football ← [الاسم، الترجمة]): الرقم 12560 هو أتلتيك كلوب ترينيداد (دوري ترينيداد) لا أتلتيك بلباو (رقمه 531 ويُترجم من القاموس) — لا تطبّق عليه قاعدة names-lint
 // أرقام دوريات API-Football ثابتة: درجات مختلفة كانت تُعرض باسم واحد («دوري تركيا» للممتاز والدرجة الأولى)
 const AF_LG_AR = { 203: 'الدوري التركي الممتاز', 204: 'دوري الدرجة الأولى التركي', 98: 'الدوري الياباني الممتاز', 99: 'دوري الدرجة الثانية الياباني', 100: 'دوري الدرجة الثالثة الياباني', 94: 'الدوري البرتغالي الممتاز', 286: 'الدوري الصربي الممتاز', 197: 'الدوري اليوناني الممتاز', 43: 'الدوري الوطني الإنجليزي', 435: 'دوري إسبانيا الدرجة الثالثة', 436: 'دوري إسبانيا الدرجة الثالثة', 67: 'دوري فرنسا الدرجة الرابعة', 68: 'دوري فرنسا الدرجة الرابعة', 69: 'دوري فرنسا الدرجة الرابعة', 457: 'دوري البرتغال الدرجة الرابعة', 458: 'دوري البرتغال الدرجة الرابعة', 459: 'دوري البرتغال الدرجة الرابعة', 460: 'دوري البرتغال الدرجة الرابعة' };
 // Primera/Segunda/Tercera RFEF (الدرجات 3-5) و National 2 الفرنسي وبطولة البرتغال: أسماؤها الحرفية كانت تُترجم «الدرجة الأولى/الثانية» فتختلط بلاليغا والدرجة الثانية الحقيقية
