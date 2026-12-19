@@ -224,6 +224,114 @@
    "status": "pending",
    "candidates": [],
    "note": "فحص 19:20 مكة: لا نتيجة منشورة بعد (API-Football ما زال يدرجها لم تبدأ)."
+  },
+  {
+   "id": "af1547064",
+   "utc": "2026-12-19T15:00:00Z",
+   "comp": "دوري اسكتلندا",
+   "home": "بوكي ثيستل",
+   "away": "ستراثسباي ثيسل",
+   "status": "added",
+   "candidates": [
+    "https://www.footballwebpages.co.uk/highland-league/20261219"
+   ],
+   "note": "فحص 21:50 مكة: مصدر واحد (footballwebpages.co.uk يعرض النتيجة النهائية FT 3-1)."
+  },
+  {
+   "id": "af1547065",
+   "utc": "2026-12-19T15:00:00Z",
+   "comp": "دوري اسكتلندا",
+   "home": "ديفيرونفيل",
+   "away": "هانتلي",
+   "status": "added",
+   "candidates": [
+    "https://www.footballwebpages.co.uk/highland-league/20261219"
+   ],
+   "note": "فحص 21:50 مكة: مصدر واحد (footballwebpages.co.uk يعرض النتيجة النهائية FT 3-1)."
+  },
+  {
+   "id": "af1547066",
+   "utc": "2026-12-19T15:00:00Z",
+   "comp": "دوري اسكتلندا",
+   "home": "فورمارتين يونايتد",
+   "away": "توريف يونايتد",
+   "status": "added",
+   "candidates": [
+    "https://www.footballwebpages.co.uk/highland-league/20261219"
+   ],
+   "note": "فحص 21:50 مكة: مصدر واحد (footballwebpages.co.uk يعرض النتيجة النهائية FT 4-0)."
+  },
+  {
+   "id": "af1547067",
+   "utc": "2026-12-19T15:00:00Z",
+   "comp": "دوري اسكتلندا",
+   "home": "فوريس ميكانيكس",
+   "away": "نايرن كاونتي",
+   "status": "added",
+   "candidates": [
+    "https://www.footballwebpages.co.uk/highland-league/20261219"
+   ],
+   "note": "فحص 21:50 مكة: مصدر واحد (footballwebpages.co.uk يعرض النتيجة النهائية FT 2-0)."
+  },
+  {
+   "id": "af1547068",
+   "utc": "2026-12-19T15:00:00Z",
+   "comp": "دوري اسكتلندا",
+   "home": "إنفرغوردون",
+   "away": "كلاكناكودين",
+   "status": "added",
+   "candidates": [
+    "https://www.footballwebpages.co.uk/highland-league/20261219"
+   ],
+   "note": "فحص 21:50 مكة: مصدر واحد (footballwebpages.co.uk يعرض النتيجة النهائية FT 4-0)."
+  },
+  {
+   "id": "af1547069",
+   "utc": "2026-12-19T15:00:00Z",
+   "comp": "دوري اسكتلندا",
+   "home": "إنفيروري لوكو وركس",
+   "away": "بانكس أوف دي",
+   "status": "added",
+   "candidates": [
+    "https://www.footballwebpages.co.uk/highland-league/20261219"
+   ],
+   "note": "فحص 21:50 مكة: مصدر واحد (footballwebpages.co.uk يعرض النتيجة النهائية FT 3-1)."
+  },
+  {
+   "id": "af1547070",
+   "utc": "2026-12-19T15:00:00Z",
+   "comp": "دوري اسكتلندا",
+   "home": "كيث",
+   "away": "فريزربورو",
+   "status": "added",
+   "candidates": [
+    "https://www.footballwebpages.co.uk/highland-league/20261219"
+   ],
+   "note": "فحص 21:50 مكة: مصدر واحد (footballwebpages.co.uk يعرض النتيجة النهائية FT 1-2)."
+  },
+  {
+   "id": "af1547071",
+   "utc": "2026-12-19T15:00:00Z",
+   "comp": "دوري اسكتلندا",
+   "home": "روثس",
+   "away": "لوسيموث",
+   "status": "added",
+   "candidates": [
+    "https://www.footballwebpages.co.uk/highland-league/20261219"
+   ],
+   "note": "فحص 21:50 مكة: مصدر واحد (footballwebpages.co.uk يعرض النتيجة النهائية FT 1-2)."
+  },
+  {
+   "id": "af1547072",
+   "utc": "2026-12-19T15:00:00Z",
+   "comp": "دوري اسكتلندا",
+   "home": "ويك أكاديمي",
+   "away": "برورا رينجرز",
+   "status": "added",
+   "candidates": [
+    "https://www.footballwebpages.co.uk/highland-league/20261219"
+   ],
+   "note": "فحص 21:50 مكة: مصدر واحد (footballwebpages.co.uk يعرض النتيجة النهائية FT 0-0)."
   }
  ]
 }

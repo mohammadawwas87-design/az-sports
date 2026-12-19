@@ -5585,5 +5585,122 @@
       "https://sportschedule.tv/sport_event/police-xi-vs-prisons-xi-gaborone"
     ],
     "added": "2026-12-19T11:35:00Z"
+  },
+  "af1547064": {
+    "date": "2026-12-19",
+    "home": "بوكي ثيستل",
+    "away": "ستراثسباي ثيسل",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261219"
+    ],
+    "added": "2026-12-19T18:50:00Z"
+  },
+  "af1547065": {
+    "date": "2026-12-19",
+    "home": "ديفيرونفيل",
+    "away": "هانتلي",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261219"
+    ],
+    "added": "2026-12-19T18:50:00Z"
+  },
+  "af1547066": {
+    "date": "2026-12-19",
+    "home": "فورمارتين يونايتد",
+    "away": "توريف يونايتد",
+    "score": {
+      "home": 4,
+      "away": 0
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261219"
+    ],
+    "added": "2026-12-19T18:50:00Z"
+  },
+  "af1547067": {
+    "date": "2026-12-19",
+    "home": "فوريس ميكانيكس",
+    "away": "نايرن كاونتي",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261219"
+    ],
+    "added": "2026-12-19T18:50:00Z"
+  },
+  "af1547068": {
+    "date": "2026-12-19",
+    "home": "إنفرغوردون",
+    "away": "كلاكناكودين",
+    "score": {
+      "home": 4,
+      "away": 0
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261219"
+    ],
+    "added": "2026-12-19T18:50:00Z"
+  },
+  "af1547069": {
+    "date": "2026-12-19",
+    "home": "إنفيروري لوكو وركس",
+    "away": "بانكس أوف دي",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261219"
+    ],
+    "added": "2026-12-19T18:50:00Z"
+  },
+  "af1547070": {
+    "date": "2026-12-19",
+    "home": "كيث",
+    "away": "فريزربورو",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261219"
+    ],
+    "added": "2026-12-19T18:50:00Z"
+  },
+  "af1547071": {
+    "date": "2026-12-19",
+    "home": "روثس",
+    "away": "لوسيموث",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261219"
+    ],
+    "added": "2026-12-19T18:50:00Z"
+  },
+  "af1547072": {
+    "date": "2026-12-19",
+    "home": "ويك أكاديمي",
+    "away": "برورا رينجرز",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/highland-league/20261219"
+    ],
+    "added": "2026-12-19T18:50:00Z"
   }
 }
