@@ -5,8 +5,8 @@
 - الفريق: أزرو (المقدّم) · المدرب رزين (الخبير) · كُوّرة (المرافق المرح، بلا صوت يومياً). متكلم واحد في كل لحظة.
 
 ## الأصوات (ElevenLabs، مجموعة «AZ Quiz Favorites»)
-- `AZ Quiz - Azro (Host)` — Voice Design v4، تينور شاب مشرق، عربية بيضاء بلمسة خليجية.
-- `AZ Quiz - Coach Razin (Expert)` — Voice Design v4، باريتون عميق دافئ، ساخر بلطف.
+- `AZ Quiz - Azro (Host)` — **معتمد من محمد 19 ديسمبر** — Voice Design v4، تينور شاب مشرق، عربية بيضاء بلمسة خليجية.
+- `AZ Quiz - Coach Razin (Expert)` — **معتمد من محمد 19 ديسمبر** — Voice Design v4، باريتون عميق دافئ، ساخر بلطف.
 - التوليد: Eleven v3 بوسوم الأداء ([excited] [short pause] [chuckles] [sighs] …)، كل سطر ملف مستقل بنسختين.
 
 ## أشكال الفم
