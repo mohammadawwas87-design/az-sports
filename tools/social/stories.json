@@ -582,5 +582,12 @@
     "status": "done",
     "added": "2026-12-19T07:12:00Z",
     "via": "mbs"
+  },
+  {
+    "id": "today-2026-12-19-story",
+    "highlight": "مباريات اليوم",
+    "status": "done",
+    "added": "2026-12-19T08:20:00Z",
+    "via": "mbs"
   }
 ]
