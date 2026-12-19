@@ -5557,5 +5557,33 @@
       "https://www.theyscored.com/head-to-head/highlanders-eswatini-vs-young-buffaloes"
     ],
     "added": "2026-12-17T02:30:00Z"
+  },
+  "af1634157": {
+    "date": "2026-12-18",
+    "home": "بي دي إف إيليفن",
+    "away": "ماتيبيلي",
+    "score": {
+      "home": 0,
+      "away": 2
+    },
+    "sources": [
+      "https://gioscore.com/football/match/bdf-xi-matebele/19545544",
+      "https://sportschedule.tv/sport_event/bdf-xi-vs-matebele"
+    ],
+    "added": "2026-12-19T11:35:00Z"
+  },
+  "af1634156": {
+    "date": "2026-12-18",
+    "home": "بوليس إيليفن",
+    "away": "بريسونز إيليفن",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://gioscore.com/football/match/police-xi-prisons-xi/18711799",
+      "https://sportschedule.tv/sport_event/police-xi-vs-prisons-xi-gaborone"
+    ],
+    "added": "2026-12-19T11:35:00Z"
   }
 }

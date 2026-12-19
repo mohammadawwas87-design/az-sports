@@ -41,11 +41,12 @@
    "comp": "دوري بوتسوانا الممتاز",
    "home": "بي دي إف إيليفن",
    "away": "ماتيبيلي",
-   "status": "pending",
+   "status": "added",
    "candidates": [
+    "https://gioscore.com/football/match/bdf-xi-matebele/19545544",
     "https://sportschedule.tv/sport_event/bdf-xi-vs-matebele"
    ],
-   "note": "فحص 05:20 مكة: موقع تجميع واحد (sportschedule.tv) يعرض 0-2 دون تأكيد من مصدر موثوق أو رسمي؛ لم تُضف."
+   "note": "فحص 14:35 مكة: مصدران متفقان (gioscore.com وsportschedule.tv) على النتيجة النهائية."
   },
   {
    "id": "af1628648",
@@ -115,11 +116,12 @@
    "comp": "دوري بوتسوانا الممتاز",
    "home": "بوليس إيليفن",
    "away": "بريسونز إيليفن",
-   "status": "pending",
+   "status": "added",
    "candidates": [
+    "https://gioscore.com/football/match/police-xi-prisons-xi/18711799",
     "https://sportschedule.tv/sport_event/police-xi-vs-prisons-xi-gaborone"
    ],
-   "note": "فحص 05:20 مكة: موقع تجميع واحد (sportschedule.tv) يعرض 3-1 دون تأكيد من مصدر موثوق أو رسمي؛ لم تُضف."
+   "note": "فحص 14:35 مكة: مصدران متفقان (gioscore.com وsportschedule.tv) على النتيجة النهائية."
   },
   {
    "id": "af1657484",
