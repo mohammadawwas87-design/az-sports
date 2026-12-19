@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760">
+  <defs>
+    <linearGradient id="jk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2658"/><stop offset="1" stop-color="#0B1030"/></linearGradient>
+  </defs>
+  <!-- jacket -->
+  <g id="body">
+    <path d="M100 760 C100 610 160 525 300 510 C440 525 500 610 500 760 Z" fill="url(#jk)"/>
+    <!-- purple collar -->
+    <path d="M225 515 L300 590 L375 515 L395 540 L300 625 L205 540 Z" fill="#6E3BFF"/>
+    <!-- zip -->
+    <path d="M300 625 L300 760" stroke="#E8ECF5" stroke-width="5"/>
+    <!-- magenta piping -->
+    <path d="M140 640 C170 620 200 610 230 606" stroke="#FF2D7A" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M460 640 C430 620 400 610 370 606" stroke="#FF2D7A" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <!-- chest badge -->
+    <g transform="translate(375 680)"><path d="M-26 -26 L26 -26 L26 8 L0 26 L-26 8 Z" fill="#E8ECF5"/><text x="0" y="4" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="18" fill="#6E3BFF" text-anchor="middle">AZ</text></g>
+    <!-- whistle lanyard (signature) -->
+    <path d="M262 560 C270 610 280 650 292 672" stroke="#6E3BFF" stroke-width="7" fill="none"/>
+    <path d="M338 560 C330 610 320 650 308 672" stroke="#6E3BFF" stroke-width="7" fill="none"/>
+    <g transform="translate(300 690)"><rect x="-26" y="-14" width="44" height="28" rx="14" fill="#6E3BFF"/><rect x="14" y="-9" width="22" height="16" rx="4" fill="#5A2FE0"/><circle cx="-8" cy="0" r="7" fill="#0B1030"/></g>
+  </g>
+  <!-- tactics board in hand -->
+  <g id="board" transform="translate(110 610) rotate(-8)">
+    <rect x="-10" y="0" width="150" height="190" rx="12" fill="#E8ECF5" stroke="#0B1030" stroke-width="4"/>
+    <rect x="5" y="15" width="120" height="160" rx="6" fill="#2A7A4B"/>
+    <path d="M5 95 L125 95" stroke="#E8ECF5" stroke-width="3"/><circle cx="65" cy="95" r="18" fill="none" stroke="#E8ECF5" stroke-width="3"/>
+    <circle cx="40" cy="55" r="7" fill="#FF2D7A"/><circle cx="90" cy="60" r="7" fill="#FF2D7A"/><circle cx="65" cy="135" r="7" fill="#6E3BFF"/>
+    <path d="M40 55 Q60 80 62 125" stroke="#E8ECF5" stroke-width="3" fill="none" stroke-dasharray="6 5"/>
+  </g>
+  <path d="M150 640 C140 600 170 580 200 590 C210 610 200 640 180 650 Z" fill="#C08A63"/>
+  <!-- neck -->
+  <path d="M268 470 L332 470 L338 522 C318 536 282 536 262 522 Z" fill="#A9774F"/>
+  <g id="head" transform="translate(0 45)">
+    <ellipse cx="190" cy="320" rx="20" ry="30" fill="#C08A63"/>
+    <ellipse cx="410" cy="320" rx="20" ry="30" fill="#C08A63"/>
+    <!-- face: squarer jaw -->
+    <path d="M195 290 C195 205 245 170 300 170 C355 170 405 205 405 290 C405 375 385 440 300 452 C215 440 195 375 195 290 Z" fill="#C99468"/>
+    <!-- silver hair, short with side part -->
+    <path d="M186 300 C176 215 225 150 300 148 C378 146 428 205 414 300 C408 262 400 240 388 228 C350 236 300 222 262 198 C246 222 220 236 204 240 C194 258 188 278 186 300 Z" fill="#C9CFDC"/>
+    <path d="M262 198 C300 214 350 222 388 228 C380 200 352 180 320 176 C298 176 276 184 262 198 Z" fill="#E8ECF5"/>
+    <!-- side temples grey -->
+    <path d="M190 300 C192 330 196 345 200 352 L206 300 Z" fill="#AEB5C6"/>
+    <path d="M410 300 C408 330 404 345 400 352 L394 300 Z" fill="#AEB5C6"/>
+    <!-- thick eyebrows, one raised (sly) -->
+    <path d="M228 270 C246 260 272 260 288 270" stroke="#8C93A6" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M312 262 C328 248 352 248 372 258" stroke="#8C93A6" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <!-- eyes (narrower, confident) -->
+    <g id="eyes">
+      <ellipse cx="260" cy="304" rx="20" ry="17" fill="#FFFFFF"/>
+      <ellipse cx="340" cy="302" rx="20" ry="19" fill="#FFFFFF"/>
+      <circle cx="262" cy="306" r="10" fill="#3B2A20"/>
+      <circle cx="338" cy="304" r="10" fill="#3B2A20"/>
+      <circle cx="266" cy="301" r="3.5" fill="#FFFFFF"/>
+      <circle cx="342" cy="299" r="3.5" fill="#FFFFFF"/>
+      <path d="M240 296 C252 288 270 288 281 296" stroke="#8A5E40" stroke-width="4" fill="none"/>
+    </g>
+    <!-- nose -->
+    <path d="M300 315 C294 345 288 358 306 362" stroke="#9A6844" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <!-- geometric moustache (signature) -->
+    <path d="M250 382 L300 368 L350 382 L340 396 L300 386 L260 396 Z" fill="#AEB5C6"/>
+    <!-- mouth (swappable) smirk -->
+    <g id="mouth" data-viseme="X" transform="translate(304 412) scale(0.92)"><path d="M-30 -2 Q0 10 30 -2" fill="none" stroke="#7A4E34" stroke-width="5" stroke-linecap="round"/></g>
+    <!-- smile lines -->
+    <path d="M236 380 C238 400 246 414 256 422" stroke="#A9774F" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M364 380 C362 400 354 414 344 422" stroke="#A9774F" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

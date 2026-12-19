@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760">
+  <defs>
+    <linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2150"/><stop offset="1" stop-color="#0B1030"/></linearGradient>
+    <radialGradient id="ballg" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D0E3"/></radialGradient>
+  </defs>
+  <!-- body / hoodie -->
+  <g id="body">
+    <path d="M120 760 C120 600 170 520 300 505 C430 520 480 600 480 760 Z" fill="url(#hood)"/>
+    <!-- hood collar -->
+    <path d="M205 520 C230 575 370 575 395 520 C370 545 230 545 205 520 Z" fill="#262E66"/>
+    <!-- stripes on sleeves -->
+    <path d="M150 600 L175 590 L160 760 L132 760 Z" fill="#6E3BFF"/>
+    <path d="M182 588 L198 582 L188 760 L170 760 Z" fill="#FF2D7A"/>
+    <path d="M450 600 L425 590 L440 760 L468 760 Z" fill="#6E3BFF"/>
+    <path d="M418 588 L402 582 L412 760 L430 760 Z" fill="#FF2D7A"/>
+    <!-- hoodie strings -->
+    <path d="M272 560 L266 640" stroke="#E8ECF5" stroke-width="6" stroke-linecap="round"/>
+    <path d="M328 560 L334 640" stroke="#E8ECF5" stroke-width="6" stroke-linecap="round"/>
+    <!-- chest logo -->
+    <g transform="translate(300 690)"><rect x="-46" y="-22" width="92" height="44" rx="12" fill="#6E3BFF"/><text x="0" y="10" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="28" fill="#E8ECF5" text-anchor="middle">AZ</text></g>
+      </g>
+  <!-- ball under arm -->
+  <g id="ball" transform="translate(470 705)">
+    <circle r="70" fill="url(#ballg)" stroke="#0B1030" stroke-width="4"/>
+    <polygon points="0,-24 23,-7 14,20 -14,20 -23,-7" fill="#0B1030"/>
+    <path d="M0 -24 L0 -62 M23 -7 L58 -20 M14 20 L36 54 M-14 20 L-36 54 M-23 -7 L-58 -20" stroke="#0B1030" stroke-width="4"/>
+    <path d="M-38 -55 Q-20 -75 0 -62 Q20 -75 38 -55" fill="none" stroke="#6E3BFF" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- arm over ball, armband on upper arm -->
+  <path d="M404 560 C452 572 486 610 500 650 C506 668 498 684 480 686 C470 664 452 640 420 626 Z" fill="#1A2150"/>
+  <path d="M436 590 L470 612 L456 636 L422 614 Z" fill="#FF2D7A"/>
+  <text x="446" y="620" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="15" fill="#0B1030" text-anchor="middle" transform="rotate(33 446 614)">AZ</text>
+  <path d="M470 676 C490 668 520 676 528 694 C530 710 512 716 496 710 C480 704 468 692 470 676 Z" fill="#D39A6C"/>
+  <!-- neck -->
+  <path d="M268 470 L332 470 L338 518 C318 532 282 532 262 518 Z" fill="#B57B52"/>
+  <!-- head -->
+  <g id="head" transform="translate(0 45)">
+    <!-- ears -->
+    <ellipse cx="192" cy="318" rx="20" ry="30" fill="#C98E62"/>
+    <ellipse cx="408" cy="318" rx="20" ry="30" fill="#C98E62"/>
+    <!-- face -->
+    <path d="M195 300 C195 200 245 165 300 165 C355 165 405 200 405 300 C405 385 360 450 300 455 C240 450 195 385 195 300 Z" fill="#D39A6C"/>
+    <!-- hair: wavy volume -->
+    <path d="M184 305 C168 230 190 160 245 132 C262 108 300 100 330 112 C372 110 418 150 422 210 C430 250 425 280 418 305 C410 262 398 238 380 224 C362 240 330 246 300 238 C270 246 240 242 222 226 C204 240 192 268 184 305 Z" fill="#4E2E1C"/>
+    <path d="M205 210 C200 170 230 138 262 132 C250 150 250 168 262 180 C272 150 300 132 330 134 C318 152 320 170 334 182 C346 158 372 150 396 160 C386 176 388 196 400 210 C372 196 345 214 300 212 C262 214 232 196 205 210 Z" fill="#6E4329"/>
+    <!-- signature forelock (curl with magenta tip) -->
+    <path d="M296 212 C300 170 352 158 372 192 C384 216 368 244 344 238 C366 226 364 196 342 194 C322 194 314 214 296 212 Z" fill="#6E4329"/>
+    <path d="M344 238 C366 226 364 196 342 194 C356 204 358 224 344 238 Z" fill="#FF2D7A"/>
+    <!-- eyebrows -->
+    <path d="M232 268 C250 255 275 255 290 264" stroke="#3E2416" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M310 264 C325 255 350 255 368 268" stroke="#3E2416" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <!-- eyes -->
+    <g id="eyes">
+      <ellipse cx="262" cy="305" rx="24" ry="27" fill="#FFFFFF"/>
+      <ellipse cx="338" cy="305" rx="24" ry="27" fill="#FFFFFF"/>
+      <circle cx="265" cy="308" r="15" fill="#4A2C1A"/>
+      <circle cx="335" cy="308" r="15" fill="#4A2C1A"/>
+      <circle cx="265" cy="308" r="7" fill="#0B1030"/>
+      <circle cx="335" cy="308" r="7" fill="#0B1030"/>
+      <circle cx="271" cy="301" r="5" fill="#FFFFFF"/>
+      <circle cx="341" cy="301" r="5" fill="#FFFFFF"/>
+    </g>
+    <!-- nose -->
+    <path d="M300 320 C296 345 292 356 304 360" stroke="#A8704A" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <!-- cheeks -->
+    <ellipse cx="236" cy="365" rx="16" ry="9" fill="#FF2D7A" opacity="0.18"/>
+    <ellipse cx="364" cy="365" rx="16" ry="9" fill="#FF2D7A" opacity="0.18"/>
+    <!-- mouth (swappable) -->
+    <g id="mouth" data-viseme="C" transform="translate(300 398) scale(1.0)"><path d="M-34 -6 Q0 -10 34 -6 Q26 16 0 17 Q-26 16 -34 -6 Z" fill="#5A1E24" stroke="#8A4B33" stroke-width="4" stroke-linejoin="round"/><path d="M-28 -6 Q0 -9 28 -6 L27 0 Q0 -3 -27 0 Z" fill="#FFFFFF"/></g>
+  </g>
+</svg>

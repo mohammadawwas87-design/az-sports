@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" width="600" height="760">
+  <defs>
+    <radialGradient id="sv" cx="0.35" cy="0.3" r="0.85"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.6" stop-color="#E8ECF5"/><stop offset="1" stop-color="#AEB5C6"/></radialGradient>
+  </defs>
+  <!-- shadow -->
+  <ellipse cx="300" cy="715" rx="150" ry="22" fill="#0B1030" opacity="0.18"/>
+  <!-- legs + sneakers -->
+  <path d="M250 600 L244 670" stroke="#0B1030" stroke-width="14" stroke-linecap="round"/>
+  <path d="M350 600 L356 670" stroke="#0B1030" stroke-width="14" stroke-linecap="round"/>
+  <g transform="translate(232 690)"><path d="M-48 0 C-48 -26 -20 -34 10 -28 C26 -24 34 -10 34 4 L-48 4 Z" fill="#6E3BFF"/><rect x="-52" y="2" width="90" height="12" rx="6" fill="#E8ECF5"/><path d="M-20 -22 L0 -6" stroke="#FF2D7A" stroke-width="5" stroke-linecap="round"/></g>
+  <g transform="translate(368 690) scale(-1 1)"><path d="M-48 0 C-48 -26 -20 -34 10 -28 C26 -24 34 -10 34 4 L-48 4 Z" fill="#6E3BFF"/><rect x="-52" y="2" width="90" height="12" rx="6" fill="#E8ECF5"/><path d="M-20 -22 L0 -6" stroke="#FF2D7A" stroke-width="5" stroke-linecap="round"/></g>
+  <!-- arms with gloves -->
+  <path d="M140 420 C100 400 84 360 96 330" stroke="#0B1030" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <circle cx="96" cy="318" r="24" fill="#E8ECF5" stroke="#0B1030" stroke-width="4"/>
+  <path d="M460 430 C505 440 520 470 512 500" stroke="#0B1030" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <circle cx="512" cy="512" r="24" fill="#E8ECF5" stroke="#0B1030" stroke-width="4"/>
+  <!-- ball body -->
+  <g id="body">
+    <circle cx="300" cy="410" r="200" fill="url(#sv)" stroke="#0B1030" stroke-width="6"/>
+    <!-- navy panels on edges (keep face area clear) -->
+    <path d="M300 210 L340 238 L326 284 L274 284 L260 238 Z" fill="#0B1030"/>
+    <path d="M128 330 L160 300 L196 324 L186 372 L140 380 Z" fill="#0B1030"/>
+    <path d="M472 330 L440 300 L404 324 L414 372 L460 380 Z" fill="#0B1030"/>
+    <path d="M176 540 L214 520 L246 548 L232 590 L190 586 Z" fill="#0B1030"/>
+    <path d="M424 540 L386 520 L354 548 L368 590 L410 586 Z" fill="#0B1030"/>
+    <path d="M300 284 L300 300 M186 372 L210 395 M414 372 L390 395 M246 548 L262 525 M354 548 L338 525" stroke="#0B1030" stroke-width="4"/>
+    <!-- magenta star (signature) -->
+    <path d="M455 465 L463 487 L486 488 L468 502 L475 524 L455 511 L435 524 L442 502 L424 488 L447 487 Z" fill="#FF2D7A"/>
+  </g>
+  <!-- face -->
+  <g id="face">
+    <path d="M232 330 C246 318 266 318 280 328" stroke="#0B1030" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M320 328 C334 318 354 318 368 330" stroke="#0B1030" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <g id="eyes">
+      <ellipse cx="258" cy="380" rx="30" ry="36" fill="#FFFFFF" stroke="#0B1030" stroke-width="4"/>
+      <ellipse cx="342" cy="380" rx="30" ry="36" fill="#FFFFFF" stroke="#0B1030" stroke-width="4"/>
+      <circle cx="262" cy="386" r="19" fill="#6E3BFF"/>
+      <circle cx="338" cy="386" r="19" fill="#6E3BFF"/>
+      <circle cx="262" cy="386" r="9" fill="#0B1030"/>
+      <circle cx="338" cy="386" r="9" fill="#0B1030"/>
+      <circle cx="269" cy="377" r="6" fill="#FFFFFF"/>
+      <circle cx="345" cy="377" r="6" fill="#FFFFFF"/>
+    </g>
+    <ellipse cx="216" cy="436" rx="18" ry="10" fill="#FF2D7A" opacity="0.25"/>
+    <ellipse cx="384" cy="436" rx="18" ry="10" fill="#FF2D7A" opacity="0.25"/>
+    <g id="mouth" data-viseme="A" transform="translate(300 455) scale(1.05)"><path d="M-28 0 Q0 5 28 0" fill="none" stroke="#0B1030" stroke-width="7" stroke-linecap="round"/><path d="M-20 -5 Q0 -8 20 -5" fill="none" stroke="#0B1030" stroke-width="3" stroke-linecap="round" opacity="0.5"/></g>
+  </g>
+</svg>
