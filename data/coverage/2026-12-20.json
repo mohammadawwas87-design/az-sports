@@ -562,6 +562,30 @@
     "https://www.facebook.com/100082775261407/posts/celtiis-ligue-1-j13-au-stade-omnisports-de-nikki-panth%C3%A8res-fc-cr%C3%A9e-la-surprise-e/1174199138682584/"
    ],
    "note": "فحص 21:30 مكة: أُضيفت 1-2 (مصدر واحد)"
+  },
+  {
+   "id": "af1620776",
+   "utc": "2026-12-20T15:00:00Z",
+   "comp": "دوري بنين",
+   "home": "أَسْفو",
+   "away": "أو أس كوتونو",
+   "candidates": [
+    "https://beninwebtv.bj/ligue-1-benin-aspac-cavaliers-buffles-13e-journee-decembre-2026/"
+   ],
+   "status": "added",
+   "note": "فحص 23:40 مكة: أُضيفت 0-0 (مصدر واحد: beninwebtv نقلاً عن Footlive)"
+  },
+  {
+   "id": "af1620777",
+   "utc": "2026-12-20T15:00:00Z",
+   "comp": "دوري بنين",
+   "home": "أييما",
+   "away": "أسباك",
+   "candidates": [
+    "https://beninwebtv.bj/ligue-1-benin-aspac-cavaliers-buffles-13e-journee-decembre-2026/"
+   ],
+   "status": "added",
+   "note": "فحص 23:40 مكة: أُضيفت 0-1 (مصدر واحد: beninwebtv نقلاً عن Footlive وLigue.com)"
   }
  ]
 }

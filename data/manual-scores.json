@@ -6193,5 +6193,31 @@
       "https://www.instagram.com/p/DhJnU_1hKo9/"
     ],
     "added": "2026-12-20T18:32:00Z"
+  },
+  "af1620776": {
+    "date": "2026-12-20",
+    "home": "أَسْفو",
+    "away": "أو أس كوتونو",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "sources": [
+      "https://beninwebtv.bj/ligue-1-benin-aspac-cavaliers-buffles-13e-journee-decembre-2026/"
+    ],
+    "added": "2026-12-20T20:40:00Z"
+  },
+  "af1620777": {
+    "date": "2026-12-20",
+    "home": "أييما",
+    "away": "أسباك",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://beninwebtv.bj/ligue-1-benin-aspac-cavaliers-buffles-13e-journee-decembre-2026/"
+    ],
+    "added": "2026-12-20T20:40:00Z"
   }
 }
