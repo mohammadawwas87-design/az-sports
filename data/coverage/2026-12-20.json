@@ -1,0 +1,457 @@
+{
+ "date": "2026-12-20",
+ "generated": "2026-12-20T01:41:30Z",
+ "matches": [
+  {
+   "id": "tf6050578",
+   "utc": "2026-12-20T13:00:00Z",
+   "comp": "الدوري التونسي",
+   "cc": "TUN",
+   "home": "شبيبة العمران",
+   "away": "النجم الرياضي بحمام سوسة",
+   "homeEn": "شبيبة العمران",
+   "awayEn": "النجم الرياضي بحمام سوسة",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf1000022899",
+   "utc": "2026-12-20T19:00:00Z",
+   "comp": "كأس الكونفدرالية الأفريقية",
+   "cc": "INT",
+   "home": "اتحاد العاصمة",
+   "away": "النادي الصفاقسي الرياضي",
+   "homeEn": "اتحاد العاصمة",
+   "awayEn": "النادي الصفاقسي الرياضي",
+   "sources": [
+    "https://www.ysscores.com/en/news/14111015/caf-sets-date-and-venue-for-usm-alger-vs-cs-sfaxien-in-confederation-cup"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: المصدر يذكر 20:00 UTC (23:00 مكة) لا 19:00."
+  },
+  {
+   "id": "tf365:4921276",
+   "utc": "2026-12-20T12:00:00Z",
+   "comp": "كأس العراق",
+   "cc": "IRQ",
+   "home": "كربلاء",
+   "away": "الموصل",
+   "homeEn": "كربلاء",
+   "awayEn": "الموصل",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4921275",
+   "utc": "2026-12-20T14:15:00Z",
+   "comp": "كأس العراق",
+   "cc": "IRQ",
+   "home": "الجولان",
+   "away": "الميناء",
+   "homeEn": "الجولان",
+   "awayEn": "الميناء",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4922934",
+   "utc": "2026-12-20T14:15:00Z",
+   "comp": "كأس العراق",
+   "cc": "IRQ",
+   "home": "الطلبة",
+   "away": "مصافي الشمال",
+   "homeEn": "الطلبة",
+   "awayEn": "مصافي الشمال",
+   "sources": [
+    "https://www.almashhad.com/match-center/match/19922299-Al-Talaba-vs-Masafi-Al-Shamal-SC/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4921277",
+   "utc": "2026-12-20T16:30:00Z",
+   "comp": "كأس العراق",
+   "cc": "IRQ",
+   "home": "نفط ميسان",
+   "away": "غاز الشمال",
+   "homeEn": "نفط ميسان",
+   "awayEn": "غاز الشمال",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4902764",
+   "utc": "2026-12-20T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "اهلي مروي",
+   "away": "الفلاح عطبرة",
+   "homeEn": "اهلي مروي",
+   "awayEn": "الفلاح عطبرة",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4902765",
+   "utc": "2026-12-20T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الأمير دنقلا",
+   "away": "السهم الدامر",
+   "homeEn": "الأمير دنقلا",
+   "awayEn": "السهم الدامر",
+   "sources": [
+    "https://www.almashhad.com/match-center/match/19911663-Al-Amir-Dongola-vs-Al-Saham-Ad-Damer/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4902845",
+   "utc": "2026-12-20T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الزمالة أم روابة",
+   "away": "الشباب المناقل",
+   "homeEn": "الزمالة أم روابة",
+   "awayEn": "الشباب المناقل",
+   "sources": [
+    "https://www.almashhad.com/match-center/match/19911662-Al-Zamala-Umm-Ruwaba-vs-Al-Shabab-El-Manaqil/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4902846",
+   "utc": "2026-12-20T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الرابطة كوستي",
+   "away": "المريخ الأبيض",
+   "homeEn": "الرابطة كوستي",
+   "awayEn": "المريخ الأبيض",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4753993",
+   "utc": "2026-12-20T11:00:00Z",
+   "comp": "دوري إسبانيا الدرجة الثانية",
+   "cc": "ESP",
+   "home": "ريال مايوركا ب",
+   "away": "كاستيلونينس",
+   "homeEn": "ريال مايوركا ب",
+   "awayEn": "كاستيلونينس",
+   "sources": [
+    "https://futboltotal.futbol/partido/mallorca-ii-vs-castellonense-segunda-division-rfef-group-3-2026-12-20"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4754717",
+   "utc": "2026-12-20T11:00:00Z",
+   "comp": "دوري إسبانيا الدرجة الثانية",
+   "cc": "ESP",
+   "home": "ريال ألكالا",
+   "away": "بلد الوليد ب",
+   "homeEn": "ريال ألكالا",
+   "awayEn": "بلد الوليد ب",
+   "sources": [
+    "https://futboltotal.futbol/partido/rsd-alcala-vs-real-valladolid-ii-segunda-division-rfef-grupo-5-2026-12-20"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4901478",
+   "utc": "2026-12-20T11:00:00Z",
+   "comp": "كأس ملكة إسبانيا",
+   "cc": "ESP",
+   "home": "Celta Vigo (سيدات)",
+   "away": "غرناطة - سيدات",
+   "homeEn": "Celta Vigo (W)",
+   "awayEn": "غرناطة - سيدات",
+   "sources": [],
+   "status": "no-source",
+   "note": "فحص فجري: حسب rfef.es أقيمت السبت 19 ديسمبر 18:00 لا 20 ديسمبر: https://rfef.es/es/noticias/fijados-los-horarios-de-los-octavos-de-final-de-la-copa-de-la-reina-iberdrola"
+  },
+  {
+   "id": "tf365:4901480",
+   "utc": "2026-12-20T11:00:00Z",
+   "comp": "كأس ملكة إسبانيا",
+   "cc": "ESP",
+   "home": "ألافيس - سيدات",
+   "away": "أتليتكو مدريد - سيدات",
+   "homeEn": "ألافيس - سيدات",
+   "awayEn": "أتليتكو مدريد - سيدات",
+   "sources": [
+    "https://rfef.es/es/noticias/fijados-los-horarios-de-los-octavos-de-final-de-la-copa-de-la-reina-iberdrola"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4901484",
+   "utc": "2026-12-20T11:00:00Z",
+   "comp": "كأس ملكة إسبانيا",
+   "cc": "ESP",
+   "home": "فالنسيا - سيدات",
+   "away": "ريال سوسيداد - سيدات",
+   "homeEn": "فالنسيا - سيدات",
+   "awayEn": "ريال سوسيداد - سيدات",
+   "sources": [
+    "https://rfef.es/es/noticias/fijados-los-horarios-de-los-octavos-de-final-de-la-copa-de-la-reina-iberdrola"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4901481",
+   "utc": "2026-12-20T12:00:00Z",
+   "comp": "كأس ملكة إسبانيا",
+   "cc": "ESP",
+   "home": "أيبار - سيدات",
+   "away": "جراند تينيريفي - سيدات",
+   "homeEn": "أيبار - سيدات",
+   "awayEn": "جراند تينيريفي - سيدات",
+   "sources": [
+    "https://rfef.es/es/noticias/fijados-los-horarios-de-los-octavos-de-final-de-la-copa-de-la-reina-iberdrola"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: rfef يسمّي الضيف Costa Adeje Tenerife (13:00 مدريد)."
+  },
+  {
+   "id": "tf365:4901483",
+   "utc": "2026-12-20T19:00:00Z",
+   "comp": "كأس ملكة إسبانيا",
+   "cc": "ESP",
+   "home": "لوجرونو - سيدات",
+   "away": "برشلونة - سيدات",
+   "homeEn": "لوجرونو - سيدات",
+   "awayEn": "برشلونة - سيدات",
+   "sources": [
+    "https://rfef.es/es/noticias/fijados-los-horarios-de-los-octavos-de-final-de-la-copa-de-la-reina-iberdrola",
+    "https://www.fcbarcelona.es/es/noticias/4615143/logrono-united-rival-en-octavos-de-copa"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4922912",
+   "utc": "2026-12-20T13:30:00Z",
+   "comp": "كأس إيطاليا للسيدات",
+   "cc": "ITA",
+   "home": "Parma (سيدات)",
+   "away": "ميلان - سيدات",
+   "homeEn": "Parma (W)",
+   "awayEn": "ميلان - سيدات",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4922315",
+   "utc": "2026-12-20T14:00:00Z",
+   "comp": "كأس إيطاليا للسيدات",
+   "cc": "ITA",
+   "home": "Bologna (سيدات)",
+   "away": "روما - سيدات",
+   "homeEn": "Bologna (W)",
+   "awayEn": "روما - سيدات",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4873509",
+   "utc": "2026-12-20T11:15:00Z",
+   "comp": "الدوري الهولندي للسيدات",
+   "cc": "NED",
+   "home": "تفينتي - سيدات",
+   "away": "تلستار",
+   "homeEn": "تفينتي - سيدات",
+   "awayEn": "تلستار",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4921798",
+   "utc": "2026-12-20T02:30:00Z",
+   "comp": "مباريات ودية تحت 18 عاماً",
+   "cc": "INT",
+   "home": "Japan(u18)",
+   "away": "Costa Rica تحت 18",
+   "homeEn": "Japan(u18)",
+   "awayEn": "Costa Rica U18",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4921382",
+   "utc": "2026-12-20T13:00:00Z",
+   "comp": "الدرجة الاولى",
+   "cc": "",
+   "home": "فيلا جوجو",
+   "away": "كمبالا سيتى",
+   "homeEn": "فيلا جوجو",
+   "awayEn": "كمبالا سيتى",
+   "sources": [
+    "https://www.statshub.com/fixture/sc-villa-vs-kampala-city-mxmjpp/680522",
+    "https://www.windrawwin.com/us/picks/uganda-premier-league/sc-villa-v-kampala-city-council/898849/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4922346",
+   "utc": "2026-12-19T20:00:00Z",
+   "comp": "Trofeo de Campeonas (W)",
+   "cc": "",
+   "home": "Racing Club (سيدات)",
+   "away": "بوكا جونيورز",
+   "homeEn": "Racing Club (W)",
+   "awayEn": "بوكا جونيورز",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4921777",
+   "utc": "2026-12-20T18:30:00Z",
+   "comp": "Paulista Women",
+   "cc": "",
+   "home": "فيروفياريا",
+   "away": "Palmeiras (سيدات)",
+   "homeEn": "فيروفياريا",
+   "awayEn": "Palmeiras (W)",
+   "sources": [
+    "https://palmeiras.com.br/noticias/palmeiras-encara-ferroviaria-em-jogo-de-volta-da-final-do-paulistao-f/",
+    "https://tvtnews.com.br/final-do-paulistao-feminino-2026-horarios-datas/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4740384",
+   "utc": "2026-12-20T15:00:00Z",
+   "comp": "دوري الدرجة الثانية",
+   "cc": "",
+   "home": "هاسيلت",
+   "away": "لوكيرين",
+   "homeEn": "هاسيلت",
+   "awayEn": "لوكيرين",
+   "sources": [
+    "https://starting11.com/fixtures/sporting-hasselt-vs-lokeren-temse",
+    "https://www.fr12.nl/matchcenter/match/Challenger%20Pro%20League/sporting-hasselt-ksc-lokeren-20262027-challenger-pro-league-2026-12-19-010000/19722527"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4772144",
+   "utc": "2026-12-20T10:00:00Z",
+   "comp": "الدرجة الرابعة - تصفيات",
+   "cc": "",
+   "home": "توكات سبور",
+   "away": "سيليفريسبور",
+   "homeEn": "توكات سبور",
+   "awayEn": "سيليفريسبور",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4772154",
+   "utc": "2026-12-20T10:00:00Z",
+   "comp": "الدرجة الرابعة - تصفيات",
+   "cc": "",
+   "home": "Kestelspor",
+   "away": "أوتاس أوساكسبور",
+   "homeEn": "Kestelspor",
+   "awayEn": "أوتاس أوساكسبور",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4770845",
+   "utc": "2026-12-20T10:00:00Z",
+   "comp": "2. Lig",
+   "cc": "",
+   "home": "دمير سبور",
+   "away": "انجول سبور",
+   "homeEn": "دمير سبور",
+   "awayEn": "انجول سبور",
+   "sources": [
+    "https://www.sporx.com/ankara-demirspor-inegolspor-maci-canli-5919317",
+    "https://www.calciomercato.com/partita/ankara-demirspor-inegolspor/xln72tFR6941AUVMizRg8"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4795357",
+   "utc": "2026-12-20T09:00:00Z",
+   "comp": "الدوري الممتاز الجنوب أفريقي",
+   "cc": "",
+   "home": "أمازولو",
+   "away": "كروجر يونايتد",
+   "homeEn": "أمازولو",
+   "awayEn": "كروجر يونايتد",
+   "sources": [],
+   "status": "no-source",
+   "note": "فحص فجري: المصادر تقول إنها أقيمت 19 ديسمبر 16:00 UTC: https://www.footlive.com/score/amazulu-fc-vs-kruger-united-2026-12-19/"
+  },
+  {
+   "id": "tf365:4826863",
+   "utc": "2026-12-20T11:00:00Z",
+   "comp": "V-الدوري",
+   "cc": "",
+   "home": "Truong Tuoi Dong Nai",
+   "away": "سونغ لام نغي",
+   "homeEn": "Truong Tuoi Dong Nai",
+   "awayEn": "سونغ لام نغي",
+   "sources": [
+    "https://www.footboom1.com/en/football/game/truong-tuoi-dong-nai-song-lam-nghe-an-2026-12-20"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4924105",
+   "utc": "2026-12-20T15:30:00Z",
+   "comp": "دوري ساحل العاج الدرجة الأولى",
+   "cc": "",
+   "home": "إينوفا سبورتينغ كلوب",
+   "away": "OFC Adiake",
+   "homeEn": "إينوفا سبورتينغ كلوب",
+   "awayEn": "OFC Adiake",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4898501",
+   "utc": "2026-12-20T15:30:00Z",
+   "comp": "كأس الإتحاد الإنجليزي",
+   "cc": "",
+   "home": "مارساشلوك",
+   "away": "Luqa",
+   "homeEn": "مارساشلوك",
+   "awayEn": "Luqa",
+   "sources": [
+    "https://oddspedia.com/football/marsaxlokk-luqa-sa-2209798"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: كأس مالطا FA Trophy (دور 32)."
+  },
+  {
+   "id": "tf365:4860942",
+   "utc": "2026-12-20T15:00:00Z",
+   "comp": "دوري الدرجة الممتازة النيجيري",
+   "cc": "",
+   "home": "إينوغو رينجرز",
+   "away": "كانو بيلارز",
+   "homeEn": "إينوغو رينجرز",
+   "awayEn": "كانو بيلارز",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4923876",
+   "utc": "2026-12-19T21:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "Don Bosco",
+   "away": "America Des Cayes",
+   "homeEn": "Don Bosco",
+   "awayEn": "America Des Cayes",
+   "sources": [],
+   "status": "no-source",
+   "note": "فحص فجري: أقيمت 19 ديسمبر 21:00 UTC وانتهت: https://gioscore.com/don-bosco-america-des-cayes/MDE2MzU1LTMwODIz"
+  }
+ ]
+}
