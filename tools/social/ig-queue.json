@@ -2343,5 +2343,23 @@
     "highlight": "النتائج",
     "manual": true,
     "via": "mbs"
+  },
+  {
+    "id": "today-2026-12-20-reel",
+    "at": "2026-12-20T08:15:00Z",
+    "type": "reel",
+    "url": "/tools/tiktok/queue/today-2026-12-20.mp4",
+    "caption": "🔥 آرسنال × مانشستر يونايتد اليوم الساعة 19:30 بتوقيت مكة\n📅 جدول مباريات اليوم | الأحد 20 ديسمبر 2026\n🔴 النتائج لحظة بلحظة على azsport.net\n\n🔔 تابع @azsportnet ليصلك جدول المباريات كل صباح\n\n#AZSPORT #ازسبورت #مباريات_اليوم #جدول_المباريات #كرة_القدم",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "today-2026-12-20-story",
+    "at": "2026-12-20T08:15:00Z",
+    "type": "story",
+    "url": "/tools/tiktok/queue/today-2026-12-20.mp4",
+    "highlight": "مباريات اليوم",
+    "manual": true,
+    "via": "mbs"
   }
 ]
