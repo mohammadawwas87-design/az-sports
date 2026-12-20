@@ -2296,5 +2296,30 @@
     "highlight": "في مثل هذا اليوم",
     "posted": "2026-12-19T23:29:00Z",
     "note": "نُشر من Meta Business Suite (IG فقط — القصة 46 ث أطول من حد فيسبوك)"
+  },
+  {
+    "id": "digest-2026-12-20-am",
+    "at": "2026-12-20T05:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-20-am/01.jpg",
+      "/assets/social/digest/2026-12-20-am/02.jpg",
+      "/assets/social/digest/2026-12-20-am/03.jpg",
+      "/assets/social/digest/2026-12-20-am/04.jpg",
+      "/assets/social/digest/2026-12-20-am/05.jpg",
+      "/assets/social/digest/2026-12-20-am/06.jpg"
+    ],
+    "caption": "🗞️ موجز الصباح | الأحد 20 ديسمبر 2026\n\n1️⃣ برشلونة 3-0 ريال سوسيداد: ثنائية رافينيا وفوز فليك الـ12 توالياً\n2️⃣ ليفربول 2-1 توتنهام: كودي جاكبو يحسم قمة أنفيلد برأسية متأخرة\n3️⃣ روما 0-3 يوفنتوس: كولو مواني يقود ثلاثية في الأولمبيكو بالكالتشيو\n4️⃣ باتريك فييرا بلا راتب منذ توليه تدريب السنغال بحسب دي سبورتس\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "digest-2026-12-20-am-story",
+    "at": "2026-12-20T05:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-20-am/01.jpg",
+    "manual": true,
+    "via": "mbs",
+    "highlight": "أخبار الكرة"
   }
 ]
