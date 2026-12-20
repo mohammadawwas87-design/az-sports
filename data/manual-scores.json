@@ -5998,5 +5998,200 @@
       "https://www.footballtransfers.com/us/teams/bw/morupule-wanderers-2/fixtures-results"
     ],
     "added": "2026-12-20T05:40:00Z"
+  },
+  "af1617738": {
+    "date": "2026-12-20",
+    "home": "سييتامو",
+    "away": "ريال سرقسطة ب",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Guillén",
+        "minute": "32",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Puente",
+        "minute": "42",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Crespo",
+        "minute": "58",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Danel",
+        "minute": "80",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Petit",
+        "minute": "86",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://futbolme.com/resultados-directo/torneo/tercera-federacion-grupo-17/3071/"
+    ],
+    "added": "2026-12-20T18:32:00Z"
+  },
+  "af1657634": {
+    "date": "2026-12-20",
+    "home": "مادلينيا",
+    "away": "رويال ليوباردز",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.facebook.com/EswatiniObserver/posts/gadlela-strike-sinks-madlenya-full-time-madlenya-0-1-royal-leopard-royal-leopard/1652587823555067/"
+    ],
+    "added": "2026-12-20T18:32:00Z"
+  },
+  "af1657635": {
+    "date": "2026-12-20",
+    "home": "هايلاندرز",
+    "away": "مبابان سوالوز",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.facebook.com/EswatiniObserver/posts/mtn-premier-league-full-time-updatembabane-highlanders-am-claim-the-bragging-rig/1652594060221110/"
+    ],
+    "added": "2026-12-20T18:32:00Z"
+  },
+  "af1626318": {
+    "date": "2026-12-20",
+    "home": "سانتيجيدييزي",
+    "away": "بييترالونغا",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Piccioli",
+        "minute": "90+1",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Dal Cason",
+        "minute": "90+6",
+        "pen": true,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.cityrumorsabruzzo.it/sport/serie-d-santegidiese-pietralunghese-0-0.html",
+      "https://goal.com/en-us/match/santegidiese-vs-pietralunga/HAzHPdaHOgPsqdUUu3Z5-"
+    ],
+    "added": "2026-12-20T18:32:00Z"
+  },
+  "af1631052": {
+    "date": "2026-12-20",
+    "home": "جريت أوليمبيكس",
+    "away": "غولدن كيكس",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.sofascore.com/football/match/golden-kicks-fc-accra-great-olympics/YTzbsVVld",
+      "https://scoremondo.com/en/match/accra-great-olympics-golden-kick-sc-31963061"
+    ],
+    "added": "2026-12-20T18:32:00Z"
+  },
+  "af1631050": {
+    "date": "2026-12-20",
+    "home": "إيبوسوا دوارفز",
+    "away": "فيوتشر ستارز",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://scoremondo.com/en/match/ebusua-dwarfs-future-stars-fc-31963062"
+    ],
+    "added": "2026-12-20T18:32:00Z"
+  },
+  "af1631059": {
+    "date": "2026-12-20",
+    "home": "ريال تامالي",
+    "away": "تامالي سيتي",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Richard Berko",
+        "minute": "30",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.sofascore.com/football/match/tamale-city-fc-real-tamale-united/fOHskRed"
+    ],
+    "added": "2026-12-20T18:32:00Z"
+  },
+  "af1620775": {
+    "date": "2026-12-20",
+    "home": "أو أس سوبيماب",
+    "away": "دينامو أبومي",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "sources": [
+      "https://www.facebook.com/100082775261407/posts/celtiis-ligue-1-j13-au-stade-omnisports-davrankou-pas-de-vainqueur-entre-sobemap/1174200202015811/"
+    ],
+    "added": "2026-12-20T18:32:00Z"
+  },
+  "af1620778": {
+    "date": "2026-12-20",
+    "home": "كافالييرز",
+    "away": "بانثيرز",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.facebook.com/100082775261407/posts/celtiis-ligue-1-j13-au-stade-omnisports-de-nikki-panth%C3%A8res-fc-cr%C3%A9e-la-surprise-e/1174199138682584/"
+    ],
+    "added": "2026-12-20T18:32:00Z"
+  },
+  "af1657486": {
+    "date": "2026-12-19",
+    "home": "بوتافوغو بي بي",
+    "away": "أتلتيكو بي إي",
+    "score": {
+      "home": 8,
+      "away": 1
+    },
+    "sources": [
+      "https://ge.globo.com/pb/futebol/times/botafogo-pb/noticia/2026/12/20/botafogo-pb-goleia-o-atletico-pe-no-primeiro-jogo-treino-visando-2027.ghtml",
+      "https://www.instagram.com/p/DhJnU_1hKo9/"
+    ],
+    "added": "2026-12-20T18:32:00Z"
   }
 }

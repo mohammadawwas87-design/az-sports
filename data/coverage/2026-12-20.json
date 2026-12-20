@@ -452,6 +452,116 @@
    "sources": [],
    "status": "no-source",
    "note": "فحص فجري: أقيمت 19 ديسمبر 21:00 UTC وانتهت: https://gioscore.com/don-bosco-america-des-cayes/MDE2MzU1LTMwODIz"
+  },
+  {
+   "id": "af1617738",
+   "utc": "",
+   "comp": "",
+   "home": "سييتامو",
+   "away": "ريال سرقسطة ب",
+   "status": "added",
+   "candidates": [
+    "https://futbolme.com/resultados-directo/torneo/tercera-federacion-grupo-17/3071/"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 3-2 (مصدر واحد (futbolme))"
+  },
+  {
+   "id": "af1657634",
+   "utc": "",
+   "comp": "",
+   "home": "مادلينيا",
+   "away": "رويال ليوباردز",
+   "status": "added",
+   "candidates": [
+    "https://www.facebook.com/EswatiniObserver/posts/gadlela-strike-sinks-madlenya-full-time-madlenya-0-1-royal-leopard-royal-leopard/1652587823555067/"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 0-1 (مصدر واحد (Eswatini Observer))"
+  },
+  {
+   "id": "af1657635",
+   "utc": "",
+   "comp": "",
+   "home": "هايلاندرز",
+   "away": "مبابان سوالوز",
+   "status": "added",
+   "candidates": [
+    "https://www.facebook.com/EswatiniObserver/posts/mtn-premier-league-full-time-updatembabane-highlanders-am-claim-the-bragging-rig/1652594060221110/"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 3-1 (مصدر واحد (Eswatini Observer))"
+  },
+  {
+   "id": "af1626318",
+   "utc": "",
+   "comp": "",
+   "home": "سانتيجيدييزي",
+   "away": "بييترالونغا",
+   "status": "added",
+   "candidates": [
+    "https://www.cityrumorsabruzzo.it/sport/serie-d-santegidiese-pietralunghese-0-0.html",
+    "https://goal.com/en-us/match/santegidiese-vs-pietralunga/HAzHPdaHOgPsqdUUu3Z5-"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 1-1 (مصدران)"
+  },
+  {
+   "id": "af1631052",
+   "utc": "",
+   "comp": "",
+   "home": "جريت أوليمبيكس",
+   "away": "غولدن كيكس",
+   "status": "added",
+   "candidates": [
+    "https://www.sofascore.com/football/match/golden-kicks-fc-accra-great-olympics/YTzbsVVld",
+    "https://scoremondo.com/en/match/accra-great-olympics-golden-kick-sc-31963061"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 0-1 (مصدران)"
+  },
+  {
+   "id": "af1631050",
+   "utc": "",
+   "comp": "",
+   "home": "إيبوسوا دوارفز",
+   "away": "فيوتشر ستارز",
+   "status": "added",
+   "candidates": [
+    "https://scoremondo.com/en/match/ebusua-dwarfs-future-stars-fc-31963062"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 1-1 (مصدر واحد (scoremondo))"
+  },
+  {
+   "id": "af1631059",
+   "utc": "",
+   "comp": "",
+   "home": "ريال تامالي",
+   "away": "تامالي سيتي",
+   "status": "added",
+   "candidates": [
+    "https://www.sofascore.com/football/match/tamale-city-fc-real-tamale-united/fOHskRed"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 0-1 (مصدر واحد (sofascore))"
+  },
+  {
+   "id": "af1620775",
+   "utc": "",
+   "comp": "",
+   "home": "أو أس سوبيماب",
+   "away": "دينامو أبومي",
+   "status": "added",
+   "candidates": [
+    "https://www.facebook.com/100082775261407/posts/celtiis-ligue-1-j13-au-stade-omnisports-davrankou-pas-de-vainqueur-entre-sobemap/1174200202015811/"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 0-0 (مصدر واحد)"
+  },
+  {
+   "id": "af1620778",
+   "utc": "",
+   "comp": "",
+   "home": "كافالييرز",
+   "away": "بانثيرز",
+   "status": "added",
+   "candidates": [
+    "https://www.facebook.com/100082775261407/posts/celtiis-ligue-1-j13-au-stade-omnisports-de-nikki-panth%C3%A8res-fc-cr%C3%A9e-la-surprise-e/1174199138682584/"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 1-2 (مصدر واحد)"
   }
  ]
 }

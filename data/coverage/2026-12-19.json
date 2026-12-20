@@ -571,9 +571,12 @@
    "comp": "مباريات ودية",
    "home": "بوتافوغو بي بي",
    "away": "أتلتيكو بي إي",
-   "status": "pending",
-   "candidates": [],
-   "note": "فحص 08:40 مكة: لا نتيجة منشورة."
+   "status": "added",
+   "candidates": [
+    "https://ge.globo.com/pb/futebol/times/botafogo-pb/noticia/2026/12/20/botafogo-pb-goleia-o-atletico-pe-no-primeiro-jogo-treino-visando-2027.ghtml",
+    "https://www.instagram.com/p/DhJnU_1hKo9/"
+   ],
+   "note": "فحص 21:30 مكة: أُضيفت 8-1 (مصدران (مباراة تدريبية مغلقة من 3 أشواط × 35 دقيقة))"
   }
  ]
 }
