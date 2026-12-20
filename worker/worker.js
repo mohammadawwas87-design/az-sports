@@ -3372,7 +3372,7 @@ async function linkAfPlayers(data, env, ctx) {
 /* ---------- صفحة المباراة (API-Football) ---------- */
 async function matchDetails(id, env, ctx) {
   const cache = caches.default;
-  const key = new Request('https://az-sports-cache/m7/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
+  const key = new Request('https://az-sports-cache/m8/' + id);   // m3: مع الأسماء العربية وروابط ملفات اللاعبين
   const hit = await cache.match(key);
   if (hit) return cors(new Response(hit.body, hit));
   // آخر نسخة سليمة تُحفظ أسبوعاً لتُعرض إن رفض API-Football الطلب لحظياً (كان الرفض يُرجع 404 «غير موجودة» فتظهر صفحة المباراة فارغة)
@@ -3409,8 +3409,9 @@ async function matchDetails(id, env, ctx) {
   // لاعبو التشكيلة والأحداث ← لاعبو تيفو (الرقم + اسم العائلة) لاسم عربي ورابط ملف اللاعب — كانت الأسماء إنجليزية بلا روابط
   let plPending = false;
   try { plPending = await linkAfPlayers(data, env, ctx); } catch (e) {}
+  // فحص 20 ديسمبر: الساحل والصفا (af1634498) بقيت صفحتها 2-1 من نسخة 18:21 بينما صحّح API-Football النتيجة لاحقاً إلى 1-2 في القائمة — المنتهية خلال يومين من موعدها تُحفظ 3 ساعات فقط لتلحق أي تصحيح
   // المنتهية تُحفظ أسبوعاً، الجارية 10 دقائق، القادمة 6 ساعات — حتى لا تُستنزف الـ100 طلب
-  const ttl = plPending ? 300 : status === 'FINISHED' || status === 'AWARDED' ? 604800 : status === 'IN_PLAY' || status === 'PAUSED' ? 600 : 21600;   // تعريب لم يكتمل: نسخة قصيرة حتى تظهر الأسماء العربية
+  const ttl = plPending ? 300 : status === 'FINISHED' || status === 'AWARDED' ? (Date.now() - x.fixture.timestamp * 1000 < 1728e5 ? 10800 : 604800) : status === 'IN_PLAY' || status === 'PAUSED' ? 600 : 21600;   // تعريب لم يكتمل: نسخة قصيرة حتى تظهر الأسماء العربية
   const out = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${ttl}` } });
   ctx.waitUntil(cache.put(key, out.clone()));
   ctx.waitUntil(cache.put(lastKey, new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=604800' } })));

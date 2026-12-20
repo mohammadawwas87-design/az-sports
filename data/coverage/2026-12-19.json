@@ -532,6 +532,48 @@
    "candidates": [],
    "status": "pending",
    "note": "فحص 23:45 مكة: نُقلت إلى 20 ديسمبر حسب sporty.com"
+  },
+  {
+   "id": "af1634160",
+   "utc": "2026-12-19T14:00:00Z",
+   "comp": "دوري بوتسوانا الممتاز",
+   "home": "موروبولي واندررز",
+   "away": "سنتر تشيفز",
+   "status": "added",
+   "candidates": [
+    "https://www.footballtransfers.com/us/teams/bw/morupule-wanderers-2/fixtures-results"
+   ],
+   "note": "فحص 08:40 مكة 20 ديسمبر: أُضيفت 1-2 (مصدر واحد: footballtransfers.com)"
+  },
+  {
+   "id": "af1647270",
+   "utc": "2026-12-19T16:00:00Z",
+   "comp": "دوري تركمانستان",
+   "home": "ألتين أسير",
+   "away": "ميرف",
+   "status": "pending",
+   "candidates": [],
+   "note": "فحص 08:40 مكة: لا نتيجة؛ rsssf (تحديث 16 ديسمبر) يذكر انتهاء الدوري 29 نوفمبر — قد لا تكون أقيمت."
+  },
+  {
+   "id": "af1658923",
+   "utc": "2026-12-19T18:00:00Z",
+   "comp": "مباريات ودية",
+   "home": "ديموكراتا إس إل",
+   "away": "أمريكا مينيرو",
+   "status": "pending",
+   "candidates": [],
+   "note": "فحص 08:40 مكة: لا نتيجة منشورة."
+  },
+  {
+   "id": "af1657486",
+   "utc": "2026-12-19T18:30:00Z",
+   "comp": "مباريات ودية",
+   "home": "بوتافوغو بي بي",
+   "away": "أتلتيكو بي إي",
+   "status": "pending",
+   "candidates": [],
+   "note": "فحص 08:40 مكة: لا نتيجة منشورة."
   }
  ]
 }
