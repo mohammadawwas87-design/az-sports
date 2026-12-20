@@ -243,7 +243,15 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v39') { schemaReady = true; return true; }
+  if (ver === 'v40') { schemaReady = true; return true; }
+  if (ver === 'v39') { // فحص 20 ديسمبر: ستراسبورغ (اسمه البديل «Racing») رُبط بنادي «راسينغ مونتيفيديو» في تيفو فظهر بطلاً للدوري الفرنسي الثاني بهذا الاسم — نزيل الربط والاسم ونعيد استيراد بطولاته فوراً (أُضيفت racing للأسماء العامة)
+    const bad = (await env.DB.prepare(`SELECT id FROM entities WHERE kind='club' AND name_ar='راسينغ مونتيفيديو' AND COALESCE(name_en,'') NOT LIKE '%Montevideo%'`).all()).results.map(r => r.id);
+    if (bad.length) { const ph = bad.map(() => '?').join(',');
+      await env.DB.batch([
+        env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN (SELECT DISTINCT json_extract(c.data,'$.key') FROM achievements a JOIN entities c ON c.id=a.competition_id WHERE a.entity_id IN (${ph}))`).bind(now(), ...bad),
+        env.DB.prepare(`DELETE FROM external_ids WHERE source='tifo' AND entity_id IN (${ph})`).bind(...bad),
+        env.DB.prepare(`UPDATE entities SET name_ar=NULL, data=json_remove(data,'$.tifo') WHERE id IN (${ph})`).bind(...bad)]); }
+    await env.ARTICLES.put('enc:schema', 'v40'); schemaReady = true; return true; }
   if (ver === 'v38') { // الدوري الأوروغواياني: نسخة 1913 نُسبت في Wikidata لنادٍ برازيلي بلا اسم (Q10363111 «River Plate Futebol Clube») فظهر رمزه بدل الاسم، والبطل ريفر بليت الأوروغواياني (Q391014) — المرجع: صفحة River Plate F.C. بويكيبيديا (الألقاب 1908 و1910 و1913 و1914)
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('uruguayan-primera')`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v39'); schemaReady = true; return true; }
@@ -751,7 +759,7 @@ export async function importCompetition(env, c, jobId) {
     const e = W[id], k = kindOf(e); if (!e || !k) { counts.rejected++; continue; }
     const keys = [lab(e, 'en')].concat(((e.aliases || {}).en || []).map(a => a.value)).flatMap(n => [n, String(n).replace(/^(FC|AFC|AC|AS|SS|SSC|SL|RC|RCD|CD|CF|UD|SD|SC|SV|VfB|VfL|TSG|BV|OGC|AJ|PSV|Club|Football Club)\s+/i, '').replace(/\s+(FC|F\.C\.|CF|C\.F\.|AFC|SC|S\.C\.|Club|Football Club|de Fútbol|CFC)$/i, '')]);
     // أسماء بديلة عامة من كلمة واحدة («United») كانت تربط وست هام وشيفيلد ودندي يونايتد بنادٍ اسمه «يونايتد» في تيفو
-    const GEN = new Set(['united', 'city', 'athletic', 'athletico', 'real', 'sporting', 'club', 'rovers', 'wanderers', 'albion', 'town', 'county', 'fc', 'sc', 'ac']);
+    const GEN = new Set(['united', 'city', 'athletic', 'athletico', 'real', 'sporting', 'racing', 'olympique', 'dynamo', 'dinamo', 'club', 'rovers', 'wanderers', 'albion', 'town', 'county', 'fc', 'sc', 'ac']);
     let cands = []; for (const k of keys) { const nk = nkey(k); if (nk.length < 5 || GEN.has(nk)) continue; const c2 = TI[nk]; if (c2 && c2.length) { cands = c2; break; } }
     let tifoId = null, nameAr = lab(e, 'ar') || null;
     if (cands.length === 1) { tifoId = cands[0][0]; if (cands[0][1]) nameAr = cands[0][1]; }
