@@ -624,5 +624,19 @@
     "status": "done",
     "added": "2026-12-20T13:10:00Z",
     "via": "mbs"
+  },
+  {
+    "id": "results-2026-12-20-story",
+    "highlight": "النتائج",
+    "status": "done",
+    "added": "2026-12-20T13:38:00Z",
+    "via": "mbs"
+  },
+  {
+    "id": "today-2026-12-20-story",
+    "highlight": "مباريات اليوم",
+    "status": "done",
+    "added": "2026-12-20T13:41:00Z",
+    "via": "mbs"
   }
 ]
