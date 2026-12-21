@@ -1,0 +1,172 @@
+{
+ "date": "2026-12-21",
+ "generated": "2026-12-21T01:41:57Z",
+ "matches": [
+  {
+   "id": "tf1000018552",
+   "utc": "2026-12-21T12:00:00Z",
+   "comp": "دوري الدرجة الأولى السعودي",
+   "cc": "KSA",
+   "home": "الجيل",
+   "away": "البكيرية",
+   "homeEn": "الجيل",
+   "awayEn": "البكيرية",
+   "sources": [
+    "https://ajel.sa/sports/league/yelo-league"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: صفحة عاجل تذكر المباراة الاثنين 21 ديسمبر الساعة 17:35 بتوقيت الرياض (14:35 UTC) لا 12:00 UTC."
+  },
+  {
+   "id": "tf365:4844688",
+   "utc": "2026-12-21T16:20:00Z",
+   "comp": "دوري جوّي للنخبة تحت 21",
+   "cc": "KSA",
+   "home": "الوطن تحت 21",
+   "away": "الأنصار تحت 21",
+   "homeEn": "الوطن تحت 21",
+   "awayEn": "الأنصار تحت 21",
+   "sources": [
+    "https://www.urdupoint.com/arabic/story/2316636.html"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: خبر واس (20 ديسمبر): مؤجلة الجولة الثالثة على ملعب نادي ضمك بخميس مشيط، دون ذكر الساعة."
+  },
+  {
+   "id": "tf365:4902766",
+   "utc": "2026-12-21T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الهلال كريمة",
+   "away": "الأمل عطبرة",
+   "homeEn": "الهلال كريمة",
+   "awayEn": "الأمل عطبرة",
+   "sources": [
+    "https://www.almashhad.com/match-center/match/19911665-Al-Hilal-Karima-vs-Alamal-Atbara/"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: صفحة المشهد تذكر 21 ديسمبر 2026 بلا ساعة محددة (00:00)."
+  },
+  {
+   "id": "tf365:4902767",
+   "utc": "2026-12-21T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الرابطة السليم",
+   "away": "الهلال السوداني",
+   "homeEn": "الرابطة السليم",
+   "awayEn": "الهلال السوداني",
+   "sources": [
+    "https://www.sudaninet.net/92497"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: تنبيه: خبر سوداني نت (نُشر الأحد 20 ديسمبر) يقول إن رديف الهلال يواجه الرابطة السليم «بعد غد الثلاثاء» (22 ديسمبر) عصراً ضمن الجولة السادسة؛ تحقق من التاريخ قبل إضافة النتيجة. الفريق رديف الهلال لا الفريق الأول."
+  },
+  {
+   "id": "tf365:4922204",
+   "utc": "2026-12-21T13:00:00Z",
+   "comp": "الرابطة التونسية المحترفة الثانية",
+   "cc": "TUN",
+   "home": "الكوكب الرياضي بعقارب",
+   "away": "المستقبل الرياضي بسليمان",
+   "homeEn": "الكوكب الرياضي بعقارب",
+   "awayEn": "المستقبل الرياضي بسليمان",
+   "sources": [
+    "https://www.tuniscope.com/article/447036/arabe/sport-arabe/foot-464910"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: الجولة 13، المجموعة الأولى، ملعب عقارب، الاثنين 21 ديسمبر من 14:00 بتوقيت تونس."
+  },
+  {
+   "id": "tf365:4922206",
+   "utc": "2026-12-21T13:00:00Z",
+   "comp": "الرابطة التونسية المحترفة الثانية",
+   "cc": "TUN",
+   "home": "الإتحاد الرياضي بتطاوين",
+   "away": "النجم الرياضي الخلادي",
+   "homeEn": "الإتحاد الرياضي بتطاوين",
+   "awayEn": "النجم الرياضي الخلادي",
+   "sources": [
+    "https://www.tuniscope.com/article/447036/arabe/sport-arabe/foot-464910"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: الجولة 13، المجموعة الأولى، ملعب نجيب الخطاب بتطاوين، الاثنين 21 ديسمبر."
+  },
+  {
+   "id": "tf365:4808659",
+   "utc": "2026-12-21T08:30:00Z",
+   "comp": "الدوري الاندونيسي",
+   "cc": "",
+   "home": "Adhyaksa",
+   "away": "بي اس ام",
+   "homeEn": "Adhyaksa",
+   "awayEn": "بي اس ام",
+   "sources": [
+    "https://www.football.com/gh/sport/football/Indonesia/Super_League/Adhyaksa_Farmel_FC_vs_PSM_Makassar/sr:match:73576794",
+    "https://kalshi.com/markets/kxidnslgame/adhyaksa-vs-makassar/kxidnslgame-26dec21adbmak"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: Super League الإندونيسي: Adhyaksa Farmel FC ضد PSM Makassar، الاثنين 21 ديسمبر 3:30 ET (08:30 UTC)، ملعب Tuah Pahoe."
+  },
+  {
+   "id": "tf365:4923877",
+   "utc": "2026-12-20T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "ريال هوب",
+   "away": "Fica",
+   "homeEn": "ريال هوب",
+   "awayEn": "Fica",
+   "sources": [
+    "https://www.icihaiti.com/article-49135-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-9eme-journee.html"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: برنامج الجولة 9 من السلسلة الافتتاحية D1 (موسم 2026-2027) يوم الأحد 20 ديسمبر 2026. تيفو يعرضها منتهية."
+  },
+  {
+   "id": "tf365:4923878",
+   "utc": "2026-12-20T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "Ouanaminthe",
+   "away": "Racing Des Gônaïves",
+   "homeEn": "Ouanaminthe",
+   "awayEn": "Racing Des Gônaïves",
+   "sources": [
+    "https://www.icihaiti.com/article-49135-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-9eme-journee.html"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: برنامج الجولة 9 من السلسلة الافتتاحية D1 (موسم 2026-2027) يوم الأحد 20 ديسمبر 2026. تيفو يعرضها منتهية."
+  },
+  {
+   "id": "tf365:4923879",
+   "utc": "2026-12-20T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "AS Capoise",
+   "away": "Tempete",
+   "homeEn": "AS Capoise",
+   "awayEn": "Tempete",
+   "sources": [
+    "https://www.icihaiti.com/article-49135-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-9eme-journee.html"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: برنامج الجولة 9 من السلسلة الافتتاحية D1 (موسم 2026-2027) يوم الأحد 20 ديسمبر 2026. تيفو يعرضها منتهية."
+  },
+  {
+   "id": "tf365:4923880",
+   "utc": "2026-12-20T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "Juventus des Cayes",
+   "away": "Cavaly",
+   "homeEn": "Juventus des Cayes",
+   "awayEn": "Cavaly",
+   "sources": [
+    "https://www.icihaiti.com/article-49135-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-9eme-journee.html"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: برنامج الجولة 9 من السلسلة الافتتاحية D1 (موسم 2026-2027) يوم الأحد 20 ديسمبر 2026. تيفو يعرضها منتهية."
+  }
+ ]
+}
