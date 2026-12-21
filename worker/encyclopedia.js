@@ -243,7 +243,11 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v40') { schemaReady = true; return true; }
+  if (ver === 'v41') { schemaReady = true; return true; }
+  if (ver === 'v40') { // فحص 21 ديسمبر: اسم منتخب إنجلترا في Wikidata «England men's national association football team» فلم يطابق تصحيح المنتخبات البريطانية (v18/v30) وبقي «المملكة المتحدة» بطلاً لكأس العالم 1966 — صُحّح التعبير ويُصحَّح الاسم المخزّن فوراً
+    const NT = [['England', 'إنجلترا'], ['Scotland', 'اسكتلندا'], ['Wales', 'ويلز'], ['Northern Ireland', 'أيرلندا الشمالية']];
+    await env.DB.batch(NT.map(([en, ar]) => env.DB.prepare(`UPDATE entities SET name_ar=? WHERE kind='national_team' AND name_ar='المملكة المتحدة' AND name_en LIKE ? AND lower(name_en) NOT LIKE '%women%' AND lower(name_en) NOT LIKE '%under%' AND lower(name_en) NOT LIKE '%u-%' AND lower(name_en) NOT LIKE '%u2%' AND lower(name_en) NOT LIKE '%u1%' AND lower(name_en) NOT LIKE '%olympic%' AND lower(name_en) NOT LIKE '%youth%' AND lower(name_en) NOT LIKE '%b team%' AND lower(name_en) NOT LIKE '%amateur%'`).bind(ar, en + ' %')));
+    await env.ARTICLES.put('enc:schema', 'v41'); schemaReady = true; return true; }
   if (ver === 'v39') { // فحص 20 ديسمبر: ستراسبورغ (اسمه البديل «Racing») رُبط بنادي «راسينغ مونتيفيديو» في تيفو فظهر بطلاً للدوري الفرنسي الثاني بهذا الاسم — نزيل الربط والاسم ونعيد استيراد بطولاته فوراً (أُضيفت racing للأسماء العامة)
     const bad = (await env.DB.prepare(`SELECT id FROM entities WHERE kind='club' AND name_ar='راسينغ مونتيفيديو' AND COALESCE(name_en,'') NOT LIKE '%Montevideo%'`).all()).results.map(r => r.id);
     if (bad.length) { const ph = bad.map(() => '?').join(',');
@@ -768,7 +772,7 @@ export async function importCompetition(env, c, jobId) {
     // المنتخب الأول يُسمّى باسم دولته دائماً، ولا يُقبل ربط تيفو إذا كان اسمه العربي لا يحمل اسم الدولة (مثل ربط الأردن بنادٍ اسمه «ليبورتيدي»)
     if (k === 'national_team' && cq && lab(C[cq], 'ar') && !/women|under|u-?\d\d|olympic|youth|b team/i.test(lab(e, 'en'))) {
       // منتخبات بريطانيا الأربعة تتبع المملكة المتحدة في Wikidata لكنها تلعب باسمها (بطل 1966 إنجلترا لا «المملكة المتحدة»)
-      const ca = { England: 'إنجلترا', Scotland: 'اسكتلندا', Wales: 'ويلز', 'Northern Ireland': 'أيرلندا الشمالية' }[String(lab(e, 'en')).replace(/ national (association )?football team$/i, '')] || lab(C[cq], 'ar'); if (tifoId && cands[0][1] && !arN(cands[0][1]).includes(arN(ca))) tifoId = null; nameAr = ca; }
+      const ca = { England: 'إنجلترا', Scotland: 'اسكتلندا', Wales: 'ويلز', 'Northern Ireland': 'أيرلندا الشمالية' }[String(lab(e, 'en')).replace(/( men's)? national (association )?football team$/i, '')] || lab(C[cq], 'ar'); if (tifoId && cands[0][1] && !arN(cands[0][1]).includes(arN(ca))) tifoId = null; nameAr = ca; }
     plan.push({ id, k, e, tifoId, extra: { name_ar: nameAr, data: { founded: inc ? inc.slice(1, 5) : null, country: cq ? (lab(C[cq], 'ar') || lab(C[cq], 'en')) : null, stadium: vq && C[vq] ? (lab(C[vq], 'ar') || lab(C[vq], 'en')) : null, stadiumWd: vq || null, tifo: tifoId, wlogo: String(claims(e, 'P154')[0] || '').slice(0, 200) || null } } });
     entityOf[id] = true;
   }
