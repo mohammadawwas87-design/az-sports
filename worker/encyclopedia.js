@@ -541,6 +541,11 @@ async function wpFill(c, seasons) {
 
 // قائمة مُراجعة يدوياً لأبطال نسخ بعض البطولات، من صفحة قائمة النهائيات في ويكيبيديا (مصدرها RSSSF) — تملأ البطل الناقص فقط ولا تغيّر بطلاً مسجلاً
 const CURATED = {
+  'afc-champions-league': {   // فحص 21 ديسمبر: نسخ بلا بطل في Wikidata فظهر بوهانغ «الأكثر تتويجاً» (3) والهلال 3 والصحيح 4 — المرجع: قائمة الأبطال في صفحة AFC Champions League Elite بويكيبيديا (الهلال 2019 على أوراوا، أوراوا 2022 على الهلال، العين 2023/24 على يوكوهاما)
+    page: 'AFC Champions League Elite',
+    champions: { 2019: 'Al Hilal SFC', 2022: 'Urawa Red Diamonds', 2023: 'Al Ain FC' },
+    runners_up: { 2019: 'Urawa Red Diamonds', 2022: 'Al Hilal SFC', 2023: 'Yokohama F. Marinos' }
+  },
   'chinese-fa-cup': {   // فحص 17 ديسمبر: Wikidata تنسب نسخة 2011 (Q1082959، معنونة 2010/2011) لنادي سيتيزن الهونغ كونغي، والبطل تيانجين تيدا 2-1 على شاندونغ لونينغ؛ ولم تُقم البطولة 1957–1959 و1961–1983 و1987–1989 و1993–1994 و2007–2010 — المرجع: قائمة نهائيات كأس الصين في ويكيبيديا
     page: 'Chinese FA Cup',
     years: { Q1082959: 2011 },
@@ -1050,8 +1055,8 @@ async function pageFederationList(env) {
 
 /* ---------- قراءات مشتركة ---------- */
 async function entityBySlug(env, kinds, slug) { return env.DB.prepare(`SELECT * FROM entities WHERE slug=? AND kind IN (${kinds.map(() => '?').join(',')}) AND deleted_at IS NULL`).bind(slug, ...kinds).first(); }
-const AR_EN = { 'Football Club Les Aigles du Congo': 'ليزيغل دو كونغو', 'FC 13 Sofia': 'إف سي 13 صوفيا', 'AS 23 Sofia': 'إيه إس 23 صوفيا', 'FC Shipka Sofia': 'شيبكا صوفيا', 'Club de Deportes Green Cross': 'غرين كروس', 'RC Strasbourg Alsace': 'ستراسبورغ', 'Bursaspor': 'بورصة سبور', 'Royal Racing Club de Bruxelles': 'راسينغ كلوب بروكسل', 'C.D. Huíla': 'ديبورتيفو دا هويلا', 'Colentina A.C. București': 'كولينتينا بوخارست', 'United Ploiești': 'يونايتد بلويشتي', 'Româno-Americană București': 'رومانو أمريكانا بوخارست', 'Malmö FF Herr': 'مالمو', 'Malmö FF': 'مالمو', 'Inder Singh': 'إندر سينغ', 'Arnoldo Iguarán': 'أرنولدو إيغواران', 'Francisco Bertocchi': 'فرانسيسكو بيرتوكي', 'José Ernâni da Rosa': 'جوزيه إرناني دا روزا', 'Daniel Onega': 'دانيال أونيغا', 'Bruno Marioni': 'برونو ماريوني', 'Horacio Chiorazzo': 'هوراسيو تشيوراسو', 'Çetinkaya Türk S.K.': 'تشيتينكايا تورك' };   // أندية ولاعبون بلا اسم عربي في Wikidata ظهروا بالإنجليزية (إندر سينغ: هدّاف كأس آسيا 1964)
-const AR_FIX = { 'ريفربليت': 'ريفر بليت', 'نادي ريفربليت': 'ريفر بليت', 'اورلاندو بيراتس': 'أورلاندو بايرتس' };   // تسميات عربية خاطئة في Wikidata
+const AR_EN = { 'Nantawat Tansopa': 'نانتاوات تانسوبا', 'Football Club Les Aigles du Congo': 'ليزيغل دو كونغو', 'FC 13 Sofia': 'إف سي 13 صوفيا', 'AS 23 Sofia': 'إيه إس 23 صوفيا', 'FC Shipka Sofia': 'شيبكا صوفيا', 'Club de Deportes Green Cross': 'غرين كروس', 'RC Strasbourg Alsace': 'ستراسبورغ', 'Bursaspor': 'بورصة سبور', 'Royal Racing Club de Bruxelles': 'راسينغ كلوب بروكسل', 'C.D. Huíla': 'ديبورتيفو دا هويلا', 'Colentina A.C. București': 'كولينتينا بوخارست', 'United Ploiești': 'يونايتد بلويشتي', 'Româno-Americană București': 'رومانو أمريكانا بوخارست', 'Malmö FF Herr': 'مالمو', 'Malmö FF': 'مالمو', 'Inder Singh': 'إندر سينغ', 'Arnoldo Iguarán': 'أرنولدو إيغواران', 'Francisco Bertocchi': 'فرانسيسكو بيرتوكي', 'José Ernâni da Rosa': 'جوزيه إرناني دا روزا', 'Daniel Onega': 'دانيال أونيغا', 'Bruno Marioni': 'برونو ماريوني', 'Horacio Chiorazzo': 'هوراسيو تشيوراسو', 'Çetinkaya Türk S.K.': 'تشيتينكايا تورك' };   // أندية ولاعبون بلا اسم عربي في Wikidata ظهروا بالإنجليزية (إندر سينغ: هدّاف كأس آسيا 1964)
+const AR_FIX = { 'غوانغجو إفرغراند تاوباو': 'غوانغتشو إيفرغراند', 'غوانغجو إفرغراند': 'غوانغتشو إيفرغراند', 'ريفربليت': 'ريفر بليت', 'نادي ريفربليت': 'ريفر بليت', 'اورلاندو بيراتس': 'أورلاندو بايرتس' };   // تسميات عربية خاطئة في Wikidata
 const nm = e => { let n = (e && (e.name_ar || AR_EN[e.name_en] || e.name_en)) || ''; n = AR_FIX[n] || n; return e && e.kind === 'national_team' ? n.replace(/^منتخب\s+/, '').replace(/\s+(الوطني\s+)?(لكرة القدم|للرجال)(\s+للرجال)?$/, '').trim() : n.replace(/^نادي\s+(?=\S+\s+\S)/, ''); };
 const D = e => { try { return JSON.parse(e.data || '{}'); } catch (x) { return {}; } };
 const logo = tid => tid ? `https://images.fotmob.com/image_resources/logo/teamlogo/${tid}.png` : null;
