@@ -243,7 +243,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v41') { schemaReady = true; return true; }
+  if (ver === 'v42') { schemaReady = true; return true; }
+  if (ver === 'v41') { // فحص 21 ديسمبر: Wikidata تنسب الدوري البرتغالي الثاني 2015/16 لبورتو، والبطل فريقه الرديف «بورتو ب» (CURATED) — يُعاد استيراد البطولة
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='liga-portugal-2'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v42'); schemaReady = true; return true; }
   if (ver === 'v40') { // فحص 21 ديسمبر: اسم منتخب إنجلترا في Wikidata «England men's national association football team» فلم يطابق تصحيح المنتخبات البريطانية (v18/v30) وبقي «المملكة المتحدة» بطلاً لكأس العالم 1966 — صُحّح التعبير ويُصحَّح الاسم المخزّن فوراً
     const NT = [['England', 'إنجلترا'], ['Scotland', 'اسكتلندا'], ['Wales', 'ويلز'], ['Northern Ireland', 'أيرلندا الشمالية']];
     await env.DB.batch(NT.map(([en, ar]) => env.DB.prepare(`UPDATE entities SET name_ar=? WHERE kind='national_team' AND name_ar='المملكة المتحدة' AND name_en LIKE ? AND lower(name_en) NOT LIKE '%women%' AND lower(name_en) NOT LIKE '%under%' AND lower(name_en) NOT LIKE '%u-%' AND lower(name_en) NOT LIKE '%u2%' AND lower(name_en) NOT LIKE '%u1%' AND lower(name_en) NOT LIKE '%olympic%' AND lower(name_en) NOT LIKE '%youth%' AND lower(name_en) NOT LIKE '%b team%' AND lower(name_en) NOT LIKE '%amateur%'`).bind(ar, en + ' %')));
@@ -541,6 +544,11 @@ async function wpFill(c, seasons) {
 
 // قائمة مُراجعة يدوياً لأبطال نسخ بعض البطولات، من صفحة قائمة النهائيات في ويكيبيديا (مصدرها RSSSF) — تملأ البطل الناقص فقط ولا تغيّر بطلاً مسجلاً
 const CURATED = {
+  'liga-portugal-2': {   // فحص 21 ديسمبر: Wikidata تنسب نسخة 2015/16 لبورتو (الفريق الأول)، والبطل فريقه الرديف بورتو ب — المرجع: صفحتا FC Porto B و2015–16 LigaPro بويكيبيديا
+    page: 'FC Porto B',
+    override: [2015],
+    champions: { 2015: 'FC Porto B' }
+  },
   'afc-champions-league': {   // فحص 21 ديسمبر: نسخ بلا بطل في Wikidata فظهر بوهانغ «الأكثر تتويجاً» (3) والهلال 3 والصحيح 4 — المرجع: قائمة الأبطال في صفحة AFC Champions League Elite بويكيبيديا (الهلال 2019 على أوراوا، أوراوا 2022 على الهلال، العين 2023/24 على يوكوهاما)
     page: 'AFC Champions League Elite',
     champions: { 2019: 'Al Hilal SFC', 2022: 'Urawa Red Diamonds', 2023: 'Al Ain FC' },
@@ -1055,7 +1063,7 @@ async function pageFederationList(env) {
 
 /* ---------- قراءات مشتركة ---------- */
 async function entityBySlug(env, kinds, slug) { return env.DB.prepare(`SELECT * FROM entities WHERE slug=? AND kind IN (${kinds.map(() => '?').join(',')}) AND deleted_at IS NULL`).bind(slug, ...kinds).first(); }
-const AR_EN = { 'Nantawat Tansopa': 'نانتاوات تانسوبا', 'Football Club Les Aigles du Congo': 'ليزيغل دو كونغو', 'FC 13 Sofia': 'إف سي 13 صوفيا', 'AS 23 Sofia': 'إيه إس 23 صوفيا', 'FC Shipka Sofia': 'شيبكا صوفيا', 'Club de Deportes Green Cross': 'غرين كروس', 'RC Strasbourg Alsace': 'ستراسبورغ', 'Bursaspor': 'بورصة سبور', 'Royal Racing Club de Bruxelles': 'راسينغ كلوب بروكسل', 'C.D. Huíla': 'ديبورتيفو دا هويلا', 'Colentina A.C. București': 'كولينتينا بوخارست', 'United Ploiești': 'يونايتد بلويشتي', 'Româno-Americană București': 'رومانو أمريكانا بوخارست', 'Malmö FF Herr': 'مالمو', 'Malmö FF': 'مالمو', 'Inder Singh': 'إندر سينغ', 'Arnoldo Iguarán': 'أرنولدو إيغواران', 'Francisco Bertocchi': 'فرانسيسكو بيرتوكي', 'José Ernâni da Rosa': 'جوزيه إرناني دا روزا', 'Daniel Onega': 'دانيال أونيغا', 'Bruno Marioni': 'برونو ماريوني', 'Horacio Chiorazzo': 'هوراسيو تشيوراسو', 'Çetinkaya Türk S.K.': 'تشيتينكايا تورك' };   // أندية ولاعبون بلا اسم عربي في Wikidata ظهروا بالإنجليزية (إندر سينغ: هدّاف كأس آسيا 1964)
+const AR_EN = { 'FC Porto B': 'بورتو ب', 'Nantawat Tansopa': 'نانتاوات تانسوبا', 'Football Club Les Aigles du Congo': 'ليزيغل دو كونغو', 'FC 13 Sofia': 'إف سي 13 صوفيا', 'AS 23 Sofia': 'إيه إس 23 صوفيا', 'FC Shipka Sofia': 'شيبكا صوفيا', 'Club de Deportes Green Cross': 'غرين كروس', 'RC Strasbourg Alsace': 'ستراسبورغ', 'Bursaspor': 'بورصة سبور', 'Royal Racing Club de Bruxelles': 'راسينغ كلوب بروكسل', 'C.D. Huíla': 'ديبورتيفو دا هويلا', 'Colentina A.C. București': 'كولينتينا بوخارست', 'United Ploiești': 'يونايتد بلويشتي', 'Româno-Americană București': 'رومانو أمريكانا بوخارست', 'Malmö FF Herr': 'مالمو', 'Malmö FF': 'مالمو', 'Inder Singh': 'إندر سينغ', 'Arnoldo Iguarán': 'أرنولدو إيغواران', 'Francisco Bertocchi': 'فرانسيسكو بيرتوكي', 'José Ernâni da Rosa': 'جوزيه إرناني دا روزا', 'Daniel Onega': 'دانيال أونيغا', 'Bruno Marioni': 'برونو ماريوني', 'Horacio Chiorazzo': 'هوراسيو تشيوراسو', 'Çetinkaya Türk S.K.': 'تشيتينكايا تورك' };   // أندية ولاعبون بلا اسم عربي في Wikidata ظهروا بالإنجليزية (إندر سينغ: هدّاف كأس آسيا 1964)
 const AR_FIX = { 'غوانغجو إفرغراند تاوباو': 'غوانغتشو إيفرغراند', 'غوانغجو إفرغراند': 'غوانغتشو إيفرغراند', 'ريفربليت': 'ريفر بليت', 'نادي ريفربليت': 'ريفر بليت', 'اورلاندو بيراتس': 'أورلاندو بايرتس' };   // تسميات عربية خاطئة في Wikidata
 const nm = e => { let n = (e && (e.name_ar || AR_EN[e.name_en] || e.name_en)) || ''; n = AR_FIX[n] || n; return e && e.kind === 'national_team' ? n.replace(/^منتخب\s+/, '').replace(/\s+(الوطني\s+)?(لكرة القدم|للرجال)(\s+للرجال)?$/, '').trim() : n.replace(/^نادي\s+(?=\S+\s+\S)/, ''); };
 const D = e => { try { return JSON.parse(e.data || '{}'); } catch (x) { return {}; } };

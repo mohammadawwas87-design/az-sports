@@ -6383,5 +6383,18 @@
       "https://www.tntsports.co.uk/football/abfa-premier-league/calendar-results.shtml"
     ],
     "added": "2026-12-21T05:40:00Z"
+  },
+  "af1631047": {
+    "date": "2026-12-21",
+    "home": "دورما",
+    "away": "مايتي رويالز",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/mighty-royals/0KINawDa/"
+    ],
+    "added": "2026-12-21T18:30:00Z"
   }
 }
