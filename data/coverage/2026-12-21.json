@@ -196,6 +196,32 @@
    "sources": [],
    "status": "pending",
    "note": "فحص ساعي 21 ديسمبر 11:30 مكة: ودية؛ لا مصدر بعد (maisgoias يذكر وديات أخرى فقط)"
+  },
+  {
+   "id": "af1641385",
+   "utc": "2026-12-21T12:30:00.000Z",
+   "comp": "دوري إثيوبيا الممتاز",
+   "cc": "Ethiopia",
+   "home": "بنك إثيوبيا التجاري",
+   "away": "هاديا هوسينا",
+   "homeEn": "Ethiopia Nigd Bank",
+   "awayEn": "Hadiya Hosaena",
+   "sources": [],
+   "status": "pending",
+   "note": "فحص ساعي 21 ديسمبر 19:20 مكة: لا مصدر بعد"
+  },
+  {
+   "id": "af1644986",
+   "utc": "2026-12-21T13:00:00.000Z",
+   "comp": "دوري الكونغو - كينشاسا",
+   "cc": "Congo-DR",
+   "home": "سانغا باليندي",
+   "away": "سيمبا",
+   "homeEn": "Sanga Balende",
+   "awayEn": "Simba",
+   "sources": [],
+   "status": "pending",
+   "note": "فحص ساعي 21 ديسمبر 19:20 مكة: لا مصدر بعد"
   }
  ]
 }
