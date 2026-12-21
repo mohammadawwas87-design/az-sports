@@ -2441,5 +2441,32 @@
     "highlight": "في مثل هذا اليوم",
     "posted": "2026-12-20T20:24:00Z",
     "note": "نُشر من Meta Business Suite (IG فقط — القصة 47 ث أطول من حد فيسبوك)"
+  },
+  {
+    "id": "digest-2026-12-21-am",
+    "at": "2026-12-21T05:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-21-am/01.jpg",
+      "/assets/social/digest/2026-12-21-am/02.jpg",
+      "/assets/social/digest/2026-12-21-am/03.jpg",
+      "/assets/social/digest/2026-12-21-am/04.jpg",
+      "/assets/social/digest/2026-12-21-am/05.jpg",
+      "/assets/social/digest/2026-12-21-am/06.jpg",
+      "/assets/social/digest/2026-12-21-am/07.jpg",
+      "/assets/social/digest/2026-12-21-am/08.jpg"
+    ],
+    "caption": "🗞️ موجز الصباح | الاثنين 21 ديسمبر 2026\n\n1️⃣ مبابي يسجل ثنائية ويتجاوز راموس ومورينتس\n2️⃣ إيبسويتش يقيل مدربه جاري أونيل\n3️⃣ الجزيرة بطل السوبر الإماراتي القطري\n4️⃣ الأهلي يهزم الرجاء 3-1 في الكونفدرالية\n5️⃣ إصابة بوشل تهدد النصر قبل نهائي السوبر\n6️⃣ بني عودة أساسياً لأول مرة مع ويست بروميتش\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "digest-2026-12-21-am-story",
+    "at": "2026-12-21T05:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-21-am/01.jpg",
+    "manual": true,
+    "via": "mbs",
+    "highlight": "أخبار الكرة"
   }
 ]
