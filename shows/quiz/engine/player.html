@@ -55,7 +55,7 @@ html,body{margin:0;background:#0B1030}
   <div id="a0" class="abs ans"></div><div id="a1" class="abs ans"></div><div id="a2" class="abs ans"></div>
   <div id="vig" class="abs" style="left:0;top:0;width:1080px;height:1920px;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,rgba(255,45,85,.55) 100%)"></div>
   <div id="gflash" class="abs" style="left:0;top:0;width:1080px;height:1920px;pointer-events:none;background:#2EE59D"></div>
-  <div id="splash" class="abs" style="left:0;right:0;top:470px;padding:18px 0;background:linear-gradient(90deg,rgba(11,16,48,0),rgba(11,16,48,.85) 20%,rgba(11,16,48,.85) 80%,rgba(11,16,48,0));text-align:center;font-weight:800;font-size:88px;color:#fff;text-shadow:0 0 40px #6E3BFF,0 6px 0 #3C1EAA"><img src="ep01/faces/messi-face.jpg" style="width:240px;height:240px;border-radius:50%;border:8px solid #FF2D7A;vertical-align:middle;margin-left:20px;object-fit:cover">تحدّي اليوم<br><span style="font-size:64px;color:#FFC2D6">5 أسئلة · 10 ثوانٍ</span></div>
+  <div id="splash" class="abs" style="left:0;right:0;top:470px;padding:18px 0;background:linear-gradient(90deg,rgba(11,16,48,0),rgba(11,16,48,.85) 20%,rgba(11,16,48,.85) 80%,rgba(11,16,48,0));text-align:center;font-weight:800;font-size:88px;color:#fff;text-shadow:0 0 40px #6E3BFF,0 6px 0 #3C1EAA"><img id="splashFace" src="" style="width:240px;height:240px;border-radius:50%;border:8px solid #FF2D7A;vertical-align:middle;margin-left:20px;object-fit:cover">تحدّي اليوم<br><span style="font-size:64px;color:#FFC2D6">5 أسئلة · 10 ثوانٍ</span></div>
   <div id="flash" class="abs"></div>
 </div></div>
 <script>
@@ -66,6 +66,7 @@ const LIDS={
   kawra:{c:'#E8ECF5',s:'#0B1030',e:[[258,380,30,36],[342,380,30,36]]}
 };
 const D=window.__DATA; const E=D.episode, TL=D.timeline;
+{/* splash face only when the hook names the person (never the answer) */ const f0=E.splash_face; const im=document.getElementById('splashFace'); if(!f0) im.remove(); else im.src=`${D.epdir}/faces/${f0}-face.jpg`;}
 const $=id=>document.getElementById(id);
 const ease=x=>x<0?0:x>1?1:1-Math.pow(1-x,3);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
