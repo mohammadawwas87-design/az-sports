@@ -2494,5 +2494,23 @@
     "via": "mbs",
     "posted": "2026-12-21T07:05:00Z",
     "note": "نُشر من Meta Business Suite (IG+FB)"
+  },
+  {
+    "id": "today-2026-12-21-reel",
+    "at": "2026-12-21T08:05:00Z",
+    "type": "reel",
+    "url": "/tools/tiktok/queue/today-2026-12-21.mp4",
+    "caption": "🔥 الرياض × الهلال اليوم الساعة 17:45 بتوقيت مكة\n📅 جدول مباريات اليوم | الإثنين 21 ديسمبر 2026\n🔴 النتائج لحظة بلحظة على azsport.net\n\n🔔 تابع @azsportnet ليصلك جدول المباريات كل صباح\n\n#AZSPORT #ازسبورت #مباريات_اليوم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "today-2026-12-21-story",
+    "at": "2026-12-21T08:06:00Z",
+    "type": "story",
+    "url": "/tools/tiktok/queue/today-2026-12-21.mp4",
+    "highlight": "مباريات اليوم",
+    "manual": true,
+    "via": "mbs"
   }
 ]
