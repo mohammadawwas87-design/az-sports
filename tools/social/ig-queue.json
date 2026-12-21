@@ -2537,5 +2537,31 @@
     "via": "mbs",
     "posted": "2026-12-21T13:05:00Z",
     "note": "نُشر من Meta Business Suite (IG+FB)"
+  },
+  {
+    "id": "digest-2026-12-21-pm",
+    "at": "2026-12-21T17:00:00Z",
+    "type": "carousel",
+    "urls": [
+      "/assets/social/digest/2026-12-21-pm/01.jpg",
+      "/assets/social/digest/2026-12-21-pm/02.jpg",
+      "/assets/social/digest/2026-12-21-pm/03.jpg",
+      "/assets/social/digest/2026-12-21-pm/04.jpg",
+      "/assets/social/digest/2026-12-21-pm/05.jpg",
+      "/assets/social/digest/2026-12-21-pm/06.jpg",
+      "/assets/social/digest/2026-12-21-pm/07.jpg"
+    ],
+    "caption": "🌙 موجز المساء | الاثنين 21 ديسمبر 2026\n\n1️⃣ الاستئناف يلغي غرامة برشلونة في قضية جوليان ألفاريز\n2️⃣ سكاي سبورتس: اتفاق بين طرابزون سبور وتوتنهام على ريتشارليسون\n3️⃣ حمزة عبد الكريم: برشلونة يرفض خيار الشراء في عرض روما بحسب التقارير\n4️⃣ الزلزولي يفضل الدوري الإنجليزي وآرسنال يراقبه بحسب سبورت\n5️⃣ ملقا بلا فوز في 17 مباراة بالدوري الإسباني و7 هزائم متتالية\n\n🔗 التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك الموجز صباحاً ومساءً\n\n#AZSPORT #ازسبورت #أخبار_كرة_القدم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "digest-2026-12-21-pm-story",
+    "at": "2026-12-21T17:00:00Z",
+    "type": "story",
+    "url": "/assets/social/digest/2026-12-21-pm/01.jpg",
+    "manual": true,
+    "via": "mbs",
+    "highlight": "أخبار الكرة"
   }
 ]
