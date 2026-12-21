@@ -6219,5 +6219,128 @@
       "https://beninwebtv.bj/ligue-1-benin-aspac-cavaliers-buffles-13e-journee-decembre-2026/"
     ],
     "added": "2026-12-20T20:40:00Z"
+  },
+  "af1631045": {
+    "date": "2026-12-20",
+    "home": "أكرا لايونز",
+    "away": "نانيا",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/accra-lions/4lalvds3/",
+      "https://us.soccerway.com/game/accra-lions-4lalvds3/nania-QkZgL1fm/"
+    ],
+    "added": "2026-12-21T02:40:00Z"
+  },
+  "af1631051": {
+    "date": "2026-12-20",
+    "home": "فيتييمان يونايتد",
+    "away": "أكاديمية برو سبورتس",
+    "score": {
+      "home": 3,
+      "away": 0
+    },
+    "sources": [
+      "https://www.ghanafa.org/fettehman-united-put-three-past-pro-sports-academy-elmina-sharks-share-six-goals-with-nsuopun-fidelity-as-nations-fc-protect-unbeaten-run-at-skyy-fc"
+    ],
+    "added": "2026-12-21T02:40:00Z"
+  },
+  "af1631054": {
+    "date": "2026-12-20",
+    "home": "هوم ستارز",
+    "away": "جولدن واريورز",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/home-stars/UXV7SSn3/",
+      "https://www.soccerway.com/match/golden-warriors-veBFB0KU/home-stars-UXV7SSn3/"
+    ],
+    "added": "2026-12-21T02:40:00Z"
+  },
+  "af1631055": {
+    "date": "2026-12-20",
+    "home": "كينغ فيصل",
+    "away": "سيفوي أور ستارز",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "sources": [
+      "https://www.ghanafa.org/fettehman-united-put-three-past-pro-sports-academy-elmina-sharks-share-six-goals-with-nsuopun-fidelity-as-nations-fc-protect-unbeaten-run-at-skyy-fc"
+    ],
+    "added": "2026-12-21T02:40:00Z"
+  },
+  "af1631056": {
+    "date": "2026-12-20",
+    "home": "كوتوكو رويالز",
+    "away": "نوكونو",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/kotoku-royals/tvwPDbyK/",
+      "https://us.soccerway.com/game/kotoku-royals-tvwPDbyK/nukunu-bcPIhoDs/"
+    ],
+    "added": "2026-12-21T02:40:00Z"
+  },
+  "af1631061": {
+    "date": "2026-12-20",
+    "home": "سكاي",
+    "away": "نايشونز",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "sources": [
+      "https://www.ghanafa.org/fettehman-united-put-three-past-pro-sports-academy-elmina-sharks-share-six-goals-with-nsuopun-fidelity-as-nations-fc-protect-unbeaten-run-at-skyy-fc"
+    ],
+    "added": "2026-12-21T02:40:00Z"
+  },
+  "af1631063": {
+    "date": "2026-12-20",
+    "home": "تيكيمان ليبرتي",
+    "away": "إسيفن ووندرز",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/techiman-liberty/8QgpnKr0/"
+    ],
+    "added": "2026-12-21T02:40:00Z"
+  },
+  "af1631066": {
+    "date": "2026-12-20",
+    "home": "وافا",
+    "away": "أوكواوو",
+    "score": {
+      "home": 2,
+      "away": 0
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Antwi Boasiako",
+        "minute": "30",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Joshua Abotsi",
+        "minute": "82",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.ghanafa.org/semper-fi-held-by-7th-wave-attram-de-visser-win-big-at-hakla-as-wafa-beat-okwawu-united-in-zone-3"
+    ],
+    "added": "2026-12-21T02:40:00Z"
   }
 }
