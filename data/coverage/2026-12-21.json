@@ -167,6 +167,35 @@
    ],
    "status": "pending",
    "note": "فحص فجري: برنامج الجولة 9 من السلسلة الافتتاحية D1 (موسم 2026-2027) يوم الأحد 20 ديسمبر 2026. تيفو يعرضها منتهية."
+  },
+  {
+   "id": "af1650033",
+   "utc": "2026-12-20T21:00:00.000Z",
+   "comp": "دوري أنتيغوا وبربودا",
+   "cc": "Antigua-And-Barbuda",
+   "home": "بيغوتس بوليتس",
+   "away": "هوبرز",
+   "homeEn": "Pigotts Bullets",
+   "awayEn": "Hoppers",
+   "sources": [
+    "https://www.betexplorer.com/football/team/pigotts-bullets/bVNTm1RO/results/",
+    "https://www.tntsports.co.uk/football/abfa-premier-league/calendar-results.shtml"
+   ],
+   "note": "فحص ساعي 21 ديسمبر: مصدران (betexplorer + tntsports) 1-0، Greenbay Hoppers",
+   "status": "added"
+  },
+  {
+   "id": "af1658924",
+   "utc": "2026-12-20T21:00:00.000Z",
+   "comp": "مباريات ودية",
+   "cc": "World",
+   "home": "برازيليينزي",
+   "away": "أنابوليس",
+   "homeEn": "Brasiliense",
+   "awayEn": "Anápolis",
+   "sources": [],
+   "status": "pending",
+   "note": "فحص ساعي 21 ديسمبر: ودية؛ لا مصدر بعد"
   }
  ]
 }

@@ -6342,5 +6342,46 @@
       "https://www.ghanafa.org/semper-fi-held-by-7th-wave-attram-de-visser-win-big-at-hakla-as-wafa-beat-okwawu-united-in-zone-3"
     ],
     "added": "2026-12-21T02:40:00Z"
+  },
+  "af1657632": {
+    "date": "2026-12-20",
+    "home": "مونيني بايرتس",
+    "away": "رينجرز",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/moneni-pirates/p0u1JBst/results/",
+      "https://www.tntsports.co.uk/football/mtn-premier-league/calendar-results.shtml"
+    ],
+    "added": "2026-12-21T05:40:00Z"
+  },
+  "af1657633": {
+    "date": "2026-12-20",
+    "home": "إزولويني يونايتد",
+    "away": "بي بي كيه بروفيشنالز",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "sources": [
+      "https://www.tntsports.co.uk/football/mtn-premier-league/calendar-results.shtml"
+    ],
+    "added": "2026-12-21T05:40:00Z"
+  },
+  "af1650033": {
+    "date": "2026-12-21",
+    "home": "بيغوتس بوليتس",
+    "away": "هوبرز",
+    "score": {
+      "home": 1,
+      "away": 0
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/pigotts-bullets/bVNTm1RO/results/",
+      "https://www.tntsports.co.uk/football/abfa-premier-league/calendar-results.shtml"
+    ],
+    "added": "2026-12-21T05:40:00Z"
   }
 }

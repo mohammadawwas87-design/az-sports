@@ -709,6 +709,63 @@
    ],
    "status": "added",
    "note": "فحص ساعي 21 ديسمبر: مصدر رسمي: الاتحاد الغاني"
+  },
+  {
+   "id": "af1657632",
+   "utc": "2026-12-20T11:30:00.000Z",
+   "comp": "دوري إسواتيني الممتاز",
+   "cc": "Eswatini",
+   "home": "مونيني بايرتس",
+   "away": "رينجرز",
+   "homeEn": "Moneni Pirates",
+   "awayEn": "Rangers FC",
+   "sources": [
+    "https://www.betexplorer.com/football/team/moneni-pirates/p0u1JBst/results/",
+    "https://www.tntsports.co.uk/football/mtn-premier-league/calendar-results.shtml"
+   ],
+   "note": "فحص ساعي 21 ديسمبر: مصدران (betexplorer + tntsports) 1-0",
+   "status": "added"
+  },
+  {
+   "id": "af1657633",
+   "utc": "2026-12-20T13:00:00.000Z",
+   "comp": "دوري إسواتيني الممتاز",
+   "cc": "Eswatini",
+   "home": "إزولويني يونايتد",
+   "away": "بي بي كيه بروفيشنالز",
+   "homeEn": "Ezulwini United",
+   "awayEn": "PPK Professionals",
+   "sources": [
+    "https://www.tntsports.co.uk/football/mtn-premier-league/calendar-results.shtml"
+   ],
+   "note": "فحص ساعي 21 ديسمبر: مصدر واحد (tntsports) 1-1",
+   "status": "added"
+  },
+  {
+   "id": "af1648561",
+   "utc": "2026-12-20T15:30:00.000Z",
+   "comp": "دوري بوركينا فاسو",
+   "cc": "Burkina-Faso",
+   "home": "راهيمو",
+   "away": "أيه إس إف بي",
+   "homeEn": "Rahimo",
+   "awayEn": "ASFB",
+   "sources": [],
+   "status": "pending",
+   "note": "فحص ساعي 21 ديسمبر: betexplorer يعرض راهيمو 5-1 أسف ديولاسو في 19 ديسمبر لا 20؛ اختلاف التاريخ = لم تُضف"
+  },
+  {
+   "id": "af1659613",
+   "utc": "2026-12-20T20:00:00.000Z",
+   "comp": "دوري جامايكا الممتاز",
+   "cc": "Jamaica",
+   "home": "تريجير بيتش",
+   "away": "مولينز يونايتد",
+   "homeEn": "Treasure Beach",
+   "awayEn": "Molynes United",
+   "sources": [],
+   "status": "pending",
+   "note": "فحص ساعي 21 ديسمبر: لا مصدر بعد"
   }
  ]
 }
