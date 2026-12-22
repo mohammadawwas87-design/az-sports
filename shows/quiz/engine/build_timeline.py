@@ -54,9 +54,14 @@ def cues_for(ep_dir, line):
         if not rj.exists():
             import os
             rb = os.environ.get('RHUBARB', 'rhubarb')
-            subprocess.run([rb, '-q', '-f', 'json', '--recognizer', 'phonetic', '-o', str(rj), str(wav)], check=True)
-        data = json.loads(rj.read_text())
-        base = [(c['start'], c['end'], MAP.get(c['value'], 'B')) for c in data['mouthCues']]
+            try:
+                subprocess.run([rb, '-q', '-f', 'json', '--recognizer', 'phonetic', '-o', str(rj), str(wav)], check=True)
+            except (FileNotFoundError, subprocess.CalledProcessError):
+                pass
+        base = []
+        if rj.exists():
+            data = json.loads(rj.read_text())
+            base = [(c['start'], c['end'], MAP.get(c['value'], 'B')) for c in data['mouthCues']]
         cues = refine(wav, base)
         return dur(wav), cues, True
     d = PLACEHOLDER[line[0]]

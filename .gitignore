@@ -1,1 +1,6 @@
 shows/90s/voice/ep01_mix/
+
+# quiz faces (refs live in private az-library)
+shows/quiz/engine/ep0[3-9]/faces/
+shows/quiz/engine/ep*/video-*.mp4
+shows/quiz/engine/ep*/final-*.mp4
