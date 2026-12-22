@@ -708,5 +708,12 @@
     "status": "done",
     "added": "2026-12-22T08:10:00Z",
     "via": "mbs"
+  },
+  {
+    "id": "tomorrow-2026-12-23-story",
+    "highlight": "مباريات الغد",
+    "status": "done",
+    "added": "2026-12-22T13:10:00Z",
+    "via": "mbs"
   }
 ]
