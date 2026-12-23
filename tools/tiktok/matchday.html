@@ -15,6 +15,8 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--b
 #hook .big{position:absolute;left:0;right:0;top:330px;text-align:center;font-size:132px;font-weight:900;line-height:1.1;direction:rtl}
 #hook .big span{color:var(--g)}
 #hook .dt{position:absolute;left:0;right:0;top:500px;text-align:center;font-size:40px;font-weight:700;color:var(--m);direction:rtl}
+#hook .dt.hk{left:50px;right:50px;top:480px;font-size:50px;font-weight:900;color:#fff;line-height:1.25}
+.pcap{position:absolute;left:60px;right:60px;top:380px;text-align:center;font-size:50px;font-weight:900;line-height:1.35;direction:rtl;color:#fff}
 #hook .hc{position:absolute;left:60px;top:680px;width:960px;height:620px;background:var(--card);border:2px solid var(--g);border-radius:40px;box-shadow:0 0 80px rgba(199,243,107,.18)}
 #hook .hc .cmp{position:absolute;left:0;right:0;top:40px;text-align:center;font-size:36px;font-weight:700;color:var(--g);direction:rtl}
 #hook .hc img{position:absolute;top:140px;width:230px;height:230px;object-fit:contain;filter:drop-shadow(0 10px 30px rgba(0,0,0,.7))}
@@ -60,29 +62,30 @@ const fs=(n,b)=>n.length>16?b-14:n.length>12?b-8:n.length>9?b-4:b;
 function head(title){const w=title.split(' ');return w.length>1?`${w[0]} <span>${w.slice(1).join(' ')}</span>`:title}
 function sc(m){const p=(m.center||'').split('-').map(x=>parseInt(x));return p.length==2&&!isNaN(p[0])?p:null}
 function build(seg){
-  S=seg; const res=/نتائج/.test(S.title); const ttl=res?'حصاد النتائج':/الغد/.test(S.title)?'جدول الغد':'مواجهات اليوم';
-  const pages=[]; for(let i=0;i<S.matches.length;i+=PER) pages.push(S.matches.slice(i,i+PER));
+  S=seg; const B=!!S.bulletin; const res=/نتائج/.test(S.title); const ttl=B?'نشرة اليوم':res?'حصاد النتائج':/الغد/.test(S.title)?'جدول الغد':'مواجهات اليوم';
+  // نشرة اليوم (اجتماع 23 ديسمبر 15:40): الصفحات تأتي جاهزة من build.py، لكل صفحة مدة عرض ونوع كل بطاقة (نتيجة/موعد)
+  const pages=[]; if(B) S.pages.forEach(p=>pages.push(p.cards)); else for(let i=0;i<S.matches.length;i+=PER) pages.push(S.matches.slice(i,i+PER));
   const H=S.hero||(S.matches[0]&&{home:S.matches[0].home,away:S.matches[0].away,time:S.matches[0].center,comp:S.matches[0].comp,day:res?'انتهت':'اليوم'});
   T.hdr=0; T.p=[]; let t=HOOK;
-  pages.forEach((p,i)=>{T.p.push({t0:t,hold:t+HOLD}); t+=HOLD+SW;});
+  pages.forEach((p,i)=>{const hd=B?S.pages[i].hold:HOLD; T.p.push({t0:t,hold:t+hd}); t+=hd+SW;});
   T.out=t; T.dur=t+OUT; T.pages=pages;
-  const dt=(S.sub||'').split('·')[res?1:0].trim();
+  const dt=B?(S.sub||''):(S.sub||'').split('·')[res?1:0].trim(); const hr=B?!!H.res:res;
   let h=`<div class="abs" id="top"><img src="logo-head@2x.png"><div class="tag">DAILY MATCHDAY</div></div>`;
-  h+=`<div class="abs" id="hook"><div class="big">${head(ttl)}</div><div class="dt">${dt}</div>
+  h+=`<div class="abs" id="hook"><div class="big">${head(ttl)}</div><div class="dt${B?' hk':''}">${B?S.hookText:dt}</div>
    <div class="hc"><div class="cmp">${H.comp}</div>
    <img id="hh" style="right:85px" src="${H.home.img}"><img id="ha" style="left:85px" src="${H.away.img}">
-   <div class="t">${res?H.time.replace('-',' - '):H.time}</div><div class="vs">${res?'':'VS'}</div>
+   <div class="t">${hr?H.time.replace('-',' - '):H.time}</div><div class="vs">${hr?'':'VS'}</div>
    <div class="n" style="right:0;font-size:${fs(H.home.n,52)}px">${H.home.n}</div><div class="n" style="left:0;font-size:${fs(H.away.n,52)}px">${H.away.n}</div>
-   <div class="badge">${res?'أبرز نتيجة':'أبرز مواجهة'}</div></div></div>`;
+   <div class="badge">${hr?'أبرز نتيجة':'أبرز مواجهة'}</div></div></div>`;
   h+=`<div class="abs" id="bar"><div class="tt">${head(ttl)}</div><div class="dd">${dt}</div></div>`;
-  pages.forEach((p,pi)=>{h+=`<div class="page" id="p${pi}">`;p.forEach((m,i)=>{
-    const s=res&&sc(m); let hw=false,aw=false,cen=m.center;
+  pages.forEach((p,pi)=>{h+=`<div class="page" id="p${pi}">`;if(B&&S.pages[pi].cap)h+=`<div class="pcap">${S.pages[pi].cap}</div>`;p.forEach((m,i)=>{
+    const r=B?!!m.res:res; const s=r&&sc(m); let hw=false,aw=false,cen=m.center;
     // center = "away - home" (ltr: left number = away/left team)
     if(s){aw=s[0]>s[1];hw=s[1]>s[0];cen=`<i class="${aw?'win':''}">${s[0]}</i> - <i class="${hw?'win':''}">${s[1]}</i>`}
     h+=`<div class="card${m.hot?' hot':''}" id="k${pi}_${i}" style="top:${i*380}px"><div class="cmp">${m.comp}</div>
      <div class="halo" style="right:85px"></div><div class="halo" style="left:85px"></div><img class="ch" style="right:95px" src="${m.home.img}"><img class="ca" style="left:95px" src="${m.away.img}">
      <div class="n${hw?' win':''}" style="right:0;font-size:${fs(m.home.n,44)}px">${m.home.n}</div><div class="n${aw?' win':''}" style="left:0;font-size:${fs(m.away.n,44)}px">${m.away.n}</div>
-     <div class="c">${cen}</div><div class="note">${res?(m.note||'انتهت'):'بتوقيت مكة'}</div></div>`;});h+='</div>';});
+     <div class="c">${cen}</div><div class="note">${r?(m.note||'انتهت'):'بتوقيت مكة'}</div></div>`;});h+='</div>';});
   h+=`<div class="abs" id="dots">${pages.length>1?pages.map((_,i)=>`<i id="d${i}"></i>`).join(''):''}</div>`;
   h+=`<div class="abs" id="out"><img src="logo-wide.png"><div class="dm">DAILY MATCHDAY</div><div class="l1">كل يوم… لا تفوّت مباراة</div><div class="l2">تابع AZ SPORT</div><div class="seg">مواعيد اليوم · مباريات الغد · النتائج</div></div>`;
   L.innerHTML=h; return T;

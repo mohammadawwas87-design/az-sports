@@ -1,7 +1,7 @@
 """AZ SPORT — فقرات تيكتوك اليومية.
 الاستخدام:
   python3 build.py <kind> <kooora.json> <crests_dir> <out.mp4> <YYYY-MM-DD تاريخ اليوم بتوقيت الإمارات>
-  kind: today | results | tomorrow
+  kind: today | results | tomorrow | bulletin (نشرة اليوم 13:00 الإمارات — اجتماعات 23 ديسمبر 06:40 و15:40)
 kooora.json: {"أمس":[...], "اليوم":[...], "غداً":[...]} كما تجمعه سكربت الصفحة (scrape.js) من kooora.com
   (أوقات كووورة بتوقيت جهاز محمد = الإمارات UTC+4؛ نحوّلها لتوقيت مكة UTC+3 كما في موقعنا)
 crests_dir: صور الشعارات بأسماء الملف الأخير من رابط الشعار (بدون الامتداد) + .png
@@ -16,7 +16,7 @@ DAYS = ['الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'
 MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
 ARAB = ['مصر', 'السعودية', 'المغرب', 'الجزائر', 'تونس', 'الأردن', 'قطر', 'الإمارات', 'العراق', 'الكويت', 'عمان', 'البحرين', 'سوريا', 'لبنان', 'فلسطين', 'ليبيا', 'السودان', 'الهلال', 'النصر', 'الأهلي', 'الاتحاد', 'الزمالك', 'الوداد', 'الرجاء', 'الترجي']
 
-BIG = ['برشلونة', 'ريال مدريد', 'أتلتيكو مدريد', 'مانشستر سيتي', 'ليفربول', 'أرسنال', 'مانشستر يونايتد', 'تشيلسي', 'توتنهام', 'بايرن ميونخ', 'باريس سان جيرمان', 'يوفنتوس', 'إنتر', 'ميلان', 'بوروسيا دورتموند', 'نابولي']
+BIG = ['برشلونة', 'ريال مدريد', 'أتلتيكو مدريد', 'مانشستر سيتي', 'ليفربول', 'أرسنال', 'آرسنال', 'مانشستر يونايتد', 'تشيلسي', 'توتنهام', 'بايرن ميونخ', 'باريس سان جيرمان', 'يوفنتوس', 'إنتر', 'ميلان', 'بوروسيا دورتموند', 'نابولي']
 def gpr(m):  # قرار محمد 12 ديسمبر: الأهم عالمياً أولاً (الأندية الكبرى ثم ترتيب الدوريات)
     big = any(b in m['home'] or b in m['away'] for b in BIG)
     return (0 if big else 1, lrank(m))
@@ -60,6 +60,21 @@ def crest(u, cdir, name=None):
     f = os.path.join(cdir, u.split('?')[0].rsplit('/', 1)[1].rsplit('.', 1)[0] + '.png')
     return os.path.abspath(f) if os.path.exists(f) else None
 
+# ===== نشرة اليوم (اجتماع 23 ديسمبر 06:40 + 15:40) =====
+NATIONS = ARAB[:16]   # المنتخبات العربية (الاسم مطابق تماماً)
+ARAB_LEAGUES = ['دوري روشن السعودي', 'الدوري السعودي', 'السوبر السعودي', 'كأس الملك', 'الدوري المصري', 'كأس مصر', 'الدوري المغربي', 'الدوري الإماراتي', 'الدوري القطري',
+                'الدوري الأردني', 'الدوري الجزائري', 'الدوري التونسي', 'الدوري العراقي', 'الدوري الكويتي', 'كأس العرب']
+CONTINENTAL = ['دوري أبطال أوروبا', 'دوري أبطال آسيا', 'دوري أبطال أفريقيا', 'دوري أبطال إفريقيا', 'الدوري الأوروبي', 'دوري المؤتمر', 'كأس العالم', 'كأس أمم أفريقيا', 'كأس أمم إفريقيا', 'كأس آسيا', 'كأس الكونفدرالية']
+def b_tier(m):
+    """الحدث الأهم: منتخب عربي ← نادٍ عربي ← قاري ← أوروبي كبير؛ None = لا يستحق (لا يُختار لمجرد وجوده في الجدول)."""
+    c = m.get('comp') or ''
+    if m['home'] in NATIONS or m['away'] in NATIONS: return 0
+    if any(c.startswith(x) for x in ARAB_LEAGUES) or (any(c.startswith(x) for x in CONTINENTAL) and (is_arab(m['home']) or is_arab(m['away']))): return 1
+    if any(c.startswith(x) for x in CONTINENTAL): return 2
+    if is_big(m['home']) or is_big(m['away']): return 3
+    return None
+def b_key(m): return (b_tier(m), 0 if m['state'] == 'RESULT' else 1, pr(m), lrank(m))
+
 def main():
     kind, src, cdir, out = sys.argv[1:5]
     # تاريخ اليوم بتوقيت الإمارات يُمرَّر صراحة (ساعة الحاوية قد لا تكون دقيقة): YYYY-MM-DD
@@ -74,6 +89,7 @@ def main():
             else: m['k'] = dt.datetime.combine(d, dt.time(0, 0)); m['dubai_day'] = d
             m['tab'] = tab; rows.append(m)
     mecca_today = now.date()
+    if kind == 'bulletin': return bulletin(rows, mecca_today, cdir, out)
     if kind == 'results':
         L = [m for m in rows if m.get('state') == 'RESULT' and m['tab'] in ('أمس', 'اليوم')]
         L.sort(key=gpr)
@@ -112,11 +128,75 @@ def main():
     lo = sorted({t['n'] for m in ms for t in (m['home'], m['away']) if 'crests_hd' not in t['img']})
     if lo: print('LOWRES_CRESTS', json.dumps(lo, ensure_ascii=False)); sys.exit(4)   # اجلبها عالية الدقة أولاً (PLAYBOOK: شعارات MATCHDAY)
     seg.update({'matches': ms, 'hold': 4.2})
+    render(seg, out)
+    print('OK', out, os.path.getsize(out), 'matches', len(ms), 'day', day.isoformat(), 'caption_date', label(day))
+
+def render(seg, out):
     sj = out + '.seg.json'; json.dump(seg, open(sj, 'w'), ensure_ascii=False)
     full = out + '.full.mp4'
     subprocess.run([sys.executable, str(HERE / 'render.py'), sj, full], check=True, env={**os.environ, 'SEG_HTML': os.environ.get('SEG_HTML', 'matchday.html')})
     # ≤3.8MB لأداة الرفع
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', full, '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '5M', '-bufsize', '10M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', out], check=True)
-    print('OK', out, os.path.getsize(out), 'matches', len(ms), 'day', day.isoformat(), 'caption_date', label(day))
+
+def bulletin(rows, today, cdir, out):
+    """نشرة اليوم: حتى 3 نتائج أمس + حتى 3 مباريات اليوم (بتوقيت مكة) مما يستحق فقط؛ أقل من عنصرين = لا نشرة (خروج 5).
+    يطبع: سجل التحقق (CAND/SKIP) ثم HERO وHOOK وTITLE، ثم يرندر بقالب matchday.html في وضع النشرة."""
+    seen, R, F = set(), [], []
+    for m in rows:
+        key = (m['home'], m['away'])
+        if m.get('state') == 'RESULT' and m['tab'] in ('أمس', 'اليوم'):
+            if not (str(m.get('sh') or '').isdigit() and str(m.get('sa') or '').isdigit()): print('SKIP', m['home'], '×', m['away'], '| نتيجة غير رقمية/غير نهائية'); continue
+            box = R
+        elif m.get('state') == 'FIXTURE' and m.get('k') and m['k'].date() == today and ':' in (m.get('st') or ''): box = F
+        else: continue
+        if key in seen: print('SKIP', m['home'], '×', m['away'], '| مكررة'); continue
+        seen.add(key)
+        if b_tier(m) is None: print('SKIP', m['home'], '×', m['away'], '|', m.get('comp'), '| لا يستحق (ليس عربياً ولا قارياً ولا كبيراً)'); continue
+        box.append(m)
+    R.sort(key=b_key); F.sort(key=b_key)
+    for m in R[3:] + F[3:]: print('SKIP', m['home'], '×', m['away'], '|', m.get('comp'), '| فائض عن 3')
+    R, F = R[:3], F[:3]
+    for m in R: print('CAND', 'نتيجة', f"{m['home']} {m['sh']}-{m['sa']} {m['away']}", '|', m['comp'], '| فئة', b_tier(m))
+    for m in F: print('CAND', 'موعد', f"{m['home']} × {m['away']}", m['k'].strftime('%H:%M'), 'مكة |', m['comp'], '| فئة', b_tier(m))
+    if len(R) + len(F) < 2: print('NO_BULLETIN', 'أقل من عنصرين يستحقان', len(R) + len(F)); sys.exit(5)
+    hero = min(R + F, key=b_key); hc_ = (hero.get('comp') or '').split(' - ')[0].strip()   # اسم البطولة بلا «الجولة»
+    if hero['state'] == 'RESULT':
+        hook = f"{hero['home']} ضد {hero['away']}… {hero['sh']}-{hero['sa']} في {hc_}!"
+        spot = None   # لا سياق موثّق للنتيجة = تُحذف فقرة 32–42 (لا اختلاق)
+    else:
+        hook = f"{hero['home']} ضد {hero['away']}… اليوم {hero['k'].strftime('%H:%M')} بتوقيت مكة في {hc_}!"
+        spot = f"{hero['home']} يواجه {hero['away']} في {hc_}، اليوم {hero['k'].strftime('%H:%M')} بتوقيت مكة"
+    title = f"{hook} 🔥 | نشرة AZ SPORT اليوم #Shorts"
+    if len(title) > 100: title = f"{hero['home']} ضد {hero['away']}… " + (f"{hero['sh']}-{hero['sa']}" if hero['state'] == 'RESULT' else f"اليوم {hero['k'].strftime('%H:%M')} مكة") + " 🔥 | نشرة AZ SPORT اليوم #Shorts"
+    print('HERO', hook); print('HOOK', hook); print('TITLE', title)
+    def card(m):
+        r = m['state'] == 'RESULT'
+        return {'comp': ('أمس · ' if r else 'اليوم · ') + m['comp'], 'res': r, 'hot': m is hero,
+                'home': {'n': m['home'], 'img': crest(m['hc'], cdir, m['home'])}, 'away': {'n': m['away'], 'img': crest(m['ac'], cdir, m['away'])},
+                'center': f"{m['sa']} - {m['sh']}" if r else m['k'].strftime('%H:%M'), 'note': ('بالترجيح' if m.get('extra') else 'انتهت') if r else ''}
+    RC, FC = [card(m) for m in R], [card(m) for m in F]
+    hold = lambda cs: max(4.5, sum(4.0 if c['res'] else 6.0 for c in cs))   # ≈4 ث للنتيجة و6 ث للموعد (مواصفة 04:35) (35–45 ث بلا حشو)
+    pages = [{'cards': RC + FC, 'hold': hold(RC + FC)}] if len(RC) + len(FC) <= 3 else [p for p in ({'cards': RC, 'hold': hold(RC)}, {'cards': FC, 'hold': hold(FC)}) if p['cards']]
+    if spot: pages.append({'cards': [card(hero)], 'hold': 5.0, 'cap': spot})
+    allc = RC + FC
+    miss = [t['n'] for c in allc for t in (c['home'], c['away']) if not t['img']]
+    if miss: print('MISSING_CRESTS', ' | '.join(miss)); sys.exit(3)
+    lo = sorted({t['n'] for c in allc for t in (c['home'], c['away']) if 'crests_hd' not in t['img']})
+    if lo: print('LOWRES_CRESTS', json.dumps(lo, ensure_ascii=False)); sys.exit(4)
+    hc = card(hero)
+    voice = HERE / 'voice/bulletin.wav'   # صوت ثابت مسجّل: «نشرة اليوم من AZ SPORT» (لا قارئ آلي لأسماء الفرق)
+    if not voice.exists():
+        print('VOICE_MISSING', 'voice/bulletin.wav — يُرندر بالموسيقى والمؤثرات فقط')
+        voice = pathlib.Path(out + '.silence.wav')
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', '1', str(voice)], check=True)
+    seg = {'bulletin': True, 'title': 'نشرة اليوم', 'sub': label(today), 'voice': str(voice), 'hookText': hook, 'pages': pages, 'matches': allc,
+           'hero': {'home': hc['home'], 'away': hc['away'], 'time': hc['center'], 'comp': hero['comp'], 'res': hc['res'], 'day': 'انتهت' if hc['res'] else 'اليوم'}}
+    render(seg, out)
+    if os.path.getsize(out) > 3_800_000:   # النشرة أطول (≈20–45 ث): ضغط بمعدل محسوب لتبقى ≤3.8MB لأداة الرفع
+        d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out], capture_output=True, text=True).stdout)
+        vb = int(3_500_000 * 8 / d - 96_000); tmp = out + '.small.mp4'
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out + '.full.mp4', '-c:v', 'libx264', '-preset', 'slow', '-b:v', str(vb), '-maxrate', str(vb), '-bufsize', str(2 * vb), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', tmp], check=True)
+        os.replace(tmp, out)
+    print('OK', out, os.path.getsize(out), 'items', len(allc), 'pages', len(pages), 'day', today.isoformat())
 
 if __name__ == '__main__': main()
