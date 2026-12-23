@@ -565,9 +565,13 @@ async function afPlayerFill(env, ctx, p) {
     if (!tid) {
       const t = await cached('tt', String(p.team), 21600, () => fetchTifoTeam(p.team), ctx).catch(() => null);
       const q = t && !t.error && nmK(t.name).replace(/\./g, '').trim(); if (!q || q.length < 3) return miss('team-name');
-      const s = await afMemo('afts/' + encodeURIComponent(q), 2592000, () => afGet(env, '/teams?search=' + encodeURIComponent(q), 3));
-      const L = (s || []).filter(x => x.team && !x.team.national), m = L.filter(x => nmK(x.team.name).replace(/\./g, '') === q);
-      const hit = m.length === 1 ? m[0] : (L.length === 1 ? L[0] : null); if (!hit) return miss('team-search'); tid = hit.team.id;
+      // فحص 23 ديسمبر: «Al Fateh FC» عند تيفو لا يطابق «Al-Fateh» في بحث API-Football فبقيت ملفات لاعبي الفتح ناقصة: إن فشل البحث بالاسم كاملاً نعيده بلا لاحقة النادي (FC/SC/CF…) ونطابق بالطريقة نفسها
+      const sfx = x => x.replace(/\b(fc|cf|sc|afc|ac|fk|sk|cd|club)\b/g, ' ').replace(/\s+/g, ' ').trim();
+      const find = async (qq, f) => { const s = await afMemo('afts/' + encodeURIComponent(qq), 2592000, () => afGet(env, '/teams?search=' + encodeURIComponent(qq), 3));
+        const L = (s || []).filter(x => x.team && !x.team.national), m = L.filter(x => f(nmK(x.team.name).replace(/\./g, '')) === qq);
+        return m.length === 1 ? m[0] : (L.length === 1 ? L[0] : null); };
+      let hit = await find(q, x => x); const qs = sfx(q); if (!hit && qs !== q && qs.length >= 3) hit = await find(qs, sfx);
+      if (!hit) return miss('team-search'); tid = hit.team.id;
     }
     const sq = await afMemo('afsq/' + tid, 604800, async () => ((await afGet(env, '/players/squads?team=' + tid, 3))[0] || {}).players || []);
     const pick = afSquadPick(p.name, sq); if (!pick) return miss('squad:' + sq.length);
@@ -2683,6 +2687,9 @@ const ART_FIXES = {
   'n67d13bc61b71b3': { title: 'خوسيه لانا ومنتخب سوريا: أنباء عن نهاية عقده بحسب الخليج' },
   // فحص ساعي 22 ديسمبر 23:30 مكة: عبارة «ودون تعاليق» خاطئة (برشلونة 17 فوزاً وخسارة دون تعادل)، وعنوان لا يبدأ بالاسم ولا ينسب للمصدر
   'n91e82a9c8d806b': { title: 'بيكه وسوق انتقالات برشلونة: حركة محتملة للدوري الإنجليزي بحسب بطولات', rep: [['حيث حقق الفريق 17 فوزاً ودون تعاليق وخسر مباراة واحدة فقط', 'حيث حقق الفريق 17 فوزاً وخسر مباراة واحدة فقط دون أي تعادل']] },
+  // فحص ساعي 23 ديسمبر 14:20 مكة: خبر صلاح: الجدل في المصدر حول عرش الهدافين لا المشاركات (حسام حسن خاض أكثر من 124 مباراة دولية)، وعنوان هال لا يذكر اسم النادي كاملاً وفعل «أحرز مباريات»
+  'nffef8e37a08b17': { title: 'محمد صلاح وحسام حسن: وثيقة فيفا تعيد الجدل حول عرش هدافي منتخب مصر', rep: [['مما يجعله يتقدم على حسام حسن في سجل المشاركات.', 'وسط جدل متجدد حول تجاوزه حسام حسن في سجل هدافي المنتخب.'], ['مما يجعله يتقدم بخطوة على حسام حسن في هذا الإحصاء التاريخي.', 'وأعادت الوثيقة الجدل حول المقارنة بينه وبين حسام حسن.']] },
+  's47-8667-2026-12-23': { title: 'هال سيتي يعادل رقمه القياسي: 8 مباريات دون خسارة على أرضه', rep: [['حيث أحرز 8 مباريات على أرضه دون خسارة', 'حيث خاض 8 مباريات على أرضه دون خسارة']] },
 };
 async function generate(env, KV, facts, kindKey, G) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
