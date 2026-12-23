@@ -243,7 +243,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v42') { schemaReady = true; return true; }
+  if (ver === 'v43') { schemaReady = true; return true; }
+  if (ver === 'v42') { // فحص 24 ديسمبر: كأس أمم أوقيانوسيا 2012 ظهر بطلها «فرنسا» والبطل منتخب تاهيتي (1-0 على كاليدونيا الجديدة في النهائي بهونيارا) — يُعاد استيراد البطولة بالتصحيح في CURATED
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='ofc-nations-cup'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v43'); schemaReady = true; return true; }
   if (ver === 'v41') { // فحص 21 ديسمبر: Wikidata تنسب الدوري البرتغالي الثاني 2015/16 لبورتو، والبطل فريقه الرديف «بورتو ب» (CURATED) — يُعاد استيراد البطولة
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='liga-portugal-2'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v42'); schemaReady = true; return true; }
@@ -544,6 +547,12 @@ async function wpFill(c, seasons) {
 
 // قائمة مُراجعة يدوياً لأبطال نسخ بعض البطولات، من صفحة قائمة النهائيات في ويكيبيديا (مصدرها RSSSF) — تملأ البطل الناقص فقط ولا تغيّر بطلاً مسجلاً
 const CURATED = {
+  'ofc-nations-cup': {   // فحص 24 ديسمبر: نسخة 2012 ظهر بطلها «فرنسا» (تاهيتي إقليم فرنسي)، والبطل منتخب تاهيتي 1-0 على كاليدونيا الجديدة في النهائي — المرجع: صفحة 2012 OFC Nations Cup بويكيبيديا
+    page: '2012 OFC Nations Cup',
+    override: [2012],
+    champions: { 2012: 'Tahiti national football team' },
+    runners_up: { 2012: 'New Caledonia national football team' }
+  },
   'liga-portugal-2': {   // فحص 21 ديسمبر: Wikidata تنسب نسخة 2015/16 لبورتو (الفريق الأول)، والبطل فريقه الرديف بورتو ب — المرجع: صفحتا FC Porto B و2015–16 LigaPro بويكيبيديا
     page: 'FC Porto B',
     override: [2015],
@@ -1063,7 +1072,7 @@ async function pageFederationList(env) {
 
 /* ---------- قراءات مشتركة ---------- */
 async function entityBySlug(env, kinds, slug) { return env.DB.prepare(`SELECT * FROM entities WHERE slug=? AND kind IN (${kinds.map(() => '?').join(',')}) AND deleted_at IS NULL`).bind(slug, ...kinds).first(); }
-const AR_EN = { 'Myo Hlaing Win': 'ميو هلاينغ وين', 'Natipong Sritong-In': 'ناتيبونغ سريتونغ-إن', 'Dalian Yingbo F.C.': 'داليان ينغبو', 'Wanderers F.C.': 'واندررز', 'FC Porto B': 'بورتو ب', 'Nantawat Tansopa': 'نانتاوات تانسوبا', 'Football Club Les Aigles du Congo': 'ليزيغل دو كونغو', 'FC 13 Sofia': 'إف سي 13 صوفيا', 'AS 23 Sofia': 'إيه إس 23 صوفيا', 'FC Shipka Sofia': 'شيبكا صوفيا', 'Club de Deportes Green Cross': 'غرين كروس', 'RC Strasbourg Alsace': 'ستراسبورغ', 'Bursaspor': 'بورصة سبور', 'Royal Racing Club de Bruxelles': 'راسينغ كلوب بروكسل', 'C.D. Huíla': 'ديبورتيفو دا هويلا', 'Colentina A.C. București': 'كولينتينا بوخارست', 'United Ploiești': 'يونايتد بلويشتي', 'Româno-Americană București': 'رومانو أمريكانا بوخارست', 'Malmö FF Herr': 'مالمو', 'Malmö FF': 'مالمو', 'Inder Singh': 'إندر سينغ', 'Arnoldo Iguarán': 'أرنولدو إيغواران', 'Francisco Bertocchi': 'فرانسيسكو بيرتوكي', 'José Ernâni da Rosa': 'جوزيه إرناني دا روزا', 'Daniel Onega': 'دانيال أونيغا', 'Bruno Marioni': 'برونو ماريوني', 'Horacio Chiorazzo': 'هوراسيو تشيوراسو', 'Çetinkaya Türk S.K.': 'تشيتينكايا تورك' };   // أندية ولاعبون بلا اسم عربي في Wikidata ظهروا بالإنجليزية (إندر سينغ: هدّاف كأس آسيا 1964؛ داليان ينغبو: بطل الدوري الصيني 2026؛ ميو هلاينغ وين وناتيبونغ سريتونغ-إن: هدّافا بطولة آسيان 1998 و1996)
+const AR_EN = { 'Raymond Gunemba': 'ريموند غونيمبا', 'Jacques Haeko': 'جاك هايكو', 'Myo Hlaing Win': 'ميو هلاينغ وين', 'Natipong Sritong-In': 'ناتيبونغ سريتونغ-إن', 'Dalian Yingbo F.C.': 'داليان ينغبو', 'Wanderers F.C.': 'واندررز', 'FC Porto B': 'بورتو ب', 'Nantawat Tansopa': 'نانتاوات تانسوبا', 'Football Club Les Aigles du Congo': 'ليزيغل دو كونغو', 'FC 13 Sofia': 'إف سي 13 صوفيا', 'AS 23 Sofia': 'إيه إس 23 صوفيا', 'FC Shipka Sofia': 'شيبكا صوفيا', 'Club de Deportes Green Cross': 'غرين كروس', 'RC Strasbourg Alsace': 'ستراسبورغ', 'Bursaspor': 'بورصة سبور', 'Royal Racing Club de Bruxelles': 'راسينغ كلوب بروكسل', 'C.D. Huíla': 'ديبورتيفو دا هويلا', 'Colentina A.C. București': 'كولينتينا بوخارست', 'United Ploiești': 'يونايتد بلويشتي', 'Româno-Americană București': 'رومانو أمريكانا بوخارست', 'Malmö FF Herr': 'مالمو', 'Malmö FF': 'مالمو', 'Inder Singh': 'إندر سينغ', 'Arnoldo Iguarán': 'أرنولدو إيغواران', 'Francisco Bertocchi': 'فرانسيسكو بيرتوكي', 'José Ernâni da Rosa': 'جوزيه إرناني دا روزا', 'Daniel Onega': 'دانيال أونيغا', 'Bruno Marioni': 'برونو ماريوني', 'Horacio Chiorazzo': 'هوراسيو تشيوراسو', 'Çetinkaya Türk S.K.': 'تشيتينكايا تورك' };   // أندية ولاعبون بلا اسم عربي في Wikidata ظهروا بالإنجليزية (إندر سينغ: هدّاف كأس آسيا 1964؛ داليان ينغبو: بطل الدوري الصيني 2026؛ ميو هلاينغ وين وناتيبونغ سريتونغ-إن: هدّافا بطولة آسيان 1998 و1996؛ غونيمبا وهايكو: هدّافا كأس أمم أوقيانوسيا 2016 و2012)
 const AR_FIX = { 'غوانغجو إفرغراند تاوباو': 'غوانغتشو إيفرغراند', 'غوانغجو إفرغراند': 'غوانغتشو إيفرغراند', 'ريفربليت': 'ريفر بليت', 'نادي ريفربليت': 'ريفر بليت', 'اورلاندو بيراتس': 'أورلاندو بايرتس' };   // تسميات عربية خاطئة في Wikidata
 const nm = e => { let n = (e && (e.name_ar || AR_EN[e.name_en] || e.name_en)) || ''; n = AR_FIX[n] || n; return e && e.kind === 'national_team' ? n.replace(/^منتخب\s+/, '').replace(/\s+(الوطني\s+)?(لكرة القدم|للرجال)(\s+للرجال)?$/, '').trim() : n.replace(/^نادي\s+(?=\S+\s+\S)/, ''); };
 const D = e => { try { return JSON.parse(e.data || '{}'); } catch (x) { return {}; } };
