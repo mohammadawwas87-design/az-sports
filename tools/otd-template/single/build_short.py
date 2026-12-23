@@ -33,4 +33,15 @@ for j,t in enumerate(wt):
 fc+="[0][vo][b][l]"+''.join(lab)+f"amix={4+len(lab)}:normalize=0:duration=first,alimiter=limit=0.9[out]"
 subprocess.run(['ffmpeg','-v','error','-y']+ins+['-filter_complex',fc,'-map','[out]','-ar','48000','-ac','2',f'{W}/mix.wav'],check=True)
 subprocess.run(['ffmpeg','-v','error','-y','-i',f'{W}/video.mp4','-i',f'{W}/mix.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','160k','-t','19.5','-movflags','+faststart',f'{W}/short.mp4'],check=True)
+# بطاقة الجسر (اجتماع 23 ديسمبر 09:40): "bridge": true في cfg فقط حين يوجد طويل مطابق للقصة يُربط بـ Related video
+if c.get('bridge'):
+    shutil.copy(f'{H}/bridge_card.html',W)
+    js="const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('file://'+process.argv[1]+'/bridge_card.html');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:process.argv[1]+'/bridge.png'});await b.close()})()"
+    subprocess.run(['node','-e',js,W],check=True,cwd=W)
+    os.replace(f'{W}/short.mp4',f'{W}/short_main.mp4')
+    BD=2.5
+    subprocess.run(['ffmpeg','-v','error','-y','-i',f'{W}/short_main.mp4','-loop','1','-t',str(BD),'-i',f'{W}/bridge.png',
+        '-f','lavfi','-t',str(BD),'-i','anullsrc=r=48000:cl=stereo','-filter_complex',
+        f"[0:v]fps=30,format=yuv420p,setsar=1[a];[1:v]scale=1080:1920,fps=30,format=yuv420p,setsar=1,fade=t=in:st=0:d=0.2[b];[a][0:a][b][2:a]concat=n=2:v=1:a=1[v][au]",
+        '-map','[v]','-map','[au]','-c:v','libx264','-preset','veryfast','-crf','18','-c:a','aac','-b:a','160k','-movflags','+faststart',f'{W}/short.mp4'],check=True)
 print('OK',os.path.getsize(f'{W}/short.mp4'))
