@@ -2716,5 +2716,23 @@
     "via": "mbs",
     "posted": "2026-12-23T07:11:00Z",
     "note": "نُشر من Meta Business Suite (IG+FB)"
+  },
+  {
+    "id": "today-2026-12-23-reel",
+    "at": "2026-12-23T08:20:00Z",
+    "type": "reel",
+    "url": "/tools/tiktok/queue/today-2026-12-23.mp4",
+    "caption": "🔥 النصر × الأهلي اليوم الساعة 19:00 بتوقيت مكة\n📅 جدول مباريات اليوم | الأربعاء 23 ديسمبر 2026\n🔴 النتائج لحظة بلحظة على azsport.net\n\n🔔 تابع @azsportnet ليصلك جدول المباريات كل صباح\n\n#AZSPORT #ازسبورت #مباريات_اليوم #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "today-2026-12-23-story",
+    "at": "2026-12-23T08:20:00Z",
+    "type": "story",
+    "url": "/tools/tiktok/queue/today-2026-12-23.mp4",
+    "highlight": "مباريات اليوم",
+    "manual": true,
+    "via": "mbs"
   }
 ]
