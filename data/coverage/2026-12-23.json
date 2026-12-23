@@ -122,6 +122,19 @@
       ],
       "status": "pending",
       "note": "إياب نهائي Apertura 2026 للسيدات في Morera Soto (الثلاثاء 22 ديسمبر بتوقيت كوستاريكا)"
+    },
+    {
+      "id": "af1659603",
+      "utc": "2026-12-22T23:00:00.000Z",
+      "comp": "مباريات ودية",
+      "cc": "World",
+      "home": "أوبرلانديا",
+      "away": "يونيون ترابالها دوريس",
+      "homeEn": "Uberlandia",
+      "awayEn": "Uniao Trabalhadores",
+      "sources": [],
+      "status": "pending",
+      "note": "فحص ساعي 23 ديسمبر 11:20 مكة: ودية برازيلية، لا مصدر للنتيجة بعد"
     }
   ]
 }
