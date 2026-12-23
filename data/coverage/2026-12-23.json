@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-23",
+  "generated": "2026-12-23T01:41:17Z",
+  "matches": [
+    {
+      "id": "tf365:4902823",
+      "utc": "2026-12-23T13:00:00Z",
+      "comp": "الدوري السوداني",
+      "cc": "SUD",
+      "home": "التقدم بورتسودان",
+      "away": "هلال الساحل",
+      "homeEn": "التقدم بورتسودان",
+      "awayEn": "هلال الساحل",
+      "sources": [
+        "https://www.almashhad.com/match-center/match/19911670-Al-Taqadom-vs-Al-Hilal-Port-Sudan/"
+      ],
+      "status": "pending",
+      "note": "مصدر واحد؛ صفحة المشهد تعرض المباراة بتاريخ 23 ديسمبر بحالة «مؤجل» — يُتحقق قبل أي إضافة"
+    },
+    {
+      "id": "tf365:4902824",
+      "utc": "2026-12-23T13:00:00Z",
+      "comp": "الدوري السوداني",
+      "cc": "SUD",
+      "home": "المريخ خشم القربة",
+      "away": "القاش كسلا",
+      "homeEn": "المريخ خشم القربة",
+      "awayEn": "القاش كسلا",
+      "sources": [
+        "https://www.almashhad.com/match-center/match/19911669-Merreikh-Khashm-el-Girba-vs-Al-Gash-Kassala/"
+      ],
+      "status": "pending",
+      "note": "مصدر واحد؛ صفحة المشهد تعرض المباراة بتاريخ 23 ديسمبر بحالة «مؤجل» — يُتحقق قبل أي إضافة"
+    },
+    {
+      "id": "tf365:4922253",
+      "utc": "2026-12-23T17:00:00Z",
+      "comp": "المباريات الودية للأندية",
+      "cc": "INT",
+      "home": "بويبلا",
+      "away": "نيكاسا",
+      "homeEn": "بويبلا",
+      "awayEn": "نيكاسا",
+      "sources": [
+        "https://www.enjuegodeportes.com/liga-mx/necaxa-pretemporada-clausura-2027-calendario-juan-reynoso/"
+      ],
+      "status": "pending",
+      "note": "ودية في CAR بمكسيكو سيتي؛ المصدر جدول مواعيد فقط"
+    },
+    {
+      "id": "tf365:4922300",
+      "utc": "2026-12-23T17:00:00Z",
+      "comp": "المباريات الودية للأندية",
+      "cc": "INT",
+      "home": "سان لويس",
+      "away": "تامبيكو ماديرو",
+      "homeEn": "سان لويس",
+      "awayEn": "تامبيكو ماديرو",
+      "sources": [
+        "https://planoinformativo.com/planodeportivo/347502/adsl-enfrentara-a-atlante-jaiba-brava-y-correcaminos-en-su-pretemporada"
+      ],
+      "status": "pending",
+      "note": "ودية خلف أبواب مغلقة (الأربعاء 23 أمام Jaiba Brava)؛ المصدر جدول مواعيد فقط"
+    },
+    {
+      "id": "tf365:4922304",
+      "utc": "2026-12-23T17:00:00Z",
+      "comp": "المباريات الودية للأندية",
+      "cc": "INT",
+      "home": "كويريتارو",
+      "away": "أتلانتي",
+      "homeEn": "كويريتارو",
+      "awayEn": "أتلانتي",
+      "sources": [
+        "https://www.excelsior.com.mx/deportes/pretemporada-atlante-todos-partidos-potros-previo-clausura-2027"
+      ],
+      "status": "pending",
+      "note": "ودية خلف أبواب مغلقة؛ المصدر جدول مواعيد فقط"
+    },
+    {
+      "id": "tf365:4923293",
+      "utc": "2026-12-23T10:30:00Z",
+      "comp": "دوري أزادكان",
+      "cc": "",
+      "home": "Kara Gostar SC",
+      "away": "Foolad Novin Ahvaz",
+      "homeEn": "Kara Gostar SC",
+      "awayEn": "Foolad Novin Ahvaz",
+      "sources": [
+        "https://www.irib-news.ir/fa/news/6000637/%D8%AA%D8%BA%DB%8C%DB%8C%D8%B1-%D8%AF%D8%A7%D9%88%D8%B1-%D8%A8%D8%A7%D8%B2%DB%8C-%DA%A9%D8%A7%D8%B1%D8%A7%DA%AF%D8%B3%D8%AA%D8%B1-%D9%88-%D9%81%D9%88%D9%84%D8%A7%D8%AF-%D9%86%D9%88%DB%8C%D9%86-%D8%AE%D9%88%D8%B2%D8%B3%D8%AA%D8%A7%D9%86",
+        "https://snn.ir/fa/news/1509550/%D8%A7%D8%B9%D9%84%D8%A7%D9%85-%D8%A7%D8%B3%D8%A7%D9%85%DB%8C-%D8%AF%D8%A7%D9%88%D8%B1%D8%A7%D9%86-%D9%87%D9%81%D8%AA%D9%87-%D9%BE%D8%A7%D9%86%D8%B2%D8%AF%D9%87%D9%85-%D9%84%DB%8C%DA%AF-%DB%8C%DA%A9-%D9%81%D9%88%D8%AA%D8%A8%D8%A7%D9%84"
+      ],
+      "status": "pending",
+      "note": "الجولة 15 من الدرجة الأولى الإيرانية، الأربعاء 2 دي 1405"
+    },
+    {
+      "id": "tf365:4906157",
+      "utc": "2026-12-23T16:00:00Z",
+      "comp": "كأس تركيا",
+      "cc": "",
+      "home": "ألانيا سبور",
+      "away": "دوزيورتسبور",
+      "homeEn": "ألانيا سبور",
+      "awayEn": "دوزيورتسبور",
+      "sources": [
+        "https://www.fotmob.com/tr/matches/alanyaspor-vs-duzyurtspor/1fctqahg"
+      ],
+      "status": "pending",
+      "note": "الدور الخامس؛ صحف محلية تسمّي الخصم 1461 Trabzon FK — يُتحقق من هوية الخصم قبل الإضافة"
+    },
+    {
+      "id": "tf365:4922216",
+      "utc": "2026-12-23T01:00:00Z",
+      "comp": "دوري الدرجة الأولى للسيدات",
+      "cc": "",
+      "home": "Alajuelense (سيدات)",
+      "away": "Sporting (سيدات)",
+      "homeEn": "Alajuelense (W)",
+      "awayEn": "Sporting (W)",
+      "sources": [
+        "https://crhoy.com/deportes/alajuelense-y-sporting-disputan-este-martes-la-final-del-futbol-femenino/"
+      ],
+      "status": "pending",
+      "note": "إياب نهائي Apertura 2026 للسيدات في Morera Soto (الثلاثاء 22 ديسمبر بتوقيت كوستاريكا)"
+    }
+  ]
+}
