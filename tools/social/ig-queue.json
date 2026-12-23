@@ -2694,5 +2694,23 @@
     "manual": true,
     "via": "mbs",
     "highlight": "في مثل هذا اليوم"
+  },
+  {
+    "id": "results-2026-12-23-reel",
+    "at": "2026-12-23T07:10:00Z",
+    "type": "reel",
+    "url": "/tools/tiktok/queue/results-2026-12-22.mp4",
+    "caption": "🔥 إنتر 1 - 2 لاتسيو\n✅ نتائج مباريات أمس | الثلاثاء 22 ديسمبر 2026\n⚽ أبرز النتائج من كل البطولات\n🔴 كل التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك ملخص النتائج كل يوم\n\n#AZSPORT #ازسبورت #نتائج_المباريات #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs"
+  },
+  {
+    "id": "results-2026-12-23-story",
+    "at": "2026-12-23T07:10:00Z",
+    "type": "story",
+    "url": "/tools/tiktok/queue/results-2026-12-22.mp4",
+    "highlight": "النتائج",
+    "manual": true,
+    "via": "mbs"
   }
 ]
