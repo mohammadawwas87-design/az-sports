@@ -569,7 +569,8 @@ async function afPlayerFill(env, ctx, p) {
       const sfx = x => x.replace(/\b(fc|cf|sc|afc|ac|fk|sk|cd|club)\b/g, ' ').replace(/\s+/g, ' ').trim();
       const find = async (qq, f) => { const s = await afMemo('afts/' + encodeURIComponent(qq), 2592000, () => afGet(env, '/teams?search=' + encodeURIComponent(qq), 3));
         const L = (s || []).filter(x => x.team && !x.team.national), m = L.filter(x => f(nmK(x.team.name).replace(/\./g, '')) === qq);
-        return m.length === 1 ? m[0] : (L.length === 1 ? L[0] : null); };
+        const cc = (CC3[t.country] || '').toLowerCase(), one = A => { if (A.length === 1) return A[0]; const B = cc ? A.filter(x => ccOf(x.team.country) === cc) : []; return B.length === 1 ? B[0] : null; };   // أكثر من فريق بالاسم نفسه (الفتح السعودي وغيره): نحسم بدولة الفريق عند تيفو
+        return one(m) || one(L); };
       let hit = await find(q, x => x); const qs = sfx(q); if (!hit && qs !== q && qs.length >= 3) hit = await find(qs, sfx);
       if (!hit) return miss('team-search'); tid = hit.team.id;
     }
