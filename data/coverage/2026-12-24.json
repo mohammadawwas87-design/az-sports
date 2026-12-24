@@ -237,6 +237,45 @@
       ],
       "status": "pending",
       "note": "مصدر واحد؛ GioScore يعرض Violette AC 1-2 Racing Club Haitien في الدوري الهايتي (يطابق تيفو)"
+    },
+    {
+      "id": "af1658927",
+      "utc": "2026-12-23T21:00:00.000Z",
+      "comp": "مباريات ودية",
+      "cc": "World",
+      "home": "نادي كيريتارو",
+      "away": "أتلانتي",
+      "homeEn": "Club Queretaro",
+      "awayEn": "Atlante FC",
+      "sources": [],
+      "status": "pending",
+      "note": "فحص ساعي 24 ديسمبر 08:20 مكة: ودية، لا مصدر للنتيجة بعد"
+    },
+    {
+      "id": "af1658929",
+      "utc": "2026-12-23T21:00:00.000Z",
+      "comp": "مباريات ودية",
+      "cc": "World",
+      "home": "كاكسياس",
+      "away": "مونسون",
+      "homeEn": "Caxias",
+      "awayEn": "Monsoon",
+      "sources": [],
+      "status": "pending",
+      "note": "فحص ساعي 24 ديسمبر 08:20 مكة: ودية، لا مصدر للنتيجة بعد"
+    },
+    {
+      "id": "af1659603",
+      "utc": "2026-12-23T23:00:00.000Z",
+      "comp": "مباريات ودية",
+      "cc": "World",
+      "home": "أوبرلانديا",
+      "away": "يونيون ترابالها دوريس",
+      "homeEn": "Uberlandia",
+      "awayEn": "Uniao Trabalhadores",
+      "sources": [],
+      "status": "pending",
+      "note": "فحص ساعي 24 ديسمبر 08:20 مكة: ودية، لا مصدر للنتيجة بعد"
     }
   ]
 }
