@@ -749,5 +749,12 @@
     "highlight": "في مثل هذا اليوم",
     "status": "done",
     "added": "2026-12-23T20:24:00Z"
+  },
+  {
+    "id": "results-2026-12-24-story",
+    "highlight": "النتائج",
+    "status": "done",
+    "added": "2026-12-24T07:12:00Z",
+    "via": "mbs"
   }
 ]
