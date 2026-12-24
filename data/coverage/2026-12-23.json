@@ -313,7 +313,22 @@
       "awayEn": "Anapolina",
       "sources": [],
       "status": "pending",
-      "note": "فحص ساعي 24 ديسمبر 08:20 مكة: ودية، لا مصدر للنتيجة بعد (مايس غوياس لم يذكرها)؛ فحص 11:20 مكة: لا مصدر للنتيجة بعد"
+      "note": "فحص ساعي 24 ديسمبر 08:20 مكة: ودية، لا مصدر للنتيجة بعد (مايس غوياس لم يذكرها)؛ فحص 11:20 مكة: لا مصدر للنتيجة بعد؛ فحص 14:20 مكة: لا مصدر للنتيجة بعد"
+    },
+    {
+      "id": "af1578852",
+      "utc": "2026-12-23T19:45:00.000Z",
+      "comp": "دوري اسكتلندا",
+      "cc": "Scotland",
+      "home": "جونستون بيرغ",
+      "away": "لارغز ثيستل",
+      "homeEn": "Johnstone Burgh",
+      "awayEn": "Largs Thistle",
+      "sources": [
+        "https://starting11.com/fixtures/johnstone-burgh-vs-largs-thistle"
+      ],
+      "status": "unavailable",
+      "note": "فحص ساعي 24 ديسمبر 14:20 مكة: Starting11 يعرضها مؤجلة (Postponed)، لم تُلعب — مصدر واحد"
     }
   ]
 }
