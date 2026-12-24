@@ -311,9 +311,11 @@
       "away": "أنابولينا",
       "homeEn": "Goiatuba EC",
       "awayEn": "Anapolina",
-      "sources": [],
-      "status": "pending",
-      "note": "فحص ساعي 24 ديسمبر 08:20 مكة: ودية، لا مصدر للنتيجة بعد (مايس غوياس لم يذكرها)؛ فحص 11:20 مكة: لا مصدر للنتيجة بعد؛ فحص 14:20 مكة: لا مصدر للنتيجة بعد"
+      "sources": [
+        "https://www.maisgoias.com.br/esportes/futebol/futebol-goiano/times-do-interior/goiatuba-cancela-amistoso-contra-a-anapolina-apos-impasse-sobre-torcida/"
+      ],
+      "status": "unavailable",
+      "note": "فحص ساعي 24 ديسمبر 08:20 مكة: ودية، لا مصدر للنتيجة بعد (مايس غوياس لم يذكرها)؛ فحص 11:20 مكة: لا مصدر للنتيجة بعد؛ فحص 14:20 مكة: لا مصدر للنتيجة بعد؛ فحص 17:20 مكة: المباراة أُلغيت باتفاق الناديين قبل موعدها (مايس غوياس 23 ديسمبر، خلاف على حضور الجماهير) — لا نتيجة"
     },
     {
       "id": "af1578852",
