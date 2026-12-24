@@ -3868,7 +3868,7 @@ function arComp(ar, en, cc) {
   let t = src; const out = [];
   for (const [re, w] of PHR) if (re.test(t)) { out.push(w); t = t.replace(re, ' '); }
   const women = /women|\(w\)|feminin|femenin|frauen/i.test(src), age = (src.match(/u-?(\d{2})\b/i) || [])[1];
-  const rest = t.replace(/women'?s?|\(w\)|u-?\d{2}|\bcup\b|copa|pokal|coupe|coppa|ta[cç]a|liga|league|serie|ligue|division|primera|segunda|pro\b|\b[0-9ab]\b|[\-–,]/gi, ' ').trim();
+  const rest = t.replace(/women'?s?|\(w\)|u-?\d{2}|\bcup\b|copa|pokal|coupe|coppa|ta[cç]a|kupas[ıi]|kupa|\bkup\b|beker|puchar|cupen|\bcupa\b|bikar|poh[aá]r|kubok|liga|league|serie|ligue|division|primera|segunda|pro\b|\b[0-9ab]\b|[\-–,]/gi, ' ').trim();
   const ca = countryAr(cc), regional = out.some(w => /كأس العالم|الكونكاكاف|أوروبا|آسيا|أفريقيا|أمريكا الجنوبية|أوقيانوسيا|ودية/.test(w));
   const level = out.filter(w => /الدرجة|الممتاز|الإقليمي|للشباب|للرديف/.test(w)).map(w => w.replace(/^الدوري\s*/, '')).join(' ');
   const other = out.filter(w => !/الدرجة|الممتاز|الإقليمي|للشباب|للرديف/.test(w));
@@ -3876,7 +3876,7 @@ function arComp(ar, en, cc) {
   if (regional) name = other.join(' — ');
   else {
     if (!ca && (/[A-Za-z]{3,}/.test(rest) || !out.length)) return src;
-    const isCup = /\bcup\b|copa|pokal|coupe|coppa|ta[cç]a/i.test(src) || other.some(w => /كأس/.test(w));
+    const isCup = /\bcup\b|copa|pokal|coupe|coppa|ta[cç]a|kupa|\bkup\b|beker|puchar|cupen|\bcupa\b|bikar|poh[aá]r|kubok/i.test(src) || other.some(w => /كأس/.test(w));   // أسماء الكؤوس بلغاتها (Türkiye Kupası، KNVB Beker، Puchar Polski، Svenska Cupen…) ظهرت «دوري تركيا» لمباراة كأس تركيا (فحص 24 ديسمبر)
     const base = other.length ? other.join(' ') + (ca ? ' ' + ca : '') : (isCup ? 'كأس ' : 'دوري ') + ca;
     // رقم المجموعة (Liga III - Serie 2) ليس رقم الدرجة؛ نحذفه قبل استنتاج الدرجة، ونميّز الثالثة (III/3)
     const lvSrc = src.replace(/\s*[-–,]\s*(serie|seria|series|group|grupo|groupe|girone|gruppe)\s+\S+/gi, '');
