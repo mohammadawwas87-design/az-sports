@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-24",
+  "generated": "2026-12-24T01:43:28Z",
+  "matches": [
+    {
+      "id": "tf365:4772952",
+      "utc": "2026-12-24T12:30:00Z",
+      "comp": "دوري المحترفين المصري - ممتاز أ",
+      "cc": "EGY",
+      "home": "النصر",
+      "away": "المصرية للاتصالات",
+      "homeEn": "النصر",
+      "awayEn": "المصرية للاتصالات",
+      "sources": [
+        "https://www.cairo24.com/2553097"
+      ],
+      "status": "pending",
+      "note": "مصدر واحد حتى الآن؛ القاهرة 24 تذكر المباراة ضمن الجولة 18 من دوري المحترفين الخميس 24 ديسمبر 2:30 عصراً على استاد النصر"
+    },
+    {
+      "id": "tf365:4902848",
+      "utc": "2026-12-24T13:00:00Z",
+      "comp": "الدوري السوداني",
+      "cc": "SUD",
+      "home": "الزمالة أم روابة",
+      "away": "الأهلي ود مدني",
+      "homeEn": "الزمالة أم روابة",
+      "awayEn": "الأهلي ود مدني",
+      "sources": [
+        "https://www.almashhad.com/match-center/match/19911676-Al-Zamala-Umm-Ruwaba-vs-Al-Ahli-Wad-Medani/"
+      ],
+      "status": "pending",
+      "note": "مصدر واحد؛ صفحة المشهد تعرض المباراة بتاريخ 24 ديسمبر بحالة «مؤجل» — يُتحقق قبل أي إضافة"
+    },
+    {
+      "id": "tf365:4931506",
+      "utc": "2026-12-23T22:00:00Z",
+      "comp": "المباريات الودية للأندية",
+      "cc": "INT",
+      "home": "Sao Luiz",
+      "away": "Ypiranga-RS",
+      "homeEn": "Sao Luiz",
+      "awayEn": "Ypiranga-RS",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4923011",
+      "utc": "2026-12-24T13:00:00Z",
+      "comp": "الدرجة الأولى",
+      "cc": "",
+      "home": "بيكان",
+      "away": "سباهان",
+      "homeEn": "بيكان",
+      "awayEn": "سباهان",
+      "sources": [
+        "https://www.fotmob.com/id/matches/sepahan-vs-paykan/9hjbles",
+        "https://www.sportytrader.com/resultat-direct/paykan-fc-sepahan-ispahan-8972023/"
+      ],
+      "status": "pending",
+      "note": "المصدران يصنّفانها في دوري الخليج الفارسي (الدرجة الممتازة) لا الدرجة الأولى؛ فوت موب: 24 ديسمبر 12:45 UTC على ملعب الشهيد دستكردي"
+    },
+    {
+      "id": "tf365:4931503",
+      "utc": "2026-12-24T16:15:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "أبناء إيلات",
+      "away": "مكابي بئر السبع",
+      "homeEn": "أبناء إيلات",
+      "awayEn": "مكابي بئر السبع",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4930983",
+      "utc": "2026-12-24T17:00:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "SC Arad",
+      "away": "هبوعيل اشكلون",
+      "homeEn": "SC Arad",
+      "awayEn": "هبوعيل اشكلون",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4931500",
+      "utc": "2026-12-24T17:00:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "Hapoel Lod",
+      "away": "أبناء شيفي يهود",
+      "homeEn": "Hapoel Lod",
+      "awayEn": "أبناء شيفي يهود",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4931502",
+      "utc": "2026-12-24T17:30:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "شيكون هاميزاح",
+      "away": "Hapoel Bnei Kuseife",
+      "homeEn": "شيكون هاميزاح",
+      "awayEn": "Hapoel Bnei Kuseife",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4930266",
+      "utc": "2026-12-24T18:00:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "عيروني بيت دغان",
+      "away": "بيتار رمات غان",
+      "homeEn": "عيروني بيت دغان",
+      "awayEn": "بيتار رمات غان",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4930982",
+      "utc": "2026-12-24T18:00:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "مكابي طيرة الكرمل",
+      "away": "SC Mashhad",
+      "homeEn": "مكابي طيرة الكرمل",
+      "awayEn": "SC Mashhad",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4931505",
+      "utc": "2026-12-24T18:00:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "مكابي أبو سنان",
+      "away": "نادي شباب كفر كنا",
+      "homeEn": "مكابي أبو سنان",
+      "awayEn": "نادي شباب كفر كنا",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4929822",
+      "utc": "2026-12-24T18:15:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "بيتار كفار سابا",
+      "away": "هابوعيل كريات أونو",
+      "homeEn": "بيتار كفار سابا",
+      "awayEn": "هابوعيل كريات أونو",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4931501",
+      "utc": "2026-12-24T18:15:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "شعاع كفر قاسم",
+      "away": "بيتار تل أبيب/بات يام",
+      "homeEn": "شعاع كفر قاسم",
+      "awayEn": "بيتار تل أبيب/بات يام",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4931504",
+      "utc": "2026-12-24T18:30:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "مكابي شقيب السلام",
+      "away": "Beitar Mevaseret Zion",
+      "homeEn": "مكابي شقيب السلام",
+      "awayEn": "Beitar Mevaseret Zion",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4930157",
+      "utc": "2026-12-24T19:00:00Z",
+      "comp": "Division 4",
+      "cc": "",
+      "home": "Ironi Ariel",
+      "away": "Tzofi Haifa",
+      "homeEn": "Ironi Ariel",
+      "awayEn": "Tzofi Haifa",
+      "sources": [],
+      "status": "no-source"
+    },
+    {
+      "id": "tf365:4925597",
+      "utc": "2026-12-24T15:00:00Z",
+      "comp": "الدوري الممتاز",
+      "cc": "",
+      "home": "أكاديمية أبيجيس",
+      "away": "القطن",
+      "homeEn": "أكاديمية أبيجيس",
+      "awayEn": "القطن",
+      "sources": [
+        "https://www.voetbalwedden.net/wedstrijden/apejes-fc-coton-sport",
+        "https://footballpredictions.ai/football-predictions/apejes-academy-vs-cotonsport-predictions-tips-23-dec-2026/"
+      ],
+      "status": "pending",
+      "note": "APEJES ضد Coton Sport في الدوري الكاميروني الممتاز؛ المصدران يذكران 23 ديسمبر 15:00 بينما تيفو 24 ديسمبر — يُتحقق من التاريخ قبل أي إضافة"
+    },
+    {
+      "id": "tf365:4918909",
+      "utc": "2026-12-24T15:15:00Z",
+      "comp": "دوري كو بارا التنزاني",
+      "cc": "",
+      "home": "سيمبا",
+      "away": "مبايا سيتي",
+      "homeEn": "سيمبا",
+      "awayEn": "مبايا سيتي",
+      "sources": [
+        "https://www.statshub.com/fixture/simba-sc-vs-mbeya-city-fc-mxqln7/687411"
+      ],
+      "status": "pending",
+      "note": "مصدر واحد؛ StatsHub: الخميس 24 ديسمبر 15:15 في الدوري التنزاني الممتاز"
+    },
+    {
+      "id": "tf365:4924395",
+      "utc": "2026-12-23T21:00:00Z",
+      "comp": "Ligue Haitienne",
+      "cc": "",
+      "home": "Violette",
+      "away": "Racing Haitien",
+      "homeEn": "Violette",
+      "awayEn": "Racing Haitien",
+      "sources": [
+        "https://gioscore.com/violette-ac-racing-club-haitien/MDE5MDQ2LTMwODA5"
+      ],
+      "status": "pending",
+      "note": "مصدر واحد؛ GioScore يعرض Violette AC 1-2 Racing Club Haitien في الدوري الهايتي (يطابق تيفو)"
+    }
+  ]
+}
