@@ -227,7 +227,7 @@
       "awayEn": "Cotonsport",
       "sources": [],
       "status": "pending",
-      "note": "فحص ساعي 23 ديسمبر 21:20 مكة: انتهت قبل ساعتين تقريباً؛ لا مصدر للنتيجة بعد (البحث يعرض توقعات فقط)؛ فحص 23:35 مكة: لا مصدر بعد (cameroun24 يغطي الجولة 10 حتى 21 ديسمبر فقط، وrsssf آخر تحديث أكتوبر)"
+      "note": "فحص ساعي 23 ديسمبر 21:20 مكة: انتهت قبل ساعتين تقريباً؛ لا مصدر للنتيجة بعد (البحث يعرض توقعات فقط)؛ فحص 23:35 مكة: لا مصدر بعد (cameroun24 يغطي الجولة 10 حتى 21 ديسمبر فقط، وrsssf آخر تحديث أكتوبر)؛ فحص 24 ديسمبر 05:20 مكة: تيفو يدرجها في 24 ديسمبر 15:00 UTC (tf365:4925597)، فالأرجح أنها أُجّلت ولم تُلعب"
     },
     {
       "id": "af1652104",
@@ -241,6 +241,66 @@
       "sources": [],
       "status": "pending",
       "note": "فحص ساعي 23 ديسمبر 21:20 مكة: انتهت قبل ساعتين تقريباً؛ لا مصدر للنتيجة بعد (البحث يعرض توقعات فقط)؛ فحص 23:35 مكة: لا مصدر بعد (cameroun24 يغطي الجولة 10 حتى 21 ديسمبر فقط، وrsssf آخر تحديث أكتوبر)"
+    },
+    {
+      "id": "af1578850",
+      "utc": "2026-12-23T19:45:00.000Z",
+      "comp": "دوري اسكتلندا",
+      "cc": "Scotland",
+      "home": "غالا فيريدين روفرز",
+      "away": "تراننت جونيورز",
+      "homeEn": "Gala Fairydean Rovers",
+      "awayEn": "Tranent Juniors",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-east"
+      ],
+      "status": "added",
+      "note": "فحص ساعي 24 ديسمبر 05:20 مكة: Football Web Pages (دوري لولاند الشرقي) يعرضها منتهية 3-0 لغالا فيريدين — مصدر واحد"
+    },
+    {
+      "id": "af1578855",
+      "utc": "2026-12-23T19:45:00.000Z",
+      "comp": "دوري اسكتلندا",
+      "cc": "Scotland",
+      "home": "موسيلبرغ أثلتيك",
+      "away": "بيرويك رينجرز",
+      "homeEn": "Musselburgh Athletic",
+      "awayEn": "Berwick Rangers",
+      "sources": [
+        "https://www.footballwebpages.co.uk/lowland-league-east"
+      ],
+      "status": "pending",
+      "note": "فحص ساعي 24 ديسمبر 05:20 مكة: Football Web Pages يعرضها مؤجلة (P)، لم تُلعب"
+    },
+    {
+      "id": "af1547077",
+      "utc": "2026-12-23T20:00:00.000Z",
+      "comp": "دوري اسكتلندا",
+      "cc": "Scotland",
+      "home": "هانتلي",
+      "away": "فورمارتين يونايتد",
+      "homeEn": "Huntly",
+      "awayEn": "Formartine United",
+      "sources": [
+        "https://www.footballwebpages.co.uk/highland-league/20261223"
+      ],
+      "status": "pending",
+      "note": "فحص ساعي 24 ديسمبر 05:20 مكة: دوري هايلاند؛ لا نتيجة منشورة بعد"
+    },
+    {
+      "id": "af1547080",
+      "utc": "2026-12-23T20:00:00.000Z",
+      "comp": "دوري اسكتلندا",
+      "cc": "Scotland",
+      "home": "ستراثسباي ثيسل",
+      "away": "بانكس أوف دي",
+      "homeEn": "Strathspey Thistle",
+      "awayEn": "Banks O' Dee",
+      "sources": [
+        "https://www.footballwebpages.co.uk/highland-league/20261223"
+      ],
+      "status": "pending",
+      "note": "فحص ساعي 24 ديسمبر 05:20 مكة: دوري هايلاند؛ لا نتيجة منشورة بعد"
     }
   ]
 }
