@@ -242,6 +242,21 @@
     "https://en.wikipedia.org/wiki/2026%E2%80%9327_M_League"
    ],
    "status": "pending"
+  },
+  {
+   "id": "af1640149",
+   "utc": "2026-12-25T08:45:00Z",
+   "comp": "دوري بنغلاديش الممتاز",
+   "cc": "BAN",
+   "home": "دكا واندررز",
+   "away": "بنغلاديش بوليس",
+   "homeEn": "Dhaka Wanderers",
+   "awayEn": "Bangladesh Police",
+   "sources": [
+    "https://www.sofascore.com/football/match/dhaka-wanderers-club-bangladesh-police-fc/YGWbslaad"
+   ],
+   "status": "added",
+   "note": "مصدر واحد (sofascore.com): انتهت 0-6"
   }
  ]
 }

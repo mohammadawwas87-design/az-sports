@@ -6409,5 +6409,18 @@
       "https://www.footballwebpages.co.uk/lowland-league-east"
     ],
     "added": "2026-12-24T02:40:00Z"
+  },
+  "af1640149": {
+    "date": "2026-12-25",
+    "home": "دكا واندررز",
+    "away": "بنغلاديش بوليس",
+    "score": {
+      "home": 0,
+      "away": 6
+    },
+    "sources": [
+      "https://www.sofascore.com/football/match/dhaka-wanderers-club-bangladesh-police-fc/YGWbslaad"
+    ],
+    "added": "2026-12-25T14:30:00Z"
   }
 }
