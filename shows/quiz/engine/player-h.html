@@ -226,7 +226,8 @@ window.render=function(t){
     // end screen: characters out, y640-980 kept empty, ?/9 card top-centre
     const r=t-seg.start, k=ease(r/0.45);
     const oc=$('outc'); oc.style.display='block'; oc.style.opacity=k; oc.style.transform=`scale(${0.9+0.1*k})`;
-    $('oa').textContent=VAR==='fb'?'كم جبت من 9؟':'كم جبت من 9؟';
+    $('oa').textContent=VAR==='fb'?'إذا جبت التحدي النهائي':'كم جبت من 9؟';
+    oc.querySelector('.b').textContent=VAR==='fb'?'فأنت من القلة':'?/9'; oc.querySelector('.b').style.fontFamily=VAR==='fb'?'Tajawal':''; oc.querySelector('.b').style.fontSize=VAR==='fb'?'112px':''; oc.querySelector('.b').style.direction=VAR==='fb'?'rtl':'';
     $('oc').textContent=VAR==='fb'?'تابعنا… كل أسبوع اختبار جديد':'اكتب نتيجتك بالتعليقات';
     oc.querySelector('.b').style.transform=`scale(${1+0.05*Math.sin(r*5)})`;
     const out=ease((r-0.2)/0.5);
