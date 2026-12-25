@@ -1,0 +1,178 @@
+{
+ "episode": "weekly-ep01",
+ "model": "eleven_v3",
+ "flow": "https://elevenlabs.io/app/flows/YGaHXqqbDt7tLJy51w7Y",
+ "generated": "2026-12-25 21:45 UAE",
+ "note": "سطر دخول الفخ (trap_in) بصوت أزرو: لا صوت معتمد لكُوّرة؛ كُوّرة تظهر بصرياً فقط. التنزيل: من تدفق ElevenLabs عبر Chrome على جهاز محمد (الحاوية لا تصل لـstorage.googleapis.com) إلى shows/quiz/engine/w01/audio ثم تحويل wav.",
+ "total_vo_secs": 178.4,
+ "lines": [
+  {
+   "file": "o1.mp3",
+   "generation_id": "CB96M0U3HTyyM19JjZEF",
+   "dur": 10.24,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[excited] ثمانية أسئلة وسؤال فخ… [short pause] وبعدها تحدٍّ نهائي بلا خيارات! ركّز، ممكن سؤال واحد يغيّر نتيجتك!"
+  },
+  {
+   "file": "q1.mp3",
+   "generation_id": "tmn9bI7fvFFAZisH5Tfb",
+   "dur": 6.8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[curious] نبدأ من آسيا: [short pause] من سجّل هدف فوز العراق في نهائي كأس آسيا ألفين وسبعة؟"
+  },
+  {
+   "file": "r1.mp3",
+   "generation_id": "WTZfTlNBmknPDCjdJSSN",
+   "dur": 7.6,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[excited] يونس محمود! [short pause] رأسية في جاكرتا أمام السعودية… وأول لقب آسيوي في تاريخ العراق."
+  },
+  {
+   "file": "q2.mp3",
+   "generation_id": "NrN2VWzaJwOqGzHcZXOk",
+   "dur": 6.88,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[dramatic] ليلة إسطنبول ألفين وخمسة: [short pause] بكم كان ميلان متقدماً على ليفربول بين الشوطين؟"
+  },
+  {
+   "file": "r2.mp3",
+   "generation_id": "gD0gKIyQq240pGAk6GUR",
+   "dur": 8.96,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[excited] ثلاثة صفر! [short pause] وليفربول عادل بثلاثة أهداف في ست دقائق، ثم خطف اللقب بالترجيح. [short pause] والقادم أصعب…"
+  },
+  {
+   "file": "q3.mp3",
+   "generation_id": "t0sOsmdBFtk3387QRLpw",
+   "dur": 6.32,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[curious] أي منتخب كان أول منتخب أفريقي يبلغ دور الستة عشر في كأس العالم؟"
+  },
+  {
+   "file": "r3.mp3",
+   "generation_id": "7DJ7mYTrychJHeWUj972",
+   "dur": 11.52,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[excited] المغرب! [short pause] تصدّر مجموعته أمام إنجلترا وبولندا والبرتغال في مونديال ألف وتسعمئة وستة وثمانين. [whispering] انتبه… الفخ بعد سؤالين."
+  },
+  {
+   "file": "q4.mp3",
+   "generation_id": "kpim7addQjxasSf4wp5J",
+   "dur": 4.56,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[curious] نهائي ألفين وعشرة: [short pause] من سجّل هدف إسبانيا الوحيد؟"
+  },
+  {
+   "file": "r4.mp3",
+   "generation_id": "jUVnFneSDGB9gBZ9RAUx",
+   "dur": 7.2,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[excited] أندريس إنييستا! [short pause] في الدقيقة مئة وستة عشر أمام هولندا… وأول نجمة لإسبانيا."
+  },
+  {
+   "file": "q5.mp3",
+   "generation_id": "nryq44yh3fpuYF9Oop4m",
+   "dur": 8.88,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[thoughtfully] مونديال ألف وتسعمئة واثنين وثمانين: [short pause] من سجّل هدف فوز الجزائر التاريخي على ألمانيا الغربية؟"
+  },
+  {
+   "file": "r5.mp3",
+   "generation_id": "6kFVgJk9AX13VkCgeCXb",
+   "dur": 7.76,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[chuckles] لخضر بلومي! [short pause] ماجر افتتح التسجيل، الألمان ردّوا… وبلومي حسمها بعد دقيقة."
+  },
+  {
+   "file": "trap_in.mp3",
+   "generation_id": "CdCpcBBcyQ6I4Uli45IV",
+   "dur": 5.44,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[shouting] ستوب! [short pause] [mischievously] هون بيتغيّر اللعب… ركّز، هذا سؤال الفخ!"
+  },
+  {
+   "file": "qt.mp3",
+   "generation_id": "39lSX5bRDLLHdM8Wsne9",
+   "dur": 5.04,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[mischievously] من كان أول منتخب أفريقي وعربي يشارك في كأس العالم؟"
+  },
+  {
+   "file": "rt.mp3",
+   "generation_id": "66Hz9oQRGRKw1qmULPjn",
+   "dur": 8.56,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[warmly] مصر! [short pause] في مونديال إيطاليا ألف وتسعمئة وأربعة وثلاثين. [chuckles] بس المشاركة شي… والفوز شي ثاني."
+  },
+  {
+   "file": "q6.mp3",
+   "generation_id": "i4u5hT6AQ9wMtmtVqdde",
+   "dur": 7.2,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[thoughtfully] كوبا أمريكا ألفين وأربعة وعشرين: [short pause] فازت الأرجنتين بالنهائي… ضد من؟"
+  },
+  {
+   "file": "r6.mp3",
+   "generation_id": "n8PwANlW73gck72tbk8e",
+   "dur": 6.32,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[confidently] كولومبيا! [short pause] هدف لاوتارو مارتينيز في الوقت الإضافي بميامي."
+  },
+  {
+   "file": "q7.mp3",
+   "generation_id": "z6JD6jJM7IPgGBVldG1G",
+   "dur": 6.8,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[curious] طيب والفوز؟ [short pause] أي منتخب حقق أول فوز أفريقي في تاريخ كأس العالم؟"
+  },
+  {
+   "file": "r7.mp3",
+   "generation_id": "JQnZFrZieq9v8ERBBy0k",
+   "dur": 6.72,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[proudly] تونس! [short pause] ثلاثة مقابل واحد على المكسيك في الأرجنتين ألف وتسعمئة وثمانية وسبعين."
+  },
+  {
+   "file": "q8.mp3",
+   "generation_id": "8AA7vyhkKuzuiPtWRrzP",
+   "dur": 7.04,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[serious] آخر سؤال قبل التحدي: [short pause] من هزمت قطر في نهائي كأس آسيا ألفين وتسعة عشر؟"
+  },
+  {
+   "file": "r8.mp3",
+   "generation_id": "HV41h0imFpzsGYtm2QIF",
+   "dur": 6.8,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[warmly] اليابان! [short pause] ثلاثة مقابل واحد في أبوظبي… وأول لقب قاري لقطر."
+  },
+  {
+   "file": "qc.mp3",
+   "generation_id": "Q4S49OhsMn2r5LxJqcYX",
+   "dur": 11.12,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[dramatic] التحدي النهائي، عشرين ثانية وبلا خيارات: [short pause] كم هدفاً دخل مرمى المغرب في مبارياته الخمس بمونديال ألفين واثنين وعشرين قبل نصف النهائي؟"
+  },
+  {
+   "file": "rc.mp3",
+   "generation_id": "DVZOKBApqT6B2HtoDa3K",
+   "dur": 5.12,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[short pause] هدف واحد فقط… [chuckles] وبنيران صديقة أمام كندا."
+  },
+  {
+   "file": "end_yt.mp3",
+   "generation_id": "8SfMIeQSRIXu1N60jIGx",
+   "dur": 7.44,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[warmly] كم جبت من تسعة؟ [short pause] اكتب نتيجتك بالتعليقات… [short pause] وإذا جبت التحدي النهائي، فأنت من القلة."
+  },
+  {
+   "file": "end_fb.mp3",
+   "generation_id": "KwTisms1DlcPXe7kjz7j",
+   "dur": 8.08,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[warmly] كم جبت من تسعة؟ [short pause] وإذا جبت التحدي النهائي، فأنت من القلة… [short pause] تابعنا، كل أسبوع اختبار جديد."
+  }
+ ]
+}
