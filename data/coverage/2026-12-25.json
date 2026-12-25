@@ -257,6 +257,22 @@
    ],
    "status": "added",
    "note": "مصدر واحد (sofascore.com): انتهت 0-6"
+  },
+  {
+   "id": "af1631068",
+   "utc": "2026-12-25T15:00:00Z",
+   "comp": "دوري غانا الدرجة الأولى",
+   "cc": "Ghana",
+   "home": "أترام دي فيسر",
+   "away": "هوم ستارز",
+   "homeEn": "Attram de Visser",
+   "awayEn": "Home Stars",
+   "sources": [
+    "https://www.ghanafa.org/attram-de-visser-open-host-home-stars-semper-fi-meet-kotoku-royals-as-true-democracy-welcome-wafa-in-zone-three",
+    "https://ghanasoccernet.com/attram-de-visser-face-home-stars-as-zone-three-leaders-semper-fi-take-on-kotoku-royals"
+   ],
+   "status": "pending",
+   "note": "فحص 21:20 مكة: لا نتيجة منشورة بعد؛ الاتحاد الغاني ينشر تقارير المنطقة الثالثة لاحقاً"
   }
  ]
 }

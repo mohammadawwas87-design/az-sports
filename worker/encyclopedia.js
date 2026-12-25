@@ -1183,7 +1183,8 @@ async function pageCompList(env) {
   return { title: 'البطولات — موسوعة AZ SPORT', desc: 'كل البطولات في موسوعة AZ SPORT مع تاريخها ونسخها وأبطالها.', html, index: r.results.length > 0 };
 }
 // أرشيف ناقص (فحص ساعي 12 ديسمبر): دوري/كأس محلية وثّقنا أبطال أقل من 60% من نسخها منذ التأسيس — لا نعلن «الأكثر تتويجاً» (كأس مصر: 19 نسخة من نحو 100 فظهر الزمالك 7 بدل الأهلي)
-function archThin(d, nChamp, firstY) {
+function archThin(d, nChamp, firstY, nEd) {
+  if (nEd >= 5 && nChamp < nEd * 0.6) return true;   // فحص 25 ديسمبر: كأس السوبر الأفريقي وثّقنا بطل نسخة واحدة من 31 فظهر العنوان «الأكثر تتويجاً (الزمالك 1)» — أي بطولة (قارية أو دولية أيضاً) وثّقنا أقل من 60% من نسخها المسجلة لا نعلن فيها «الأكثر تتويجاً»
   if (!['league', 'cup'].includes(d.type)) return false;
   const y0 = parseInt(String(d.inception || firstY || '').slice(0, 4), 10); if (!y0) return false;
   const span = new Date().getUTCFullYear() - y0;
@@ -1234,7 +1235,7 @@ async function pageComp(env, slug) {
   const first = ss.results.length ? ss.results[ss.results.length - 1] : null;
   // تاريخ تأسيس من Wikidata يناقض الأرشيف نفسه (فحص 19 ديسمبر: كأس السوبر الفرنسي «انطلقت عام 1996» وأول نسخة في الأرشيف 1955 — Wikidata تسجّل تاريخ الاسم الحالي): لا نعرضه
   if (first && d.inception && parseInt(first.y1, 10) < parseInt(String(d.inception).slice(0, 4), 10)) d.inception = null;
-  const thin = archThin(d, ss.results.filter(s => pick(s, 'champion')).length, first && first.y1);
+  const thin = archThin(d, ss.results.filter(s => pick(s, 'champion')).length, first && first.y1, ss.results.filter(s => stOf(s) !== 'in_progress' && s.status !== 'cancelled').length);
   const facts = [['النوع', TYPE_AR[d.type]], ['النطاق', d.scope], ['الجهة المنظمة', d.org], ['تاريخ التأسيس', d.inception], ['أول نسخة في الأرشيف', first && first.label], ['عدد النسخ المسجلة', ss.results.length], ['حالة الأرشيف', done + ' من ' + nNus(ss.results.length) + ' موثقة الأبطال']].filter(x => x[1]);
   const html = crumbs([['موسوعة AZ SPORT', '/encyclopedia'], ['البطولات', '/encyclopedia/competitions'], [nm(c)]]) +
     '<header class="enc-head">' + compLogo(c, 72) + '<h1 class="enc-h1">' + hx(nm(c)) + '</h1>' + (c.name_en ? '<p class="muted ltr">' + hx(c.name_en) + '</p>' : '') + (d.tifo ? '<a class="btn ghost" href="/competition?tifo=' + d.tifo + '">الموسم الحالي: الترتيب والنتائج</a>' : '') + '</header>' +
