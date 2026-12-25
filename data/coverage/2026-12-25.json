@@ -1,0 +1,247 @@
+{
+ "date": "2026-12-25",
+ "generated": "2026-12-25T01:41:43Z",
+ "matches": [
+  {
+   "id": "tf365:4925252",
+   "utc": "2026-12-25T14:00:00Z",
+   "comp": "الدوري الجزائري القسم الثاني",
+   "cc": "ALG",
+   "home": "نجم القليعة",
+   "away": "شبيبة تيارت",
+   "homeEn": "نجم القليعة",
+   "awayEn": "شبيبة تيارت",
+   "sources": [
+    "https://www.statshub.com/fixture/esm-kolea-vs-jsm-tiaret-mxtx7r/692516",
+    "https://footystats.org/algeria/ligue-2/fixtures",
+    "https://footballpredictions.ai/football-predictions/kol%C3%A9a-vs-tiaret-predictions-tips-25-dec-2026/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4925256",
+   "utc": "2026-12-25T14:00:00Z",
+   "comp": "الدوري الجزائري القسم الثاني",
+   "cc": "ALG",
+   "home": "اتحاد الحراش",
+   "away": "مولودية سعيدة",
+   "homeEn": "اتحاد الحراش",
+   "awayEn": "مولودية سعيدة",
+   "sources": [
+    "https://www.statshub.com/fixture/usm-el-harrach-vs-mc-saida-mxtx7z/692535",
+    "https://oddspedia.com/football/el-harrach-mc-saida-1882"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931534",
+   "utc": "2026-12-25T09:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "MS Tzeirey Haifa",
+   "away": "Maccabi Osafia",
+   "homeEn": "MS Tzeirey Haifa",
+   "awayEn": "Maccabi Osafia",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-b/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931857",
+   "utc": "2026-12-25T09:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "Maccabi Ashkelon",
+   "away": "سكتسيا نس تسيونا",
+   "homeEn": "Maccabi Ashkelon",
+   "awayEn": "سكتسيا نس تسيونا",
+   "sources": [
+    "https://www.footballtransfers.com/us/leagues-cups/national/il/liga-bet-south-b/matches",
+    "https://betimate.com/en/football-predictions/sektzia-nes-tziona-vs-maccabi-ashkelon/2026-12-25/game"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931529",
+   "utc": "2026-12-25T10:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "بيتار بيتح تكفا",
+   "away": "أبناء يافا",
+   "homeEn": "بيتار بيتح تكفا",
+   "awayEn": "أبناء يافا",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-south-a/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931531",
+   "utc": "2026-12-25T10:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "مكابي عيروني نيتيفوت",
+   "away": "Hapoel Bnei Ashdod",
+   "homeEn": "مكابي عيروني نيتيفوت",
+   "awayEn": "Hapoel Bnei Ashdod",
+   "sources": [
+    "https://www.footballtransfers.com/us/leagues-cups/national/il/liga-bet-south-b/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931868",
+   "utc": "2026-12-25T10:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "Hapoel Yeruham",
+   "away": "عيروني الرملة",
+   "homeEn": "Hapoel Yeruham",
+   "awayEn": "عيروني الرملة",
+   "sources": [
+    "https://www.footballtransfers.com/us/leagues-cups/national/il/liga-bet-south-b/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931530",
+   "utc": "2026-12-25T11:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هابوعيل هود هشارون",
+   "away": "هكواح عميدار رمات غان",
+   "homeEn": "هابوعيل هود هشارون",
+   "awayEn": "هكواح عميدار رمات غان",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-south-a/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931532",
+   "utc": "2026-12-25T11:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هابوعيل راموت منشة",
+   "away": "جفعات أولغا",
+   "homeEn": "هابوعيل راموت منشة",
+   "awayEn": "جفعات أولغا",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-b/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931533",
+   "utc": "2026-12-25T11:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "مكابي أور عكيفا",
+   "away": "بيتار حيفا",
+   "homeEn": "مكابي أور عكيفا",
+   "awayEn": "بيتار حيفا",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-b/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931549",
+   "utc": "2026-12-25T11:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هبوعيل دير حنا",
+   "away": "هابوعيل المكر",
+   "homeEn": "هبوعيل دير حنا",
+   "awayEn": "هابوعيل المكر",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-a/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931867",
+   "utc": "2026-12-25T11:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هابوعيل أبناء الجديدة",
+   "away": "Hapoel Bnei Ein Mahil",
+   "homeEn": "هابوعيل أبناء الجديدة",
+   "awayEn": "Hapoel Bnei Ein Mahil",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-a/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931870",
+   "utc": "2026-12-25T11:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "الأخوة كفر مندا",
+   "away": "Maccabi Ihud Bnei Ivtin",
+   "homeEn": "الأخوة كفر مندا",
+   "awayEn": "Maccabi Ihud Bnei Ivtin",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-a/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931643",
+   "utc": "2026-12-25T11:45:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هابوعيل دالية الكرمل",
+   "away": "هبوعيل أبناء عرعرة عارة",
+   "homeEn": "هابوعيل دالية الكرمل",
+   "awayEn": "هبوعيل أبناء عرعرة عارة",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4931644",
+   "utc": "2026-12-25T12:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "Hapoel Yarka",
+   "away": "هابوعيل كوكب",
+   "homeEn": "Hapoel Yarka",
+   "awayEn": "هابوعيل كوكب",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-a/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931869",
+   "utc": "2026-12-25T12:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "أبناء ممبع الجولان والجليل",
+   "away": "Hapoel Bnei Ba'ana",
+   "homeEn": "أبناء ممبع الجولان والجليل",
+   "awayEn": "Hapoel Bnei Ba'ana",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-a/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4927426",
+   "utc": "2026-12-25T09:00:00Z",
+   "comp": "دوري ميانمار - الدرجة الأولى",
+   "cc": "",
+   "home": "آياياوادي يونايتد",
+   "away": "شان يونايتد",
+   "homeEn": "آياياوادي يونايتد",
+   "awayEn": "شان يونايتد",
+   "sources": [
+    "https://www.footlive.com/score/ayeyawady-united-vs-shan-united-2026-12-25",
+    "https://en.wikipedia.org/wiki/2026%E2%80%9327_M_League"
+   ],
+   "status": "pending"
+  }
+ ]
+}
