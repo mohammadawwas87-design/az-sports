@@ -777,5 +777,12 @@
     "status": "done",
     "added": "2026-12-25T07:26:00Z",
     "via": "mbs"
+  },
+  {
+    "id": "today-2026-12-25-story",
+    "highlight": "مباريات اليوم",
+    "status": "done",
+    "added": "2026-12-25T08:14:00Z",
+    "via": "mbs"
   }
 ]
