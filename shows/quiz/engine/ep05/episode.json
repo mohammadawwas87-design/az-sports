@@ -92,5 +92,13 @@
    "ig": "o2"
   },
   "card": "تحدٍّ جديد بكرة · الحلقة الأسبوعية في الفيديو المرتبط"
+ },
+ "short": {
+  "question": 4,
+  "timer": 5,
+  "hook": "الكويت صنعت التاريخ… تتذكر مين سجّل؟",
+  "bridge": "ليلة عربية أخرى هزّت المونديال ← ذاكرة الكرة",
+  "bridge_secs": 2.5,
+  "packaging": "marketing/quiz-daily-ep05-short-packaging.md"
  }
 }
