@@ -99,6 +99,8 @@
   "hook": "الكويت صنعت التاريخ… تتذكر مين سجّل؟",
   "bridge": "ليلة عربية أخرى هزّت المونديال ← ذاكرة الكرة",
   "bridge_secs": 2.5,
-  "packaging": "marketing/quiz-daily-ep05-short-packaging.md"
+  "packaging": "marketing/quiz-daily-ep05-short-packaging.md",
+  "qa": "q5s",
+  "fact": "الكويت 1 · تشيكوسلوفاكيا 1 · أول نقطة للكويت في المونديال"
  }
 }

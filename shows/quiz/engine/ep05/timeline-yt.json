@@ -4,6 +4,8 @@
  "fps": 25,
  "duration": 109.824,
  "real_audio": true,
+ "timer": 10,
+ "short": false,
  "segments": [
   {
    "type": "question",

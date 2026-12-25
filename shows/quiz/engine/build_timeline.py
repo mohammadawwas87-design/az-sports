@@ -76,13 +76,20 @@ def main():
     ep_dir = HERE / ep
     E = json.loads((ep_dir / 'episode.json').read_text())
     T, segs, speech, real = 0.0, [], [], True
-    for i, q in enumerate(E['questions']):
+    short = variant.startswith('short')
+    timer = E['short']['timer'] if short else E['timer']
+    items = [(E['short']['question'], E['questions'][E['short']['question']])] if short else list(enumerate(E['questions']))
+    if short:
+        T = 1.25  # hook card holds the first second (law: hook in the first second)
+    for i, q in items:
+        if short and E['short'].get('qa'):
+            q = dict(q, qa=E['short']['qa'])
         qd, qc, ok1 = cues_for(ep_dir, q['qa'])
         rd, rc, ok2 = cues_for(ep_dir, q['ra'])
         real = real and ok1 and ok2
         read0, read1 = T, T + qd
         tim0 = read1 + 0.05
-        tim1 = tim0 + E['timer']
+        tim1 = tim0 + timer
         rev0 = tim1
         rva = rev0 + 0.35
         rev1 = rva + rd + 0.3
@@ -93,19 +100,29 @@ def main():
         speech.append({'speaker': q['speaker'], 'line': q['ra'], 'start': rva, 'end': rva + rd,
                        'cues': [{'t': rva + c['t'], 'v': c['v']} for c in rc]})
         T = rev1
-    o = E['outro']
-    line = o['audio'][variant]
-    od, oc, ok3 = cues_for(ep_dir, line)
-    real = real and ok3
-    segs.append({'type': 'outro', 'start': T, 'audio_start': T + 0.3, 'end': T + 0.3 + od + 2.4})
-    speech.append({'speaker': o['speaker'], 'line': line, 'start': T + 0.3, 'end': T + 0.3 + od,
-                   'cues': [{'t': T + 0.3 + c['t'], 'v': c['v']} for c in oc]})
+    if short:
+        b = E['short']['bridge_secs']
+        segs.append({'type': 'bridge', 'start': T, 'end': T + b})
+        o = None
+    else:
+        o = E['outro']
+    if o:
+        _outro(E, ep_dir, variant, T, segs, speech)
+        real = real and segs[-1].pop('_real')
     total = segs[-1]['end']
     out = {'episode': ep, 'variant': variant, 'fps': E['fps'], 'duration': round(total, 3), 'real_audio': real,
-           'segments': segs, 'speech': speech}
+           'timer': timer, 'short': short, 'segments': segs, 'speech': speech}
     (ep_dir / f'timeline-{variant}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(f'{ep} {variant}: {total:.2f}s, real_audio={real}')
 
+
+def _outro(E, ep_dir, variant, T, segs, speech):
+    o = E['outro']
+    line = o['audio'][variant]
+    od, oc, ok3 = cues_for(ep_dir, line)
+    segs.append({'type': 'outro', 'start': T, 'audio_start': T + 0.3, 'end': T + 0.3 + od + 2.4, '_real': ok3})
+    speech.append({'speaker': o['speaker'], 'line': line, 'start': T + 0.3, 'end': T + 0.3 + od,
+                   'cues': [{'t': T + 0.3 + c['t'], 'v': c['v']} for c in oc]})
 
 if __name__ == '__main__':
     main()

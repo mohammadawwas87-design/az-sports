@@ -33,23 +33,28 @@ add(SFX / 'subboom.wav', 0.0, 0.7)
 for seg in TL['segments']:
     if seg['type'] == 'question':
         q = E['questions'][seg['qi']]
-        if seg['qi'] > 0:
+        TM = TL.get('timer', 10)
+        if seg['qi'] > 0 and not TL.get('short'):
             add(LIB / 'sfx' / 'Whoosh.mp3', seg['start'], 0.45)
         if q.get('hard'):
             add(SFX / 'whistle.wav', seg['start'] - 0.35, 0.4)
             add(LIB / 'music' / '90S_09_Mystery_Reveal.mp3', seg['start'], 0.16, trim=seg['read_end'] - seg['start'] + 0.2,
                 fade_out=(seg['read_end'] - seg['start'] - 0.3, 0.5))
-        add(LIB / 'music' / '90S_04_Countdown.mp3', seg['timer_start'], 0.14, trim=10, fade_out=(7.8, 2.0))
+        add(LIB / 'music' / '90S_04_Countdown.mp3', seg['timer_start'], 0.14, trim=TM, fade_out=(TM - 2.2, 2.0))
         # clock hand: a tick every second, a heavier tock for the last 4 (Mohammad's note)
-        for k in range(10):
+        for k in range(TM):
             at = seg['timer_start'] + k
-            if k >= 6:
-                add(SFX / 'tock.wav', at, 0.75 + 0.05 * (k - 6))
+            if k >= TM - 4:
+                add(SFX / 'tock.wav', at, 0.75 + 0.05 * (k - TM + 4))
             else:
                 add(SFX / 'tick.wav', at, 0.32)
         add(SFX / 'riser.wav', seg['timer_end'] - 1.12, 0.2, trim=1.0)
         add(LIB / 'sfx' / 'Impact.mp3', seg['reveal_start'], 0.35)
         add(LIB / 'sfx' / 'Success_Chime.mp3', seg['reveal_start'], 0.55)
+    elif seg['type'] == 'bridge':
+        add(LIB / 'sfx' / 'Whoosh.mp3', seg['start'], 0.45)
+        dur = seg['end'] - seg['start']
+        add(LIB / 'music' / '90S_01_Main_Signature_Theme_from10s.mp3', seg['start'], 0.22, trim=dur, fade_out=(dur - 1.2, 1.1))
     else:
         voice_end = seg['audio_start'] + 4.2
         dur = seg['end'] - voice_end
