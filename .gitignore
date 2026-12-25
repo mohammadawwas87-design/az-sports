@@ -4,3 +4,10 @@ shows/90s/voice/ep01_mix/
 shows/quiz/engine/ep0[3-9]/faces/
 shows/quiz/engine/ep*/video-*.mp4
 shows/quiz/engine/ep*/final-*.mp4
+shows/quiz/engine/w*/video-*.mp4
+shows/quiz/engine/w*/final-*.mp4
+shows/quiz/engine/w*/part*.mp4
+shows/quiz/engine/w*/parts.txt
+shows/quiz/engine/w*/mix.fc
+shows/quiz/engine/w*/still-*.png
+shows/quiz/engine/__pycache__/
