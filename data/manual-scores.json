@@ -6436,5 +6436,31 @@
       "https://www.flashscore.co.za/match/soccer/attram-de-visser-Q9bvX5Vr/home-stars-UXV7SSn3/"
     ],
     "added": "2026-12-26T02:30:00Z"
+  },
+  "af1653320": {
+    "date": "2026-12-26",
+    "home": "السهم الدامر",
+    "away": "الرابطة السليم",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "sources": [
+      "https://www.ysscores.com/en/championship/537188/Sudan-Premier-League-goals"
+    ],
+    "added": "2026-12-26T16:45:00Z"
+  },
+  "af1653318": {
+    "date": "2026-12-26",
+    "home": "الهلال أم درمان الرديف",
+    "away": "الأمير دنقلا",
+    "score": {
+      "home": 7,
+      "away": 0
+    },
+    "sources": [
+      "https://www.ysscores.com/en/championship/537188/Sudan-Premier-League-goals"
+    ],
+    "added": "2026-12-26T16:45:00Z"
   }
 }

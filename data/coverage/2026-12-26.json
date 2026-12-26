@@ -47,8 +47,8 @@
     "https://afreeque.com/en/football/match/al-hilal-omdurman-ii-al-amir-dongola-2026-12-26",
     "https://www.ysscores.com/en/match/96158525/Al-Hilal-Omdurman-Reserves-vs-Al-Amir-FC"
    ],
-   "status": "pending",
-   "note": "المضيف هو الفريق الرديف Al-Hilal Omdurman II (الأول يلعب في رواندا)؛ ysscores يذكر ملعب كريمة بدل ملعب الهلال"
+   "status": "added",
+   "note": "المضيف هو الفريق الرديف Al-Hilal Omdurman II (الأول يلعب في رواندا)؛ ysscores يذكر ملعب كريمة بدل ملعب الهلال؛ أُضيفت بالرقم af1653318: 7-0 (مصدر واحد: ysscores — المباريات المنتهية)"
   },
   {
    "id": "tf365:4902770",
@@ -325,6 +325,36 @@
    ],
    "status": "pending",
    "note": "Union Royale Centre = RAAL La Louvière؛ المباراة في الدوري البلجيكي الممتاز (Pro League) — مصدر واحد (صفحة توقعات)"
+  },
+  {
+   "id": "af1653320",
+   "utc": "2026-12-26T13:00:00Z",
+   "comp": "دوري السودان الممتاز",
+   "cc": "SUD",
+   "home": "السهم الدامر",
+   "away": "الرابطة السليم",
+   "homeEn": "Al Saham Ad Damer",
+   "awayEn": "Al Rabita Alsaleem",
+   "sources": [
+    "https://www.ysscores.com/en/championship/537188/Sudan-Premier-League-goals"
+   ],
+   "status": "added",
+   "note": "مصدر واحد: ysscores (Ended 0 - 0)"
+  },
+  {
+   "id": "af1653318",
+   "utc": "2026-12-26T13:15:00Z",
+   "comp": "دوري السودان الممتاز",
+   "cc": "SUD",
+   "home": "الهلال أم درمان الرديف",
+   "away": "الأمير دنقلا",
+   "homeEn": "Al-Hilal Omdurman II",
+   "awayEn": "Al Amir Dongola",
+   "sources": [
+    "https://www.ysscores.com/en/championship/537188/Sudan-Premier-League-goals"
+   ],
+   "status": "added",
+   "note": "مصدر واحد: ysscores (Ended 7 - 0)"
   }
  ]
 }
