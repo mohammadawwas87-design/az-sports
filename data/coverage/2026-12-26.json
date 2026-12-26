@@ -355,6 +355,123 @@
    ],
    "status": "added",
    "note": "مصدر واحد: ysscores (Ended 7 - 0)"
+  },
+  {
+   "id": "af1547073",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "برورا رينجرز",
+   "away": "بوكي ثيستل",
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (FT 3-1)"
+  },
+  {
+   "id": "af1547074",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "كلاكناكودين",
+   "away": "روثس",
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (FT 8-1)"
+  },
+  {
+   "id": "af1547075",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "ديفيرونفيل",
+   "away": "إنفرغوردون",
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (FT 0-0)"
+  },
+  {
+   "id": "af1547078",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "لوسيموث",
+   "away": "كيث",
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (FT 1-0)"
+  },
+  {
+   "id": "af1578847",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "كلايدبانك",
+   "away": "كمبرنولد كولتس",
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (FT 3-2)"
+  },
+  {
+   "id": "af1578849",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "إيست ستيرلينغشاير",
+   "away": "بونيس يونايتد",
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (FT 1-0)"
+  },
+  {
+   "id": "af1578853",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "لينليثغو روز",
+   "away": "بروكسبرن أثلتيك",
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (FT 9-1)"
+  },
+  {
+   "id": "af1578854",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "لوتشي يونايتد",
+   "away": "كاودينبيث",
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (FT 4-1)"
+  },
+  {
+   "id": "af1578856",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "جامعة ستيرلينغ",
+   "away": "بونيرايغ روز أثلتيك",
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (FT 1-1)"
+  },
+  {
+   "id": "af1578842",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "ألبيون روفرز",
+   "away": "بولوك",
+   "status": "unavailable",
+   "note": "مؤجلة (Match postponed) — footballwebpages.co.uk"
+  },
+  {
+   "id": "af1578843",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "أوشينليك تالبوت",
+   "away": "كيلوينينغ رينجرز",
+   "status": "unavailable",
+   "note": "مؤجلة (Match postponed) — footballwebpages.co.uk"
+  },
+  {
+   "id": "af1578848",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "دالباتي ستار",
+   "away": "نيوتن ستيوارت",
+   "status": "unavailable",
+   "note": "مؤجلة (Match postponed) — footballwebpages.co.uk"
+  },
+  {
+   "id": "af1578851",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "home": "هيل أوف بيث هاوثورن",
+   "away": "بريتشين سيتي",
+   "status": "unavailable",
+   "note": "مؤجلة (Match postponed) — footballwebpages.co.uk"
   }
  ]
 }
