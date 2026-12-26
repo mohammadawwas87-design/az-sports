@@ -1,0 +1,330 @@
+{
+ "date": "2026-12-26",
+ "generated": "2026-12-26T01:43:40Z",
+ "matches": [
+  {
+   "id": "tf6050586",
+   "utc": "2026-12-26T13:00:00Z",
+   "comp": "الدوري التونسي",
+   "cc": "TUN",
+   "home": "النجم الرياضي بحمام سوسة",
+   "away": "مستقبل المرسى",
+   "homeEn": "النجم الرياضي بحمام سوسة",
+   "awayEn": "مستقبل المرسى",
+   "sources": [
+    "https://afreeque.com/en/football/match/es-hammam-sousse-as-marsa-2026-12-26",
+    "https://www.flashscore.co.uk/match/football/hamam-sousse-j1Jcpg7r/marsa-GfH6hHa2/",
+    "https://www.telefootball.net/SG/Es-Hammam-Sousse-Avenir-S-Marsa-2026-12-26-693669.html"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4895590",
+   "utc": "2026-12-26T15:00:00Z",
+   "comp": "دوري جوّي للنخبة تحت 21",
+   "cc": "KSA",
+   "home": "التعاون تحت 21",
+   "away": "الجبلين تحت 21",
+   "homeEn": "التعاون تحت 21",
+   "awayEn": "الجبلين تحت 21",
+   "sources": [
+    "https://www.365scores.com/football/match/elite-league-u21-8883/al-jabalin-u21-taawoun-u21-46500-91925-8883#id=4895590",
+    "https://www.besoccer.com/match/al-taawoun-u21/al-jabalain-u21/2027196353",
+    "https://saffplus.sa/en/event/match/OTr3tTTvx96og7C1ERihf"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4902768",
+   "utc": "2026-12-26T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الهلال السوداني",
+   "away": "الأمير دنقلا",
+   "homeEn": "الهلال السوداني",
+   "awayEn": "الأمير دنقلا",
+   "sources": [
+    "https://afreeque.com/en/football/match/al-hilal-omdurman-ii-al-amir-dongola-2026-12-26",
+    "https://www.ysscores.com/en/match/96158525/Al-Hilal-Omdurman-Reserves-vs-Al-Amir-FC"
+   ],
+   "status": "pending",
+   "note": "المضيف هو الفريق الرديف Al-Hilal Omdurman II (الأول يلعب في رواندا)؛ ysscores يذكر ملعب كريمة بدل ملعب الهلال"
+  },
+  {
+   "id": "tf365:4902770",
+   "utc": "2026-12-26T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الأمل عطبرة",
+   "away": "اهلي مروي",
+   "homeEn": "الأمل عطبرة",
+   "awayEn": "اهلي مروي",
+   "sources": [
+    "https://afreeque.com/en/football/match/alamal-atbara-al-ahly-merowe-2026-12-26",
+    "https://www.ysscores.com/en/match/11901454/Alamal-Atbara-SC-vs-Al-Ahli-Merowe"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4820927",
+   "utc": "2026-12-26T09:00:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "هوبويل كفر سابا",
+   "away": "ماكابي بيتاه تيكفا",
+   "homeEn": "هوبويل كفر سابا",
+   "awayEn": "ماكابي بيتاه تيكفا",
+   "sources": [
+    "https://www.365scores.com/en-us/football/match/youth-league-525/hapoel-kfar-saba-u19-maccabi-petach-tikva-u19-8183-8188-525"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4820931",
+   "utc": "2026-12-26T09:00:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "هبوعيل بئر السبع",
+   "away": "أموتات",
+   "homeEn": "هبوعيل بئر السبع",
+   "awayEn": "أموتات",
+   "sources": [],
+   "status": "no-source",
+   "note": "365scores يذكر Hapoel Beer Sheva U19 ضد Hapoel Ra'anana U19 في هذا اليوم — الخصم لا يطابق"
+  },
+  {
+   "id": "tf365:4820926",
+   "utc": "2026-12-26T09:30:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "Maccabi Herzliya تحت 19",
+   "away": "كيريات شمونا",
+   "homeEn": "Maccabi Herzliya U19",
+   "awayEn": "كيريات شمونا",
+   "sources": [
+    "https://www.365scores.com/en-us/football/match/youth-league-525/kiryat-shmona-u19-maccabi-hertzliya-u19-8186-8556-525"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4820930",
+   "utc": "2026-12-26T09:30:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "أم.أس. أشدود",
+   "away": "Ironi Ramat Hasharon تحت 19",
+   "homeEn": "أم.أس. أشدود",
+   "awayEn": "Ironi Ramat Hasharon U19",
+   "sources": [
+    "https://www.365scores.com/en-us/football/match/youth-league-525/ironi-ramat-hasharon-u19-sc-ashdod-u19-8179-9855-525"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4820924",
+   "utc": "2026-12-26T10:15:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "ريشون ليزيون",
+   "away": "هبوعيل تل أبيب",
+   "homeEn": "ريشون ليزيون",
+   "awayEn": "هبوعيل تل أبيب",
+   "sources": [
+    "https://www.football.com/ng/sport/football/Israel/U19_Premier_League/Hapoel_Rishon_Letzion_vs_Hapoel_Tel_Aviv/sr:match:111111114276386",
+    "https://www.365scores.com/en-us/football/match/youth-league-525/hapoel-rishon-lezion-u19-hapoel-tel-aviv-u19-8173-8175-525"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4820928",
+   "utc": "2026-12-26T10:25:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "ماكابي تيل أبيب",
+   "away": "ماكابي حيفا",
+   "homeEn": "ماكابي تيل أبيب",
+   "awayEn": "ماكابي حيفا",
+   "sources": [
+    "https://www.football.com/ng/sport/football/Israel/U19_Premier_League/Maccabi_Tel_Aviv_vs_Maccabi_Haifa/sr:match:111111114276380",
+    "https://www.365scores.com/en-us/football/match/youth-league-525/maccabi-haifa-u19-maccabi-tel-aviv-u19-8181-8182-525"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4820929",
+   "utc": "2026-12-26T11:00:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "مكابي نتانيا",
+   "away": "Hapoel Hadera تحت 19",
+   "homeEn": "مكابي نتانيا",
+   "awayEn": "Hapoel Hadera U19",
+   "sources": [
+    "https://www.365scores.com/en-us/football/match/youth-league-525/hapoel-hadera-u19-maccabi-netanya-u19-8174-8815-525"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4820925",
+   "utc": "2026-12-26T12:00:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "بيتار جوراساليم",
+   "away": "بني يهودا تل أبيب",
+   "homeEn": "بيتار جوراساليم",
+   "awayEn": "بني يهودا تل أبيب",
+   "sources": [
+    "https://www.365scores.com/en-us/football/match/youth-league-525/beitar-jerusalem-u19-bnei-yehuda-u19-8176-8177-525"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4822657",
+   "utc": "2026-12-26T15:00:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "Hapoel Petah Tikva تحت 19",
+   "away": "Hapoel Jerusalem تحت 19",
+   "homeEn": "Hapoel Petah Tikva U19",
+   "awayEn": "Hapoel Jerusalem U19",
+   "sources": [
+    "https://www.365scores.com/en-us/football/match/youth-league-525/hapoel-jerusalem-u19-hapoel-petah-tikva-u19-8817-9857-525"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4932142",
+   "utc": "2026-12-26T09:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هابوعيل أبناء المغار",
+   "away": "هابوعيل كفر سميع",
+   "homeEn": "هابوعيل أبناء المغار",
+   "awayEn": "هابوعيل كفر سميع",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-a/matches",
+    "https://www.footballtransfers.com/en/teams/il/hapoel-ihud-bnei-sumei/fixtures-results"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4932144",
+   "utc": "2026-12-26T11:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "FC Shfaram",
+   "away": "مكابي شعب",
+   "homeEn": "FC Shfaram",
+   "awayEn": "مكابي شعب",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-a/matches"
+   ],
+   "status": "pending",
+   "note": "المصدر: Shefa-Amr v Maccabi Ahva Sha'ab"
+  },
+  {
+   "id": "tf365:4932141",
+   "utc": "2026-12-26T18:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "حولون مور",
+   "away": "عميشاف بيتح تكفا",
+   "homeEn": "حولون مور",
+   "awayEn": "عميشاف بيتح تكفا",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-south-a/matches"
+   ],
+   "status": "pending",
+   "note": "المصدر يسمّي المضيف Holon Yaniv لا Holon Mor — تحقق من الهوية قبل الإضافة"
+  },
+  {
+   "id": "tf365:4932143",
+   "utc": "2026-12-26T18:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "Maccabi Ramat Hasharon",
+   "away": "مكابي أبناء جلجولية",
+   "homeEn": "Maccabi Ramat Hasharon",
+   "awayEn": "مكابي أبناء جلجولية",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-south-a/matches"
+   ],
+   "status": "pending",
+   "note": "المصدر: Maccabi Ramat HaSharon v Jaljulia"
+  },
+  {
+   "id": "tf365:4932145",
+   "utc": "2026-12-26T18:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "MS Netanya",
+   "away": "عيروني كفار يونا",
+   "homeEn": "MS Netanya",
+   "awayEn": "عيروني كفار يونا",
+   "sources": [],
+   "status": "no-source",
+   "note": "لم تظهر في صفحات Liga Bet على footballtransfers"
+  },
+  {
+   "id": "tf365:4867494",
+   "utc": "2026-12-26T17:00:00Z",
+   "comp": "Division 3",
+   "cc": "",
+   "home": "أبناء عرابة",
+   "away": "اتحاد أم الفحم",
+   "homeEn": "أبناء عرابة",
+   "awayEn": "اتحاد أم الفحم",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-alef-north"
+   ],
+   "status": "pending",
+   "note": "المصدر: Hapoel Ironi Arraba v Tzeirei Umm al-Fahm ومعلّمة «ملغاة» (Cancelled)"
+  },
+  {
+   "id": "tf365:4931638",
+   "utc": "2026-12-26T16:30:00Z",
+   "comp": "Ligue 1",
+   "cc": "",
+   "home": "Wally Daan",
+   "away": "تونغيث",
+   "homeEn": "Wally Daan",
+   "awayEn": "تونغيث",
+   "sources": [
+    "https://www.soccerway.com/match/teungueth-pCgylWda/wally-daan-OIXxULk5/",
+    "https://dailysports.net/news/senegalese-ligue-1-full-fixtures-dates-venues-and-kick-off-times-for-matchday-11/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4931861",
+   "utc": "2026-12-26T17:00:00Z",
+   "comp": "Ligue 1",
+   "cc": "",
+   "home": "Gorée",
+   "away": "Guédiawaye Fc",
+   "homeEn": "Gorée",
+   "awayEn": "Guédiawaye Fc",
+   "sources": [
+    "https://us.soccerway.com/game/guediawaye-2uKAc90i/us-goree-UydpZh5d/",
+    "https://www.football.com/gh/sport/football/Senegal/Ligue_1/US_Goree_vs_Guediawaye_FC/sr:match:78170354",
+    "https://dailysports.net/news/senegalese-ligue-1-full-fixtures-dates-venues-and-kick-off-times-for-matchday-11/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4740646",
+   "utc": "2026-12-26T19:45:00Z",
+   "comp": "الدوري البلجيكي الدرجة الأولى",
+   "cc": "",
+   "home": "أونيون رويال سنتر",
+   "away": "ريد ستار فاسلاند",
+   "homeEn": "أونيون رويال سنتر",
+   "awayEn": "ريد ستار فاسلاند",
+   "sources": [
+    "https://scores24.live/en/soccer/m-26-12-2026-raal-la-louviere-waasland-beveren-prediction"
+   ],
+   "status": "pending",
+   "note": "Union Royale Centre = RAAL La Louvière؛ المباراة في الدوري البلجيكي الممتاز (Pro League) — مصدر واحد (صفحة توقعات)"
+  }
+ ]
+}
