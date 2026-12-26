@@ -269,10 +269,11 @@ export default {
       const tq = url.searchParams.get('tid');
       if (d0.error && /404/.test(d0.error) && /^\d+$/.test(tq || '')) {
         const t = await cached('tt', tq, 21600, () => fetchTifoTeam(tq), ctx).catch(() => null);
-        const sp = t && !t.error && [].concat(...(t.squad || []).map(g => g.players || [])).find(x => String(x.id) === id);
-        if (sp) d0 = { id: +id, name: sp.name, team: +tq, position: sp.position || null, number: sp.number || null, dob: null, season: null, minutes: null, rating: null,
+        const sp = t && !t.error && [].concat(...(t.squad || []).map(g => (g.players || []).map(x => ({ ...x, grp: g.group })))).find(x => String(x.id) === id);
+        if (sp) d0 = { id: +id, name: sp.name, team: +tq, position: sp.position || (sp.grp === 'keepers' ? 'GK' : null), number: sp.number || null, dob: null, season: null, minutes: null, rating: null,
           goals: sp.goals != null ? sp.goals : null, assists: sp.assists != null ? sp.assists : null, shots: null, chances: null, matches: [], credit: 'tifo.elyoxe.com', fromSquad: true };
       }
+      // حارس بلا مركز في تيفو (ضمن مجموعة keepers) كان يأخذ «مدافع» من API-Football (محمد باعيو، الكوكب المراكشي — فحص 26 ديسمبر): مجموعة تيفو تتقدّم
       // ما ينقص من تيفو يُكمَّل من API-Football في كل طلب (طلباته محفوظة بـ afMemo أياماً)، فلا يبقى ملف ناقص 6 ساعات إن تعذّر الإكمال مرة
       const d = d0.error ? d0 : await afPlayerFill(env, ctx, d0);
       return d.error ? json(d, 502) : json(d, 200, d.afMiss ? 300 : 1800);
