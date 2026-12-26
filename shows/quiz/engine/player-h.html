@@ -45,6 +45,13 @@ html,body{margin:0;background:#0B1030}
 #chal li{font-size:36px;font-weight:700;padding:5px 18px;margin:5px 0;line-height:1.3;border-radius:14px;background:rgba(42,49,112,.6);display:flex;justify-content:space-between}
 #chal li.hit{background:rgba(255,45,122,.35);border:2px solid #FF2D7A}
 #chal li small{font-size:30px;color:#FFC2D6}
+#chalp{left:180px;width:1240px;top:395px;height:450px;box-sizing:border-box;border-radius:30px;background:rgba(11,16,48,.95);border:4px solid #FFB000;box-shadow:0 0 50px rgba(255,176,0,.35);text-align:center}
+#chalp .nm{position:absolute;left:0;right:0;top:40px;font-size:84px;font-weight:900;color:#FFD23F;text-shadow:0 0 30px rgba(255,176,0,.45);line-height:1.15}
+#chalp .ev{position:absolute;left:0;right:0;top:170px;display:flex;justify-content:center;gap:40px}
+#chalp .ev div{padding:10px 34px;border-radius:22px;background:rgba(42,49,112,.7);border:2px solid rgba(255,176,0,.55);font-size:40px;font-weight:800;color:#fff}
+#chalp .ev b{color:#FFD23F}
+#chalp .rs{position:absolute;left:0;right:0;top:268px;font-size:48px;font-weight:800;color:#fff}
+#chalp .vn{position:absolute;left:0;right:0;top:352px;font-size:30px;font-weight:700;color:#FFC2D6}
 #open{left:0;right:0;top:250px;text-align:center}
 #open .l1{font-size:130px;font-weight:800;color:#fff;text-shadow:0 0 50px #6E3BFF,0 8px 0 #3C1EAA}
 #open .l1 em{font-style:normal;color:#FF2D7A}
@@ -76,6 +83,7 @@ html,body{margin:0;background:#0B1030}
   <div id="o2" class="abs opt"><span class="k">ج</span><span class="t"></span></div>
   <div id="score" class="abs"><div class="side" style="right:40px"><div class="nm" id="sh"></div><div class="sc" id="shs"></div></div><div class="dot">·</div><div class="side" style="left:40px"><div class="nm" id="sa"></div><div class="sc" id="sas"></div></div><div class="badge"><span id="sb"></span></div></div>
   <div id="chal" class="abs"><div class="big"><div class="n" id="cn"></div><div class="l" id="cl"></div><div class="s" id="cs"></div></div><ul id="cm"></ul></div>
+  <div id="chalp" class="abs"><div class="nm" id="cpn"></div><div class="ev" id="cpe"></div><div class="rs" id="cpr"></div><div class="vn" id="cpv"></div></div>
   <div id="fact" class="abs"></div>
   <div id="hint" class="abs"></div>
   <svg id="timer" class="abs" viewBox="0 0 200 200"><circle cx="100" cy="100" r="84" fill="rgba(11,16,48,.94)" stroke="#2A3170" stroke-width="14"/><circle id="ring" cx="100" cy="100" r="84" fill="none" stroke="#FF2D7A" stroke-width="14" stroke-dasharray="527.8" stroke-dashoffset="0" transform="rotate(-90 100 100)" stroke-linecap="round"/><text id="tnum" x="100" y="136" text-anchor="middle" font-family="Tajawal,Arial Black,Arial" font-weight="800" font-size="100" fill="#E8ECF5">10</text></svg>
@@ -128,7 +136,7 @@ window.render=function(t){
   $('glow').style.background=`radial-gradient(ellipse at 50% 30%,${hexA(tint,.35)} 0%,rgba(0,0,0,0) 60%)`;
   $('bg').style.filter=(ty==='trap'||ty==='trap_in')?'brightness(.55)':'none';
   // hide everything, then show per segment
-  for(const id of ['info','open','trapc','q','o0','o1','o2','score','chal','fact','hint','timer','outc']) $(id).style.display='none';
+  for(const id of ['info','open','trapc','q','o0','o1','o2','score','chal','chalp','fact','hint','timer','outc']) $(id).style.display='none';
   for(const ch of ['azro','razin','kawra']) hideCh(ch);
   $('flash').style.opacity=0;
   if(ty==='opening'){
@@ -194,10 +202,19 @@ window.render=function(t){
       // challenge: big centred timer, then answer panel
       if(revealing){
         const rr=t-seg.reveal_start, k=ease((rr-0.3)/0.35);
+        if(it.reveal_kind==='player'){
+          // player_reveal (decision 26 Dec 16:35): name 0.3s · events 1.3s/1.8s · result 2.4s · venue 2.8s
+          const c=$('chalp'); c.style.display='block'; c.style.opacity=ease((rr-0.1)/0.3);
+          if(lastChal!==seg.ii){ $('cpn').textContent=it.answer; $('cpe').innerHTML=(it.events||[]).map(e=>`<div><b dir="ltr">${e.mark}</b> ${e.label}</div>`).join(''); const m=it.matches[0]; $('cpr').textContent=`${m.home} ${m.homeScore} · ${m.away} ${m.awayScore}`; $('cpv').textContent=it.venue_line||''; lastChal=seg.ii; }
+          const nk=ease((rr-0.3)/0.35); $('cpn').style.opacity=nk; $('cpn').style.transform=`scale(${1.12-0.12*nk})`;
+          [...$('cpe').children].forEach((d,i)=>{const kk=ease((rr-(i?1.8:1.3))/0.3); d.style.opacity=kk; d.style.transform=`translateY(${(1-kk)*30}px)`;});
+          $('cpr').style.opacity=ease((rr-2.4)/0.3); $('cpv').style.opacity=ease((rr-2.8)/0.3);
+        } else {
         const c=$('chal'); c.style.display='flex'; c.style.opacity=k; c.style.transform=`scale(${0.92+0.08*k})`;
         $('cn').textContent=it.answer_num; $('cl').textContent=it.answer; $('cs').textContent=it.answer_note;
-        if(lastChal!==seg.ii){ $('cm').innerHTML=it.matches.map(m=>`<li class="${m.awayScore?'hit':''}"><span>${m.home} ${m.homeScore} · ${m.away} ${m.awayScore}</span>${m.pens?`<small>الترجيح: ${m.pens[0]} · ${m.pens[1]}</small>`:''}</li>`).join(''); lastChal=seg.ii; }
+        if(lastChal!==seg.ii){ $('cm').innerHTML=it.matches.map(m=>`<li class="${(m.hit!==undefined?m.hit:m.awayScore)?'hit':''}"><span>${m.home} ${m.homeScore} · ${m.away} ${m.awayScore}</span>${m.pens?`<small>الترجيح: ${m.pens[0]} · ${m.pens[1]}</small>`:''}</li>`).join(''); lastChal=seg.ii; }
         [...$('cm').children].forEach((li,i)=>{const kk=ease((rr-0.9-i*0.25)/0.3); li.style.opacity=kk; li.style.transform=`translateX(${(1-kk)*60}px)`;});
+        }
       }
     }
     // timer
