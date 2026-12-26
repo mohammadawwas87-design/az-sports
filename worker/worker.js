@@ -4193,13 +4193,11 @@ async function afDayBasic(id, env) {
   }
   return null;
 }
-async function afGet(env, path, tries = 2) {
-  for (let i = 0; ; i++) {
-    const r = await afFetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }); if (!r.ok) throw new Error('API-Football ' + r.status);
-    const d = await r.json(); const e = d.errors && Object.keys(d.errors).length ? JSON.stringify(d.errors) : '';
-    if (e && /rateLimit/i.test(e) && i < tries - 1) { await new Promise(z => setTimeout(z, 1200 * (i + 1))); continue; }   // رفض لحظي: نعيد المحاولة
-    if (e) throw new Error(e.slice(0, 120)); return d.response || [];
-  }
+async function afGet(env, path) {
+  // إعادة الرفض اللحظي تتم داخل afFetch وحدها (5 محاولات) — فحص 26 ديسمبر 17:55 مكة: الحلقة الخارجية هنا (حتى 3×5 طلبات) كانت تمدّ طلب المباشر (الثانية 45) إلى الدقيقة التالية فيتزامن مع طلب afSync ويُرفض rateLimit
+  const r = await afFetch(AF_BASE + path, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }); if (!r.ok) throw new Error('API-Football ' + r.status);
+  const d = await r.json(); const e = d.errors && Object.keys(d.errors).length ? JSON.stringify(d.errors) : '';
+  if (e) throw new Error(e.slice(0, 120)); return d.response || [];
 }
 // ألقاب بأسماء علم لا تترجمها arComp (ظهرت بالإنجليزية في صفحة اللاعب)
 // API-Football يدرج ألقاب كأس العالم للأندية (2005–2023) تحت اسم «FIFA Intercontinental Cup» الذي صار اسم بطولة أخرى منذ 2024
