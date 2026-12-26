@@ -3920,11 +3920,14 @@ function arComp(ar, en, cc) {
 // حروف عبرية تتسرب أحياناً إلى الأسماء العربية لدى المزود (مثل «غانדזاسار»): نحولها لمقابلها العربي
 const HEB = { 'א': 'ا', 'ב': 'ب', 'ג': 'ج', 'ד': 'د', 'ה': 'ه', 'ו': 'و', 'ז': 'ز', 'ח': 'ح', 'ט': 'ط', 'י': 'ي', 'כ': 'ك', 'ך': 'ك', 'ל': 'ل', 'מ': 'م', 'ם': 'م', 'נ': 'ن', 'ן': 'ن', 'ס': 'س', 'ע': 'ع', 'פ': 'ف', 'ף': 'ف', 'צ': 'ص', 'ץ': 'ص', 'ק': 'ق', 'ר': 'ر', 'ש': 'ش', 'ת': 'ت' };
 function arTeam(n) { return String(n || '').replace(/[\u05D0-\u05EA]/g, c => HEB[c] || '').replace(/\s*\(W\)\s*$/, ' (سيدات)').replace(/\s*U-?(\d{2})\s*$/i, ' تحت $1'); }
+// مباريات أُعلن إلغاؤها رسمياً ويعرضها تيفو «منتهية» بلا نتيجة قبل موعدها
+// tf365:4883814 السعودية ضد قطر (ودية، 27 ديسمبر 2026): ألغاها الاتحاد القطري — qna.org.qa (6 نوفمبر 2026) وraya.com (5 نوفمبر 2026)
+const TF_CANCELLED = new Set(['tf365:4883814']);
 async function fetchTifoDay(date) {
   const d = await tifo('all/' + date.replace(/-/g, '') + '.json');
   const matches = [];
   for (const l of d.leagues || []) for (const m of l.matches || []) {
-    const st = TF_STATUS[m.status] || 'SCHEDULED', started = st !== 'SCHEDULED' && st !== 'POSTPONED' && st !== 'CANCELLED';
+    const st = TF_CANCELLED.has('tf' + m.id) ? 'CANCELLED' : TF_STATUS[m.status] || 'SCHEDULED', started = st !== 'SCHEDULED' && st !== 'POSTPONED' && st !== 'CANCELLED';
     matches.push({
       id: 'tf' + m.id, utcDate: m.utc, status: st, minute: m.minute && m.minute !== 'HT' ? m.minute : null,
       competition: { code: 'TF' + l.id, tifo: l.id, name: arComp(l.name_ar, l.name, l.cc), country: l.cc },
@@ -3964,16 +3967,11 @@ const AF_STATUS = {
 };
 
 async function fetchAF(date, env) {
-  let res, data, errs;
-  for (let i = 0; i < 3; i++) {   // رفض لحظي (rateLimit): محاولتان إضافيتان بعد مهلة قصيرة
-    res = await afFetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
-    if (res.status === 429 && i < 2) { await new Promise(z => setTimeout(z, 1500 * (i + 1))); continue; }   // 429 لحظي: نعيد المحاولة
-    if (!res.ok) return { error: 'API-Football ' + res.status };
-    data = await res.json();
-    errs = data.errors && (Array.isArray(data.errors) ? data.errors.length : Object.keys(data.errors).length);
-    if (errs && /rateLimit/i.test(JSON.stringify(data.errors)) && i < 2) { await new Promise(z => setTimeout(z, 1200 * (i + 1))); continue; }
-    break;
-  }
+  // إعادة الرفض اللحظي تتم داخل afFetch وحدها (5 محاولات): الحلقة الخارجية السابقة (3×5 طلبات حتى ~60 ثانية) كانت تمدّ طلب afSync إلى تشغيل الدقيقة التالية فيتزامن طلبان لليوم نفسه ويتكرر الرفض (afsync:err 26 ديسمبر 08:08 UTC: نجاح 08:08:52 ورفض 08:08:53 لليوم نفسه)
+  const res = await afFetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+  if (!res.ok) return { error: 'API-Football ' + res.status };
+  const data = await res.json();
+  const errs = data.errors && (Array.isArray(data.errors) ? data.errors.length : Object.keys(data.errors).length);
   if (errs) return { error: 'API-Football: ' + JSON.stringify(data.errors).slice(0, 200) };
   return {
     matches: (data.response || []).map(x => ({
