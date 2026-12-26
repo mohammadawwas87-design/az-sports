@@ -243,7 +243,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v43') { schemaReady = true; return true; }
+  if (ver === 'v44') { schemaReady = true; return true; }
+  if (ver === 'v43') { // فحص 26 ديسمبر: الدوري الهولندي 2024/25 و2025/26 «متعارض» والبطل إيندهوفن، و2019/20 أُلغيت (CURATED) — يُعاد استيراد البطولة
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='eredivisie'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v44'); schemaReady = true; return true; }
   if (ver === 'v42') { // فحص 24 ديسمبر: كأس أمم أوقيانوسيا 2012 ظهر بطلها «فرنسا» والبطل منتخب تاهيتي (1-0 على كاليدونيا الجديدة في النهائي بهونيارا) — يُعاد استيراد البطولة بالتصحيح في CURATED
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='ofc-nations-cup'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v43'); schemaReady = true; return true; }
@@ -547,6 +550,12 @@ async function wpFill(c, seasons) {
 
 // قائمة مُراجعة يدوياً لأبطال نسخ بعض البطولات، من صفحة قائمة النهائيات في ويكيبيديا (مصدرها RSSSF) — تملأ البطل الناقص فقط ولا تغيّر بطلاً مسجلاً
 const CURATED = {
+  'eredivisie': {   // فحص 26 ديسمبر: نسختا 2024/25 و2025/26 ظهرتا «متعارض» والبطل فيهما إيندهوفن (ثالث لقب متتالٍ، اللقب 27 — حُسم 5 أبريل 2026)، ونسخة 2019/20 أُلغيت بلا بطل (قرار الاتحاد الهولندي أبريل 2020 بسبب كورونا) وكانت تظهر «متعذر التحقق»
+    page: 'PSV Eindhoven',
+    override: [2024, 2025],
+    cancelled: [2019],
+    champions: { 2024: 'PSV Eindhoven', 2025: 'PSV Eindhoven' }
+  },
   'ofc-nations-cup': {   // فحص 24 ديسمبر: نسخة 2012 ظهر بطلها «فرنسا» (تاهيتي إقليم فرنسي)، والبطل منتخب تاهيتي 1-0 على كاليدونيا الجديدة في النهائي — المرجع: صفحة 2012 OFC Nations Cup بويكيبيديا
     page: '2012 OFC Nations Cup',
     override: [2012],
