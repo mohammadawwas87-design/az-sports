@@ -22,13 +22,19 @@ def gpr(m):  # قرار محمد 12 ديسمبر: الأهم عالمياً أو
     return (0 if big else 1, lrank(m))
 def is_big(name): return any(b in name for b in BIG)
 def is_arab(name): return any(a in name for a in ARAB)
+ARAB_FIRST = False   # اختبار «العربي أولاً» — ينتظر موافقة محمد (اجتماع 27 ديسمبر 07:35)
 def hero_key(m):
     # اجتماع 17 ديسمبر 09:40 (ChatGPT + Gemini): HERO لليوم/الغد = البطاقة الأولى والعنوان فقط، لا يغيّر الجدول ولا اختيار الـ12.
     # أ) كبير ضد كبير ← ب) فريق/منتخب عربي في بطولة من أعلى 8 في PRI ← ج) كبير ضد غيره ← د) الباقي؛ التعادل بأولوية البطولة.
     c = m.get('comp') or ''
     top8 = any(c.startswith(p) for p in PRI[:8])
     hb, ab = is_big(m['home']), is_big(m['away'])
-    if hb and ab: t = 0
+    # اجتماع 27 ديسمبر 07:35 (ChatGPT + Gemini، حسم Claude): اختبار 7 أيام (27 ديسمبر ← 2 يناير، القياس 3 يناير):
+    # العربي أولاً: منتخب عربي ← نادٍ عربي في دوري عربي أو بطولة قارية (b_tier 0/1) ← كبير ضد كبير ← عربي في أعلى 8 ← كبير ضد غيره ← الباقي.
+    # يعكس قرار محمد 12 ديسمبر («لا دوريات عربية في الخطاف إن وُجدت مباراة عالمية») فلا يُفعَّل إلا بموافقته: ARAB_FIRST = True.
+    bt = b_tier(m) if ARAB_FIRST else None
+    if bt in (0, 1): t = -2 + bt
+    elif hb and ab: t = 0
     elif top8 and (is_arab(m['home']) or is_arab(m['away'])): t = 1
     elif hb or ab: t = 2
     else: t = 3
