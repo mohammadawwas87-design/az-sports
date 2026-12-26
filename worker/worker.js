@@ -2750,6 +2750,8 @@ const ART_FIXES = {
   'm5795584p': {"title": "توتنهام ضد بورنموث: موعد المباراة ومعاينة الجولة 17 من الدوري الإنجليزي", "rep": [["يتويج نادي توتنهام نظيره نادي بورنموث", "يلتقي نادي توتنهام نظيره نادي بورنموث"], ["وتجمع الفريقان على ملعب", "ويلتقي الفريقان على ملعب"], ["تستعد الفريقان للمواجهة", "يستعد الفريقان للمواجهة"]]},
   // خبر سيماكان: شائعة من بوابة الشروق وأخبارك نت — عنوان ينسبها للتقارير وأخطاء لغوية (الأرقام مطابقة: النصر ثانٍ 40 نقطة، ويستضيف الهلال الجمعة 1 يناير 16:30 غرينتش)
   'n9882fcd50ab9cf': {"title": "محمد سيماكان بين إنتر ميلان ومانشستر يونايتد: شائعة انتقال وفق تقارير", "rep": [["الأندية الأوروبية تنافسا لضمه", "الأندية الأوروبية تتنافس لضمه"], ["أثارت أسماء اللاعب محمد سيماكان ضجة", "أثار اسم اللاعب محمد سيماكان ضجة"], ["تستضيف النصر مباراة قادمة أمام الهلال", "يستضيف النصر الهلال في مباراته القادمة"]]},
+  // فحص ساعي 26 ديسمبر 17:20 مكة: خبر عبد المنعم — مباراة مصر وإيران في كأس العالم 2026 كانت في الجولة الثالثة لا الثانية؛ يُحذف رقم الجولة
+  'k-b745e9cbe60d6c48': { rep: [['أمام إيران في الجولة الثانية من دور المجموعات', 'أمام إيران في دور المجموعات']] },
 };
 async function generate(env, KV, facts, kindKey, G) {
   const day = 'ai:' + new Date().toISOString().slice(0, 10);
@@ -4117,11 +4119,6 @@ async function snapSchedule(env) {
 }
 async function afSync(env) {
   if (!env.ARTICLES || !env.API_FOOTBALL_KEY) return;
-  const lv = await tifo('all/live.json').catch(() => null);
-  const isDown = !lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 18e5;
-  const downK = await env.ARTICLES.get('tifo:down');
-  if (!isDown) { if (downK) await env.ARTICLES.delete('tifo:down'); }
-  else if (!downK || new Date().getUTCMinutes() % 30 === 0) await env.ARTICLES.put('tifo:down', downK || new Date().toISOString(), { expirationTtl: 3600 });   // تجديد كل 30 دقيقة (لا كل دقيقة): انتهاء المفتاح كل ساعة كان يعيد الزوار دقيقة كاملة إلى نسخة تيفو المتجمّدة
   // نسخة API-Football في KV دائماً (حتى مع عمل تيفو) ليقرأ منها الزوار وتكملة النتائج بدل الطلب المباشر:
   // أثناء التوقف: اليوم كل دقيقة، أمس وغداً كل 15 دقيقة — مع عمل تيفو: اليوم كل 5 دقائق، أمس وغداً كل 30 دقيقة
   const t = today(), days = [t, shift(t, -1), shift(t, 1)];
@@ -4134,6 +4131,12 @@ async function afSync(env) {
     await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
     await trFill(env, r.matches, d);
   }
+  // فحص توقف تيفو بعد طلب API-Football لا قبله (فحص 26 ديسمبر 17:45 مكة): كان طلب live.json يؤخر طلب الجدول اليومي إلى الثانية ~30 فيتزامن مع طلبات المباشر (15/45) والأرشيف (25) ويُرفض rateLimit
+  const lv = await tifo('all/live.json').catch(() => null);
+  const isDown = !lv || !lv.generated || Date.now() - Date.parse(lv.generated) > 18e5;
+  const downK = await env.ARTICLES.get('tifo:down');
+  if (!isDown) { if (downK) await env.ARTICLES.delete('tifo:down'); }
+  else if (!downK || new Date().getUTCMinutes() % 30 === 0) await env.ARTICLES.put('tifo:down', downK || new Date().toISOString(), { expirationTtl: 3600 });   // تجديد كل 30 دقيقة (لا كل دقيقة): انتهاء المفتاح كل ساعة كان يعيد الزوار دقيقة كاملة إلى نسخة تيفو المتجمّدة
   // بعد الجلب: نكمل ترجمة الأسماء الناقصة من الأيام المحفوظة (دفعة واحدة في الدقيقة)
   const tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
   for (const d of days) { const k = await env.ARTICLES.get('afday:' + d, 'json'); if (k && k.matches.some(m => !okAr(tr[m.home.name]) || !okAr(tr[m.away.name]))) { await trFill(env, k.matches, d); return; } }
