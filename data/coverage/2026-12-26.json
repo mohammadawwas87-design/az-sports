@@ -472,6 +472,32 @@
    "away": "بريتشين سيتي",
    "status": "unavailable",
    "note": "مؤجلة (Match postponed) — footballwebpages.co.uk"
+  },
+  {
+   "id": "af1646249",
+   "utc": "2026-12-26T13:00:00.000Z",
+   "comp": "دوري الكونغو - كينشاسا",
+   "cc": "Congo-DR",
+   "home": "إطوال دي كيفو",
+   "away": "أنجيس فيرتس",
+   "homeEn": "Etoile de Kivu",
+   "awayEn": "Anges Verts",
+   "sources": [],
+   "status": "pending",
+   "note": "فحص 27 ديسمبر 08:20 مكة: لا نتيجة في المصادر المتاحة بعد (الحالة عند المزوّد SCHEDULED)"
+  },
+  {
+   "id": "af1620782",
+   "utc": "2026-12-26T15:00:00.000Z",
+   "comp": "دوري بنين",
+   "cc": "Benin",
+   "home": "لوتو بوبو",
+   "away": "أو أس سوبيماب",
+   "homeEn": "Loto Popo",
+   "awayEn": "AS Sobemap",
+   "sources": [],
+   "status": "pending",
+   "note": "فحص 27 ديسمبر 08:20 مكة: لا نتيجة في المصادر المتاحة بعد (الحالة عند المزوّد SCHEDULED)"
   }
  ]
 }
