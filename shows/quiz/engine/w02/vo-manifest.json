@@ -1,0 +1,266 @@
+{
+ "episode": "weekly-ep02",
+ "model": "eleven_v3",
+ "flow": "https://elevenlabs.io/app/flows/zJTyhxhar8Pyi4v3k3r6",
+ "generated": "2026-12-28 00:45-01:15 UAE",
+ "qa": "قرار اجتماع 28 ديسمبر 00:35: تفريغ آلي (faster-whisper large-v3؛ Scribe لـ r2) + قياس المدة + فحص عدم نطق الوسوم. 22 سطراً جديداً، 6 إعادات (الحد الأقصى): o1، r2×2، r5، rt، qc. مخالفات ASR الباقية (أمان/أقصد/سمانية في نسخ سابقة، بالمجموعة) أخطاء تفريغ لا نطق.",
+ "download": "مباشرة من elevenlabsusercontent.com إلى الحاوية (لم يعد التنزيل عبر Chrome لازماً)، ثم wav 44.1kHz أحادي.",
+ "total_vo_secs": 185.4,
+ "timeline_yt_secs": 336.1,
+ "lines": [
+  {
+   "file": "o1.wav",
+   "generation_id": "VGqnuVzM9WkIZzIVpFmb",
+   "dur": 12.16,
+   "cap": 14,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[excited] ثمانية أسئلة وسؤال فخ… [short pause] وبعدها تحدٍّ نهائي بلا خيارات! [curious] قطر أقصت البرازيل؟ والسودان بطل أفريقيا؟ ركّز… الجواب جاي.",
+   "asr": "ثمانية أسئلة وسؤال فخ وبعدها تحدي نهائي بلا خيارات قطر أقصى البرازيل والسودان بطل أفريقيا ركز الجواب جاي",
+   "status": "accepted",
+   "note": "«ثمانية» نُطقت «سمانية» في اللقطة 1"
+  },
+  {
+   "file": "q1.wav",
+   "generation_id": "tJmCW7hLhu02B81vHRwl",
+   "dur": 5.68,
+   "cap": 10,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[curious] نبدأ بالتقنية: [short pause] في أي نسخة استُخدم الفار لأول مرة في كأس العالم؟",
+   "asr": "نبدأ بالتقنية في أي نسخة استخدم الفار لأول مرة في كأس العالم؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r1.wav",
+   "generation_id": "m8XlTlP5nKNJo6yYYBzG",
+   "dur": 6.64,
+   "cap": 10,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[excited] روسيا ألفين وثمانية عشر! [short pause] أول مونديال استُخدم فيه حكم الفيديو رسمياً.",
+   "asr": "روسيا 2018 اول منديال استخدم فيه حكم الفيديو رسميا",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q2.wav",
+   "generation_id": "5co5FXLHEn7pktTKPDa1",
+   "dur": 6.8,
+   "cap": 10,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[curious] نهائي أمم أفريقيا ألفين وتسعة عشر بالقاهرة: [short pause] من سجّل هدف الجزائر؟",
+   "asr": "نهائي أمم أفريقيا 2019 بالقاهرة من سجل هدف الجزائر؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r2.wav",
+   "generation_id": "ywoEvxy2vM0CI3kxKXiX",
+   "dur": 8.8,
+   "cap": 10,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[excited] بَغداد بونجاح! [short pause] تسديدة في الدقيقة الثانية أمام السنغال… واللقب الثاني للجزائر. [short pause] والقادم أصعب…",
+   "asr": "بغداد بونجاح تسديدة في الدقيقة الثانية أمام السنغال، واللقب الثاني للجزائر، والقادم أصعب. (Scribe)",
+   "status": "accepted",
+   "note": "اللقطة 1 «بنجاح»، واللقطة 2 (بُونجاح) «أفعب» بدل «أصعب»؛ اعتُمدت اللقطة 3 بعد تفريغ Scribe مطابق"
+  },
+  {
+   "file": "q3.wav",
+   "generation_id": "mxtkirPEhwkuCLwPaqLt",
+   "dur": 6.64,
+   "cap": 10,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[curious] السودان توّج بأمم أفريقيا ألف وتسعمئة وسبعين على أرضه… [short pause] أمام من؟",
+   "asr": "السودان توج بأمم أفريقيا ألف وتسعمائة وسبعين على أرضه أمان من؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r3.wav",
+   "generation_id": "M9HMA4PEvMts9iR2bLCR",
+   "dur": 9.12,
+   "cap": 10,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[excited] غانا! [short pause] هدف وحيد في الخرطوم… ولقب السودان القاري الوحيد حتى اليوم. [whispering] ركّز… الفخ بعد سؤالين.",
+   "asr": "غانا هدف وحيد في الخرطوم ولقب السودان القاري الوحيد حتى اليوم ركز الفخ بعد سؤالين",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q4.wav",
+   "generation_id": "MvkqIlkMiM61rnsfEiZP",
+   "dur": 8.96,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[thoughtfully] العراق عاد لكأس العالم ألفين وستة وعشرين بعد أربعين سنة… [short pause] في أي نسخة كانت مشاركته الأولى؟",
+   "asr": "العراق عاد لكأس العالم ٢٠٢٦ بعد ٤٠ سنة في أي نسخة كانت مشاركته الأولى؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r4.wav",
+   "generation_id": "MLw9xK6hBrWiNHFor5yZ",
+   "dur": 9.52,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[proudly] المكسيك ألف وتسعمئة وستة وثمانين! [short pause] ثلاث مباريات… ثلاث خسائر، وكلها بفارق هدف واحد فقط.",
+   "asr": "المكسيك 1986 ثلاث مباريات ثلاث خسائر وكلها بفارق هدف واحد فقط",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q5.wav",
+   "generation_id": "8mpecxbsDaRA3gitrEWT",
+   "dur": 9.84,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[thoughtfully] ليبيا استضافت أمم أفريقيا ألف وتسعمئة واثنين وثمانين ووصلت للنهائي لأول مرة… [short pause] من أقصت في نصف النهائي؟",
+   "asr": "ليبيا استضافت أمم أفريقيا ألف وتسعمائة واثنين وثمانين ووصلت للنهائي لأول مرة من أقصد في نصف النهائي؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r5.wav",
+   "generation_id": "1Zzk3xe4Vpcp4fbn2K61",
+   "dur": 9.52,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[proudly] زامْبيا! [short pause] اثنين واحد في طرابلس… وعلي البِشاري سجّل الهدفين. [short pause] لكن حكاية النهائي… قصة أخرى.",
+   "asr": "زامبيا اثنين واحد في طرابلس وعلي البشاري سجل الهدفين لكن حكاية النهائي قصة أخرى",
+   "status": "accepted",
+   "note": "«زامبيا» سُمعت «زنبيا» في اللقطة 1؛ أُضيف سكون «زامْبيا»"
+  },
+  {
+   "file": "qt.wav",
+   "generation_id": "RRmFPA14omLUJUPz3lub",
+   "dur": 6.08,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[mischievously] سهل؟ [short pause] أول ركلات ترجيح في تاريخ كأس العالم… كانت في أي مباراة؟",
+   "asr": "سهل؟ أول ركلات ترجيح في تاريخ كأس العالم كانت في أي مباراة؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "rt.wav",
+   "generation_id": "RkY7p0mEjPUfsAuSBQRC",
+   "dur": 10.83,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[confidently] نصف نهائي ألف وتسعمئة واثنين وثمانين! [short pause] ألمانيا الغربية وفرنسا، ثلاثة ثلاثة في إشبيلية… والألمان حسموها بالترجيح.",
+   "asr": "نصف نهائي ألف وتسعمائة واثنين وثمانين ألمانيا الغربية وفرنسا ثلاثة ثلاثة في إشبيليا والألمان حسموها بالترجيح",
+   "status": "accepted",
+   "note": "اللقطتان 11.65 و11.08 ث فوق سقف 10 ث بسبب طول النص المعتمد؛ ضُغطت وقفة [short pause] من 0.51 إلى 0.30 ث"
+  },
+  {
+   "file": "q6.wav",
+   "generation_id": "QBem5yRAyrTDuev7NXAb",
+   "dur": 8.4,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[dramatic] مونديال الشباب ألف وتسعمئة وواحد وثمانين: [short pause] قطر وصلت للنهائي… من أقصت في ربع النهائي؟",
+   "asr": "منديال الشباب 1981 قطر وصلت للنهائي من أقصد في ربع النهائي؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r6.wav",
+   "generation_id": "mnRQbAZFrVFYdre74gWM",
+   "dur": 7.36,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[proudly] البرازيل! [short pause] ثلاثة اثنين… ثم النهائي أمام ألمانيا الغربية في سيدني.",
+   "asr": "البرازيل ثلاثة اثنين ثم النهائي أمام ألمانيا الغربية في سيدني",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q7.wav",
+   "generation_id": "vG3ndKKDBcEC6TH7rW6R",
+   "dur": 5.44,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[curious] من أول بطل لكأس الاتحاد الأوروبي عام ألف وتسعمئة واثنين وسبعين؟",
+   "asr": "من أول بطل لكاس الاتحاد الأوروبي عام 1972",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r7.wav",
+   "generation_id": "kJZ9GRORjG9gzSTQrL7T",
+   "dur": 6.8,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[confidently] توتنهام! [short pause] نهائي إنجليزي خالص أمام وولفرهامبتون… ثلاثة اثنين بالمجموع.",
+   "asr": "توتنهام نهائي إنجليزي خالص أمام وولفر هامتون ثلاثة اثنين بالمجموعة",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q8.wav",
+   "generation_id": "RVyn9o71MIctE3rsOmmh",
+   "dur": 9.76,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[serious] آخر سؤال قبل التحدي: [short pause] من أول بطل لكأس الكؤوس الأوروبية عام ألف وتسعمئة وواحد وستين؟",
+   "asr": "آخر سؤال قبل التحدي من أول بطل لكأس الكووس الأوروبية عام 1961",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r8.wav",
+   "generation_id": "UADUPPG8PjwuUdlAKjBr",
+   "dur": 7.92,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[warmly] فيورنتينا! [short pause] أربعة واحد على رينجرز بالمجموع… وأول لقب أوروبي لفريق إيطالي.",
+   "asr": "فيورنتينا أربع واحد على رينجرز بالمجموع وأول لقب أوروبي لفريق إيطالي",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "qc.wav",
+   "generation_id": "0qtuC433vXFCqlPk8j5r",
+   "dur": 15.69,
+   "cap": 16,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[dramatic] التحدي النهائي، عشرين ثانية وبلا خيارات: [short pause] نهائي كأس العرب ألفين وخمسة وعشرين… المغرب متأخر بهدفين لهدف أمام الأردن. [short pause] من سجّل التعادل… ثم هدف اللقب؟",
+   "asr": "التحدي النهائي عشرين ثانية وبلا خيارات نهائي كأس العرب ألفين وخمسة وعشرين المغرب متأخر بهدفين لهدف أمام الأردن من سجل التعادل ثم هدف اللقب",
+   "status": "accepted",
+   "note": "اللقطة 2 أطول (16.93 ث)؛ اعتُمدت اللقطة 1 بعد ضغط الوقفة الأولى من 0.92 إلى 0.45 ث"
+  },
+  {
+   "file": "rc.wav",
+   "generation_id": "jv24CsZpocuFbB4bS46h",
+   "dur": 6.08,
+   "cap": 10,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "text": "[short pause] عبد الرزاق حَمْدَ الله! [chuckles] التعادل في الأخير… وهدف اللقب في الدقيقة مئة.",
+   "asr": "عبد الرزاق حمد الله التعادل في الأخير وهدف اللقب في الدقيقة 100",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "end_yt.wav",
+   "generation_id": "LDRPpbRyTVFwJp8r9TyO",
+   "dur": 7.36,
+   "cap": 9,
+   "voice": "AZ Quiz - Azro (Host)",
+   "text": "[warmly] كم جبت من تسعة؟ [short pause] اكتب نتيجتك بالتعليقات… [short pause] وإذا جبت التحدي النهائي، فأنت من القلة.",
+   "asr": "كم جبت من تسعة؟ اكتب نتيجتك بالتعليقات وإذا جبت التحدي النهائي فأنت من القلة",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "trap_in.wav",
+   "dur": 5.44,
+   "status": "accepted",
+   "note": "إعادة استخدام من w01/audio بلا توليد"
+  },
+  {
+   "file": "end_fb_nq.wav",
+   "dur": 6.13,
+   "status": "accepted",
+   "note": "إعادة استخدام من w01/audio بلا توليد"
+  }
+ ]
+}
