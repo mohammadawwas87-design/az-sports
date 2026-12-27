@@ -243,7 +243,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v44') { schemaReady = true; return true; }
+  if (ver === 'v45') { schemaReady = true; return true; }
+  if (ver === 'v44') { // فحص 27 ديسمبر: الدوري الإنجليزي 2025/26 «متعارض» والبطل أرسنال (CURATED) — يُعاد استيراد البطولة
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='premier-league'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v45'); schemaReady = true; return true; }
   if (ver === 'v43') { // فحص 26 ديسمبر: الدوري الهولندي 2024/25 و2025/26 «متعارض» والبطل إيندهوفن، و2019/20 أُلغيت (CURATED) — يُعاد استيراد البطولة
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='eredivisie'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v44'); schemaReady = true; return true; }
@@ -643,7 +646,8 @@ const CURATED = {
     champions: { 1971: 'Canon Yaoundé', 2003: 'Enyimba F.C.', 2004: 'Enyimba F.C.', 2019: 'Al Ahly SC', 2020: 'Al Ahly SC', 2021: 'Wydad AC', 2022: 'Al Ahly SC', 2023: 'Al Ahly SC', 2024: 'Pyramids FC', 2025: 'Mamelodi Sundowns F.C.' }
   },
   'premier-league': {   // Wikidata: عنصر «2020 Premier League» بسنة مفردة يكرر موسم 2019/20، وأهداف هاسلبانك في 2000/01 مسجلة 18 (رقمه في 1998/99) والصحيح 23
-    page: 'Premier League Golden Boot', champions: {},
+    // فحص 27 ديسمبر: نسخة 2025/26 ظهرت «متعارض — قيد المراجعة» والبطل أرسنال (لقبه الرابع، الأول منذ 22 عاماً — premierleague.com/en/news/4662306)
+    page: 'Premier League Golden Boot', override: [2025], champions: { 2025: 'Arsenal F.C.' },
     drop: ['Q106542969'],
     goals: { Q833562: { Q223176: 23 } }
   },
