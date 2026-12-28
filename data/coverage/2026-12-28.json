@@ -203,6 +203,51 @@
    ],
    "status": "pending",
    "note": "الجولة 10 من الدوري الهايتي D1 (27 ديسمبر)؛ تنبيه: haititempo يذكر في قائمة النتائج «Racing CH 0-1 Juventus» بينما نص الخبر يقول فوز Racing CH 2-1"
+  },
+  {
+   "id": "af1547079",
+   "utc": "2026-12-28T15:00:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "cc": "Scotland",
+   "home": "نايرن كاونتي",
+   "away": "إنفيروري لوكو وركس",
+   "homeEn": "Nairn County",
+   "awayEn": "Inverurie Loco Works",
+   "sources": [
+    "https://www.footballwebpages.co.uk/match/2026-2027/highland-league/nairn-county/inverurie-loco-works/594776"
+   ],
+   "status": "added",
+   "note": "فحص 28 ديسمبر 21:45 مكة: دوري الهايلاند، Nairn County 2-5 Inverurie Loco Works (الشوط الأول 1-0) — مصدر واحد: footballwebpages"
+  },
+  {
+   "id": "af1631071",
+   "utc": "2026-12-28T15:00:00.000Z",
+   "comp": "دوري غانا الدرجة الأولى",
+   "cc": "Ghana",
+   "home": "فيوتشر ستارز",
+   "away": "سكاي",
+   "homeEn": "Future Stars FC",
+   "awayEn": "Skyy",
+   "sources": [
+    "https://www.betexplorer.com/football/team/skyy/MP1HxC33/"
+   ],
+   "status": "added",
+   "note": "فحص 28 ديسمبر 21:45 مكة: الجولة 13 (المجموعة 2) من دوري غانا الدرجة الأولى، Future Stars 3-1 Skyy (28/12/2026) — مصدر واحد: betexplorer"
+  },
+  {
+   "id": "af1631091",
+   "utc": "2026-12-28T15:00:00.000Z",
+   "comp": "دوري غانا الدرجة الأولى",
+   "cc": "Ghana",
+   "home": "يابيي",
+   "away": "دورما",
+   "homeEn": "Yapei",
+   "awayEn": "Dormaa",
+   "sources": [
+    "https://www.betexplorer.com/football/team/yapei/8vmLOqNc/"
+   ],
+   "status": "added",
+   "note": "فحص 28 ديسمبر 21:45 مكة: الجولة 13 (المجموعة 1B) من دوري غانا الدرجة الأولى، Yapei 5-4 Dormaa (28/12/2026) — مصدر واحد: betexplorer"
   }
  ]
 }

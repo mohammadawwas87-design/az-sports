@@ -6802,5 +6802,44 @@
       "https://www.flashscore.co.za/match/soccer/true-democracy-Mk3AuZ2D/wafa-4M0xaPo6/"
     ],
     "added": "2026-12-28T02:55:00Z"
+  },
+  "af1547079": {
+    "date": "2026-12-28",
+    "home": "نايرن كاونتي",
+    "away": "إنفيروري لوكو وركس",
+    "score": {
+      "home": 2,
+      "away": 5
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/match/2026-2027/highland-league/nairn-county/inverurie-loco-works/594776"
+    ],
+    "added": "2026-12-28T18:45:00Z"
+  },
+  "af1631071": {
+    "date": "2026-12-28",
+    "home": "فيوتشر ستارز",
+    "away": "سكاي",
+    "score": {
+      "home": 3,
+      "away": 1
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/skyy/MP1HxC33/"
+    ],
+    "added": "2026-12-28T18:45:00Z"
+  },
+  "af1631091": {
+    "date": "2026-12-28",
+    "home": "يابيي",
+    "away": "دورما",
+    "score": {
+      "home": 5,
+      "away": 4
+    },
+    "sources": [
+      "https://www.betexplorer.com/football/team/yapei/8vmLOqNc/"
+    ],
+    "added": "2026-12-28T18:45:00Z"
   }
 }
