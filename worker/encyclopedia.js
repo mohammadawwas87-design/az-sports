@@ -245,12 +245,17 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v46') { schemaReady = true; return true; }
+  if (ver === 'v47') { schemaReady = true; return true; }
+  if (ver === 'v46') { // تكملة v45: الاسم الإنجليزي المخزّن «Tahiti men's national football team» لم يطابق نمط «Tahiti national %» فبقي «فرنسا»
+    const rows = Object.entries(NT_OWN).filter(([en]) => !['England', 'Scotland', 'Wales', 'Northern Ireland'].includes(en));
+    await env.DB.batch(rows.map(([en, ar]) => env.DB.prepare(`UPDATE entities SET name_ar=? WHERE kind='national_team' AND name_en LIKE ? AND lower(name_en) NOT LIKE '%women%' AND lower(name_en) NOT LIKE '%under%' AND lower(name_en) NOT LIKE '%u-%' AND lower(name_en) NOT LIKE '%u2%' AND lower(name_en) NOT LIKE '%u1%' AND lower(name_en) NOT LIKE '%olympic%' AND lower(name_en) NOT LIKE '%youth%' AND lower(name_en) NOT LIKE '%b team%'`).bind(ar, en + ' %national %team')));
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='ofc-nations-cup'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v47'); schemaReady = true; return true; }
   if (ver === 'v45') { // فحص 28 ديسمبر: بطل أوقيانوسيا 2012 (تاهيتي) ووصيفه (كاليدونيا الجديدة) ظهرا «فرنسا» لأن المنتخب الأول كان يُسمّى باسم الدولة التابع لها (P17) — تصحيح أسماء منتخبات الأقاليم المخزّنة، وإعادة استيراد البطولة (نسخة 2024 لنيوزيلندا و2020 ملغاة في CURATED)
     const rows = Object.entries(NT_OWN).filter(([en]) => !['England', 'Scotland', 'Wales', 'Northern Ireland'].includes(en));
     await env.DB.batch(rows.map(([en, ar]) => env.DB.prepare(`UPDATE entities SET name_ar=? WHERE kind='national_team' AND (name_en=? OR name_en LIKE ?) AND lower(name_en) NOT LIKE '%women%' AND lower(name_en) NOT LIKE '%under%' AND lower(name_en) NOT LIKE '%u-%' AND lower(name_en) NOT LIKE '%u2%' AND lower(name_en) NOT LIKE '%u1%' AND lower(name_en) NOT LIKE '%olympic%' AND lower(name_en) NOT LIKE '%youth%' AND lower(name_en) NOT LIKE '%b team%'`).bind(ar, en, en + ' national %')));
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='ofc-nations-cup'`).bind(now()).run();
-    await env.ARTICLES.put('enc:schema', 'v46'); schemaReady = true; return true; }
+    await env.ARTICLES.put('enc:schema', 'v46'); schemaReady = false; return encSchema(env); }
   if (ver === 'v44') { // فحص 27 ديسمبر: الدوري الإنجليزي 2025/26 «متعارض» والبطل أرسنال (CURATED) — يُعاد استيراد البطولة
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='premier-league'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v45'); schemaReady = true; return true; }
