@@ -43,16 +43,17 @@ import { stadiumFix, encInit, encCron, encSSR, encApi, encAdmin, encSitemap, dbL
 const AF_BASE = 'https://v3.football.api-sports.io';
 // كل طلبات API-Football في الخادم تمر بطابور واحد متتالٍ (فاصل 300ms): رفض «Too many requests per minute» كان يأتي من تزامن طلب الجدول اليومي والمباشر والأرشيف في الدقيقة نفسها فيتجمّد المباشر (12 ديسمبر)
 let AFQ = Promise.resolve(), AFQ_LAST = 0;
-function afFetch0(u, o) { const p = AFQ.then(async () => { const w = AFQ_LAST + 300 - Date.now(); if (w > 0) await new Promise(z => setTimeout(z, w)); AFQ_LAST = Date.now(); return fetch(u, o); }); AFQ = Promise.race([p, new Promise(z => setTimeout(z, 15e3))]).then(() => null, () => null); return p; }   // طلب معلّق لا يوقف الطابور أكثر من 15 ثانية
+function afFetch0(u, o, dx) { const q0 = Date.now(); const p = AFQ.then(async () => { if (dx) { dx.q = (dx.q || 0) + Date.now() - q0; dx.at1 = dx.at1 || new Date().toISOString(); } const w = AFQ_LAST + 300 - Date.now(); if (w > 0) await new Promise(z => setTimeout(z, w)); AFQ_LAST = Date.now(); return fetch(u, o); }); AFQ = Promise.race([p, new Promise(z => setTimeout(z, 15e3))]).then(() => null, () => null); return p; }   // طلب معلّق لا يوقف الطابور أكثر من 15 ثانية
 // رفض لحظي من API-Football («Too many requests per minute» مع بقاء 448 من 450 في الدقيقة — فحص 16 ديسمبر: نحو ربع الطلبات تُرفض رغم الاستهلاك الضئيل، فتظهر صفحة المباراة «أعد المحاولة» ويعود الجدول والمباريات من تيفو المجمّد):
 // كل الطلبات تُعاد هنا حتى 5 محاولات بمهلات متزايدة مع تفاوت عشوائي (1.5 ← 3 ← 5 ← 8 ثوانٍ تقريباً) خارج الطابور حتى لا يتوقف بقية الطلبات أثناء الانتظار
 // مدة «ذاكرة الفشل» لـ API-Football: 30 دقيقة فقط لأخطاء الحساب (المفتاح/حصة اليوم/إيقاف الحساب)، و30 ثانية لغيرها (رفض لحظي، 5xx، خطأ في معامل طلب واحد مثل اسم فريق في البحث).
 // فحص 16 ديسمبر: صفحة فريق واحدة يُرفض طلبها لحظياً كانت تضع af-fail نصف ساعة فتعرض كل صفحات المباريات بيانات أساسية بلا أحداث ولا تشكيلة
 const afFailTtl = e => /token|"requests"|request limit for the day|suspend/i.test(String(e || '')) && !/rateLimit|per minute/i.test(String(e || '')) ? 1800 : 30;
-async function afFetch(u, o) {
+async function afFetch(u, o, dx) {   // dx (اختياري): تشخيص التوقيت — انتظار الطابور q (ms) وعدد المحاولات tries ووقت أول طلب at1
   const waits = [1500, 3000, 5000, 8000];
   for (let i = 0; ; i++) {
-    const r = await afFetch0(u, o);
+    if (dx) dx.tries = i + 1;
+    const r = await afFetch0(u, o, dx);
     let limited = r.status === 429, txt = null;
     if (!limited && r.ok) { txt = await r.text(); limited = /"rateLimit"/.test(txt.slice(0, 1000)); }
     if (limited && i < waits.length) { await new Promise(z => setTimeout(z, waits[i] + Math.floor(Math.random() * 700))); continue; }
@@ -171,7 +172,7 @@ export default {
     }
     if (url.pathname === '/afsync' && env.ARTICLES) { // حالة الخطة الاحتياطية (بدون أسرار)
       const t = today(), o = { down: await env.ARTICLES.get('tifo:down') }, tr = (await env.ARTICLES.get('tr:teams', 'json')) || {};
-      for (const d of [shift(t, -1), t, shift(t, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); o[d] = k ? { at: k.at, n: k.matches.length } : null; }
+      for (const d of [shift(t, -1), t, shift(t, 1)]) { const k = await env.ARTICLES.get('afday:' + d, 'json'); o[d] = k ? { at: k.at, n: k.matches.length, dx: k.dx || null } : null; }
       o.tr = Object.keys(tr).length; o.last = await env.ARTICLES.get('tr:last', 'json'); o.err = await env.ARTICLES.get('afsync:err', 'json'); o.sample = Object.entries(tr).slice(0, 8);
       const lvk = await env.ARTICLES.get('aflive', 'json'), idm = await env.ARTICLES.get('idmap', 'json'); o.live = lvk ? { at: lvk.fetchedAt, n: (lvk.matches || []).length } : null; o.ids = idm ? Object.keys(idm).length : 0; o.snap = await env.ARTICLES.get('snap:meta', 'json'); return json(o);
     }
@@ -4019,9 +4020,9 @@ const AF_STATUS = {
   PST: 'POSTPONED', SUSP: 'SUSPENDED', INT: 'SUSPENDED', CANC: 'CANCELLED', ABD: 'CANCELLED'
 };
 
-async function fetchAF(date, env) {
+async function fetchAF(date, env, dx) {
   // إعادة الرفض اللحظي تتم داخل afFetch وحدها (5 محاولات): الحلقة الخارجية السابقة (3×5 طلبات حتى ~60 ثانية) كانت تمدّ طلب afSync إلى تشغيل الدقيقة التالية فيتزامن طلبان لليوم نفسه ويتكرر الرفض (afsync:err 26 ديسمبر 08:08 UTC: نجاح 08:08:52 ورفض 08:08:53 لليوم نفسه)
-  const res = await afFetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } });
+  const res = await afFetch(`${AF_BASE}/fixtures?date=${date}&timezone=${encodeURIComponent(TZ)}`, { headers: { 'x-apisports-key': env.API_FOOTBALL_KEY } }, dx);
   if (!res.ok) return { error: 'API-Football ' + res.status };
   const data = await res.json();
   const errs = data.errors && (Array.isArray(data.errors) ? data.errors.length : Object.keys(data.errors).length);
@@ -4172,9 +4173,11 @@ async function afSync(env) {
     // لا طلب جديد بعد 12 ثانية من بدء التشغيل (فحص 28 ديسمبر 11:20 مكة): ثلاثة أيام متتالية مع إعادات الرفض امتدت من تشغيل 08:08 UTC إلى الثانية 4 من تشغيل 08:09 فتزامن طلبان ورُفض طلب الغد rateLimit (afsync:err) — اليوم المؤجَّل يُجلب في الدقيقة التالية
     if (Date.now() - t0 > 12e3) break;
     const fk = new Request('https://az-sports-cache/af-fail2'); if (await caches.default.match(fk)) break;
-    const r = await fetchAF(d, env); // طلب واحد فقط في كل دقيقة
-    if (r.error || !r.matches) { await logErr(env, 'afsync:err', { at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300) }); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + afFailTtl(r.error || 'empty') } })); break; }
-    await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), matches: r.matches }), { expirationTtl: 3 * 86400 });
+    // تشخيص (فحص 28 ديسمبر 14:30 مكة): طلب اليوم يكتمل دائماً عند الثانية ~30 ويفشل أحياناً rateLimit — نحفظ مع النسخة بدء التشغيل وانتظار الطابور وعدد المحاولات ونعرضها في /api/afsync
+    const dx = { t0: new Date(t0).toISOString() }, r = await fetchAF(d, env, dx); // طلب واحد فقط في كل دقيقة
+    dx.ms = Date.now() - t0;
+    if (r.error || !r.matches) { await logErr(env, 'afsync:err', { at: new Date().toISOString(), d, err: String(r.error || 'empty').slice(0, 300), dx }); await caches.default.put(fk, new Response(String(r.error || ''), { headers: { 'Cache-Control': 'public, max-age=' + afFailTtl(r.error || 'empty') } })); break; }
+    await env.ARTICLES.put('afday:' + d, JSON.stringify({ at: new Date().toISOString(), dx, matches: r.matches }), { expirationTtl: 3 * 86400 });
     await trFill(env, r.matches, d);
   }
   // فحص توقف تيفو بعد طلب API-Football لا قبله (فحص 26 ديسمبر 17:45 مكة): كان طلب live.json يؤخر طلب الجدول اليومي إلى الثانية ~30 فيتزامن مع طلبات المباشر (15/45) والأرشيف (25) ويُرفض rateLimit
