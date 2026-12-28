@@ -1,0 +1,208 @@
+{
+ "date": "2026-12-28",
+ "generated": "2026-12-28T01:42:51Z",
+ "matches": [
+  {
+   "id": "tf365:4902826",
+   "utc": "2026-12-28T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "دبروسة الرياضي حلفا الجديدة",
+   "away": "المريخ خشم القربة",
+   "homeEn": "دبروسة الرياضي حلفا الجديدة",
+   "awayEn": "المريخ خشم القربة",
+   "sources": [
+    "https://footballpredictions.ai/football-predictions/dabrosa-halfa-vs-al-merrikh-el-girba-predictions-tips-28-dec-2026/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4902827",
+   "utc": "2026-12-28T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "التقدم بورتسودان",
+   "away": "المريخ بورتسودان",
+   "homeEn": "التقدم بورتسودان",
+   "awayEn": "المريخ بورتسودان",
+   "sources": [
+    "https://footballpredictions.ai/football-predictions/al-taqadom-vs-al-merreikh-port-sudan-predictions-tips-28-dec-2026/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4922254",
+   "utc": "2026-12-28T17:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "نيكاسا",
+   "away": "Atlético Morelia",
+   "homeEn": "نيكاسا",
+   "awayEn": "Atlético Morelia",
+   "sources": [
+    "https://agssports.com/2026/12/pretemporada-del-necaxa-atletico-morelia",
+    "https://mexico.as.com/futbol/futbol-mexicano/los-partidos-amistosos-de-los-equipos-de-liga-mx-que-aun-restan-en-2026-f202612-n"
+   ],
+   "status": "pending",
+   "note": "ودية تحضيرية لكلاوسورا 2027 في Casa Club بأغواسكالينتس (10:00 بتوقيت المكسيك)"
+  },
+  {
+   "id": "tf365:4922307",
+   "utc": "2026-12-28T17:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "نادي تيخوانا",
+   "away": "بويبلا",
+   "homeEn": "نادي تيخوانا",
+   "awayEn": "بويبلا",
+   "sources": [
+    "https://onefootball.com/en/match/2742718",
+    "https://puebla.quadratin.com.mx/deportes/modifica-el-puebla-al-cuerpo-tecnico-de-gerardo-espinoza",
+    "https://mexico.as.com/futbol/futbol-mexicano/los-partidos-amistosos-de-los-equipos-de-liga-mx-que-aun-restan-en-2026-f202612-n"
+   ],
+   "status": "pending",
+   "note": "ودية تحضيرية لكلاوسورا 2027 في Estadio Caliente"
+  },
+  {
+   "id": "tf365:4903869",
+   "utc": "2026-12-28T13:00:00Z",
+   "comp": "الدرجة الاولى",
+   "cc": "",
+   "home": "ناشيونال انتربرايس",
+   "away": "فايبرز",
+   "homeEn": "ناشيونال انتربرايس",
+   "awayEn": "فايبرز",
+   "sources": [
+    "https://www.forebet.com/en/football/matches/nec-vipers-sc-2529763",
+    "https://footballpredictions.ai/football-predictions/nec-vs-vipers-predictions-tips-28-dec-2026/"
+   ],
+   "status": "pending",
+   "note": "Uganda Premier League، الجولة 17، ملعب MTN Omondi"
+  },
+  {
+   "id": "tf365:4808643",
+   "utc": "2026-12-28T12:00:00Z",
+   "comp": "الدوري الاندونيسي",
+   "cc": "",
+   "home": "بورنيو ساماريندا",
+   "away": "بليتا جايا",
+   "homeEn": "بورنيو ساماريندا",
+   "awayEn": "بليتا جايا",
+   "sources": [
+    "https://bola.net/indonesia/jadwal-pekan-ke-16-bri-super-league-26-28-desember-2026-e89b70.html",
+    "https://en.yenisafak.com/sports/football/live-match/borneo-fc-pelita-jaya-2107384"
+   ],
+   "status": "pending",
+   "note": "فحص فجري: المباراة في المصادر «Borneo FC vs Madura United» (الجولة 16 من BRI Super League، 19:00 WIB = 12:00 UTC)؛ تيفو يسميها بليتا جايا (الاسم القديم لماديورا يونايتد) — قد تكون موجودة عند API-Football باسم Madura United"
+  },
+  {
+   "id": "tf365:4908063",
+   "utc": "2026-12-28T19:00:00Z",
+   "comp": "Copa Paraguay Women",
+   "cc": "",
+   "home": "Guarani (سيدات)",
+   "away": "Cerro Porteno (سيدات)",
+   "homeEn": "Guarani (W)",
+   "awayEn": "Cerro Porteno (W)",
+   "sources": [],
+   "status": "no-source",
+   "note": "فحص فجري: مؤجلة (POSTPONED في تيفو)؛ لم نجد صفحة مقروءة بموعد جديد (koora-score محجوب، وذُكر في إنستغرام أن نصف النهائي في 28 يناير)"
+  },
+  {
+   "id": "tf365:4932124",
+   "utc": "2026-12-27T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "Cavaly",
+   "away": "Don Bosco",
+   "homeEn": "Cavaly",
+   "awayEn": "Don Bosco",
+   "sources": [
+    "https://haititempo.com/foot-lhf-le-racing-ch-et-le-cavaly-as-completent-le-tableau-des-playoffs",
+    "https://icihaiti.com/article-49192-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-10eme-journee-et-classement-actualise.html"
+   ],
+   "status": "pending",
+   "note": "الجولة 10 من الدوري الهايتي D1 (27 ديسمبر)؛ تنبيه: haititempo يذكر في قائمة النتائج «Racing CH 0-1 Juventus» بينما نص الخبر يقول فوز Racing CH 2-1"
+  },
+  {
+   "id": "tf365:4932125",
+   "utc": "2026-12-27T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "America Des Cayes",
+   "away": "Violette",
+   "homeEn": "America Des Cayes",
+   "awayEn": "Violette",
+   "sources": [
+    "https://haititempo.com/foot-lhf-le-racing-ch-et-le-cavaly-as-completent-le-tableau-des-playoffs",
+    "https://icihaiti.com/article-49192-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-10eme-journee-et-classement-actualise.html"
+   ],
+   "status": "pending",
+   "note": "الجولة 10 من الدوري الهايتي D1 (27 ديسمبر)؛ تنبيه: haititempo يذكر في قائمة النتائج «Racing CH 0-1 Juventus» بينما نص الخبر يقول فوز Racing CH 2-1"
+  },
+  {
+   "id": "tf365:4932127",
+   "utc": "2026-12-27T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "Racing Haitien",
+   "away": "Juventus des Cayes",
+   "homeEn": "Racing Haitien",
+   "awayEn": "Juventus des Cayes",
+   "sources": [
+    "https://haititempo.com/foot-lhf-le-racing-ch-et-le-cavaly-as-completent-le-tableau-des-playoffs",
+    "https://icihaiti.com/article-49192-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-10eme-journee-et-classement-actualise.html"
+   ],
+   "status": "pending",
+   "note": "الجولة 10 من الدوري الهايتي D1 (27 ديسمبر)؛ تنبيه: haititempo يذكر في قائمة النتائج «Racing CH 0-1 Juventus» بينما نص الخبر يقول فوز Racing CH 2-1"
+  },
+  {
+   "id": "tf365:4932129",
+   "utc": "2026-12-27T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "Racing Des Gônaïves",
+   "away": "AS Capoise",
+   "homeEn": "Racing Des Gônaïves",
+   "awayEn": "AS Capoise",
+   "sources": [
+    "https://haititempo.com/foot-lhf-le-racing-ch-et-le-cavaly-as-completent-le-tableau-des-playoffs",
+    "https://icihaiti.com/article-49192-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-10eme-journee-et-classement-actualise.html"
+   ],
+   "status": "pending",
+   "note": "الجولة 10 من الدوري الهايتي D1 (27 ديسمبر)؛ تنبيه: haititempo يذكر في قائمة النتائج «Racing CH 0-1 Juventus» بينما نص الخبر يقول فوز Racing CH 2-1"
+  },
+  {
+   "id": "tf365:4932130",
+   "utc": "2026-12-27T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "Fica",
+   "away": "Ouanaminthe",
+   "homeEn": "Fica",
+   "awayEn": "Ouanaminthe",
+   "sources": [
+    "https://haititempo.com/foot-lhf-le-racing-ch-et-le-cavaly-as-completent-le-tableau-des-playoffs",
+    "https://icihaiti.com/article-49192-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-10eme-journee-et-classement-actualise.html"
+   ],
+   "status": "pending",
+   "note": "الجولة 10 من الدوري الهايتي D1 (27 ديسمبر)؛ تنبيه: haititempo يذكر في قائمة النتائج «Racing CH 0-1 Juventus» بينما نص الخبر يقول فوز Racing CH 2-1"
+  },
+  {
+   "id": "tf365:4932131",
+   "utc": "2026-12-27T20:00:00Z",
+   "comp": "Ligue Haitienne",
+   "cc": "",
+   "home": "Tempete",
+   "away": "ريال هوب",
+   "homeEn": "Tempete",
+   "awayEn": "ريال هوب",
+   "sources": [
+    "https://haititempo.com/foot-lhf-le-racing-ch-et-le-cavaly-as-completent-le-tableau-des-playoffs",
+    "https://icihaiti.com/article-49192-icihaiti-serie-d-ouverture-d1-2026-2027-programmation-des-matchs-10eme-journee-et-classement-actualise.html"
+   ],
+   "status": "pending",
+   "note": "الجولة 10 من الدوري الهايتي D1 (27 ديسمبر)؛ تنبيه: haititempo يذكر في قائمة النتائج «Racing CH 0-1 Juventus» بينما نص الخبر يقول فوز Racing CH 2-1"
+  }
+ ]
+}
