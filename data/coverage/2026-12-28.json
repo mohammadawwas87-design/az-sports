@@ -248,6 +248,81 @@
    ],
    "status": "added",
    "note": "فحص 28 ديسمبر 21:45 مكة: الجولة 13 (المجموعة 1B) من دوري غانا الدرجة الأولى، Yapei 5-4 Dormaa (28/12/2026) — مصدر واحد: betexplorer"
+  },
+  {
+   "id": "af1628089",
+   "utc": "2026-12-28T16:00:00.000Z",
+   "comp": "دوري العراق",
+   "cc": "Iraq",
+   "home": "الغراف",
+   "away": "الكرمة",
+   "homeEn": "Gharraf",
+   "awayEn": "Al-Karma",
+   "sources": [
+    "https://www.almashhad.com/match-center/champions/911-iraq-stars-league/results/"
+   ],
+   "status": "pending",
+   "note": "فحص 28 ديسمبر 23:25 مكة: لا أثر لمباراة بين الفريقين يوم 28 ديسمبر؛ نتائج دوري نجوم العراق في almashhad.com تنتهي بمباريات 26 ديسمبر (زاخو 1-1 دهوك، نوروز 1-1 الكرخ، نفط ميسان 2-0 الغراف) — جدول API-Football على الأرجح غير محدّث، وjadwallive يعرض 0-0 بلا أي حدث (قالب آلي لا نتيجة). لا تُضاف"
+  },
+  {
+   "id": "af1628090",
+   "utc": "2026-12-28T16:00:00.000Z",
+   "comp": "دوري العراق",
+   "cc": "Iraq",
+   "home": "الكرخ",
+   "away": "زاخو",
+   "homeEn": "Al Karkh",
+   "awayEn": "Zakho",
+   "sources": [
+    "https://www.almashhad.com/match-center/champions/911-iraq-stars-league/results/"
+   ],
+   "status": "pending",
+   "note": "فحص 28 ديسمبر 23:25 مكة: لا أثر لمباراة بين الفريقين يوم 28 ديسمبر؛ نتائج دوري نجوم العراق في almashhad.com تنتهي بمباريات 26 ديسمبر (زاخو 1-1 دهوك، نوروز 1-1 الكرخ، نفط ميسان 2-0 الغراف) — جدول API-Football على الأرجح غير محدّث، وjadwallive يعرض 0-0 بلا أي حدث (قالب آلي لا نتيجة). لا تُضاف"
+  },
+  {
+   "id": "af1628095",
+   "utc": "2026-12-28T16:00:00.000Z",
+   "comp": "دوري العراق",
+   "cc": "Iraq",
+   "home": "دهوك",
+   "away": "الكهرباء",
+   "homeEn": "Duhok",
+   "awayEn": "Al Kahrabaa",
+   "sources": [
+    "https://www.almashhad.com/match-center/champions/911-iraq-stars-league/results/"
+   ],
+   "status": "pending",
+   "note": "فحص 28 ديسمبر 23:25 مكة: لا أثر لمباراة بين الفريقين يوم 28 ديسمبر؛ نتائج دوري نجوم العراق في almashhad.com تنتهي بمباريات 26 ديسمبر (زاخو 1-1 دهوك، نوروز 1-1 الكرخ، نفط ميسان 2-0 الغراف) — جدول API-Football على الأرجح غير محدّث، وjadwallive يعرض 0-0 بلا أي حدث (قالب آلي لا نتيجة). لا تُضاف"
+  },
+  {
+   "id": "af1628096",
+   "utc": "2026-12-28T16:00:00.000Z",
+   "comp": "دوري العراق",
+   "cc": "Iraq",
+   "home": "غاز الشمال",
+   "away": "ديالى",
+   "homeEn": "Ghaz Al Shamal",
+   "awayEn": "Diyala",
+   "sources": [
+    "https://www.almashhad.com/match-center/champions/911-iraq-stars-league/results/"
+   ],
+   "status": "pending",
+   "note": "فحص 28 ديسمبر 23:25 مكة: لا أثر لمباراة بين الفريقين يوم 28 ديسمبر؛ نتائج دوري نجوم العراق في almashhad.com تنتهي بمباريات 26 ديسمبر (زاخو 1-1 دهوك، نوروز 1-1 الكرخ، نفط ميسان 2-0 الغراف) — جدول API-Football على الأرجح غير محدّث، وjadwallive يعرض 0-0 بلا أي حدث (قالب آلي لا نتيجة). لا تُضاف"
+  },
+  {
+   "id": "af1628097",
+   "utc": "2026-12-28T16:00:00.000Z",
+   "comp": "دوري العراق",
+   "cc": "Iraq",
+   "home": "نفط ميسان",
+   "away": "كربلاء",
+   "homeEn": "Naft Maysan",
+   "awayEn": "Karbala",
+   "sources": [
+    "https://www.almashhad.com/match-center/champions/911-iraq-stars-league/results/"
+   ],
+   "status": "pending",
+   "note": "فحص 28 ديسمبر 23:25 مكة: لا أثر لمباراة بين الفريقين يوم 28 ديسمبر؛ نتائج دوري نجوم العراق في almashhad.com تنتهي بمباريات 26 ديسمبر (زاخو 1-1 دهوك، نوروز 1-1 الكرخ، نفط ميسان 2-0 الغراف) — جدول API-Football على الأرجح غير محدّث، وjadwallive يعرض 0-0 بلا أي حدث (قالب آلي لا نتيجة). لا تُضاف"
   }
  ]
 }
