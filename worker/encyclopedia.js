@@ -215,6 +215,8 @@ const KIND_AR = { champion: 'البطل', runner_up: 'الوصيف', third: 'ا�
 const ST_AR = { complete: 'مكتمل وفق المصادر المتاحة', partial: 'بيانات جزئية', in_progress: 'جارٍ', conflict: 'متعارض — قيد المراجعة', unverified: 'متعذر التحقق', cancelled: 'أُلغيت هذه النسخة', revoked: 'اللقب سُحب ولم يُمنح' };
 const TRUST_AR = { confirmed: 'مؤكد', reliable: 'موثوق', review: 'بحاجة إلى مراجعة', conflict: 'متعارض', unverified: 'غير موثق' };
 const NT_TYPES = new Set(['Q6979593', 'Q1194951', 'Q2736']); // منتخب وطني لكرة القدم
+// منتخبات تلعب باسمها لا باسم الدولة التي تتبعها في Wikidata (P17): بريطانيا الأربعة والأقاليم التابعة
+const NT_OWN = { England: 'إنجلترا', Scotland: 'اسكتلندا', Wales: 'ويلز', 'Northern Ireland': 'أيرلندا الشمالية', Tahiti: 'تاهيتي', 'New Caledonia': 'كاليدونيا الجديدة', Guadeloupe: 'غوادلوب', Martinique: 'مارتينيك', 'French Guiana': 'غويانا الفرنسية', 'Réunion': 'ريونيون', Mayotte: 'مايوت', Gibraltar: 'جبل طارق', Bermuda: 'برمودا', 'Cayman Islands': 'جزر كايمان', Montserrat: 'مونتسرات', Anguilla: 'أنغويلا', 'Turks and Caicos Islands': 'جزر توركس وكايكوس', 'British Virgin Islands': 'جزر العذراء البريطانية', Aruba: 'أروبا', 'Curaçao': 'كوراساو', 'Sint Maarten': 'سينت مارتن', Bonaire: 'بونير', 'Puerto Rico': 'بورتوريكو', Guam: 'غوام', 'American Samoa': 'ساموا الأمريكية', 'Hong Kong': 'هونغ كونغ', Macau: 'ماكاو', 'Faroe Islands': 'جزر فارو', Greenland: 'غرينلاند', 'Cook Islands': 'جزر كوك' };
 const CLUB_TYPES = new Set(['Q476028', 'Q103229495', 'Q15944511', 'Q847017', 'Q4498974', 'Q28140340', 'Q1478437']);
 // مدن ودول وعواصم: لا تُقبل فائزاً ولو احتوى اسمها كلمة «City» (مثل «Al Kuwait» في ويكيبيديا يحوّل إلى مدينة الكويت)
 const PLACE_TYPES = new Set(['Q515', 'Q5119', 'Q1549591', 'Q1637706', 'Q6256', 'Q3624078', 'Q200250', 'Q486972']);
@@ -243,7 +245,12 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v45') { schemaReady = true; return true; }
+  if (ver === 'v46') { schemaReady = true; return true; }
+  if (ver === 'v45') { // فحص 28 ديسمبر: بطل أوقيانوسيا 2012 (تاهيتي) ووصيفه (كاليدونيا الجديدة) ظهرا «فرنسا» لأن المنتخب الأول كان يُسمّى باسم الدولة التابع لها (P17) — تصحيح أسماء منتخبات الأقاليم المخزّنة، وإعادة استيراد البطولة (نسخة 2024 لنيوزيلندا و2020 ملغاة في CURATED)
+    const rows = Object.entries(NT_OWN).filter(([en]) => !['England', 'Scotland', 'Wales', 'Northern Ireland'].includes(en));
+    await env.DB.batch(rows.map(([en, ar]) => env.DB.prepare(`UPDATE entities SET name_ar=? WHERE kind='national_team' AND (name_en=? OR name_en LIKE ?) AND lower(name_en) NOT LIKE '%women%' AND lower(name_en) NOT LIKE '%under%' AND lower(name_en) NOT LIKE '%u-%' AND lower(name_en) NOT LIKE '%u2%' AND lower(name_en) NOT LIKE '%u1%' AND lower(name_en) NOT LIKE '%olympic%' AND lower(name_en) NOT LIKE '%youth%' AND lower(name_en) NOT LIKE '%b team%'`).bind(ar, en, en + ' national %')));
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='ofc-nations-cup'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v46'); schemaReady = true; return true; }
   if (ver === 'v44') { // فحص 27 ديسمبر: الدوري الإنجليزي 2025/26 «متعارض» والبطل أرسنال (CURATED) — يُعاد استيراد البطولة
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='premier-league'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v45'); schemaReady = true; return true; }
@@ -562,8 +569,9 @@ const CURATED = {
   'ofc-nations-cup': {   // فحص 24 ديسمبر: نسخة 2012 ظهر بطلها «فرنسا» (تاهيتي إقليم فرنسي)، والبطل منتخب تاهيتي 1-0 على كاليدونيا الجديدة في النهائي — المرجع: صفحة 2012 OFC Nations Cup بويكيبيديا
     page: '2012 OFC Nations Cup',
     override: [2012],
-    champions: { 2012: 'Tahiti national football team' },
-    runners_up: { 2012: 'New Caledonia national football team' }
+    cancelled: [2020],   // فحص 28 ديسمبر: نسخة 2020 أُلغيت (كورونا)، ونسخة 2024 لنيوزيلندا 3-0 على فانواتو في النهائي (بورت فيلا) وكانت «متعذر التحقق»
+    champions: { 2012: 'Tahiti national football team', 2024: 'New Zealand men\'s national football team' },
+    runners_up: { 2012: 'New Caledonia national football team', 2024: 'Vanuatu national football team' }
   },
   'liga-portugal-2': {   // فحص 21 ديسمبر: Wikidata تنسب نسخة 2015/16 لبورتو (الفريق الأول)، والبطل فريقه الرديف بورتو ب — المرجع: صفحتا FC Porto B و2015–16 LigaPro بويكيبيديا
     page: 'FC Porto B',
@@ -807,7 +815,8 @@ export async function importCompetition(env, c, jobId) {
     // المنتخب الأول يُسمّى باسم دولته دائماً، ولا يُقبل ربط تيفو إذا كان اسمه العربي لا يحمل اسم الدولة (مثل ربط الأردن بنادٍ اسمه «ليبورتيدي»)
     if (k === 'national_team' && cq && lab(C[cq], 'ar') && !/women|under|u-?\d\d|olympic|youth|b team/i.test(lab(e, 'en'))) {
       // منتخبات بريطانيا الأربعة تتبع المملكة المتحدة في Wikidata لكنها تلعب باسمها (بطل 1966 إنجلترا لا «المملكة المتحدة»)
-      const ca = { England: 'إنجلترا', Scotland: 'اسكتلندا', Wales: 'ويلز', 'Northern Ireland': 'أيرلندا الشمالية' }[String(lab(e, 'en')).replace(/( men's)? national (association )?football team$/i, '')] || lab(C[cq], 'ar'); if (tifoId && cands[0][1] && !arN(cands[0][1]).includes(arN(ca))) tifoId = null; nameAr = ca; }
+      // وكذلك منتخبات الأقاليم التابعة (تاهيتي وكاليدونيا الجديدة تتبعان فرنسا: بطل أوقيانوسيا 2012 ظهر «فرنسا» — فحص 28 ديسمبر)
+      const ca = NT_OWN[String(lab(e, 'en')).replace(/( men's)? national (association )?(football|soccer) team$/i, '')] || lab(C[cq], 'ar'); if (tifoId && cands[0][1] && !arN(cands[0][1]).includes(arN(ca))) tifoId = null; nameAr = ca; }
     plan.push({ id, k, e, tifoId, extra: { name_ar: nameAr, data: { founded: inc ? inc.slice(1, 5) : null, country: cq ? (lab(C[cq], 'ar') || lab(C[cq], 'en')) : null, stadium: vq && C[vq] ? (lab(C[vq], 'ar') || lab(C[vq], 'en')) : null, stadiumWd: vq || null, tifo: tifoId, wlogo: String(claims(e, 'P154')[0] || '').slice(0, 200) || null } } });
     entityOf[id] = true;
   }
