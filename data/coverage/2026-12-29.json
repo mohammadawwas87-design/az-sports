@@ -51,6 +51,19 @@
    "awayEn": "Libertad (W)",
    "sources": [],
    "status": "no-source"
+  },
+  {
+   "id": "af1660707",
+   "utc": "2026-12-28T21:00:00Z",
+   "comp": "مباريات ودية",
+   "cc": "World",
+   "home": "تيخوانا",
+   "away": "بويبلا",
+   "homeEn": "Club Tijuana",
+   "awayEn": "Puebla",
+   "sources": [],
+   "status": "pending",
+   "note": "فحص ساعي 29 ديسمبر 11:30 مكة: ودية في جدول API-Football ما زالت SCHEDULED؛ لا نتيجة في بحث ESPN/الصحف المكسيكية بعد — لا تُضاف"
   }
  ]
 }
