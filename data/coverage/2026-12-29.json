@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-29",
+ "generated": "2026-12-29T01:40:00Z",
+ "matches": [
+  {
+   "id": "tf365:4902828",
+   "utc": "2026-12-29T13:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الشرطة القضارف",
+   "away": "هلال الساحل",
+   "homeEn": "الشرطة القضارف",
+   "awayEn": "هلال الساحل",
+   "sources": [
+    "https://footballpredictions.ai/football-predictions/al-shorta-vs-al-hilal-port-sudan-predictions-tips-29-dec-2026/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4930986",
+   "utc": "2026-12-29T17:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "تيغريس",
+   "away": "تامبيكو ماديرو",
+   "homeEn": "تيغريس",
+   "awayEn": "تامبيكو ماديرو",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4932656",
+   "utc": "2026-12-29T18:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "تروبيزون",
+   "away": "رايو كانتابريا",
+   "homeEn": "تروبيزون",
+   "awayEn": "رايو كانتابريا",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4908524",
+   "utc": "2026-12-28T21:00:00Z",
+   "comp": "Copa Paraguay Women",
+   "cc": "",
+   "home": "Olimpia (سيدات)",
+   "away": "Libertad (سيدات)",
+   "homeEn": "Olimpia (W)",
+   "awayEn": "Libertad (W)",
+   "sources": [],
+   "status": "no-source"
+  }
+ ]
+}
