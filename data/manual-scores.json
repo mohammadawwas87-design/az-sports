@@ -6841,5 +6841,28 @@
       "https://www.betexplorer.com/football/team/yapei/8vmLOqNc/"
     ],
     "added": "2026-12-28T18:45:00Z"
+  },
+  "af1660707": {
+    "date": "2026-12-28",
+    "home": "تيخوانا",
+    "away": "بويبلا",
+    "score": {
+      "home": 0,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Kevin Velasco",
+        "minute": "",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://www.clarosports.com/futbol/liga-mx/con-gil-mora-xolos-cae-ante-puebla-en-amistoso-rumbo-al-clausura-2027/",
+      "https://www.enjuegodeportes.com/liga-mx/xolos-vs-puebla-amistoso-hora-y-sede-2027/"
+    ],
+    "added": "2026-12-29T14:35:00Z"
   }
 }

@@ -61,9 +61,12 @@
    "away": "بويبلا",
    "homeEn": "Club Tijuana",
    "awayEn": "Puebla",
-   "sources": [],
-   "status": "pending",
-   "note": "فحص ساعي 29 ديسمبر 11:30 مكة: ودية في جدول API-Football ما زالت SCHEDULED؛ لا نتيجة في بحث ESPN/الصحف المكسيكية بعد — لا تُضاف؛ فحص 14:20 مكة: لا نتيجة في البحث بعد (نتائج البحث عن مباريات الدوري السابقة فقط) — لا تُضاف"
+   "sources": [
+    "https://www.clarosports.com/futbol/liga-mx/con-gil-mora-xolos-cae-ante-puebla-en-amistoso-rumbo-al-clausura-2027/",
+    "https://www.enjuegodeportes.com/liga-mx/xolos-vs-puebla-amistoso-hora-y-sede-2027/"
+   ],
+   "status": "added",
+   "note": "فحص ساعي 29 ديسمبر 11:30 مكة: ودية في جدول API-Football ما زالت SCHEDULED؛ لا نتيجة في بحث ESPN/الصحف المكسيكية بعد — لا تُضاف؛ فحص 14:20 مكة: لا نتيجة في البحث بعد (نتائج البحث عن مباريات الدوري السابقة فقط) — لا تُضاف؛ فحص 17:35 مكة: أُضيفت 0-1 (هدف كيفن فيلاسكو) — مصدران متفقان clarosports.com وenjuegodeportes.com، ملعب كالينتي بتيخوانا"
   }
  ]
 }
