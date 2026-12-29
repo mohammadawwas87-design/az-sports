@@ -1,0 +1,120 @@
+{
+ "episode": "ig-quiz-ep12",
+ "model": "eleven_v3",
+ "flow": "https://elevenlabs.io/app/flows/u2qUFqzrD8yxGkzgZrR4",
+ "generated": "2026-12-29 22:45-22:55 UAE (ElevenLabs MCP)",
+ "qa": "قرار اجتماع 29 ديسمبر 22:35: سقوف ح10/ح11؛ 4 إعادات كحد أقصى (استُخدمت 0؛ q1 بنسختين)؛ قص حواف الصمت فقط (-50dB)؛ تفريغ faster-whisper large-v3 لكل ملف.",
+ "texts": "shows/quiz/scripts/daily-ep12-voice.md",
+ "files": [
+  {
+   "file": "q1.wav",
+   "generation_id": "Sm1bwI1DhH4498zpIXHQ",
+   "dur": 6.58,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "جاهز؟ منتوج بالدور الإنجليزي موسم 2015-16 رغم ترشيحات الهبوط",
+   "status": "accepted",
+   "note": "اللقطة 2 من توليد بنسختين (متطابقتان في التفريغ؛ اختيرت الأقصر). النص «موسم ألفين وخمسة عشر، ستة عشر» ليطابق «2015–16» على الشاشة (قرار 22:35)"
+  },
+  {
+   "file": "r1.wav",
+   "generation_id": "dvPoLeGtnFVtdD9xlqAw",
+   "dur": 2.92,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "لستر سيتي معجزة البريمير ليج",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q2.wav",
+   "generation_id": "kprDUbrv5B8C3CB87npb",
+   "dur": 4.56,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من سجل هجف فوز اليونان في نهاي يورو 2004؟",
+   "status": "accepted",
+   "note": "«هجف/نهاي» من المفرّغ كما في ح11"
+  },
+  {
+   "file": "r2.wav",
+   "generation_id": "lxjR8F1HcAAOtFiFkxtk",
+   "dur": 2.86,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "خارس تياس حسمها برأسية",
+   "status": "accepted",
+   "note": "«خاريستياس» بلا تشكيل من أول محاولة"
+  },
+  {
+   "file": "q3.wav",
+   "generation_id": "MiSu4CBpPt0eUczglP3D",
+   "dur": 3.73,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "منتوج بكاس أمم أفريقيا 2012",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r3.wav",
+   "generation_id": "doLFHntGTA29OdmANGFr",
+   "dur": 3.33,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "زامبيا بطلة أفريقيا لأول مرة",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q4.wav",
+   "generation_id": "93qDg3xa5RGMtEL8F5Oy",
+   "dur": 5.49,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من فاز بكوبا أمريكا 2015 لأول مرة في تاريخه",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r4.wav",
+   "generation_id": "8FCSJroJgmZ5tzWNyumL",
+   "dur": 3.13,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "تشيلي أخيراً تعانق الكوبا",
+   "status": "accepted",
+   "note": "نص جديد (قرار 22:35) بدل «أول كوبا في تاريخها»"
+  },
+  {
+   "file": "q5.wav",
+   "generation_id": "mEGTJU5xKuu6575CZaJZ",
+   "dur": 6.15,
+   "cap": 10.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "هذا للخبراء من توج بكأس أمم أفريقيا 2004 على أرضه",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r5.wav",
+   "generation_id": "qxpoX4whZb7Jg6boXY2G",
+   "dur": 3.17,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "تونس لقبها الأول على أرضها",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "o3.wav",
+   "generation_id": "51vHvsEyDyQQhgHtG1yU",
+   "dur": 4.39,
+   "cap": 5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": null,
+   "status": "accepted",
+   "note": "منسوخ من ep11/ep10 بلا تغيير"
+  }
+ ]
+}
