@@ -1,0 +1,120 @@
+{
+ "episode": "ig-quiz-ep11",
+ "model": "eleven_v3",
+ "flow": "https://elevenlabs.io/app/flows/u2qUFqzrD8yxGkzgZrR4",
+ "generated": "2026-12-29 09:45-10:00 UAE",
+ "qa": "قرار اجتماع 29 ديسمبر 09:35: سقوف ح10 (q1–q4 ≤8، q5 ≤10.5، الكشوف ≤3.5)؛ 4 إعادات كحد أقصى (استُخدمت 0؛ q1 وُلّد بنسختين)؛ تفريغ faster-whisper large-v3 لكل ملف بعد القص (أخطاء التفريغ «الأططال/أبطار/نهاي» من المفرّغ لا من النطق — مسموعة سليمة في q1b وq5).",
+ "texts": "shows/quiz/scripts/daily-ep11-voice.md",
+ "files": [
+  {
+   "file": "q1.wav",
+   "generation_id": "jcIsUoobOFrILD3FMLb0",
+   "dur": 7.58,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "جاهز؟ أي ناد حقق الثراثية الدوري والكأس ودوري الأبطال عام 2023؟",
+   "status": "accepted",
+   "note": "اللقطة 2 من توليد بنسختين؛ اللقطة 1 فُرّغت «إيناد»/«الأططال» فاستُبعدت"
+  },
+  {
+   "file": "r1.wav",
+   "generation_id": "6UoieM6wQ2yfvG0BY1pl",
+   "dur": 2.85,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "مانشستر سيتي، ثلاثية أسطنبول",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q2.wav",
+   "generation_id": "I3QMlT5VdV4fDLDQKziQ",
+   "dur": 4.16,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من فاز بنهائي دور الأبطال 2010؟ مع مورينيو؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r2.wav",
+   "generation_id": "yZ7yiAvd3E4jUFwB1TtC",
+   "dur": 2.36,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "انتر بثنائية ميليتو",
+   "status": "accepted",
+   "note": "«ميليتو» صحيحة بلا تلقين"
+  },
+  {
+   "file": "q3.wav",
+   "generation_id": "3n4oKPOqMKdUJmoYTShq",
+   "dur": 4.79,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من سجل هدف برشلونة في نهاية كأس أوروبا 92 في ويمبلي",
+   "status": "accepted",
+   "note": "النص عُدّل «بويمبلي» ← «في ويمبلي» (قرار 09:35)"
+  },
+  {
+   "file": "r3.wav",
+   "generation_id": "T6rcPsetc5KSejONeWX5",
+   "dur": 3.48,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "رونالد كومان ركلة حرة تاريخية",
+   "status": "accepted",
+   "note": "ضُغطت الوقفة 0.33 ← 0.12 ث (3.72 ← 3.48)"
+  },
+  {
+   "file": "q4.wav",
+   "generation_id": "u00QBlg52zvyGuBDI73f",
+   "dur": 5.59,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من واجه ريال مدريد في نهاي أول كأس أوروبية عام 1956",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r4.wav",
+   "generation_id": "S4MLkPi76ukEyuMariHy",
+   "dur": 3.45,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "ستاد ريمس في أول نهائي أوروبي",
+   "status": "accepted",
+   "note": "ضُغطت الوقفة 0.43 ← 0.15 ث + atempo 1.03 (3.86 ← 3.45)؛ «ريمس» صحيحة بلا تشكيل"
+  },
+  {
+   "file": "q5.wav",
+   "generation_id": "aTBqRereZn0dw77EOg0o",
+   "dur": 7.84,
+   "cap": 10.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "(هممم) هذا للخبراء الوداة توجب دور أبطار أفريقيا 2022 على حساب أي فريق",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r5.wav",
+   "generation_id": "9DrzG1SoZ0H8neHctIrp",
+   "dur": 3.29,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "الأهلي والوداد حسم النهائي",
+   "status": "accepted",
+   "note": "نص محايد بلا [sighs] (Gemini، قرار 09:35)؛ ضُغطت الوقفة 1.16 ← 0.30 ث (4.17 ← 3.29)"
+  },
+  {
+   "file": "o3.wav",
+   "generation_id": "51vHvsEyDyQQhgHtG1yU",
+   "dur": 4.39,
+   "cap": 5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "(من ح10)",
+   "status": "accepted",
+   "note": "منسوخ من ep10 بلا تغيير"
+  }
+ ]
+}
