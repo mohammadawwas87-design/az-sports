@@ -67,6 +67,38 @@
    ],
    "status": "added",
    "note": "فحص ساعي 29 ديسمبر 11:30 مكة: ودية في جدول API-Football ما زالت SCHEDULED؛ لا نتيجة في بحث ESPN/الصحف المكسيكية بعد — لا تُضاف؛ فحص 14:20 مكة: لا نتيجة في البحث بعد (نتائج البحث عن مباريات الدوري السابقة فقط) — لا تُضاف؛ فحص 17:35 مكة: أُضيفت 0-1 (هدف كيفن فيلاسكو) — مصدران متفقان clarosports.com وenjuegodeportes.com، ملعب كالينتي بتيخوانا"
+  },
+  {
+   "id": "af1659815",
+   "utc": "2026-12-29T13:00:00Z",
+   "comp": "دوري الجزائر الدرجة الثانية",
+   "cc": "Algeria",
+   "home": "مولودية سعيدة",
+   "away": "فوج القليعة",
+   "homeEn": "MC Saida",
+   "awayEn": "Koléa",
+   "sources": [
+    "https://www.365scores.com/football/match/ligue-2-5802/kolea-mc-saida-8216-20698-5802#id=4925264",
+    "https://redscores.com/match/mc-saida-kolea/3kcxwZFA#2190386"
+   ],
+   "status": "pending",
+   "note": "فحص ساعي 29 ديسمبر 19:20 مكة: API-Football يضعها 29 ديسمبر 13:00 UTC، لكن 365scores وredscores يضعانها 30 ديسمبر (الجولة 15 غرب) بلا نتيجة — لا تُضاف حتى يتضح الموعد"
+  },
+  {
+   "id": "af1659817",
+   "utc": "2026-12-29T13:00:00Z",
+   "comp": "دوري الجزائر الدرجة الثانية",
+   "cc": "Algeria",
+   "home": "وداد مستغانم",
+   "away": "اتحاد الحراش",
+   "homeEn": "WA Mostaganem",
+   "awayEn": "Usm El Harrach",
+   "sources": [
+    "https://www.365scores.com/football/match/ligue-2-5802/usm-el-harrach-wa-mostaganem-8213-72724-5802#id=4925265",
+    "https://redscores.com/match/usm-el-harrach-wa-mostaganem/E0AxWXfA#2190385"
+   ],
+   "status": "pending",
+   "note": "فحص ساعي 29 ديسمبر 19:20 مكة: API-Football يضعها 29 ديسمبر 13:00 UTC، لكن 365scores وredscores يضعانها 30 ديسمبر (الجولة 15 غرب) بلا نتيجة — لا تُضاف حتى يتضح الموعد"
   }
  ]
 }
