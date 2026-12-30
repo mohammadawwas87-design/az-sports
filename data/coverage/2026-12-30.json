@@ -1,0 +1,144 @@
+{
+ "date": "2026-12-30",
+ "generated": "2026-12-30T01:40:33Z",
+ "matches": [
+  {
+   "id": "tf365:4931521",
+   "utc": "2026-12-30T18:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "هلال الفاشر",
+   "away": "المريخ",
+   "homeEn": "هلال الفاشر",
+   "awayEn": "المريخ",
+   "sources": [
+    "https://my.soccerway.com/sudan/premier-league",
+    "https://www.ysscores.com/en/championship/537188/Sudan-Premier-League-goals"
+   ],
+   "status": "pending",
+   "note": "المصدران يعرضانها المريخ (مضيفاً) × هلال الفاشر، وسوكرواي يسمّيه المريخ الرديف (Al-Merreikh II): تحقق من الفئة، وتُكتب النتيجة بترتيب تيفو"
+  },
+  {
+   "id": "tf365:4931522",
+   "utc": "2026-12-30T18:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الأهلي الأبيض",
+   "away": "حيدوب النهود",
+   "homeEn": "الأهلي الأبيض",
+   "awayEn": "حيدوب النهود",
+   "sources": [
+    "https://my.soccerway.com/sudan/premier-league",
+    "https://www.ysscores.com/en/championship/537188/Sudan-Premier-League-goals"
+   ],
+   "status": "pending",
+   "note": "الأهلي الأبيض = Al Ahli El Obeid"
+  },
+  {
+   "id": "tf365:4932137",
+   "utc": "2026-12-30T18:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "الناصر أم درمان",
+   "away": "كوبر الخرطوم",
+   "homeEn": "الناصر أم درمان",
+   "awayEn": "كوبر الخرطوم",
+   "sources": [],
+   "status": "no-source",
+   "note": "ysscores يضعها يوم 31 ديسمبر لا 30: التاريخ غير متطابق"
+  },
+  {
+   "id": "tf365:4932138",
+   "utc": "2026-12-30T18:00:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "حي الوادي نيالا",
+   "away": "الأهلي الخرطوم",
+   "homeEn": "حي الوادي نيالا",
+   "awayEn": "الأهلي الخرطوم",
+   "sources": [],
+   "status": "no-source",
+   "note": "ysscores يضعها يوم 31 ديسمبر لا 30: التاريخ غير متطابق"
+  },
+  {
+   "id": "tf365:4932687",
+   "utc": "2026-12-30T13:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "جوفينتود",
+   "away": "Hercilio Luz",
+   "homeEn": "جوفينتود",
+   "awayEn": "Hercilio Luz",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4923302",
+   "utc": "2026-12-30T17:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "كلوب أمريكا",
+   "away": "سانتوس لاغونا",
+   "homeEn": "كلوب أمريكا",
+   "awayEn": "سانتوس لاغونا",
+   "sources": [
+    "https://www.tudn.com/futbol/liga-mx/america-jugara-amistosos-ante-santos-laguna-y-morelia",
+    "https://bolavip.com/mx/ligamx/cuando-y-donde-es-el-amistoso-que-disputaran-america-y-santos-laguna-antes-del-clausura-2027"
+   ],
+   "status": "pending",
+   "note": "ودية مغلقة في كوابا للفريق الأول"
+  },
+  {
+   "id": "tf365:4929463",
+   "utc": "2026-12-30T17:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "غوياس",
+   "away": "Aparecidense",
+   "homeEn": "غوياس",
+   "awayEn": "Aparecidense",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4930986",
+   "utc": "2026-12-30T17:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "تيغريس",
+   "away": "تامبيكو ماديرو",
+   "homeEn": "تيغريس",
+   "awayEn": "تامبيكو ماديرو",
+   "sources": [],
+   "status": "no-source",
+   "note": "abcnoticias يذكرها يوم 29 ديسمبر: التاريخ غير متطابق"
+  },
+  {
+   "id": "tf365:4928026",
+   "utc": "2026-12-30T17:00:00Z",
+   "comp": "الدرجة الاولى",
+   "cc": "",
+   "home": "Entebbe UPPC",
+   "away": "فيلا جوجو",
+   "homeEn": "Entebbe UPPC",
+   "awayEn": "فيلا جوجو",
+   "sources": [
+    "https://footballpredictions.ai/football-predictions/entebbe-uppc-vs-sc-villa-predictions-tips-30-dec-2026/"
+   ],
+   "status": "pending",
+   "note": "الدوري الأوغندي الممتاز؛ مصدر غير رسمي"
+  },
+  {
+   "id": "tf365:4933195",
+   "utc": "2026-12-30T18:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "مكابي طيرة الكرمل",
+   "away": "هابوعيل دالية الكرمل",
+   "homeEn": "مكابي طيرة الكرمل",
+   "awayEn": "هابوعيل دالية الكرمل",
+   "sources": [],
+   "status": "no-source"
+  }
+ ]
+}
