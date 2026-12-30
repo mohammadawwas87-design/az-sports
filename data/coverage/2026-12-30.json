@@ -139,6 +139,22 @@
    "awayEn": "هابوعيل دالية الكرمل",
    "sources": [],
    "status": "no-source"
+  },
+  {
+   "id": "af1646248",
+   "utc": "2026-12-30T13:00:00Z",
+   "comp": "دوري الكونغو - كينشاسا",
+   "cc": "COD",
+   "home": "مانييما يونيون",
+   "away": "رينيسانس",
+   "homeEn": "Maniema Union",
+   "awayEn": "FC Renaissance",
+   "sources": [
+    "https://sportnewsafrica.com/en/news/dr-congo-linafoot-fixtures-midweek-schedule-and-kick-off-times-30-december-2026/",
+    "https://foot-africa.com/match/fc-renaissance-du-congo-vs-maniema-union/"
+   ],
+   "status": "pending",
+   "note": "فحص 30 ديسمبر 23:20 مكة: لا نتيجة منشورة بعد؛ بعض المواقع (foot-africa وtipsterarea) تدرجها يوم 31 ديسمبر — ربما أُجّلت. أعد البحث قبل اعتمادها"
   }
  ]
 }
