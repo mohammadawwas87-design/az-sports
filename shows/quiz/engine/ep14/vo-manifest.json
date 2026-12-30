@@ -1,0 +1,120 @@
+{
+ "episode": "ig-quiz-ep14",
+ "model": "eleven_v3",
+ "flow": "https://elevenlabs.io/app/flows/u2qUFqzrD8yxGkzgZrR4",
+ "generated": "2026-12-30 18:37-18:40 UAE (ElevenLabs MCP)",
+ "qa": "قرار اجتماع 30 ديسمبر 15:35: q1–q4 ≤8 ث، q5 ≤10.5، الكشوف ≤3.5؛ 4 إعادات كحد أقصى (استُخدمت 0)؛ قص حواف الصمت فقط (-50dB)؛ تفريغ faster-whisper large-v3 لكل نسخة (20 نسخة).",
+ "texts": "shows/quiz/scripts/daily-ep14-voice.md",
+ "files": [
+  {
+   "file": "q1.wav",
+   "generation_id": "p1EGFdjKTofG5tmTjw5v",
+   "dur": 6.71,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "جاهز؟ أي فريق عاد أمام باريس سان جرمان بعد خسارة الذهاب بأربعة أهداف دون رد؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r1.wav",
+   "generation_id": "8PaEB7O4QbyqdgtocoRn",
+   "dur": 3.09,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "برشلونة الريمونتادة التاريخية",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q2.wav",
+   "generation_id": "xFC35AeMAQ90Jt6iiorH",
+   "dur": 5.44,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من فاز على برشلونة برباعية نظيفة بعد خسارة الذهاب بثلاثية؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r2.wav",
+   "generation_id": "pBnnB7khs9NAvTGkAqx2",
+   "dur": 2.95,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "ليفربول ليلة أنفلد الخالدة",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q3.wav",
+   "generation_id": "Jy5TZspK3OwXY5YrOfIo",
+   "dur": 6.5,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "أي فريق أطاح بنابولي بعد خسارته ذهاباً بفارق هدفين في 2012؟",
+   "status": "accepted",
+   "note": "اختيرت (a): تفريغ (b) «فريط/فارط» يوحي بقاف غير واضحة"
+  },
+  {
+   "file": "r3.wav",
+   "generation_id": "efT6LIZTmGI5VocVxQQO",
+   "dur": 2.11,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "شيلسي عاد من حافة الخروج",
+   "status": "accepted",
+   "note": "اختيرت (b): تفريغ (a) «حفة»"
+  },
+  {
+   "file": "q4.wav",
+   "generation_id": "TKI7XRI36HtALJNtDoxz",
+   "dur": 5.74,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من هزم ميلان حامل اللقب برباعية في ربع نهائي 2004",
+   "status": "accepted",
+   "note": "اختيرت (b): «ربع نهائي» أوضح"
+  },
+  {
+   "file": "r4.wav",
+   "generation_id": "xV0ZuuH2NhuQYW210FJA",
+   "dur": 2.9,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "ديبورتيفو أسقط حامل اللقب",
+   "status": "accepted",
+   "note": "اختيرت (a): تفريغ (b) «حاملاً لقد»"
+  },
+  {
+   "file": "q5.wav",
+   "generation_id": "1ANeOUghvDo0Ychhf4Ir",
+   "dur": 9.98,
+   "cap": 10.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "هذا للخبراء أي فريق عربي خسر ذهاب نهائي آسيا 2004 ثم فاز إيابا بخماسية وتوج",
+   "status": "accepted",
+   "note": "اختيرت (a): (b) 11.26 ث فوق السقف"
+  },
+  {
+   "file": "r5.wav",
+   "generation_id": "34kknvgeNEtMOoeSMoEk",
+   "dur": 3.39,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "الاتحاد خماسية تاريخية",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "o3.wav",
+   "generation_id": null,
+   "dur": null,
+   "cap": null,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": null,
+   "status": "accepted",
+   "note": "منسوخ من ح13 (ختام إنستغرام)"
+  }
+ ]
+}
