@@ -126,7 +126,22 @@
    "awayEn": "Real de Banjul",
    "sources": [],
    "status": "pending",
-   "note": "فحص ساعي 29 ديسمبر 23:20 مكة: ما زالت SCHEDULED في API-Football؛ لا نتيجة منشورة بعد في البحث (thepoint.gm وgrts.gm تنشران عادة في اليوم التالي) — لا تُضاف"
+   "note": "فحص ساعي 29 ديسمبر 23:20 مكة: ما زالت SCHEDULED في API-Football؛ لا نتيجة منشورة بعد في البحث (thepoint.gm وgrts.gm تنشران عادة في اليوم التالي) — لا تُضاف؛ فحص 30 ديسمبر 05:20 مكة: لا نتيجة منشورة بعد"
+  },
+  {
+   "id": "af1578846",
+   "utc": "2026-12-29T19:45:00.000Z",
+   "comp": "دوري اسكتلندا",
+   "cc": "Scotland",
+   "home": "سيفيل سيرفيس سترولرز",
+   "away": "دونيبيس",
+   "homeEn": "Civil Service Strollers",
+   "awayEn": "Dunipace",
+   "sources": [
+    "https://www.footballwebpages.co.uk/dunipace/fixtures-results"
+   ],
+   "status": "pending",
+   "note": "فحص ساعي 30 ديسمبر 05:20 مكة: صفحة دونيبيس في footballwebpages تعرض المباراة «P - P» (مؤجلة) بلا نتيجة، وما زالت SCHEDULED في API-Football — لا تُضاف"
   }
  ]
 }
