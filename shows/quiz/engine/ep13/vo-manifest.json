@@ -1,0 +1,120 @@
+{
+ "episode": "ig-quiz-ep13",
+ "model": "eleven_v3",
+ "flow": "https://elevenlabs.io/app/flows/u2qUFqzrD8yxGkzgZrR4",
+ "generated": "2026-12-30 06:36-06:42 UAE (ElevenLabs MCP)",
+ "qa": "قرار اجتماع 30 ديسمبر 03:35: q1–q4 ≤8 ث، q5 ≤10.5، الكشوف ≤3.5؛ 4 إعادات كحد أقصى (استُخدمت 3: r1×2، r5×1)؛ قص حواف الصمت فقط (-50dB)؛ تفريغ faster-whisper large-v3 لكل ملف.",
+ "texts": "shows/quiz/scripts/daily-ep13-voice.md",
+ "files": [
+  {
+   "file": "q1.wav",
+   "generation_id": "nMMBbdwIrSLjkTn5GPUE",
+   "dur": 5.01,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "جاهز؟ من الحارس الوحيد الذي فاز بالكرة الذهبية",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r1.wav",
+   "generation_id": "RU7qBlB1bFh8NvFWfWee",
+   "dur": 3.38,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "ليف ياشين الحارس الذهبي الوحيد",
+   "status": "accepted",
+   "note": "إعادة: اللقطة الأولى 3.93 ث فوق السقف؛ أُعيد التوليد بنسختين (3.91 و3.38) واعتُمدت الثانية"
+  },
+  {
+   "file": "q2.wav",
+   "generation_id": "zJrGhRv27zwD6jUSCHuX",
+   "dur": 4.46,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من أول لائب يسجل في خمس نسخ من كأس العالم للرجال",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r2.wav",
+   "generation_id": "zkjpESoOvm7TpyctZ9iz",
+   "dur": 2.26,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "رونالدو، هدف في خمس نسخ",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q3.wav",
+   "generation_id": "kncOimWP0jskOOreK4Hi",
+   "dur": 3.24,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من سجل أول هدف في تاريخ البريمير ليك؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r3.wav",
+   "generation_id": "hBiRLyhfC52ztISIpBct",
+   "dur": 2.91,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "براين دين أول أهداف البريمير ليك",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "q4.wav",
+   "generation_id": "AjRvUM2rkzwcgrvUYS1c",
+   "dur": 3.81,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من فاز بأول كأس عالم للأندية عام 2000؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r4.wav",
+   "generation_id": "2BQkhBMnXxCatBkr93m1",
+   "dur": 2.77,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "كورينفيانز أول بطل العالم",
+   "status": "accepted",
+   "note": "«كورينفيانز» خطأ تفريغ شائع لـ«ث» في Whisper؛ الاسم منطوق كاملاً"
+  },
+  {
+   "file": "q5.wav",
+   "generation_id": "UMjCKl4QNKykIymaIc8P",
+   "dur": 9.3,
+   "cap": 10.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "هذا للخبراء الأهلي حقق أول لقب إفريقي عام 1982 على حساب من؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r5.wav",
+   "generation_id": "XpAJjkSgjh2cLvgKmRQn",
+   "dur": 3.43,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "أساني تيكو توكو والأهل حسم النهائي",
+   "status": "accepted",
+   "note": "3.51 ث بعد قص الحواف؛ ضُغطت وقفة [short pause] بـ0.08 ث (0.30←0.22) إلى 3.43. إعادة واحدة بنسخة واحدة (3.95 ث) رُفضت للسقف، والنسخة الثانية رُفضت من ElevenLabs (حد التوليد اليومي)"
+  },
+  {
+   "file": "o3.wav",
+   "generation_id": null,
+   "dur": 4.39,
+   "cap": 5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": null,
+   "status": "accepted",
+   "note": "منسوخ من ح12 (ختام إنستغرام الثابت)"
+  }
+ ]
+}
