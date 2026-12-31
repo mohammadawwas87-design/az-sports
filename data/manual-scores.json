@@ -6963,5 +6963,63 @@
       "https://guatefutbol.com/2026/12/30/final-ida-amarini-villatoro-y-cartagines-rescatan-empate-un-ante-saprissa/"
     ],
     "added": "2026-12-31T05:35:00Z"
+  },
+  "af1646248": {
+    "date": "2026-12-30",
+    "home": "مانييما يونيون",
+    "away": "رينيسانس",
+    "score": {
+      "home": 5,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "home",
+        "name": "Pitroipa",
+        "minute": "3",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Ekofo",
+        "minute": "45+1",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "away",
+        "name": "Teuma",
+        "minute": "49",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Mola Otinga",
+        "minute": "53",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Pitroipa",
+        "minute": "65",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Mola Otinga",
+        "minute": "90",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://footrdc.com/rd-congo/linafoot-ligue-1-maniema-union-corrige-renaissance-et-se-rapproche-du-top-5/",
+      "https://footrdc.com/linafoot/clubs/maniema-union/"
+    ],
+    "added": "2026-12-31T18:40:00Z"
   }
 }

@@ -290,10 +290,58 @@
    "awayEn": "Mbeya City",
    "sources": [
     "https://scores24.live/en/soccer/m-31-12-2026-coastal-union-mbeya-city-prediction",
-    "https://www.footballstreams.com/matches/coastal-union-vs-mbeya-city-20261231/"
+    "https://www.footballstreams.com/matches/coastal-union-vs-mbeya-city-20261231/",
+    "https://ligikuu.co.tz/event/17415/"
    ],
    "status": "pending",
-   "note": "فحص 31 ديسمبر 19:18 مكة: لا نتيجة نهائية منشورة بعد (الصفحات قبل المباراة، وبعضها يضع الانطلاق 11:00 UTC)"
+   "note": "فحص 31 ديسمبر 21:40 مكة: لا نتيجة نهائية منشورة بعد؛ موقع الرابطة ligikuu.co.tz يضعها 31 ديسمبر 16:00 في ملعب مكواكواني بتانغا"
+  },
+  {
+   "id": "af1658932",
+   "utc": "2026-12-31T15:00:00Z",
+   "comp": "مباريات ودية",
+   "cc": "MEX",
+   "home": "أتلتيكو سان لويس",
+   "away": "كوريكامينوس يو أيه تي",
+   "homeEn": "Atletico San Luis",
+   "awayEn": "Correcaminos Uat",
+   "sources": [
+    "https://cfcorrecaminos.com/cierra-correcaminos-el-2026-con-partido-de-preparacion-ante-atletico-de-san-luis/",
+    "https://www.espn.com/soccer/match/_/gameId/401942559/correcaminos-uat-atletico-de-san-luis"
+   ],
+   "status": "pending",
+   "note": "فحص 31 ديسمبر 21:40 مكة: صفحات ما قبل المباراة فقط، لا نتيجة نهائية منشورة بعد"
+  },
+  {
+   "id": "af1658933",
+   "utc": "2026-12-31T15:00:00Z",
+   "comp": "مباريات ودية",
+   "cc": "MEX",
+   "home": "نادي كيريتارو",
+   "away": "نيكاكسا",
+   "homeEn": "Club Queretaro",
+   "awayEn": "Necaxa",
+   "sources": [
+    "https://www.365scores.com/es/news/donde-ver-queretaro-necaxa-como-seguir/"
+   ],
+   "status": "pending",
+   "note": "فحص 31 ديسمبر 21:40 مكة: صفحات ما قبل المباراة فقط، لا نتيجة نهائية منشورة بعد"
+  },
+  {
+   "id": "af1660709",
+   "utc": "2026-12-31T15:00:00Z",
+   "comp": "مباريات ودية",
+   "cc": "MEX",
+   "home": "أتلانتي",
+   "away": "بويبلا",
+   "homeEn": "Atlante FC",
+   "awayEn": "Puebla",
+   "sources": [
+    "https://www.365scores.com/es/news/atlante-vs-puebla-en-vivo-amistoso-goles/",
+    "https://www.soccerway.com/match/atlante-pErwvM3s/puebla-pO5ijKm0/summary/stats/"
+   ],
+   "status": "pending",
+   "note": "فحص 31 ديسمبر 21:40 مكة: صفحات ما قبل المباراة فقط، لا نتيجة نهائية منشورة بعد"
   }
  ]
 }

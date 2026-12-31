@@ -150,12 +150,14 @@
    "homeEn": "Maniema Union",
    "awayEn": "FC Renaissance",
    "sources": [
+    "https://footrdc.com/rd-congo/linafoot-ligue-1-maniema-union-corrige-renaissance-et-se-rapproche-du-top-5/",
+    "https://footrdc.com/linafoot/clubs/maniema-union/",
     "https://sportnewsafrica.com/en/news/dr-congo-linafoot-fixtures-midweek-schedule-and-kick-off-times-30-december-2026/",
     "https://foot-africa.com/match/fc-renaissance-du-congo-vs-maniema-union/",
     "https://us.soccerway.com/game/as-maniema-2BaHDFR2/fc-renaissance-fVHSnLKa/"
    ],
-   "status": "pending",
-   "note": "فحص 31 ديسمبر 05:40 مكة: footrdc (محدّث 30 ديسمبر 21:44) لا يذكر المباراة بين نتائج مانييما يونيون (8 مباريات) — لا نتيجة؛ تُعلَّم unavailable بعد 13:00 UTC اليوم إن بقيت بلا مصدر | فحص 31 ديسمبر 08:35 مكة: footrdc وsoccerway يضعانها الخميس 31 ديسمبر 15:00 بالتوقيت المحلي (13:00 UTC) لا 30 ديسمبر — تُنتظر نتيجتها بعد 15:00 UTC اليوم | فحص 31 ديسمبر 19:18 مكة: soccerway يعرض «Maniema - FC Renaissance 5-1» في بيانات الصفحة فقط دون حالة «انتهت» صريحة، وfootrdc لم يحدّث بعد — لم تُضف، تُعاد في الجولة التالية"
+   "status": "added",
+   "note": "مصدر واحد (footrdc.com): Maniema Union 5-1 FC Renaissance du Congo؛ المباراة أُجّلت يوماً ولُعبت الخميس 31 ديسمبر 15:00 بالتوقيت المحلي في ملعب جوزيف كابيلا كابانغي (صفحة النادي في footrdc تضع مانييما مضيفاً)، وموعدها عند API-Football بقي 30 ديسمبر"
   },
   {
    "id": "af1578864",
