@@ -1,0 +1,116 @@
+{
+ "episode": "ig-quiz-ep16",
+ "model": "eleven_v3",
+ "flow": "https://elevenlabs.io/app/flows/4SEAQRzkbnFDl0BWeRcO",
+ "generated": "2026-12-31 18:45-18:50 UAE (ElevenLabs MCP)",
+ "qa": "سقوف q1–q4 ≤8، q5 ≤10.5، الكشوف ≤3.5؛ صفر إعادات (≈ 764 رصيداً، 10 سطور × نسختين). قص الحواف (-50dB) وضغط الوقفات الداخلية إلى 0.3 ث (0.15 لـ r5) وتسريع ≤8%. التفريغ: faster-whisper medium.",
+ "texts": "shows/quiz/scripts/daily-ep16-voice.md",
+ "files": [
+  {
+   "file": "q1.wav",
+   "generation_id": "OZT8It9CWO5a3E0SnhR6",
+   "dur": 6.75,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "جاهز؟ من سجل برأسه هدف حسم ليفربول أمام ويستبروميتش عام 2021",
+   "status": "accepted",
+   "note": "(a)"
+  },
+  {
+   "file": "r1.wav",
+   "generation_id": "pksSbqNq8OO2u4zEdoMK",
+   "dur": 3.46,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "آلسون بيكر رأس الحارس أنقذ لفربول",
+   "status": "accepted",
+   "note": "(a) قص الحواف وضغط الوقفة 0.3، بلا تسريع"
+  },
+  {
+   "file": "q2.wav",
+   "generation_id": "Qip4E8QLMREJRAQcybnA",
+   "dur": 7.4,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من الحارس الذي سجل ثلاثية لفليس سارسفيلد عام 1999",
+   "status": "accepted",
+   "note": "(b)؛ (a) تأخرت بحد التزامن"
+  },
+  {
+   "file": "r2.wav",
+   "generation_id": "zrCBw1SOs7rRnzKlEWpd",
+   "dur": 2.82,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "تشيلافات ثلاث ركلات جزاء",
+   "status": "accepted",
+   "note": "(a)"
+  },
+  {
+   "file": "q3.wav",
+   "generation_id": "77rR2BkbPIKZonueh9Td",
+   "dur": 4.62,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "أيُّ حارس اللي أستون فيلّة سجل أمام إفيرتون عام 2001",
+   "status": "accepted",
+   "note": "(a) «أي» أوضح من (b)"
+  },
+  {
+   "file": "r3.wav",
+   "generation_id": "qCMOiaWbnxnehRNi0WbN",
+   "dur": 3.35,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "بيتاش مايكل أول حارس يسجل بالبريمير ليك",
+   "status": "accepted",
+   "note": "(b) 3.35 ث تحت السقف"
+  },
+  {
+   "file": "q4.wav",
+   "generation_id": "FN9Ky43mzp2fKv2wXGpe",
+   "dur": 6.11,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "من الحارس الذي سجل هدفه رقم 100 أمام كورينثيانز عام 2011",
+   "status": "accepted",
+   "note": "(a)"
+  },
+  {
+   "file": "r4.wav",
+   "generation_id": "5lyGsItkjGw5qMZ4afOA",
+   "dur": 3.49,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "روجير يوسيني من ركلة حرة مباشرة",
+   "status": "accepted",
+   "note": "(a) atempo 1.006"
+  },
+  {
+   "file": "q5.wav",
+   "generation_id": "93uGydzXa2SQogsmy54q",
+   "dur": 8.62,
+   "cap": 10.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "همم هذا للخبراء اي حارس عربي سجل من منطقة جزائه في مرمى الهند عام 2018",
+   "status": "accepted",
+   "note": "(a)"
+  },
+  {
+   "file": "r5.wav",
+   "generation_id": "y9kzOQv8DVtSUwWmjnEh",
+   "dur": 3.48,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "عامر شفية من منطقته إلى الشباك",
+   "status": "accepted",
+   "note": "(b) ضغط الوقفات 0.15 ث ثم atempo 1.058"
+  },
+  {
+   "file": "o3.wav",
+   "voice": "AZ Quiz - Azro (Host)",
+   "status": "accepted",
+   "note": "منسوخ من ح15"
+  }
+ ]
+}
