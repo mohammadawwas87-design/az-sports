@@ -1,0 +1,116 @@
+{
+ "episode": "ig-quiz-ep15",
+ "model": "eleven_v3",
+ "flow": "https://elevenlabs.io/app/flows/sElRWoAiaIeZmN7FjFQU",
+ "generated": "2026-12-31 10:37-10:55 UAE (ElevenLabs MCP)",
+ "qa": "سقوف q1–q4 ≤8، q5 ≤10.5، الكشوف ≤3.5؛ إعادة واحدة (r2 بالبديل المعتمد)؛ قص الحواف (-50dB) وضغط الوقفات الداخلية للكشوف إلى 0.3 ث وتسريع ≤8% (حسم Claude: نصوص ح15 أطول من ح14 فتجاوزت الكشوف الخام السقف). التفريغ: faster-whisper large-v3 للأسئلة 1–4، وmedium للبقية (large-v3 أوقفه نفاد الذاكرة).",
+ "texts": "shows/quiz/scripts/daily-ep15-voice.md",
+ "files": [
+  {
+   "file": "q1.wav",
+   "generation_id": "SlTq9hXHdggd4XvpOQJK",
+   "dur": 7.52,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "جاهز؟ أي نتيجة حققها مانشستر سيتي أمام مانشستر يونيتد في أول ترافورد عام 2011؟",
+   "status": "accepted",
+   "note": "اختيرت (b): (a) 7.93 ث قريبة من السقف وتفريغها «منشستر»"
+  },
+  {
+   "file": "r1.wav",
+   "generation_id": "7EKpoW67zBpH6zlKOSJx",
+   "dur": 3.49,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "سوداسية مقابل حدف لماذا أنا دائماً",
+   "status": "accepted",
+   "note": "ضغط الوقفة الداخلية إلى 0.3 ث ثم atempo 1.081 للوصول إلى السقف"
+  },
+  {
+   "file": "q2.wav",
+   "generation_id": "DT5ugx4rXpEw00mtkns8",
+   "dur": 4.65,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "أي نتيجة حققها ميلان أمام انتر في ديربي 2001؟",
+   "status": "accepted",
+   "note": null
+  },
+  {
+   "file": "r2.wav",
+   "generation_id": "DJuoh4kzMY7qUewvMyZl",
+   "dur": 3.48,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "سدسية نظيفة كومانديني ضرب مرتين",
+   "status": "accepted",
+   "note": "إعادة واحدة بالبديل المعتمد (حذف «مبكراً») بعد أن تجاوزت (a)/(b) السقف؛ ضغط الوقفة + atempo 1.038"
+  },
+  {
+   "file": "q3.wav",
+   "generation_id": "1TlcjcfHOXSJQEi51yPk",
+   "dur": 6.01,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "وفي اسطنبول أي نتيجة حققها فنربخشة أمام غلطة سراي عام 2002؟",
+   "status": "accepted",
+   "note": "اختيرت (b): تفريغ (a) «غلطة صراي»"
+  },
+  {
+   "file": "r3.wav",
+   "generation_id": "sfoXwsKQHMUCZ6WZAjcq",
+   "dur": 3.49,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "سداسية نظيفة ليلة صفراء لا تنسى",
+   "status": "accepted",
+   "note": "ضغط الوقفة + atempo 1.079؛ تفريغ (b) «نويفة»"
+  },
+  {
+   "file": "q4.wav",
+   "generation_id": "LpfqSnYCvhzM3ma2c8L2",
+   "dur": 4.81,
+   "cap": 8,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "ديربي غلاسكو أي نتيجة حققها سلتيك أمام رينجرز عام 2000؟",
+   "status": "accepted",
+   "note": "اختيرت (b): تفريغ (a) «سلتك»"
+  },
+  {
+   "file": "r4.wav",
+   "generation_id": "7XYIuOYi5YXas4wSJobS",
+   "dur": 3.49,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Azro (Host)",
+   "asr": "سداسية مقابل هدفين بداية نارية",
+   "status": "accepted",
+   "note": "ضغط الوقفة + atempo 1.073"
+  },
+  {
+   "file": "q5.wav",
+   "generation_id": "D3RMsQN1DAIY4JPIhBDK",
+   "dur": 8.29,
+   "cap": 10.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "همم هذا للخبراء اي نتيجة حققها الاهلي أمام الزمالك في قمة 2002",
+   "status": "accepted",
+   "note": "اختيرت (b): «للخبراء» أوضح (8.29 ≤ 10.5)"
+  },
+  {
+   "file": "r5.wav",
+   "generation_id": "6PaJrTzRumAVnMcxmutY",
+   "dur": 3.49,
+   "cap": 3.5,
+   "voice": "AZ Quiz - Coach Razin (Expert)",
+   "asr": "سداسي مقابل هدف ورباعي لبيبو وحدة",
+   "status": "accepted",
+   "note": "ضغط الوقفة + atempo 1.037؛ (b) 4.16 ث بعد الضغط"
+  },
+  {
+   "file": "o3.wav",
+   "voice": "AZ Quiz - Azro (Host)",
+   "status": "accepted",
+   "note": "منسوخ من ح14/ح13 (ختام إنستغرام)"
+  }
+ ]
+}
