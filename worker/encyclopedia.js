@@ -245,7 +245,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v47') { schemaReady = true; return true; }
+  if (ver === 'v48') { schemaReady = true; return true; }
+  if (ver === 'v47') { // فحص 31 ديسمبر: الدوري الأوروغواياني 2010/11 ظهر هدّافه «سباستيان كواتيس» (مدافع؛ جائزة في Wikidata بلا معيار) والهداف سانتياغو غارسيا (ناسيونال، 23 هدفاً) — يُعاد استيراد البطولة مع scorerDrop في CURATED
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('uruguayan-primera')`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v48'); schemaReady = true; return true; }
   if (ver === 'v46') { // تكملة v45: الاسم الإنجليزي المخزّن «Tahiti men's national football team» لم يطابق نمط «Tahiti national %» فبقي «فرنسا»
     const rows = Object.entries(NT_OWN).filter(([en]) => !['England', 'Scotland', 'Wales', 'Northern Ireland'].includes(en));
     await env.DB.batch(rows.map(([en, ar]) => env.DB.prepare(`UPDATE entities SET name_ar=? WHERE kind='national_team' AND name_en LIKE ? AND lower(name_en) NOT LIKE '%women%' AND lower(name_en) NOT LIKE '%under%' AND lower(name_en) NOT LIKE '%u-%' AND lower(name_en) NOT LIKE '%u2%' AND lower(name_en) NOT LIKE '%u1%' AND lower(name_en) NOT LIKE '%olympic%' AND lower(name_en) NOT LIKE '%youth%' AND lower(name_en) NOT LIKE '%b team%'`).bind(ar, en + ' %national %team')));
@@ -599,7 +602,8 @@ const CURATED = {
   'uruguayan-primera': {   // فحص 19 ديسمبر: Wikidata تنسب نسخة 1913 لنادي «River Plate Futebol Clube» البرازيلي (Q10363111)، والبطل ريفر بليت الأوروغواياني (1897–1925) — المرجع: صفحة River Plate F.C. بويكيبيديا (بطل 1908 و1910 و1913 و1914)
     page: 'River Plate F.C.',
     override: [1913],
-    champions: { 1913: 'River Plate F.C.' }
+    champions: { 1913: 'River Plate F.C.' },
+    scorerDrop: { Q2706067: /Coates|كواتيس/ }   // فحص 31 ديسمبر: هداف 2010/11 سانتياغو غارسيا (ناسيونال، 23) لا كواتيس — المرجع: List of Uruguayan Primera División top scorers بويكيبيديا
   },
   'a-league-men': {   // فحص 17 ديسمبر: البطل هو الفائز بالنهائي الكبير؛ Wikidata تنسب 2008/09 لنيوكاسل جيتس و2017/18 لسيدني (بطل الدوري المنتظم) — المرجع: قائمة الأبطال في aleagues.com.au (ملبورن فيكتوري 1-0 أديلايد يونايتد، و1-0 نيوكاسل جيتس)
     page: 'A-League Men Grand Final',
@@ -754,6 +758,7 @@ export async function importCompetition(env, c, jobId) {
   const KF = CURATED[c.key] || {};   // تصحيحات يدوية موثّقة: نسخ مكررة تُحذف، وأعداد أهداف خاطئة في Wikidata
   for (const w of KF.drop || []) delete S[w];
   for (const [sw, m] of Object.entries(KF.goals || {})) for (const x of ((S[sw] || {}).scorers || [])) if (m[x.p] != null) x.g = m[x.p];
+  for (const [sw, re] of Object.entries(KF.scorerDrop || {})) if (S[sw] && S[sw].scorers) S[sw].scorers = S[sw].scorers.filter(x => !re.test(x.en || '') && !re.test(x.ar || ''));   // هدّاف خاطئ في Wikidata يُستبعد
   for (const b of fparts) { const s = S[qid(qv(b, 's'))]; if (s) { const pt = qid(qv(b, 'part')); if (!s.parts.includes(pt)) s.parts.push(pt); } }
   // النهائيات: تُستخدم لاستكمال البطل والوصيف للنسخة نفسها فقط (لا تُعرض كمواسم مستقلة)
   const SUB = /qualif|knockout|group stage|play-?off|preliminary|round|women|youth|u-?\d\d|under-\d|squad|statistics|bracket|draw|semi|quarter/i;
