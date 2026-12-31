@@ -6933,5 +6933,35 @@
       "https://distritodoesporte.com/clubes-df-resultados-amistosos-semana-pre-temporada/"
     ],
     "added": "2026-12-31T02:40:00Z"
+  },
+  "af1667379": {
+    "date": "2026-12-31",
+    "home": "كارتاخينيس",
+    "away": "ديبورتيفو سابريسا",
+    "score": {
+      "home": 1,
+      "away": 1
+    },
+    "scorers": [
+      {
+        "team": "away",
+        "name": "Mariano Torres",
+        "minute": "43",
+        "pen": false,
+        "og": false
+      },
+      {
+        "team": "home",
+        "name": "Bernald Alfaro",
+        "minute": "78",
+        "pen": false,
+        "og": false
+      }
+    ],
+    "sources": [
+      "https://futbolcentroamerica.com/noticias/saprissa-no-sostuvo-la-ventaja-y-empato-1-1-con-cartagines-en-la-gran-final-del-apertura-2026-27-a4ObL0K2NY4c",
+      "https://guatefutbol.com/2026/12/30/final-ida-amarini-villatoro-y-cartagines-rescatan-empate-un-ante-saprissa/"
+    ],
+    "added": "2026-12-31T05:35:00Z"
   }
 }

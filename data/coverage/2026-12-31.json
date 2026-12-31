@@ -262,6 +262,22 @@
    ],
    "status": "pending",
    "note": "فحص 31 ديسمبر 05:40 مكة: cbnparaiba تذكر Treze 0x0 Palmeira-RN لكن بموعد 15h في ملعب Presidente Vargas بخلاف المعلن (20h في Amigão)؛ مصدر واحد مع تعارض في الموعد والملعب — لم تُضف"
+  },
+  {
+   "id": "af1667379",
+   "utc": "2026-12-31T02:00:00Z",
+   "comp": "دوري كوستاريكا الدرجة الأولى",
+   "cc": "CRC",
+   "home": "كارتاخينيس",
+   "away": "ديبورتيفو سابريسا",
+   "homeEn": "CS Cartagines",
+   "awayEn": "Deportivo Saprissa",
+   "sources": [
+    "https://futbolcentroamerica.com/noticias/saprissa-no-sostuvo-la-ventaja-y-empato-1-1-con-cartagines-en-la-gran-final-del-apertura-2026-27-a4ObL0K2NY4c",
+    "https://guatefutbol.com/2026/12/30/final-ida-amarini-villatoro-y-cartagines-rescatan-empate-un-ante-saprissa/"
+   ],
+   "status": "added",
+   "note": "ذهاب نهائي أبيرتورا 2026 على ملعب فيو ميزا؛ الدقائق من ملخص futbolcentroamerica (guatefutbol: 44 و79)"
   }
  ]
 }
