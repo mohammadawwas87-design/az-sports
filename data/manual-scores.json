@@ -6864,5 +6864,74 @@
       "https://www.enjuegodeportes.com/liga-mx/xolos-vs-puebla-amistoso-hora-y-sede-2027/"
     ],
     "added": "2026-12-29T14:35:00Z"
+  },
+  "af1578864": {
+    "date": "2026-12-30",
+    "home": "كمبرنولد كولتس",
+    "away": "ألبيون روفرز",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/cumbernauld-colts/fixtures-results",
+      "https://www.footballwebpages.co.uk/albion-rovers/fixtures-results"
+    ],
+    "added": "2026-12-31T02:40:00Z"
+  },
+  "af1578872": {
+    "date": "2026-12-30",
+    "home": "رينفرو",
+    "away": "جونستون بيرغ",
+    "score": {
+      "home": 1,
+      "away": 3
+    },
+    "sources": [
+      "https://www.footballwebpages.co.uk/renfrew/fixtures-results",
+      "https://www.footballwebpages.co.uk/johnstone-burgh"
+    ],
+    "added": "2026-12-31T02:40:00Z"
+  },
+  "af1668220": {
+    "date": "2026-12-30",
+    "home": "أنابوليس",
+    "away": "سيلانديا",
+    "score": {
+      "home": 0,
+      "away": 0
+    },
+    "sources": [
+      "https://distritodoesporte.com/clubes-df-resultados-amistosos-semana-pre-temporada/"
+    ],
+    "added": "2026-12-31T02:40:00Z"
+  },
+  "af1668222": {
+    "date": "2026-12-30",
+    "home": "أوبرلانديا",
+    "away": "كراك",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://esportegoiano.com.br/goianesia-perde-amistoso-para-brasiliense-crac-derrotado-pelo-uberlandia/",
+      "https://www.maisgoias.com.br/esportes/futebol/futebol-goiano/times-do-interior/goianesia-crac-goiatuba-perdem-jogos-treinos-jataiense-empata-samambaia-df/"
+    ],
+    "added": "2026-12-31T02:40:00Z"
+  },
+  "af1660991": {
+    "date": "2026-12-31",
+    "home": "غوياتوبا",
+    "away": "غاما",
+    "score": {
+      "home": 1,
+      "away": 2
+    },
+    "sources": [
+      "https://esportegoiano.com.br/goiatuba-perde-para-gama-em-jogo-treino-jataiense-empata-com-samambaia/",
+      "https://distritodoesporte.com/clubes-df-resultados-amistosos-semana-pre-temporada/"
+    ],
+    "added": "2026-12-31T02:40:00Z"
   }
 }

@@ -154,7 +154,70 @@
     "https://foot-africa.com/match/fc-renaissance-du-congo-vs-maniema-union/"
    ],
    "status": "pending",
-   "note": "فحص 30 ديسمبر 23:20 مكة: لا نتيجة منشورة بعد؛ بعض المواقع (foot-africa وtipsterarea) تدرجها يوم 31 ديسمبر — ربما أُجّلت. أعد البحث قبل اعتمادها"
+   "note": "فحص 31 ديسمبر 05:40 مكة: footrdc (محدّث 30 ديسمبر 21:44) لا يذكر المباراة بين نتائج مانييما يونيون (8 مباريات) — لا نتيجة؛ تُعلَّم unavailable بعد 13:00 UTC اليوم إن بقيت بلا مصدر"
+  },
+  {
+   "id": "af1578864",
+   "utc": "2026-12-30T19:45:00Z",
+   "comp": "دوري اسكتلندا",
+   "cc": "Scotland",
+   "home": "كمبرنولد كولتس",
+   "away": "ألبيون روفرز",
+   "homeEn": "Cumbernauld Colts",
+   "awayEn": "Albion Rovers",
+   "sources": [
+    "https://www.footballwebpages.co.uk/cumbernauld-colts/fixtures-results",
+    "https://www.footballwebpages.co.uk/albion-rovers/fixtures-results"
+   ],
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (صفحتا الناديين متطابقتان) — كمبرنولد كولتس 1-2 ألبيون روفرز، دوري لولاند الغربي"
+  },
+  {
+   "id": "af1578872",
+   "utc": "2026-12-30T19:45:00Z",
+   "comp": "دوري اسكتلندا",
+   "cc": "Scotland",
+   "home": "رينفرو",
+   "away": "جونستون بيرغ",
+   "homeEn": "Renfrew",
+   "awayEn": "Johnstone Burgh",
+   "sources": [
+    "https://www.footballwebpages.co.uk/renfrew/fixtures-results",
+    "https://www.footballwebpages.co.uk/johnstone-burgh"
+   ],
+   "status": "added",
+   "note": "مصدر واحد: footballwebpages.co.uk (صفحتا الناديين متطابقتان) — رينفرو 1-3 جونستون بيرغ"
+  },
+  {
+   "id": "af1668220",
+   "utc": "2026-12-30T19:00:00Z",
+   "comp": "مباريات ودية",
+   "cc": "World",
+   "home": "أنابوليس",
+   "away": "سيلانديا",
+   "homeEn": "Anápolis",
+   "awayEn": "Ceilândia",
+   "sources": [
+    "https://distritodoesporte.com/clubes-df-resultados-amistosos-semana-pre-temporada/"
+   ],
+   "status": "added",
+   "note": "مصدر واحد: distritodoesporte.com — أنابوليس 0-0 سيلانديا، ودية 30 ديسمبر"
+  },
+  {
+   "id": "af1668222",
+   "utc": "2026-12-30T19:00:00Z",
+   "comp": "مباريات ودية",
+   "cc": "World",
+   "home": "أوبرلانديا",
+   "away": "كراك",
+   "homeEn": "Uberlandia",
+   "awayEn": "CRAC",
+   "sources": [
+    "https://esportegoiano.com.br/goianesia-perde-amistoso-para-brasiliense-crac-derrotado-pelo-uberlandia/",
+    "https://www.maisgoias.com.br/esportes/futebol/futebol-goiano/times-do-interior/goianesia-crac-goiatuba-perdem-jogos-treinos-jataiense-empata-samambaia-df/"
+   ],
+   "status": "added",
+   "note": "مصدران: esportegoiano.com.br وmaisgoias.com.br — أوبرلانديا 2-1 كراك في بارك دو سابيا"
   }
  ]
 }

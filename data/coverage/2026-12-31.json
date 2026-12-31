@@ -230,6 +230,38 @@
    "awayEn": "Hapoel Bnei Ashdod",
    "sources": [],
    "status": "no-source"
+  },
+  {
+   "id": "af1660991",
+   "utc": "2026-12-30T21:00:00Z",
+   "comp": "مباريات ودية",
+   "cc": "World",
+   "home": "غوياتوبا",
+   "away": "غاما",
+   "homeEn": "Goiatuba EC",
+   "awayEn": "Gama",
+   "sources": [
+    "https://esportegoiano.com.br/goiatuba-perde-para-gama-em-jogo-treino-jataiense-empata-com-samambaia/",
+    "https://distritodoesporte.com/clubes-df-resultados-amistosos-semana-pre-temporada/"
+   ],
+   "status": "added",
+   "note": "مصدران: esportegoiano.com.br وdistritodoesporte.com — غاما فاز 2-1 (أُقيمت في بيزيراو)؛ maisgoias كتبها 2-0 خطأً ضمن خبر فيه أخطاء أخرى"
+  },
+  {
+   "id": "af1659608",
+   "utc": "2026-12-30T23:00:00Z",
+   "comp": "مباريات ودية",
+   "cc": "World",
+   "home": "تريزي",
+   "away": "بالميرا",
+   "homeEn": "Treze",
+   "awayEn": "Palmeira",
+   "sources": [
+    "https://cbnparaiba.com.br/confira-os-amistosos-e-jogos-treino-dos-clubes-paraibanos-de-olho-na-temporada-2027/",
+    "https://paraibaonline.com.br/esportes/noticias/treze-perde-amistosos-em-pernambuco-de-olho-na-temporada-2027/"
+   ],
+   "status": "pending",
+   "note": "فحص 31 ديسمبر 05:40 مكة: cbnparaiba تذكر Treze 0x0 Palmeira-RN لكن بموعد 15h في ملعب Presidente Vargas بخلاف المعلن (20h في Amigão)؛ مصدر واحد مع تعارض في الموعد والملعب — لم تُضف"
   }
  ]
 }
