@@ -245,7 +245,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v48') { schemaReady = true; return true; }
+  if (ver === 'v49') { schemaReady = true; return true; }
+  if (ver === 'v48') { // فحص 31 ديسمبر: كأس إيطاليا 1940/41 ظهر بطلها «Venezia Calcio a 5» (نادي كرة صالات) والبطل فينيسيا (3-3 ثم 1-0 على روما في الإعادة) — يُعاد استيراد البطولة بالتصحيح في CURATED
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='coppa-italia'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v49'); schemaReady = true; return true; }
   if (ver === 'v47') { // فحص 31 ديسمبر: الدوري الأوروغواياني 2010/11 ظهر هدّافه «سباستيان كواتيس» (مدافع؛ جائزة في Wikidata بلا معيار) والهداف سانتياغو غارسيا (ناسيونال، 23 هدفاً) — يُعاد استيراد البطولة مع scorerDrop في CURATED
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope IN ('uruguayan-primera')`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v48'); schemaReady = true; return true; }
@@ -667,6 +670,12 @@ const CURATED = {
     page: 'Premier League Golden Boot', override: [2025], champions: { 2025: 'Arsenal F.C.' },
     drop: ['Q106542969'],
     goals: { Q833562: { Q223176: 23 } }
+  },
+  'coppa-italia': {   // فحص 31 ديسمبر: Wikidata تنسب نسخة 1940/41 لنادي كرة الصالات «Venezia Calcio a 5»، والبطل فينيسيا 3-3 ثم 1-0 على روما في إعادة النهائي — المرجع: صفحة 1940–41 Coppa Italia بويكيبيديا
+    page: '1940–41 Coppa Italia',
+    override: [1940],
+    champions: { 1940: 'Venezia FC' },
+    runners_up: { 1940: 'AS Roma' }
   },
   'serie-a': {   // لقبان سحبهما الاتحاد الإيطالي ولم يمنحهما لأي نادٍ: 1926/27 (تورينو — قضية رشوة) و2004/05 (يوفنتوس — كالتشيوبولي)؛ Wikidata ما زالت تنسبهما
     page: 'List of Italian football champions', champions: {},
