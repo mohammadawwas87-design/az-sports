@@ -1,0 +1,235 @@
+{
+ "date": "2026-12-31",
+ "generated": "2026-12-31T04:55:00Z",
+ "matches": [
+  {
+   "id": "tf6028674",
+   "utc": "2026-12-31T11:15:00Z",
+   "comp": "الدوري العراقي",
+   "cc": "IRQ",
+   "home": "دهوك",
+   "away": "الكهرباء",
+   "homeEn": "دهوك",
+   "awayEn": "الكهرباء",
+   "sources": [
+    "https://www.football.com/ng/sport/football/Iraq/Stars_League/Duhok_FC_vs_Al_Kahrabaa_SC/sr:match:77872588",
+    "https://www.livescore.com/en/football/iraq/iraq-stars-league/duhok-vs-al-kahrabaa/1781699/",
+    "https://www.fotmob.com/ar/teams/101650/overview/duhok"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4932139",
+   "utc": "2026-12-31T11:00:00Z",
+   "comp": "الدوري السوري الممتاز",
+   "cc": "SYR",
+   "home": "دمشق الأهلي",
+   "away": "حطين",
+   "homeEn": "دمشق الأهلي",
+   "awayEn": "حطين",
+   "sources": [
+    "https://www.flashscore.com/match/football/damascus-al-ahli-xUq2CwJk/hottin-WpAeGtLQ/",
+    "https://www.soccerway.com/match/damascus-al-ahli-xUq2CwJk/hottin-WpAeGtLQ/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4929823",
+   "utc": "2026-12-31T13:00:00Z",
+   "comp": "الدوري الليبي",
+   "cc": "LBY",
+   "home": "الصداقة",
+   "away": "بنغازي الجديدة",
+   "homeEn": "الصداقة",
+   "awayEn": "بنغازي الجديدة",
+   "sources": [
+    "https://www.sofascore.com/football/team/al-sadaqa-shahat-sc/375028"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4929463",
+   "utc": "2026-12-30T20:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "غوياس",
+   "away": "Aparecidense",
+   "homeEn": "غوياس",
+   "awayEn": "Aparecidense",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4930986",
+   "utc": "2026-12-30T21:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "تيغريس",
+   "away": "تامبيكو ماديرو",
+   "homeEn": "تيغريس",
+   "awayEn": "تامبيكو ماديرو",
+   "sources": [
+    "https://www.telediario.mx/liga-mx/club-tigres/tigres-vs-jaiba-brava-cambia-de-horario-nueva-fecha-y-dia"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4922301",
+   "utc": "2026-12-31T17:00:00Z",
+   "comp": "المباريات الودية للأندية",
+   "cc": "INT",
+   "home": "سان لويس",
+   "away": "Correcaminos",
+   "homeEn": "سان لويس",
+   "awayEn": "Correcaminos",
+   "sources": [
+    "https://planoinformativo.com/planodeportivo/347502/adsl-enfrentara-a-atlante-jaiba-brava-y-correcaminos-en-su-pretemporada"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4848298",
+   "utc": "2026-12-31T16:30:00Z",
+   "comp": "Division 3",
+   "cc": "",
+   "home": "عيروني سديروت",
+   "away": "مكابي يافنيه",
+   "homeEn": "عيروني سديروت",
+   "awayEn": "مكابي يافنيه",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4934264",
+   "utc": "2026-12-31T16:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "مكابي عيروني نيتيفوت",
+   "away": "مكابي بئر السبع",
+   "homeEn": "مكابي عيروني نيتيفوت",
+   "awayEn": "مكابي بئر السبع",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4934266",
+   "utc": "2026-12-31T16:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "أبناء إيلات",
+   "away": "هبوعيل اشكلون",
+   "homeEn": "أبناء إيلات",
+   "awayEn": "هبوعيل اشكلون",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4933421",
+   "utc": "2026-12-31T17:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "Hapoel Lod",
+   "away": "عميشاف بيتح تكفا",
+   "homeEn": "Hapoel Lod",
+   "awayEn": "عميشاف بيتح تكفا",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4934029",
+   "utc": "2026-12-31T17:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "مكابي شقيب السلام",
+   "away": "شيكون هاميزاح",
+   "homeEn": "مكابي شقيب السلام",
+   "awayEn": "شيكون هاميزاح",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4934262",
+   "utc": "2026-12-31T17:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "SC Arad",
+   "away": "Beitar Mevaseret Zion",
+   "homeEn": "SC Arad",
+   "awayEn": "Beitar Mevaseret Zion",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4934027",
+   "utc": "2026-12-31T17:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "Maccabi Ashkelon",
+   "away": "عيروني الرملة",
+   "homeEn": "Maccabi Ashkelon",
+   "awayEn": "عيروني الرملة",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4933422",
+   "utc": "2026-12-31T18:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "عيروني بيت دغان",
+   "away": "بيتار تل أبيب/بات يام",
+   "homeEn": "عيروني بيت دغان",
+   "awayEn": "بيتار تل أبيب/بات يام",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4934265",
+   "utc": "2026-12-31T18:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "شعاع كفر قاسم",
+   "away": "مكابي أبناء جلجولية",
+   "homeEn": "شعاع كفر قاسم",
+   "awayEn": "مكابي أبناء جلجولية",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4934267",
+   "utc": "2026-12-31T18:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "بيتار كريات جات",
+   "away": "Hapoel Bnei Kuseife",
+   "homeEn": "بيتار كريات جات",
+   "awayEn": "Hapoel Bnei Kuseife",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4934028",
+   "utc": "2026-12-31T18:15:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "بيتار كفار سابا",
+   "away": "أبناء شيفي يهود",
+   "homeEn": "بيتار كفار سابا",
+   "awayEn": "أبناء شيفي يهود",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4934263",
+   "utc": "2026-12-31T19:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "Hapoel Yeruham",
+   "away": "Hapoel Bnei Ashdod",
+   "homeEn": "Hapoel Yeruham",
+   "awayEn": "Hapoel Bnei Ashdod",
+   "sources": [],
+   "status": "no-source"
+  }
+ ]
+}
