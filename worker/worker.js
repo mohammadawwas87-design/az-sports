@@ -450,7 +450,7 @@ export default {
 
     if (url.pathname === '/watch') {
       const id = url.searchParams.get('id') || '';
-      if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
+      if (!/^(365:)?\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);   // أرقام تيفو 365:… (فحص 1 يناير 2027): كان الرفض يترك «جارٍ البحث عن القنوات الناقلة…» ظاهراً للأبد
       const [tv, st] = await Promise.all([cached('tv', 'all', 3600, () => tifo('tv/commentators.json'), ctx), cached('st', 'all', 300, () => tifo('streams.json'), ctx)]);
       const out = [];
       for (const c of Object.values((tv && tv.commentators) || {})) for (const r of (c.recent || []).concat(c.next || [])) if (String(r[0]) === id) out.push({ commentator: c.name, channel: r[1] });
