@@ -282,6 +282,8 @@ export default {
 
     if (url.pathname === '/tmatch' || url.pathname === '/tteam' || url.pathname === '/tstandings') {
       const id = url.searchParams.get('id') || url.searchParams.get('comp') || '';
+      // فحص 1 يناير 2027: أرقام تيفو الجديدة منذ 19 ديسمبر بصيغة 365:… (مباريات tf365: المضافة من تيفو) كانت تُرفض هنا فتعرض صفحتها «أعد المحاولة»
+      if (url.pathname === '/tmatch' && /^365:\d+$/.test(id)) return tifoMatch(id, ctx, env);
       if (!/^\d+$/.test(id)) return json({ error: 'رقم غير صحيح' }, 400);
       if (url.pathname === '/tmatch') return tifoMatch(id, ctx, env);
       let afE = null;
@@ -608,7 +610,7 @@ async function tfFromDay(id, ctx, env) {
     const day = await tfDayOrSnap(d, t, env, ctx);
     const x = day && day.matches && day.matches.find(z => z.id === 'tf' + id); if (!x) continue;
     const tm = s => ({ id: x[s].tid, name: x[s].en || x[s].name, name_ar: x[s].name });
-    return { id: +id, kickoff_utc: x.utcDate, status: back[x.status] || 'scheduled', minute: x.minute, score: x.score && x.score.home != null ? x.score : null,
+    return { id: /^\d+$/.test(id) ? +id : id, kickoff_utc: x.utcDate, status: back[x.status] || 'scheduled', minute: x.minute, score: x.score && x.score.home != null ? x.score : null,
       comp_name_ar: x.competition && x.competition.name, ccode: x.competition && x.competition.country, home: tm('home'), away: tm('away'), events: [], stats: [] };
   }
   return null;

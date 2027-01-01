@@ -75,7 +75,7 @@
   function matchPage() {
     var id = q('id');
     if (!U.API || !id) return false;
-    if (/^tf\d+$/.test(id)) return tifoMatchPage(id.slice(2));
+    if (/^tf(365:)?\d+$/.test(id)) return tifoMatchPage(id.slice(2));
     U.loadNames().then(function () { return getRetry('/match?id=' + encodeURIComponent(id), [2500, 6000]); }).then(function (m) {
       var H = m.home, A = m.away, st = U.status(m), started = m.score.home != null, live = st[0] === 'live';
       var title = U.ar(H) + ' × ' + U.ar(A);
