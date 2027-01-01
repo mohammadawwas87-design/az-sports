@@ -143,11 +143,11 @@
    "homeEn": "Fakirerpool",
    "awayEn": "Chattogram",
    "sources": [
-    "https://www.forebet.com/en/football/matches/fakirerpool-chattogram-2552559",
-    "https://sportscafe.in/football/live/bangladesh/premier-league/fakirerpool-vs-chattogram-7083950/match-details"
+    "https://www.fotmob.com/en-GB/matches/fakirerpool-vs-chattogram-city/2rexfzv94",
+    "https://www.forebet.com/en/football/matches/fakirerpool-chattogram-2552559"
    ],
-   "status": "pending",
-   "note": "فحص 17:20 مكة: forebet يعرض 2-2 مع تناقضات داخلية، وsportscafe (محدّث 14:25 UTC) يقول لم تبدأ — لا تُضاف حتى يتفق مصدر"
+   "status": "added",
+   "note": "فحص 19:30 مكة: fotmob (انتهت، الجولة 11، 08:30 UTC) وforebet (FT، الجولة 11) يتفقان على 2-2؛ الخصم عند fotmob باسم Chattogram City"
   }
  ]
 }
