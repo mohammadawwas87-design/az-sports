@@ -7021,5 +7021,48 @@
       "https://footrdc.com/linafoot/clubs/maniema-union/"
     ],
     "added": "2026-12-31T18:40:00Z"
+  },
+  "af1658932": {
+    "date": "2026-12-31",
+    "home": "أتلتيكو سان لويس",
+    "away": "كوريكامينوس يو أيه تي",
+    "score": {
+      "home": 3,
+      "away": 2
+    },
+    "sources": [
+      "https://planoinformativo.com/planodeportivo/348641/atletico-de-san-luis-cierra-su-pretemporada-con-remontada-ante-correcaminos",
+      "https://www.globalmedia.mx/articles/atletico_de_san_luis_gana_a_correcaminos_en_el_ultimo_de_pretemporada",
+      "https://www.enjuegodeportes.com/liga-mx/atletico-san-luis-remonta-correcaminos-pretemporada-clausura-2027/"
+    ],
+    "added": "2027-01-01T02:40:00Z"
+  },
+  "af1658933": {
+    "date": "2026-12-31",
+    "home": "نادي كيريتارو",
+    "away": "نيكاكسا",
+    "score": {
+      "home": 2,
+      "away": 1
+    },
+    "sources": [
+      "https://www.agssports.com/2026/12/necaxa-amistoso-ante-queretaro",
+      "https://www.enjuegodeportes.com/liga-mx/necaxa-cae-ante-queretaro-pretemporada-clausura-2027/"
+    ],
+    "added": "2027-01-01T02:40:00Z"
+  },
+  "af1660709": {
+    "date": "2026-12-31",
+    "home": "أتلانتي",
+    "away": "بويبلا",
+    "score": {
+      "home": 5,
+      "away": 3
+    },
+    "sources": [
+      "https://tribunanoticias.mx/club-puebla-cierra-pretemporada-con-derrota-ante-atlante/",
+      "https://www.e-consulta.com/deportes/puebla-cierra-2026-con-balance-positivo"
+    ],
+    "added": "2027-01-01T02:40:00Z"
   }
 }
