@@ -245,7 +245,10 @@ let schemaReady = false;
 export async function encSchema(env) {
   if (schemaReady || !env.DB) return !!env.DB;
   const ver = env.ARTICLES ? await env.ARTICLES.get('enc:schema') : null;
-  if (ver === 'v49') { schemaReady = true; return true; }
+  if (ver === 'v50') { schemaReady = true; return true; }
+  if (ver === 'v49') { // فحص 1 يناير 2027: دوري أبطال أفريقيا بلا نسخة 1971 (بطلها كانون ياوندي — فظهر 2 لقبين والصحيح 3)، ونسختا 2003 و2004 «متعذر التحقق» لأن عنوان إنيمبا في ويكيبيديا لم يُحلّ — نسخة 1971 مضافة في CURATED.extra وعنوان النادي الكامل، وإعادة استيراد البطولة
+    await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='caf-champions-league'`).bind(now()).run();
+    await env.ARTICLES.put('enc:schema', 'v50'); schemaReady = true; return true; }
   if (ver === 'v48') { // فحص 31 ديسمبر: كأس إيطاليا 1940/41 ظهر بطلها «Venezia Calcio a 5» (نادي كرة صالات) والبطل فينيسيا (3-3 ثم 1-0 على روما في الإعادة) — يُعاد استيراد البطولة بالتصحيح في CURATED
     await env.DB.prepare(`UPDATE import_jobs SET status='pending', attempts=0, priority=-1, next_run=? WHERE scope='coppa-italia'`).bind(now()).run();
     await env.ARTICLES.put('enc:schema', 'v49'); schemaReady = true; return true; }
@@ -662,8 +665,8 @@ const CURATED = {
   },
   'caf-champions-league': {   // فحص 7 ديسمبر: Wikidata تخلو من بطل 1971 و2003 و2004 و2019/20 و2020/21 و2023/24 و2024/25 و2025/26، ولا تربط نسختي 2021/22 و2022/23 بالبطولة (فصار الأهلي 8 ألقاب والصحيح 12) — المرجع: جدول الأبطال في صفحة CAF Champions League بويكيبيديا
     page: 'CAF Champions League',
-    extra: { 2021: { wd: 'Q105571854', label: '2021–22 CAF Champions League', y2: 2022 }, 2022: { wd: 'Q112661516', label: '2022–23 CAF Champions League', y2: 2023 } },
-    champions: { 1971: 'Canon Yaoundé', 2003: 'Enyimba F.C.', 2004: 'Enyimba F.C.', 2019: 'Al Ahly SC', 2020: 'Al Ahly SC', 2021: 'Wydad AC', 2022: 'Al Ahly SC', 2023: 'Al Ahly SC', 2024: 'Pyramids FC', 2025: 'Mamelodi Sundowns F.C.' }
+    extra: { 1971: { wd: 'cur-caf-champions-league-1971', label: '1971 African Cup of Champions Clubs', y2: 1971 }, 2021: { wd: 'Q105571854', label: '2021–22 CAF Champions League', y2: 2022 }, 2022: { wd: 'Q112661516', label: '2022–23 CAF Champions League', y2: 2023 } },
+    champions: { 1971: 'Canon Yaoundé', 2003: 'Enyimba International F.C.', 2004: 'Enyimba International F.C.', 2019: 'Al Ahly SC', 2020: 'Al Ahly SC', 2021: 'Wydad AC', 2022: 'Al Ahly SC', 2023: 'Al Ahly SC', 2024: 'Pyramids FC', 2025: 'Mamelodi Sundowns F.C.' }
   },
   'premier-league': {   // Wikidata: عنصر «2020 Premier League» بسنة مفردة يكرر موسم 2019/20، وأهداف هاسلبانك في 2000/01 مسجلة 18 (رقمه في 1998/99) والصحيح 23
     // فحص 27 ديسمبر: نسخة 2025/26 ظهرت «متعارض — قيد المراجعة» والبطل أرسنال (لقبه الرابع، الأول منذ 22 عاماً — premierleague.com/en/news/4662306)
