@@ -632,7 +632,7 @@ async function tifoMatch0(id, ctx, env) {
     // نسخة محفوظة لمباراة جارية أو قريبة الموعد لا نثق بها: نجلب من جديد
     const hd = await hit.clone().json().catch(() => null), hk = hd && Date.parse(hd.kickoff) || 0;
     // غير منتهية وموعدها قريب أو مضى خلال 24 ساعة: لا نثق بالنسخة المحفوظة
-    const hot = hd && hd.status !== 'finished' && hd.status !== 'awarded' && hd.status !== 'postponed' && hd.status !== 'cancelled' && Date.now() > hk - 9e5 && Date.now() < hk + 864e5;
+    const hot = hd && ((hd.status !== 'finished' && hd.status !== 'awarded' && hd.status !== 'postponed' && hd.status !== 'cancelled' && Date.now() > hk - 9e5 && Date.now() < hk + 864e5) || ((hd.status === 'finished' || hd.status === 'awarded') && !hd.score && Date.now() < hk));   // «منتهية» بلا نتيجة قبل موعدها: نسخة خاطئة لا تُحفظ أسبوعاً
     if (!hot) return cors(new Response(hit.body, hit));
   }
   let m;
@@ -670,6 +670,8 @@ async function tifoMatch0(id, ctx, env) {
       }
     } catch (e) {}
   }
+  // فحص 1 يناير 2027 (17:20 مكة): تيفو يعرض مباراة لم يحن موعدها «منتهية» بلا نتيجة (ودية السعودية والأردن المغلقة 2 يناير — almamlakatv.com) — لا تنتهي مباراة قبل صافرة البداية
+  if ((m.status === 'finished' || m.status === 'awarded') && (!m.score || m.score.home == null) && Date.now() < (Date.parse(m.kickoff_utc) || 0)) { m.status = 'scheduled'; m.score = null; }
   const shots = [];
   for (const [pid, p] of Object.entries(m.shotmap || {})) for (const x of p.shots || [])
     shots.push({ pid: +pid, name: p.name, team: p.team, min: x.minute, xg: x.xg, x: x.x, y: x.y, res: x.result, sit: x.situation, body: x.body });
@@ -1564,6 +1566,9 @@ const ART_FIXES_MORE = [
     ['ذكرت صحيفة "المصري اليوم" أن نادي باريس سان جيرمان يدرس خطة التعاقد مع نجم ريال مدريد، في مرحلة المفاوضات الحالية. وفي هذا السياق، نقلت صحيفة "موندو ديبورتيفو" تصريحاً للاعب جاء فيه: "إذا كنت أوليس، لذهبت إلى باريس سان جيرمان قبل ريال مدريد لتحقيق الألقاب".', 'ذكرت صحيفة "موندو ديبورتيفو" أن ريال مدريد وباريس سان جيرمان وجهتان محتملتان لأوليس (25 عاماً)، المرتبط بعقد مع بايرن ميونخ حتى 2029، والذي لم يرد بعد على عرض النادي البافاري لتجديد عقده. وقال الفرنسي جان بيير بابان، الفائز بالكرة الذهبية 1991، لإذاعة آر إم سي الفرنسية: "لو كنت مكان أوليس، لذهبت إلى باريس سان جيرمان قبل ريال مدريد من أجل الألقاب. ريال مدريد حلم، لكن الفوز بالألقاب أفضل".']] }],
 ];
 const ART_FIXES = {
+  // فحص ساعي 1 يناير 2027 17:20 مكة: عناوين أقوى للبحث (اسم اللاعب/النادي أولاً ونسبة الشائعة للمصدر)
+  'n8eccab8fef3037': { title: 'أحمد فتوح: تقارير صحفية عن رحيله عن الزمالك في انتقالات يناير' },
+  'n169ea19e74b155': { title: 'التعاون: مدربه يرحب بضم ثنائي في يناير بعد تعثر صفقة إمام بحسب يلاكورة' },
   // فحص ساعي 1 يناير 2027 05:20 مكة: خطأ إملائي «لللاعب» في خبر موسيالا
   'n05ad23622525cd': { rep: [['بوجود عقد ضخم لللاعب', 'بوجود عقد ضخم للاعب']] },
   // عنوان أقوى للبحث، وحذف عبارة عامة «سلسلة من الإنجازات الرقمية» بأسماء الوصيفين الواردة في النص
@@ -4075,7 +4080,9 @@ async function fetchTifoDay(date) {
   const d = await tifo('all/' + date.replace(/-/g, '') + '.json');
   const matches = [];
   for (const l of d.leagues || []) for (const m of l.matches || []) {
-    const st = TF_CANCELLED.has('tf' + m.id) ? 'CANCELLED' : TF_STATUS[m.status] || 'SCHEDULED', started = st !== 'SCHEDULED' && st !== 'POSTPONED' && st !== 'CANCELLED';
+    let st = TF_CANCELLED.has('tf' + m.id) ? 'CANCELLED' : TF_STATUS[m.status] || 'SCHEDULED';
+    if ((st === 'FINISHED' || st === 'AWARDED') && m.home[2] == null && Date.now() < Date.parse(m.utc)) st = 'SCHEDULED';   // «منتهية» بلا نتيجة قبل موعدها (خطأ تيفو في الوديات المغلقة): تبقى مجدولة
+    const started = st !== 'SCHEDULED' && st !== 'POSTPONED' && st !== 'CANCELLED';
     matches.push({
       id: 'tf' + m.id, utcDate: m.utc, status: st, minute: m.minute && m.minute !== 'HT' ? m.minute : null,
       competition: { code: 'TF' + l.id, tifo: l.id, name: arComp(l.name_ar, l.name, l.cc), country: l.cc },
