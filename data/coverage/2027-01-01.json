@@ -1,0 +1,137 @@
+{
+ "date": "2027-01-01",
+ "generated": "2027-01-01T01:55:00Z",
+ "matches": [
+  {
+   "id": "tf365:4932138",
+   "utc": "2027-01-01T13:15:00Z",
+   "comp": "الدوري السوداني",
+   "cc": "SUD",
+   "home": "حي الوادي نيالا",
+   "away": "الأهلي الخرطوم",
+   "homeEn": "حي الوادي نيالا",
+   "awayEn": "الأهلي الخرطوم",
+   "sources": [
+    "https://sdnfa.com/en/matches",
+    "https://live2.7msport.com/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4934263",
+   "utc": "2026-12-31T19:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "Hapoel Yeruham",
+   "away": "Hapoel Bnei Ashdod",
+   "homeEn": "Hapoel Yeruham",
+   "awayEn": "Hapoel Bnei Ashdod",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-south-b/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4935056",
+   "utc": "2027-01-01T10:45:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "جفعات أولغا",
+   "away": "هبوعيل أبناء عرعرة عارة",
+   "homeEn": "جفعات أولغا",
+   "awayEn": "هبوعيل أبناء عرعرة عارة",
+   "sources": [
+    "https://www.sofascore.com/football/tournament/israel/liga-bet-north/40747"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4934355",
+   "utc": "2027-01-01T11:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "بيتار بيتح تكفا",
+   "away": "هابوعيل هود هشارون",
+   "homeEn": "بيتار بيتح تكفا",
+   "awayEn": "هابوعيل هود هشارون",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-south-a/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4935052",
+   "utc": "2027-01-01T11:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "Maccabi Ihud Bnei Ivtin",
+   "away": "نادي شباب كفر كنا",
+   "homeEn": "Maccabi Ihud Bnei Ivtin",
+   "awayEn": "نادي شباب كفر كنا",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-a/matches",
+    "https://www.sofascore.com/football/tournament/israel/liga-bet-north/40747"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4935054",
+   "utc": "2027-01-01T11:15:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هابوعيل راموت منشة",
+   "away": "اتحاد أبناء باقة",
+   "homeEn": "هابوعيل راموت منشة",
+   "awayEn": "اتحاد أبناء باقة",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-b/matches",
+    "https://www.sofascore.com/football/tournament/israel/liga-bet-north/40747"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4935053",
+   "utc": "2027-01-01T11:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هابوعيل أبناء الجديدة",
+   "away": "مكابي شعب",
+   "homeEn": "هابوعيل أبناء الجديدة",
+   "awayEn": "مكابي شعب",
+   "sources": [
+    "https://www.footballtransfers.com/en/teams/il/maccabi-b-jadeidi-makr/fixtures-results"
+   ],
+   "status": "pending",
+   "note": "المصدر يسمّي المضيف Maccabi B. Jadeidi-Makr (نفس الموعد والخصم)"
+  },
+  {
+   "id": "tf365:4935055",
+   "utc": "2027-01-01T11:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هبوعيل دير حنا",
+   "away": "Hapoel Bnei Ba'ana",
+   "homeEn": "هبوعيل دير حنا",
+   "awayEn": "Hapoel Bnei Ba'ana",
+   "sources": [
+    "https://www.footballtransfers.com/en/leagues-cups/national/il/liga-bet-north-a/matches"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4848297",
+   "utc": "2027-01-01T11:00:00Z",
+   "comp": "Division 3",
+   "cc": "",
+   "home": "هابوعيل عيروني باقة الغربية",
+   "away": "هبوعيل ابناء مصمص",
+   "homeEn": "هابوعيل عيروني باقة الغربية",
+   "awayEn": "هبوعيل ابناء مصمص",
+   "sources": [
+    "https://www.sofascore.com/football/match/hapoel-ironi-baqa-al-gharbiye-hapoel-bnei-musmus/KYicsFMaj",
+    "https://sportandbets.com/prognozy-na-futbol/izrail/khapoel-ironi-baka-al-garbie-khapoel-bnei-musmus-prognoz-2027-01-01.html"
+   ],
+   "status": "pending"
+  }
+ ]
+}
