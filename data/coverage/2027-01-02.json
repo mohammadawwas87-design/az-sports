@@ -1,0 +1,379 @@
+{
+ "date": "2027-01-02",
+ "generated": "2027-01-02T02:05:00Z",
+ "matches": [
+  {
+   "id": "tf365:4816652",
+   "utc": "2027-01-02T15:00:00Z",
+   "comp": "الدوري القطري الدرجة الثانية",
+   "cc": "QAT",
+   "home": "أم صلال",
+   "away": "معيذر",
+   "homeEn": "أم صلال",
+   "awayEn": "معيذر",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4816656",
+   "utc": "2027-01-02T15:00:00Z",
+   "comp": "الدوري القطري الدرجة الثانية",
+   "cc": "QAT",
+   "home": "منتخب قطر تحت 23",
+   "away": "اتحاد الغرافة",
+   "homeEn": "منتخب قطر تحت 23",
+   "awayEn": "اتحاد الغرافة",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4816657",
+   "utc": "2027-01-02T15:00:00Z",
+   "comp": "الدوري القطري الدرجة الثانية",
+   "cc": "QAT",
+   "home": "الريان الجيل القادم",
+   "away": "مستقبل الشمال",
+   "homeEn": "الريان الجيل القادم",
+   "awayEn": "مستقبل الشمال",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4931724",
+   "utc": "2027-01-02T14:30:00Z",
+   "comp": "الدوري المغربي القسم الثاني",
+   "cc": "MAR",
+   "home": "أولمبيك خريبكة",
+   "away": "الاتحاد الرياضي الإسلامي الوجدي",
+   "homeEn": "أولمبيك خريبكة",
+   "awayEn": "الاتحاد الرياضي الإسلامي الوجدي",
+   "sources": [
+    "https://www.nichanealane.ma/155805/",
+    "https://footballpredictions.ai/football-predictions/olympique-khouribga-vs-usm-oujda-predictions-tips-02-jan-2027/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4780533",
+   "utc": "2027-01-02T15:00:00Z",
+   "comp": "الدوري الجنوبي لكرة القدم",
+   "cc": "ENG",
+   "home": "يستون",
+   "away": "باري تاون",
+   "homeEn": "يستون",
+   "awayEn": "باري تاون",
+   "sources": [],
+   "status": "no-source",
+   "note": "لم يُعثر على مباراة لباري تاون في جداول الدوري الجنوبي ليوم 2 يناير"
+  },
+  {
+   "id": "tf365:4884172",
+   "utc": "2027-01-02T15:00:00Z",
+   "comp": "المباريات الودية الدولية",
+   "cc": "INT",
+   "home": "السعودية",
+   "away": "الأردن",
+   "homeEn": "السعودية",
+   "awayEn": "الأردن",
+   "sources": [
+    "https://almamlakatv.com/ar/news/النشامى-يواجهون-السعودية-وديا-مطلع-العام-المقبل-استعدادا-لكأس-آسيا"
+   ],
+   "status": "pending",
+   "note": "مباراة ودية تدريبية مغلقة للمنتخبين الأولين حسب قناة المملكة — قد لا تُعلن نتيجتها"
+  },
+  {
+   "id": "tf365:4934385",
+   "utc": "2027-01-02T12:30:00Z",
+   "comp": "الدوري الممتاز",
+   "cc": "",
+   "home": "البنك التجاري الإثيوبي",
+   "away": "Shaggar City",
+   "homeEn": "البنك التجاري الإثيوبي",
+   "awayEn": "Shaggar City",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4922198",
+   "utc": "2027-01-02T13:00:00Z",
+   "comp": "الدرجة الاولى",
+   "cc": "",
+   "home": "كمبالا سيتى",
+   "away": "Updf",
+   "homeEn": "كمبالا سيتى",
+   "awayEn": "Updf",
+   "sources": [
+    "https://www.statshub.com/fixture/kampala-city-vs-updf-mxqm3z/687442"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4935787",
+   "utc": "2027-01-02T10:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "أبناء ممبع الجولان والجليل",
+   "away": "Hapoel Bnei Ein Mahil",
+   "homeEn": "أبناء ممبع الجولان والجليل",
+   "awayEn": "Hapoel Bnei Ein Mahil",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4935786",
+   "utc": "2027-01-02T11:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "الأخوة كفر مندا",
+   "away": "هابوعيل كفر سميع",
+   "homeEn": "الأخوة كفر مندا",
+   "awayEn": "هابوعيل كفر سميع",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4935341",
+   "utc": "2027-01-02T11:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "FC Shfaram",
+   "away": "هابوعيل كوكب",
+   "homeEn": "FC Shfaram",
+   "awayEn": "هابوعيل كوكب",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4935436",
+   "utc": "2027-01-02T12:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هابوعيل أبناء المغار",
+   "away": "هابوعيل المكر",
+   "homeEn": "هابوعيل أبناء المغار",
+   "awayEn": "هابوعيل المكر",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4935355",
+   "utc": "2027-01-02T17:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "هكواح عميدار رمات غان",
+   "away": "هابوعيل كريات أونو",
+   "homeEn": "هكواح عميدار رمات غان",
+   "awayEn": "هابوعيل كريات أونو",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4935354",
+   "utc": "2027-01-02T18:00:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "مكابي أبو سنان",
+   "away": "Hapoel Yarka",
+   "homeEn": "مكابي أبو سنان",
+   "awayEn": "Hapoel Yarka",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4935352",
+   "utc": "2027-01-02T18:15:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "MS Tzeirey Haifa",
+   "away": "عيروني كفار يونا",
+   "homeEn": "MS Tzeirey Haifa",
+   "awayEn": "عيروني كفار يونا",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4935353",
+   "utc": "2027-01-02T18:30:00Z",
+   "comp": "Division 4",
+   "cc": "",
+   "home": "MS Netanya",
+   "away": "بيتار حيفا",
+   "homeEn": "MS Netanya",
+   "awayEn": "بيتار حيفا",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4935629",
+   "utc": "2027-01-02T14:00:00Z",
+   "comp": "الدرجة الممتازة - شبيبة",
+   "cc": "",
+   "home": "هبوعيل تل أبيب",
+   "away": "هبوعيل بئر السبع",
+   "homeEn": "هبوعيل تل أبيب",
+   "awayEn": "هبوعيل بئر السبع",
+   "sources": [],
+   "status": "no-source",
+   "note": "مؤجلة حسب جدول تيفو"
+  },
+  {
+   "id": "tf365:4741033",
+   "utc": "2027-01-02T15:00:00Z",
+   "comp": "الدوري الأسكتلندي الدرجة الأولى",
+   "cc": "",
+   "home": "غرينوك مورتون",
+   "away": "ليفينغستون",
+   "homeEn": "غرينوك مورتون",
+   "awayEn": "ليفينغستون",
+   "sources": [
+    "https://futboltotal.futbol/partido/morton-vs-livingston-scottish-championship-2027-01-02",
+    "https://footballpredictions.ai/football-predictions/morton-vs-livingston-predictions-tips-02-jan-2027/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4934033",
+   "utc": "2027-01-02T16:00:00Z",
+   "comp": "Ligue 1",
+   "cc": "",
+   "home": "جينيراسيون فوت",
+   "away": "Gorée",
+   "homeEn": "جينيراسيون فوت",
+   "awayEn": "Gorée",
+   "sources": [
+    "https://aps.sn/as-pikine-diambars-choc-de-la-12e-journee-de-ligue-1/",
+    "https://www.football.com/ng/sport/football/Senegal/Ligue_1/Generation_Foot_vs_US_Goree/sr:match:78315172",
+    "https://dailysports.net/news/senegal-ligue-1-matchday-12-fixtures-venues-and-kick-off-times/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4934032",
+   "utc": "2027-01-02T16:30:00Z",
+   "comp": "Ligue 1",
+   "cc": "",
+   "home": "Dakar SC",
+   "away": "Stade Mbour",
+   "homeEn": "Dakar SC",
+   "awayEn": "Stade Mbour",
+   "sources": [
+    "https://aps.sn/as-pikine-diambars-choc-de-la-12e-journee-de-ligue-1/",
+    "https://dailysports.net/news/senegal-ligue-1-matchday-12-fixtures-venues-and-kick-off-times/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4934034",
+   "utc": "2027-01-02T16:30:00Z",
+   "comp": "Ligue 1",
+   "cc": "",
+   "home": "بايكاين",
+   "away": "ديامبارز",
+   "homeEn": "بايكاين",
+   "awayEn": "ديامبارز",
+   "sources": [
+    "https://aps.sn/as-pikine-diambars-choc-de-la-12e-journee-de-ligue-1/",
+    "https://dailysports.net/news/senegal-ligue-1-matchday-12-fixtures-venues-and-kick-off-times/"
+   ],
+   "status": "pending",
+   "note": "المباراة في المصادر: AS Pikine – Diambars"
+  },
+  {
+   "id": "tf365:4934035",
+   "utc": "2027-01-02T16:30:00Z",
+   "comp": "Ligue 1",
+   "cc": "",
+   "home": "Essamaye FC",
+   "away": "جراف",
+   "homeEn": "Essamaye FC",
+   "awayEn": "جراف",
+   "sources": [
+    "https://aps.sn/as-pikine-diambars-choc-de-la-12e-journee-de-ligue-1/",
+    "https://dailysports.net/news/senegal-ligue-1-matchday-12-fixtures-venues-and-kick-off-times/"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4934036",
+   "utc": "2027-01-02T16:30:00Z",
+   "comp": "Ligue 1",
+   "cc": "",
+   "home": "تونغيث",
+   "away": "كاسا سبورت",
+   "homeEn": "تونغيث",
+   "awayEn": "كاسا سبورت",
+   "sources": [
+    "https://dailysports.net/news/senegal-ligue-1-matchday-12-fixtures-venues-and-kick-off-times/",
+    "https://aps.sn/as-pikine-diambars-choc-de-la-12e-journee-de-ligue-1/"
+   ],
+   "status": "pending",
+   "note": "تعارض في الموعد: dailysports يذكر السبت 2 يناير وAPS يذكر الأحد 3 يناير — تحقق من التاريخ قبل الإضافة"
+  },
+  {
+   "id": "tf365:4884870",
+   "utc": "2027-01-02T18:00:00Z",
+   "comp": "الدوري الممتاز",
+   "cc": "",
+   "home": "Unisport Bafang",
+   "away": "ستاد رونار",
+   "homeEn": "Unisport Bafang",
+   "awayEn": "ستاد رونار",
+   "sources": [
+    "https://www.statshub.com/fixture/unisport-fc-du-haut-nkam-vs-stade-renard-mxqg5j/687061"
+   ],
+   "status": "pending"
+  },
+  {
+   "id": "tf365:4930261",
+   "utc": "2027-01-02T11:00:00Z",
+   "comp": "كأس دولي",
+   "cc": "",
+   "home": "سونغ لام نغي",
+   "away": "Công An Nhân Dân",
+   "homeEn": "سونغ لام نغي",
+   "awayEn": "Công An Nhân Dân",
+   "sources": [
+    "https://www.sportytrader.com/en/results-live/song-lam-nghe-an-pvf-8887111/"
+   ],
+   "status": "pending",
+   "note": "كأس فيتنام"
+  },
+  {
+   "id": "tf365:4934299",
+   "utc": "2027-01-02T15:30:00Z",
+   "comp": "دوري ساحل العاج الدرجة الأولى",
+   "cc": "",
+   "home": "Mouna",
+   "away": "إينوفا سبورتينغ كلوب",
+   "homeEn": "Mouna",
+   "awayEn": "إينوفا سبورتينغ كلوب",
+   "sources": [],
+   "status": "no-source"
+  },
+  {
+   "id": "tf365:4803324",
+   "utc": "2027-01-02T07:00:00Z",
+   "comp": "الدوري الاولى ",
+   "cc": "",
+   "home": "Eastern District",
+   "away": "لي مان",
+   "homeEn": "Eastern District",
+   "awayEn": "لي مان",
+   "sources": [
+    "https://en.yenisafak.com/sports/football/hong-kong-premier-league/fixtures-and-scores?seasonId=11102"
+   ],
+   "status": "pending"
+  }
+ ]
+}
