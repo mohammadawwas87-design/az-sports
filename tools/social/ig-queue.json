@@ -3143,5 +3143,27 @@
     "url": "/tools/tiktok/queue/tomorrow-2027-01-02.mp4",
     "manual": true,
     "via": "mbs"
+  },
+  {
+    "id": "results-2027-01-02-reel",
+    "at": "2027-01-02T07:12:00Z",
+    "type": "reel",
+    "url": "/tools/tiktok/queue/results-2027-01-01.mp4",
+    "caption": "🔥 ليدز يونايتد 3 - 1 إيفرتون\n✅ نتائج مباريات أمس | الجمعة 1 يناير 2027\n⚽ أبرز النتائج من كل البطولات\n🔴 كل التفاصيل على azsport.net\n\n🔔 تابع @azsportnet ليصلك ملخص النتائج كل يوم\n\n#AZSPORT #ازسبورت #نتائج_المباريات #كرة_القدم #football",
+    "manual": true,
+    "via": "mbs",
+    "posted": "2027-01-02T07:12:00Z",
+    "note": "نُشر من Meta Business Suite (IG+FB)"
+  },
+  {
+    "id": "results-2027-01-02-story",
+    "at": "2027-01-02T07:15:00Z",
+    "type": "story",
+    "url": "/tools/tiktok/queue/results-2027-01-01.mp4",
+    "highlight": "النتائج",
+    "manual": true,
+    "via": "mbs",
+    "posted": "2027-01-02T07:16:00Z",
+    "note": "نُشر من Meta Business Suite (IG+FB)"
   }
 ]
